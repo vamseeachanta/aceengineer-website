@@ -1,0 +1,77 @@
+{
+  "notice": "Screening result. Verify with a qualified engineer before use.",
+  "tool": "hole_stress_concentration",
+  "result": {
+    "kt": 3,
+    "kt_min": -1,
+    "peak_stress_mpa": 300,
+    "max_tensile_stress_mpa": 300,
+    "max_compressive_stress_mpa": -100,
+    "peak_eccentric_angle_deg": 0,
+    "peak_point_x_mm": 10,
+    "peak_point_y_mm": 0,
+    "peak_polar_angle_deg": 0,
+    "hole_width_across_load_mm": 20,
+    "width_ratio": null
+  },
+  "warnings": [],
+  "method": {
+    "description": "Tangential edge stress of a traction-free elliptical hole (semi-axes a along x, b along y) in an infinite linear-elastic plate under remote uniaxial stress S at angle β from the a-axis, with the edge point (a cos t, b sin t) and m = (a - b)/(a + b): σt/S = (1 - m² + 2m cos 2β - 2 cos 2(t - β)) / (1 + m² - 2m cos 2t) (Inglis 1913, conformal-mapping form). Kt is the largest σt/S over the edge, found on a 3600-cell grid with golden-section refinement, referred to the remote (gross) stress. Limits: Kt = 1 + 2a/b for β = 90°; Kt = 3 for a circle (Kirsch 1898).",
+    "limit_comparison": "Verdicts and inclusive range checks treat a value within 1e-9 (relative) of its limit as at the limit, so that rounding in the arithmetic cannot change the verdict. The numbers themselves are not adjusted.",
+    "references": [
+      "Inglis, C.E. (1913). Stresses in a plate due to the presence of cracks and sharp corners. Transactions of the Institution of Naval Architects 55, 219-241.",
+      "Kirsch, G. (1898). Die Theorie der Elastizitaet und die Beduerfnisse der Festigkeitslehre. Zeitschrift des Vereines deutscher Ingenieure 42, 797-807."
+    ],
+    "citations": [
+      {
+        "code_id": "digitalmodel",
+        "publisher": "digitalmodel",
+        "revision": "841517eab49d53b723c9326eb186fc1aa8c70938",
+        "section": "structural.stress.hole_stress_concentration.hole_stress_concentration",
+        "note": "Closed forms of Inglis (1913) and Kirsch (1898); no design code is cited. Equation numbers in the two papers are not established."
+      }
+    ]
+  },
+  "assumptions": [
+    "Compare these values with the source: semi_axis_a_mm read as 10 mm; load_angle_deg read as 90 deg; remote_stress_mpa read as 100 MPa. A wrong unit that still gives an ordinary size is not detected.",
+    "Infinite, isotropic, linear-elastic plate; the hole edge is traction-free; plane stress.",
+    "One remote in-plane uniaxial stress; a biaxial or shear state needs superposition by the caller.",
+    "Kt is referred to the remote gross stress, not the net-section stress."
+  ],
+  "validity_range": [
+    "The finite-width increase in Kt is not established and not included; a plate under 5 hole widths across the load is warned.",
+    "Elastic only: local yielding at the edge, notch sensitivity for fatigue and holes near other holes or edges are excluded.",
+    "The result is a screen and approves no design. No pass or fail is given.",
+    "Ordinary ranges, outside which the result carries a unit warning: remote_stress_mpa -1000 to 1000 MPa."
+  ],
+  "inputs": {
+    "shape": "circle",
+    "semi_axis_a_mm": 10,
+    "load_angle_deg": 90,
+    "remote_stress_mpa": 100
+  },
+  "input_hash": "sha256:363d3e5db71f310b33d944816f832a5c5f348a8084251d971f96332970a0d013",
+  "code": {
+    "server": "aceengineer 1.0.0",
+    "commit": "768546bc659efa408b4e90c18ff75155f90816ed",
+    "source": "https://github.com/vamseeachanta/aceengineer-website/blob/768546bc659efa408b4e90c18ff75155f90816ed/mcp-server/tools/hole-stress-concentration.js",
+    "ported_from": {
+      "package": "digitalmodel",
+      "functions": [
+        "digitalmodel.structural.stress.hole_stress_concentration.hole_stress_concentration"
+      ]
+    }
+  },
+  "links": {
+    "server_page": "https://www.aceengineer.com/mcp/"
+  },
+  "review": {
+    "status": "provisional",
+    "digest": "sha256:2f5157918032928b46b46cee7c5c315313281bc3a35e6ca4d8600e1c6c926a69",
+    "tool_version": "1.0.0+768546b",
+    "reviewer": null,
+    "date": null,
+    "decision": null,
+    "change": null
+  }
+}

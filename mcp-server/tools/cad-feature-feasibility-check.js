@@ -202,6 +202,22 @@ module.exports = {
   source: 'mcp-server/tools/cad-feature-feasibility-check.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'Each rule is compared by hand with the limit the tool cites, written into its test without reading the tool or '
+        + 'the digitalmodel port: sheet-metal hole diameter >= t, edge distance >= 3.175 mm above 0.9144 mm stock, flange >= 4 t '
+        + '(error), tab width >= max(2 t, 3.2 mm); ABS wall 0.045 to 0.140 in; draft >= 3 deg light and 5 deg heavy texture; '
+        + 'ribs 0.4 to 0.6 of the wall; machining hole depth <= 6 diameters and pocket depth <= 51 mm. The tool example, worked '
+        + 'again in this batch: 1.5 mm sheet, 1.0 mm hole below 1.5 mm (warning), 5 mm flange below 6 mm (error), 4 mm tab at '
+        + 'or above 3.2 mm (pass). The Protolabs pages were not reopened in this batch.',
+    },
+    known_limits: [
+      'One fabricator\'s published guidelines: another shop may accept a feature flagged here or refuse one passed here.',
+      'Features are entered by the user; no CAD geometry is read, so a feature left out is not checked.',
+      'The draft-by-depth table, hole-to-bend distance and corner radii are not checked.',
+    ],
+  },
   catalog: {
     label: { text: 'design-for-manufacture check', intro: 'screen holes, flanges, walls and drafts against fabricator limits' },
     page: {

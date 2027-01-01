@@ -3410,7 +3410,7 @@
       "name": "fire_water_demand",
       "title": "Fire-water demand and ring main",
       "domain": "process_piping",
-      "purpose": "Deluge and hydrant fire-water demand, two-path ring main split or loop of segments, and pump head. Rates are inputs.",
+      "purpose": "Deluge and hydrant demand, two-path ring main or loop, pump head and redundancy. Rates are inputs.",
       "inputs": [
         {
           "name": "deluge_zones",

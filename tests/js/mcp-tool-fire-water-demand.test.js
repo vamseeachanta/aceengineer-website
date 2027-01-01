@@ -216,6 +216,74 @@ describe('fire_water_demand pump-redundancy check (screen_pump_redundancy, digit
     expect(check.common_mode_pairs).toEqual([]);
   });
 
+  test.each([
+    ['Außenbereich 1', 'AUẞENBEREICH 1'],
+    ['ΑΣ', 'Ασ'], // Folding is independent of word position, unlike lowercasing a final sigma.
+    ['Straẞe\u00851', 'STRASSE1'],
+  ])('a shared fire area %s / %s leaves just one independent pump', (first, second) => {
+    const pumps = [pump('P1', 450, 120, 'gen 1', 'diesel A'), pump('P2', 450, 120, 'gen 2', 'diesel B')];
+    pumps[0].common_mode.fire_area = first;
+    pumps[1].common_mode.fire_area = second;
+    const check = run({ pump_systems: pumps, redundancy: CRITERIA }).structuredContent.result.pump_redundancy;
+    expect(check).toMatchObject({
+      independent_set: ['P1'], meets_requirement: false, shortfall: 1,
+      common_mode_pairs: [['P1', 'P2', ['fire_area']]],
+    });
+  });
+
+  test('default case folding keeps dotless i distinct from I', () => {
+    const check = run({
+      pump_systems: [pump('P1', 450, 120, 'I', 'd1'), pump('P2', 450, 120, 'ı', 'd2')],
+      redundancy: CRITERIA,
+    }).structuredContent.result.pump_redundancy;
+    expect(check.independent_set).toEqual(['P1', 'P2']);
+  });
+
+  test('a category named __proto__ counts like any other shared source', () => {
+    const pumps = [pump('P1', 450, 120, 'g1', 'd1'), pump('P2', 450, 120, 'g2', 'd2')];
+    for (const p of pumps) p.common_mode = { ['__proto__']: 'same bus' };
+    const check = run({ pump_systems: pumps, redundancy: CRITERIA }).structuredContent.result.pump_redundancy;
+    expect(check.common_mode_pairs).toEqual([['P1', 'P2', ['__proto__']]]);
+    expect(check.meets_requirement).toBe(false);
+  });
+
+  test.each([
+    [{}, 'at least 1'],
+    [Object.fromEntries(Array.from({ length: 11 }, (_, i) => [i, 'shared'])), 'at most 10'],
+    [{ power: 'x'.repeat(101) }, 'at most 100'],
+    [{ power: '' }, 'at least 1'],
+    [{ power: true }, 'string'],
+    [{ power: null }, 'must be a string'],
+    [{ power: '\ud800' }, 'Unicode'],
+    [{ '\udfff': 'bus A' }, 'Unicode'],
+  ])('refuses invalid common_mode %j before calculation', (modes, reason) => {
+    const pumps = [pump('P1', 450, 120, 'g1', 'd1'), pump('P2', 450, 120, 'g2', 'd2')];
+    for (const p of pumps) p.common_mode = modes;
+    const reply = run({ pump_systems: pumps, redundancy: CRITERIA });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toContain('pump_systems.0.common_mode');
+    expect(reply.content[0].text).toContain(reason);
+  });
+
+  test('direct computation validates pump and criteria values before comparing capacities', () => {
+    const tool = TOOLS.find(t => t.name === 'fire_water_demand');
+    const p = pump('P1', 450, 120, 'g1', 'd1');
+    const { flow_m3_h, ...noFlow } = p;
+    const missing = [noFlow, { ...noFlow, name: 'P2' }];
+    expect(() => tool.compute({ ...tool.example, pump_systems: missing, redundancy: CRITERIA }))
+      .toThrow(/pump_systems\.0\.flow_m3_h: field required.*pump_systems\.1\.flow_m3_h: field required/);
+    for (const value of [true, false, NaN, Infinity, null, undefined, '120 m', '2026-12-31', 'PT1H', { re: 1, im: 2 }]) {
+      for (const field of ['flow_m3_h', 'head_m']) {
+        const args = { ...tool.example, pump_systems: [{ ...p, [field]: value }], redundancy: CRITERIA };
+        expect(() => tool.compute(args)).toThrow(field);
+      }
+      for (const field of ['required_independent_systems', 'capacity_fraction']) {
+        const args = { ...tool.example, pump_systems: [p], redundancy: { ...CRITERIA, [field]: value } };
+        expect(() => tool.compute(args)).toThrow(field);
+      }
+    }
+  });
+
   test('a shared source, matched with case and spacing ignored, is listed and not counted twice', () => {
     const check = run({
       pump_systems: [

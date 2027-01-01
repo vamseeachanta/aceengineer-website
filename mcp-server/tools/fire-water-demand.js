@@ -1,6 +1,6 @@
 'use strict';
 
-// Fire-water demand of one design fire area, two-path ring main and pump head (screening).
+// Fire-water demand of one design fire area, ring main, pump head and redundancy (screening).
 // Port of digitalmodel.process_piping.floater_screen.fire_water_demand (digitalmodel #7720), demand,
 // two-path ring main and the single-loop ring main with segments (ring_main_network):
 //   zone flow      Q_i = A_i r_i 60 / 1000          [m3/h], r_i in L/min/m2 from the caller's cited basis
@@ -15,6 +15,9 @@
 // The engine's ring_main_mesh (pipes) mode and the fittings and service inputs are not ported; they are
 // refused as unknown fields.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
+const { atMost } = require('../limits');
+const CASE_FOLD = require('../data/case-fold-15');
 const { fsum } = require('../numeric');
 const linePressureDrop = require('./line-pressure-drop');
 
@@ -25,28 +28,27 @@ const REFERENCES = [
   'Ring main split by equal Darcy-Weisbach head loss on the two paths (line_pressure_drop)',
 ];
 
-// Identical titles let tools/list reference the same schema for both sources.
+// Identical titles let tools/list reuse the rate, hydrant and pump citation fields.
 // The catalogue keeps the field-specific descriptions below.
 const basisSchema = {
   type: 'object',
   additionalProperties: false,
   required: ['standard', 'edition', 'clause'],
-  title: 'Cited rate or flow source',
+  title: 'Cited source',
   properties: {
-    standard: { type: 'string', minLength: 1, maxLength: 200, description: 'Standard or design basis [-]' },
-    edition: { type: 'string', minLength: 1, maxLength: 100, description: 'Edition or revision [-]' },
-    clause: { type: 'string', minLength: 1, maxLength: 200, description: 'Clause or table [-]' },
+    standard: { type: 'string', minLength: 1, maxLength: 200, title: '[-]', description: 'Standard or design basis [-]' },
+    edition: { type: 'string', minLength: 1, maxLength: 100, title: '[-]', description: 'Edition or revision [-]' },
+    clause: { type: 'string', minLength: 1, maxLength: 200, title: '[-]', description: 'Clause or table [-]' },
     note: { type: 'string', maxLength: 500, description: '[-]' },
   },
 };
 
 const MAX_SYSTEMS = 16; // foam_system.pump_redundancy.MAX_SYSTEMS: exhaustive independent-set search
-const LIMIT_REL_TOL = 1e-9; // digitalmodel.common.limits.LIMIT_REL_TOL
 
 const RING_BALANCE_REL_TOL = 1e-9; // floater_screen.RING_BALANCE_REL_TOL, relative to the summed |head loss|
 
 const pathLoss = {
-  type: 'number', minimum: 0, maximum: 1000, description: 'Sum of fitting K values, default 0 [dimensionless]',
+  type: 'number', minimum: 0, maximum: 1000, title: 'Default 0 [dimensionless]', description: 'Sum of fitting K values, default 0 [dimensionless]',
 };
 
 const inputSchema = {
@@ -58,7 +60,7 @@ const inputSchema = {
       type: 'array',
       minItems: 1,
       maxItems: 20,
-      title: 'Simultaneous zones in one fire area',
+      title: 'Simultaneous in one fire area',
       description: 'Zones discharging at the same time in the design fire area',
       items: {
         type: 'object',
@@ -66,15 +68,15 @@ const inputSchema = {
         required: ['area_m2', 'application_rate_lpm_m2'],
         properties: {
           name: { type: 'string', maxLength: 100, description: '[-]' },
-          area_m2: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Protected area [m2]' },
+          area_m2: { type: 'number', exclusiveMinimum: 0, maximum: 100000, title: '[m2]', description: 'Protected area [m2]' },
           application_rate_lpm_m2: {
-            type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'From rate_basis [L/min/m2]',
+            type: 'number', exclusiveMinimum: 0, maximum: 1000, title: '[L/min/m2]', description: 'From rate_basis [L/min/m2]',
           },
         },
       },
     },
     rate_basis: { ...basisSchema, description: 'Cited source of the application rates' },
-    hydrant_count: { type: 'integer', minimum: 0, maximum: 100, description: 'Hydrants or monitors at once, default 0 [-]' },
+    hydrant_count: { type: 'integer', minimum: 0, maximum: 100, title: 'Default 0 [-]', description: 'Hydrants or monitors at once, default 0 [-]' },
     hydrant_flow_m3_h: {
       type: 'number', minimum: 0, maximum: 10000,
       title: 'Per hydrant, default 0 [m3/h]. If positive, cite hydrant_basis',
@@ -85,7 +87,7 @@ const inputSchema = {
       type: 'object',
       additionalProperties: false,
       required: ['inner_diameter_m', 'roughness_m', 'density_kg_m3', 'kinematic_viscosity_m2_s'],
-      title: 'Two paths to one offtake, or a loop of segments',
+      title: 'Two paths or segments',
       description: 'One bore: path_a_length_m and path_b_length_m, or segments with offtakes_m3_h',
       properties: {
         inner_diameter_m: { type: 'number', minimum: 0.005, maximum: 5, description: '[m]' },
@@ -96,13 +98,13 @@ const inputSchema = {
         path_b_length_m: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: '[m]' },
         minor_loss_k_a: pathLoss,
         minor_loss_k_b: pathLoss,
-        elevation_change_m: { type: 'number', minimum: -10000, maximum: 10000, description: 'Rise to the remote node, default 0 [m]' },
-        velocity_limit_m_s: { type: 'number', exclusiveMinimum: 0, maximum: 50, description: 'Upper bound for both paths [m/s]' },
+        elevation_change_m: { type: 'number', minimum: -10000, maximum: 10000, title: 'Rise, default 0 [m]', description: 'Rise to the remote node, default 0 [m]' },
+        velocity_limit_m_s: { type: 'number', exclusiveMinimum: 0, maximum: 50, title: '[m/s]', description: 'Upper bound for both paths [m/s]' },
         segments: {
           type: 'array',
           minItems: 2,
           maxItems: 50,
-          title: 'Segment i: node i to i+1',
+          title: 'i to i+1',
           description: 'Segment i joins node i to i+1, the last back to supply node 0',
           items: {
             type: 'object',
@@ -110,49 +112,49 @@ const inputSchema = {
             required: ['length_m'],
             properties: {
               length_m: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: '[m]' },
-              closed: { type: 'boolean', description: 'Valve shut, default false [-]' },
+              closed: { type: 'boolean', title: 'Default false [-]', description: 'Valve shut, default false [-]' },
               minor_loss_k: pathLoss,
-              velocity_limit_m_s: { type: 'number', exclusiveMinimum: 0, maximum: 50, description: 'Upper bound [m/s]' },
+              velocity_limit_m_s: { type: 'number', exclusiveMinimum: 0, maximum: 50, title: '[m/s]', description: 'Upper bound [m/s]' },
             },
           },
         },
         offtakes_m3_h: {
           type: 'object',
           additionalProperties: { type: 'number', description: 'Offtake flow [m3/h]' },
-          title: 'Node to flow, totals the demand [m3/h]',
+          title: 'Node flows total demand [m3/h]',
           description: 'Node (1 to n-1) to offtake flow; they total the demand [m3/h]',
         },
         node_elevations_m: {
           type: 'object',
           additionalProperties: { type: 'number', description: 'Node elevation [m]' },
-          title: 'Node to elevation, default 0 [m]',
+          title: 'Default 0 [m]',
           description: 'Node (0 to n-1) to elevation, default 0 [m]',
         },
       },
     },
     remote_pressure_required_kpa: {
       type: 'number', exclusiveMinimum: 0, maximum: 10000,
-      title: 'At remote node [kPa]', description: 'Pressure needed at the remote node [kPa]',
+      title: '[kPa]', description: 'Pressure needed at the remote node [kPa]',
     },
     pump_systems: {
       type: 'array',
       minItems: 1,
       maxItems: MAX_SYSTEMS,
-      description: 'Each system on its own, with the same common_mode categories',
+      title: 'Same common_mode categories for all', description: 'Each system on its own, with the same common_mode categories',
       items: {
         type: 'object',
         additionalProperties: false,
         required: ['name', 'flow_m3_h', 'head_m', 'common_mode', 'basis'],
         properties: {
           name: { type: 'string', minLength: 1, maxLength: 100, description: '[-]' },
-          flow_m3_h: { type: 'number', exclusiveMinimum: 0, maximum: 100000, description: 'Delivered at head_m [m3/h]' },
+          flow_m3_h: { type: 'number', exclusiveMinimum: 0, maximum: 100000, title: 'At head_m [m3/h]', description: 'Delivered at head_m [m3/h]' },
           head_m: { type: 'number', exclusiveMinimum: 0, maximum: 10000, description: '[m]' },
           common_mode: {
             type: 'object',
             minProperties: 1,
             maxProperties: 10,
             additionalProperties: { type: 'string', minLength: 1, maxLength: 100 },
-            description: 'Category (power, driver, fire_area) to source [-]',
+            title: 'Category to source [-]', description: 'Category (power, driver, fire_area) to source [-]',
           },
           basis: basisSchema,
         },
@@ -162,7 +164,7 @@ const inputSchema = {
       type: 'object',
       additionalProperties: false,
       required: ['required_independent_systems', 'capacity_fraction', 'standard', 'edition', 'clause'],
-      description: 'Cited count N and fraction f of the demand per system',
+      title: 'Count and fraction of demand per system', description: 'Cited count N and fraction f of the demand per system',
       properties: {
         required_independent_systems: { type: 'integer', minimum: 1, maximum: MAX_SYSTEMS, description: '[-]' },
         capacity_fraction: { type: 'number', exclusiveMinimum: 0, maximum: 10, description: '[-]' },
@@ -432,10 +434,9 @@ const PY_SPACE = '[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\
 const PY_STRIP = new RegExp(`^${PY_SPACE}+|${PY_SPACE}+$`, 'g');
 const PY_SPACES = new RegExp(`${PY_SPACE}+`, 'g');
 const pyStrip = text => text.replace(PY_STRIP, '');
-// pump_redundancy._mode_key: inner spacing removed, then casefold (upper then lower case here).
-const modeKey = text => text.replace(PY_SPACES, '').toUpperCase().toLowerCase();
-const withinLimit = (value, limit) => value <= limit
-  || Math.abs(value - limit) <= LIMIT_REL_TOL * Math.max(Math.abs(value), Math.abs(limit));
+// pump_redundancy._mode_key takes a validated, nonblank source identifier.
+// Python 3.12 removes whitespace and applies default full folding per code point.
+const modeKey = text => Array.from(text.replace(PY_SPACES, ''), c => CASE_FOLD[c] ?? c).join('');
 
 function* combinations(items, size, start = 0, chosen = []) {
   if (chosen.length === size) { yield chosen; return; }
@@ -444,7 +445,8 @@ function* combinations(items, size, start = 0, chosen = []) {
   }
 }
 
-/** floater_screen.fire_water_demand pump check: foam_system.pump_redundancy.screen_pump_redundancy. */
+// screen_pump_redundancy takes schema-validated systems and criteria, the calculated
+// demand (m3/h), a positive calculated head (m) and the citation formatter.
 function pumpRedundancy(args, demand, head, citeLabel) {
   if (head === null) {
     throw new RefusedInput('pump check needs ring_main and remote_pressure_required_kpa to set the pump head');
@@ -458,13 +460,13 @@ function pumpRedundancy(args, demand, head, citeLabel) {
   const toLpm = q => q * 1000.0 / 60.0; // m3/h to L/min, as the engine's Pint conversion
   const systems = (args.pump_systems || []).map((p, i) => {
     if (!pyStrip(p.name)) throw new RefusedInput('name must be a non-empty string');
-    const modes = {};
+    const modes = Object.create(null);
     for (const [k, v] of Object.entries(p.common_mode)) {
       const category = pyStrip(k);
       if (!category) throw new RefusedInput(`${p.name}: common_mode category must be a non-empty string`);
       if (Object.hasOwn(modes, category)) throw new RefusedInput(`${p.name}: duplicate common_mode category '${category}'`);
-      if (!pyStrip(v)) throw new RefusedInput(`${p.name}: common_mode['${k}'] must be a non-empty string`);
-      modes[category] = pyStrip(v);
+      modes[category] = modeKey(v);
+      if (!modes[category]) throw new RefusedInput(`${p.name}: common_mode['${k}'] must be a non-empty string`);
     }
     if (!['standard', 'edition', 'clause'].every(k => pyStrip(p.basis[k]))) {
       throw new RefusedInput(`pump_systems[${i}].basis needs non-empty standard, edition and clause`);
@@ -484,17 +486,16 @@ function pumpRedundancy(args, demand, head, citeLabel) {
     }
   }
   const required = criteria.capacity_fraction * toLpm(demand);
-  const qualifying = systems.filter(s => withinLimit(required, s.flow_lpm) && withinLimit(head, s.head_m));
-  const shared = k => (a, b) => modeKey(a.modes[k]) === modeKey(b.modes[k]);
+  const qualifying = systems.filter(s => atMost(required, s.flow_lpm) && atMost(head, s.head_m));
   const pairs = [];
   for (const [a, b] of combinations(qualifying, 2)) {
-    const common = categories.filter(k => shared(k)(a, b));
+    const common = categories.filter(k => a.modes[k] === b.modes[k]);
     if (common.length) pairs.push([a.name, b.name, common]);
   }
   let best = [];
   for (let size = qualifying.length; size > 0 && !best.length; size -= 1) {
     for (const group of combinations(qualifying, size)) {
-      if ([...combinations(group, 2)].every(([a, b]) => categories.every(k => !shared(k)(a, b)))) {
+      if ([...combinations(group, 2)].every(([a, b]) => categories.every(k => a.modes[k] !== b.modes[k]))) {
         best = group;
         break;
       }
@@ -505,7 +506,7 @@ function pumpRedundancy(args, demand, head, citeLabel) {
     required_flow_m3_h: required * 60.0 / 1000.0,
     required_head_m: head,
     independent_set: best.map(s => s.name),
-    meets_requirement: withinLimit(n, best.length),
+    meets_requirement: atMost(n, best.length),
     shortfall: Math.max(0, n - best.length),
     common_mode_pairs: pairs,
     criteria: citeLabel(criteria),
@@ -518,7 +519,11 @@ function finiteLeaves(value) {
   return true;
 }
 
+// Direct callers supply the same JSON object as MCP after text conversion.
+// Validate before arithmetic even when the server's dispatch checks are bypassed.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid);
   const zones = args.deluge_zones.map((zone, i) => ({
     name: zone.name === undefined ? `zone ${i + 1}` : zone.name,
     area_m2: zone.area_m2,
@@ -595,7 +600,8 @@ function compute(args) {
       + 'offtake with the largest friction loss plus rise below the supply. '
       + 'The pump discharge pressure is the remote pressure plus rho g (head loss + rise), with g = 9.80665 m/s2. '
       + 'With pump_systems, a system counts when it gives f x demand at that pump head; the largest set of counted '
-      + 'systems that differ in every declared common-mode category must hold at least N (exhaustive search).',
+      + 'systems that differ in every declared common-mode category must hold at least N (exhaustive search). '
+      + 'Source identifiers ignore whitespace and use full Unicode case folding.',
     references: [...references, ...REFERENCES],
     assumptions: [
       'The application rates and the hydrant flow are the caller\'s, from the cited basis; no rate table is held.',
@@ -630,7 +636,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'fire_water_demand',
   title: 'Fire-water demand and ring main',
-  description: 'Deluge and hydrant fire-water demand, two-path ring main split or loop of segments, and pump head. Rates are inputs.',
+  description: 'Deluge and hydrant demand, two-path ring main or loop, pump head and redundancy. Rates are inputs.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -657,7 +663,7 @@ module.exports = {
     page: {
       summary: 'Fire-water demand of one design fire area from deluge zone areas and cited application rates plus '
         + 'hydrants, the flows of a two-path or single-loop ring main with several offtakes and sectioning valves, '
-        + 'and the pump discharge pressure.',
+        + 'and the pump discharge pressure and pump redundancy check.',
       basis: 'area times rate and Darcy-Weisbach with Colebrook-White, as implemented by digitalmodel',
       example: 'A process deck of 400 square metres at 10 litres per minute per square metre and a wellhead area of '
         + '150 square metres at 20 discharge at once into a 0.3 m ring main with paths of 120 m and 360 m, 15 m up '

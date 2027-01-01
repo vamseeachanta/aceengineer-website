@@ -24,6 +24,90 @@ test('the monthly forecast stops when the fitted rate reaches the economic limit
   expect(result.eur_bbl).toBe(result.produced_in_history_bbl);
 });
 
+test('a zero harmonic intercept gives no finite initial rate', () => {
+  // At days 31, 61, 92, 123, 153, 184 the least-squares line for 360/q is 3t/28.
+  expect(() => decline.compute({ ...decline.example, first_month: '2023-05', model: 'harmonic',
+    monthly_oil_rate_bopd: [0, 120, 45, 36, 36, 20, 18], economic_limit_bopd: 10 })).toThrow(/does not fit/);
+});
+
+test('a long initial shut-in amplifies slope error at the harmonic intercept', () => {
+  // On days 2953, 2981, 3012, 3042, 3073 and 3103 the fitted line is 27720/q = 9t/956.
+  const rates = Array(97).fill(0).concat([770, 990, 1320, 1260, 1155, 693]);
+  const args = { ...decline.example, first_month: '2017-01', model: 'harmonic', monthly_oil_rate_bopd: rates };
+  expect(() => decline.compute(args)).toThrow(/finite positive initial rate/);
+
+  // The same dates with a slightly higher last rate give a positive intercept of 1421/1735.
+  rates[rates.length - 1] = 694;
+  expect(decline.compute(args).result.initial_rate_qi_bopd).toBeCloseTo(27720 * 1735 / 1421, 8);
+});
+
+test('a harmonic forecast exactly at the limit adds no production despite roundoff', () => {
+  // 42840/q = 2757/478 + 12t/239 gives 2868 bbl/day at t = 182.625 days.
+  const args = { ...decline.example, first_month: '2023-02', model: 'harmonic',
+    monthly_oil_rate_bopd: [7140, 5355, 5355, 4760, 3570, 3060], economic_limit_bopd: 2868 };
+  expect(decline.compute(args).result).toMatchObject({
+    economic_limit_reached: true, months_to_economic_limit: 0, remaining_bbl: 0, eur_bbl: 876095, forecast: [],
+  });
+  expect(decline.compute({ ...args, economic_limit_bopd: 2867.999999 }).result.months_to_economic_limit).toBe(1);
+});
+
+test('symmetric reciprocal rates have zero harmonic decline', () => {
+  // Equal rates pair about day 76.5, so the covariance with elapsed days is zero.
+  expect(() => decline.compute({ ...decline.example, first_month: '2023-03', model: 'harmonic',
+    monthly_oil_rate_bopd: [90, 90, 100, 100, 90, 90] })).toThrow(/does not decline/);
+});
+
+test('rounding close reciprocal rates cannot turn zero harmonic decline into a forecast', () => {
+  // At days 0, 31, 59, 90, 120, 151 the sum of (6t - 451)/q is -548/274 + 93/279 + 455/273 = 0.
+  expect(() => decline.compute({ ...decline.example, first_month: '2023-01', model: 'harmonic',
+    monthly_oil_rate_bopd: [274, 279, 274, 279, 279, 273], economic_limit_bopd: 50,
+    max_forecast_months: 600 })).toThrow(/does not decline/);
+});
+
+test('rounding in the reciprocal transform cannot turn zero harmonic decline into a forecast', () => {
+  // Producing days 0, 487, 943, 974, 1005, 1461, 1948 (mean 974). The scaled reciprocals
+  // 1774473.75/q are 145, 148, 111, 216, 111, 144, 147, and the sum of
+  // (t - 974) * 1774473.75/q is exactly zero.
+  const rates = Array(65).fill(0);
+  const positive = [12237.75, 11989.6875, 15986.25, 8215.15625, 15986.25, 12322.734375, 12071.25];
+  [0, 16, 31, 32, 33, 48, 64].forEach((i, j) => { rates[i] = positive[j]; });
+  expect(() => decline.compute({ first_month: '2018-12', monthly_oil_rate_bopd: rates, model: 'harmonic',
+    economic_limit_bopd: 50, max_forecast_months: 600 })).toThrow(/does not decline/);
+});
+
+test('rounding in the logarithms cannot turn zero exponential decline into a forecast', () => {
+  // Weights 6t - 451 are -451, -265, -97, 89, 269, 455. Grouping equal rates gives
+  // -362 ln 6400 - 362 ln 10000 + 724 ln 8000 = 0, since 6400 * 10000 = 8000^2.
+  expect(() => decline.compute({ first_month: '2023-01', monthly_oil_rate_bopd: [6400, 10000, 10000, 6400, 8000, 8000],
+    model: 'exponential', economic_limit_bopd: 50, max_forecast_months: 600 })).toThrow(/does not decline/);
+});
+
+test('a one-step drop in the last three rates retains its small harmonic decline', () => {
+  const high = 900000;
+  const low = high - 2 ** -33;
+  const { result } = decline.compute({ ...decline.example, first_month: '2023-01', model: 'harmonic',
+    monthly_oil_rate_bopd: [high, high, high, low, low, low] });
+  // Exact regression of 1/q on the same days, annualised as 365.25 * slope / intercept.
+  expect(result.nominal_decline_di_per_year / 4.040771570939904e-16).toBeCloseTo(1, 12);
+});
+
+test('direct decline calls validate each field and every monthly observation', () => {
+  const args = decline.example;
+  for (const bad of [true, false, null, NaN, Infinity, 'bad', '2023-02-01', '12:00', new Date(0),
+    { days: 1 }, { real: 1, imag: 2 }, { masked: true }]) {
+    for (const field of Object.keys(args)) {
+      expect(() => decline.compute({ ...args, [field]: bad })).toThrow(field);
+    }
+    const rates = [...args.monthly_oil_rate_bopd];
+    rates[5] = bad;
+    expect(() => decline.compute({ ...args, monthly_oil_rate_bopd: rates })).toThrow(/monthly_oil_rate_bopd/);
+  }
+  const sparse = [...args.monthly_oil_rate_bopd, , 700];
+  for (const rates of [sparse, Array(6).fill(null), [0, 0, 0, 0, 0, 1]]) {
+    expect(() => decline.compute({ ...args, monthly_oil_rate_bopd: rates })).toThrow(/monthly_oil_rate_bopd|at least 6 months/);
+  }
+});
+
 test('history uses actual month lengths, including a leap February and shut-in months', () => {
   const rates = [1000, 950, 900, 0, 800, 750, 700];
   const { result } = decline.compute({ ...decline.example, monthly_oil_rate_bopd: rates });

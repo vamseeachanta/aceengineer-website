@@ -46,7 +46,7 @@ rootPath: "../"
     <title>NPV Field Development Calculator - AceEngineer</title>
 
     <include src="partials/head-common.html"></include>
-    <script src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
+    <script defer src="{{ rootPath }}assets/js/plotly-2.32.0.min.js"></script>
     <script src="{{ rootPath }}assets/js/calculator-inputs.js"></script>
     <script src="{{ rootPath }}assets/js/npv-calculator-engine.js"></script>
 
@@ -727,7 +727,7 @@ rootPath: "../"
                 modeBarButtonsToRemove: ['lasso2d', 'select2d']
             };
 
-            Plotly.newPlot('cashflow-chart', traces, layout, config);
+            CalcInputs.plotWhenReady('cashflow-chart', traces, layout, config);
         }
     </script>
 

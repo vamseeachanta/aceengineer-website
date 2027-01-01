@@ -2384,6 +2384,378 @@
      }
     }
    ]
+  },
+  "subsea_layout_length": {
+   "ported_from": [
+    "worldenergydata.field_development.layout_optimization.optimize_layout",
+    "worldenergydata.field_development.layout_optimization.naive_layout",
+    "worldenergydata.field_development.layout_optimization.improvement_vs_naive"
+   ],
+   "not_compared": "none: every output is compared.",
+   "outputs": {
+    "manifolds[].id": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: names and counts"
+    },
+    "manifolds[].x_km": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "same bisection of the geometric median in both engines; Math.hypot and math.hypot can differ in the last bit, which moves a converged coordinate by a few ulp (coordinates up to 40 km here)"
+    },
+    "manifolds[].y_km": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "same bisection of the geometric median in both engines; Math.hypot and math.hypot can differ in the last bit, which moves a converged coordinate by a few ulp (coordinates up to 40 km here)"
+    },
+    "assignment[].well_id": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: names and counts"
+    },
+    "assignment[].manifold_id": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: names and counts"
+    },
+    "host.x_km": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "same bisection of the geometric median in both engines; Math.hypot and math.hypot can differ in the last bit, which moves a converged coordinate by a few ulp (coordinates up to 40 km here)"
+    },
+    "host.y_km": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "same bisection of the geometric median in both engines; Math.hypot and math.hypot can differ in the last bit, which moves a converged coordinate by a few ulp (coordinates up to 40 km here)"
+    },
+    "n_manifolds": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: names and counts"
+    },
+    "total_length_km": {
+     "rel": 0,
+     "abs": 1.000001e-06,
+     "basis": "both engines round to 1e-6 km; a last-bit difference in a length can move that rounding by one step"
+    },
+    "simple_layout_length_km": {
+     "rel": 0,
+     "abs": 1.000001e-06,
+     "basis": "both engines round to 1e-6 km; a last-bit difference in a length can move that rounding by one step"
+    },
+    "reduction_vs_simple_fraction": {
+     "rel": 0,
+     "abs": 2.000001e-06,
+     "basis": "the ratio of two lengths rounded to 1e-6 km, rounded again to 1e-6 in both engines"
+    }
+   },
+   "cases": [
+    {
+     "label": "two groups of three wells, fixed host at (5, 5) km (tool example)",
+     "arguments": {
+      "wells": [
+       {
+        "id": "W1",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "W2",
+        "x_km": 1,
+        "y_km": 0
+       },
+       {
+        "id": "W3",
+        "x_km": 0,
+        "y_km": 1
+       },
+       {
+        "id": "W4",
+        "x_km": 10,
+        "y_km": 0
+       },
+       {
+        "id": "W5",
+        "x_km": 11,
+        "y_km": 0
+       },
+       {
+        "id": "W6",
+        "x_km": 10,
+        "y_km": 1
+       }
+      ],
+      "n_manifolds": 2,
+      "host": {
+       "x_km": 5,
+       "y_km": 5
+      }
+     }
+    },
+    {
+     "label": "right triangle, one manifold, free host (Fermat point)",
+     "arguments": {
+      "wells": [
+       {
+        "id": "A",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "B",
+        "x_km": 1,
+        "y_km": 0
+       },
+       {
+        "id": "C",
+        "x_km": 0,
+        "y_km": 1
+       }
+      ]
+     }
+    },
+    {
+     "label": "more manifolds than wells, fixed host",
+     "arguments": {
+      "wells": [
+       {
+        "id": "A",
+        "x_km": 0,
+        "y_km": 0
+       },
+       {
+        "id": "B",
+        "x_km": 3,
+        "y_km": 4
+       }
+      ],
+      "n_manifolds": 5,
+      "host": {
+       "x_km": 0,
+       "y_km": 0
+      }
+     }
+    },
+    {
+     "label": "12 invented wells, three manifolds, free host",
+     "arguments": {
+      "wells": [
+       {
+        "id": "W1",
+        "x_km": 17.109,
+        "y_km": 19.68
+       },
+       {
+        "id": "W2",
+        "x_km": 9.129,
+        "y_km": 7.225
+       },
+       {
+        "id": "W3",
+        "x_km": 6.92,
+        "y_km": 15.719
+       },
+       {
+        "id": "W4",
+        "x_km": 12.039,
+        "y_km": 14.258
+       },
+       {
+        "id": "W5",
+        "x_km": 26.891,
+        "y_km": 11.2
+       },
+       {
+        "id": "W6",
+        "x_km": 8.086,
+        "y_km": 7.181
+       },
+       {
+        "id": "W7",
+        "x_km": 9.983,
+        "y_km": 6.222
+       },
+       {
+        "id": "W8",
+        "x_km": 28.275,
+        "y_km": 6.747
+       },
+       {
+        "id": "W9",
+        "x_km": 28.319,
+        "y_km": 14.783
+       },
+       {
+        "id": "W10",
+        "x_km": 29.838,
+        "y_km": 7.529
+       },
+       {
+        "id": "W11",
+        "x_km": 20.595,
+        "y_km": 19.819
+       },
+       {
+        "id": "W12",
+        "x_km": 0.01,
+        "y_km": 10.473
+       }
+      ],
+      "n_manifolds": 3
+     }
+    },
+    {
+     "label": "12 invented wells, two manifolds, host fixed outside the field",
+     "arguments": {
+      "wells": [
+       {
+        "id": "W1",
+        "x_km": 17.109,
+        "y_km": 19.68
+       },
+       {
+        "id": "W2",
+        "x_km": 9.129,
+        "y_km": 7.225
+       },
+       {
+        "id": "W3",
+        "x_km": 6.92,
+        "y_km": 15.719
+       },
+       {
+        "id": "W4",
+        "x_km": 12.039,
+        "y_km": 14.258
+       },
+       {
+        "id": "W5",
+        "x_km": 26.891,
+        "y_km": 11.2
+       },
+       {
+        "id": "W6",
+        "x_km": 8.086,
+        "y_km": 7.181
+       },
+       {
+        "id": "W7",
+        "x_km": 9.983,
+        "y_km": 6.222
+       },
+       {
+        "id": "W8",
+        "x_km": 28.275,
+        "y_km": 6.747
+       },
+       {
+        "id": "W9",
+        "x_km": 28.319,
+        "y_km": 14.783
+       },
+       {
+        "id": "W10",
+        "x_km": 29.838,
+        "y_km": 7.529
+       },
+       {
+        "id": "W11",
+        "x_km": 20.595,
+        "y_km": 19.819
+       },
+       {
+        "id": "W12",
+        "x_km": 0.01,
+        "y_km": 10.473
+       }
+      ],
+      "n_manifolds": 2,
+      "host": {
+       "x_km": 40,
+       "y_km": -5
+      }
+     }
+    },
+    {
+     "label": "9 invented wells, one manifold, fixed host",
+     "arguments": {
+      "wells": [
+       {
+        "id": "W1",
+        "x_km": -0.0334,
+        "y_km": -4.8003
+       },
+       {
+        "id": "W2",
+        "x_km": 3.8698,
+        "y_km": -3.1364
+       },
+       {
+        "id": "W3",
+        "x_km": -0.2685,
+        "y_km": 4.6533
+       },
+       {
+        "id": "W4",
+        "x_km": 0.7251,
+        "y_km": 0.5946
+       },
+       {
+        "id": "W5",
+        "x_km": 2.1763,
+        "y_km": -4.102
+       },
+       {
+        "id": "W6",
+        "x_km": 1.3411,
+        "y_km": -0.9417
+       },
+       {
+        "id": "W7",
+        "x_km": -3.3875,
+        "y_km": 3.4436
+       },
+       {
+        "id": "W8",
+        "x_km": -3.0835,
+        "y_km": 0.714
+       },
+       {
+        "id": "W9",
+        "x_km": -2.115,
+        "y_km": 3.6748
+       }
+      ],
+      "host": {
+       "x_km": 8.5,
+       "y_km": 2.25
+      }
+     }
+    },
+    {
+     "label": "two wells at one point and a third, two manifolds, free host",
+     "arguments": {
+      "wells": [
+       {
+        "id": "P",
+        "x_km": 2,
+        "y_km": 2
+       },
+       {
+        "id": "Q",
+        "x_km": 2,
+        "y_km": 2
+       },
+       {
+        "id": "R",
+        "x_km": 6,
+        "y_km": 5
+       }
+      ],
+      "n_manifolds": 2
+     }
+    }
+   ]
   }
  }
 }

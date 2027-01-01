@@ -1,0 +1,190 @@
+{
+ "tool": "subsea_layout_length",
+ "review_basis": "Numbers of the two result cases are the worldenergydata engine values of field_development.layout_optimization (optimize_layout, naive_layout, improvement_vs_naive) at main b7b78e8a7d8e8ef105af451d50671a069648e26d, run through scripts/mcp-parity/generate_worldenergydata.py; the warnings and references are the tool's text. Hand checks: in the first case the west manifold at (0.5, 0.5) km is where the unit vectors to (0, 0), (1, 0), (0, 1) and the host (5, 5) cancel; in the second the total is the Fermat-point sum sqrt(2 + √3) = 1.931852 km. Inputs are invented. The refusals are a cross check of the tool and a schema check.",
+ "cases": [
+  {
+   "label": "two groups of three wells, fixed host at (5, 5) km (tool example)",
+   "arguments": {
+    "wells": [
+     {
+      "id": "W1",
+      "x_km": 0,
+      "y_km": 0
+     },
+     {
+      "id": "W2",
+      "x_km": 1,
+      "y_km": 0
+     },
+     {
+      "id": "W3",
+      "x_km": 0,
+      "y_km": 1
+     },
+     {
+      "id": "W4",
+      "x_km": 10,
+      "y_km": 0
+     },
+     {
+      "id": "W5",
+      "x_km": 11,
+      "y_km": 0
+     },
+     {
+      "id": "W6",
+      "x_km": 10,
+      "y_km": 1
+     }
+    ],
+    "n_manifolds": 2,
+    "host": {
+     "x_km": 5,
+     "y_km": 5
+    }
+   },
+   "outcome": {
+    "result": {
+     "manifolds": [
+      {
+       "id": "mf-1",
+       "x_km": 0.5,
+       "y_km": 0.5
+      },
+      {
+       "id": "mf-2",
+       "x_km": 10,
+       "y_km": 0.8333333333333333
+      }
+     ],
+     "assignment": [
+      {
+       "well_id": "W1",
+       "manifold_id": "mf-1"
+      },
+      {
+       "well_id": "W2",
+       "manifold_id": "mf-1"
+      },
+      {
+       "well_id": "W3",
+       "manifold_id": "mf-1"
+      },
+      {
+       "well_id": "W4",
+       "manifold_id": "mf-2"
+      },
+      {
+       "well_id": "W5",
+       "manifold_id": "mf-2"
+      },
+      {
+       "well_id": "W6",
+       "manifold_id": "mf-2"
+      }
+     ],
+     "host": {
+      "x_km": 5,
+      "y_km": 5
+     },
+     "n_manifolds": 2,
+     "total_length_km": 17.295531,
+     "simple_layout_length_km": 34.385734,
+     "reduction_vs_simple_fraction": 0.497014
+    },
+    "warnings": [
+     "Lengths are straight lines between points on a flat seabed. Route detours, seabed slope, obstacles, crossings, riser and tie-in lengths and spare slots are not included, so real flowline lengths are longer."
+    ],
+    "references": [
+     "worldenergydata field_development.layout_optimization (issue 579), after the approach of \"A framework for early-stage automated layout design of subsea production systems\", Ocean Engineering (2024), as the engine names it; the paper's equations are not confirmed here"
+    ]
+   }
+  },
+  {
+   "label": "three wells on a right triangle, one manifold, free host (Fermat point sqrt(2 + √3) km)",
+   "arguments": {
+    "wells": [
+     {
+      "id": "A",
+      "x_km": 0,
+      "y_km": 0
+     },
+     {
+      "id": "B",
+      "x_km": 1,
+      "y_km": 0
+     },
+     {
+      "id": "C",
+      "x_km": 0,
+      "y_km": 1
+     }
+    ]
+   },
+   "outcome": {
+    "result": {
+     "manifolds": [
+      {
+       "id": "mf-1",
+       "x_km": 0.21132486540518713,
+       "y_km": 0.21132486540518716
+      }
+     ],
+     "assignment": [
+      {
+       "well_id": "A",
+       "manifold_id": "mf-1"
+      },
+      {
+       "well_id": "B",
+       "manifold_id": "mf-1"
+      },
+      {
+       "well_id": "C",
+       "manifold_id": "mf-1"
+      }
+     ],
+     "host": {
+      "x_km": 0.21132486540518713,
+      "y_km": 0.21132486540518716
+     },
+     "n_manifolds": 1,
+     "total_length_km": 1.931852,
+     "simple_layout_length_km": 1.931852,
+     "reduction_vs_simple_fraction": 0
+    },
+    "warnings": [
+     "Lengths are straight lines between points on a flat seabed. Route detours, seabed slope, obstacles, crossings, riser and tie-in lengths and spare slots are not included, so real flowline lengths are longer."
+    ],
+    "references": [
+     "worldenergydata field_development.layout_optimization (issue 579), after the approach of \"A framework for early-stage automated layout design of subsea production systems\", Ocean Engineering (2024), as the engine names it; the paper's equations are not confirmed here"
+    ]
+   }
+  },
+  {
+   "label": "refused: duplicate well id",
+   "arguments": {
+    "wells": [
+     {
+      "id": "A",
+      "x_km": 0,
+      "y_km": 0
+     },
+     {
+      "id": "A",
+      "x_km": 1,
+      "y_km": 0
+     }
+    ]
+   },
+   "refused": "Input refused. wells: duplicate well id \"A\"; give each well its own id."
+  },
+  {
+   "label": "refused: no wells",
+   "arguments": {
+    "wells": []
+   },
+   "refused": "Input refused. wells: must have at least 1 items, received 0. Add items."
+  }
+ ]
+}

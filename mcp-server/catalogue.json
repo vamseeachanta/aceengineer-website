@@ -7549,6 +7549,55 @@
       ]
     },
     {
+      "name": "subsea_layout_length",
+      "title": "Manifold and host positions for the shortest straight flowlines",
+      "domain": "field_development",
+      "purpose": "Places manifolds (and a free host) to shorten jumpers plus flowlines: positions, well assignment, total km and the one-manifold length for comparison. Straight lines on a flat seabed.",
+      "inputs": [
+        {
+          "name": "wells",
+          "type": "array",
+          "unit": "km",
+          "required": true,
+          "description": "Well positions on one flat plane [km]"
+        },
+        {
+          "name": "n_manifolds",
+          "type": "integer",
+          "unit": "count",
+          "required": false,
+          "description": "Manifolds to place [count]"
+        },
+        {
+          "name": "host",
+          "type": "object",
+          "unit": "km",
+          "required": false,
+          "description": "Fixed host position; leave out to place the host [km]"
+        }
+      ],
+      "method_references": [
+        "worldenergydata field_development.layout_optimization (issue 579), after the approach of \"A framework for early-stage automated layout design of subsea production systems\", Ocean Engineering (2024), as the engine names it; the paper's equations are not confirmed here"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.field_development.layout_optimization.optimize_layout",
+        "worldenergydata.field_development.layout_optimization.naive_layout",
+        "worldenergydata.field_development.layout_optimization.improvement_vs_naive"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked by hand for the west manifold: at (0.5, 0.5) km the unit vectors to the wells (0, 0), (1, 0), (0, 1) and the fixed host (5, 5) are (±1, ±1)/√2 and sum to zero, so it is their geometric median, with 3 × √0.5 km of jumpers and 4.5√2 km of flowline. One manifold with a free host on the wells of a right triangle with 1 km legs gives the Fermat-point total sqrt(2 + √3) = 1.931852 km. Parity with worldenergydata field_development.layout_optimization. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Straight lines on a flat seabed; real routes are longer.",
+        "Local search: the layout is not always the shortest one.",
+        "No cost: length only."
+      ]
+    },
+    {
       "name": "suction_caisson_installation",
       "title": "Suction caisson installation in clay (DNV-RP-E303)",
       "domain": "geotechnical",

@@ -223,7 +223,31 @@ def metocean_weibull_hs(a):
     }
 
 
+def subsea_layout_length(a):
+    from worldenergydata.field_development.layout_optimization import (
+        Well,
+        improvement_vs_naive,
+        naive_layout,
+        optimize_layout,
+    )
+
+    wells = [Well(w["id"], w["x_km"], w["y_km"]) for w in a["wells"]]
+    k = a.get("n_manifolds", 1)
+    host = (a["host"]["x_km"], a["host"]["y_km"]) if "host" in a else None
+    opt = optimize_layout(wells, n_manifolds=k, host=host)
+    return {
+        "manifolds": [{"id": m, "x_km": x, "y_km": y} for m, (x, y) in opt.manifolds.items()],
+        "assignment": [{"well_id": w, "manifold_id": m} for w, m in opt.assignment.items()],
+        "host": {"x_km": opt.host[0], "y_km": opt.host[1]},
+        "n_manifolds": opt.n_manifolds,
+        "total_length_km": opt.total_length_km,
+        "simple_layout_length_km": naive_layout(wells, host=host).total_length_km,
+        "reduction_vs_simple_fraction": improvement_vs_naive(wells, k, host=host),
+    }
+
+
 ADAPTERS = {
+    "subsea_layout_length": subsea_layout_length,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,

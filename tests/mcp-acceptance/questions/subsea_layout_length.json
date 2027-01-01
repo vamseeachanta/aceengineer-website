@@ -1,0 +1,33 @@
+[
+  {
+    "id": "subsea_layout_length-1",
+    "question": "Six invented wells lie in two groups: (0, 0), (1, 0) and (0, 1) km, and (10, 0), (11, 0) and (10, 1) km. The host is fixed at (5, 5) km. With two manifolds, what is the total straight length of jumpers and flowlines, and what is it with one manifold?",
+    "tools": [
+      "subsea_layout_length"
+    ],
+    "recorded": [
+      {
+        "name": "subsea_layout_length",
+        "arguments": {
+          "wells": [
+            {"id": "W1", "x_km": 0, "y_km": 0},
+            {"id": "W2", "x_km": 1, "y_km": 0},
+            {"id": "W3", "x_km": 0, "y_km": 1},
+            {"id": "W4", "x_km": 10, "y_km": 0},
+            {"id": "W5", "x_km": 11, "y_km": 0},
+            {"id": "W6", "x_km": 10, "y_km": 1}
+          ],
+          "n_manifolds": 2,
+          "host": {"x_km": 5, "y_km": 5}
+        }
+      }
+    ],
+    "numbers": [
+      {"source": "subsea_layout_length.result.total_length_km", "value": 17.295531, "tolerance": 0.001},
+      {"source": "subsea_layout_length.result.simple_layout_length_km", "value": 34.385734, "tolerance": 0.001}
+    ],
+    "warning": [
+      "straight lines|flat seabed"
+    ]
+  }
+]

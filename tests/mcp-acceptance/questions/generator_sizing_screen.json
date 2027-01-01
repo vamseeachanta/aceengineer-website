@@ -1,7 +1,7 @@
 [
   {
     "id": "generator_sizing_screen-1",
-    "question": "A site peaks at 1800 kW at 0.8 power factor, at 1500 m altitude and 40 C ambient. The 1000 kW gensets derate 1 % per 100 m above 1000 m and 0.5 % per C above 25 C, and Xd'' is 0.15 pu. How many units are needed with n+1 redundancy, and what is the voltage dip on a 400 kW block step with 600 kVA of motor starting?",
+    "question": "A site peaks at 1800 kW at 0.8 power factor, at 1500 m altitude and 40 C ambient. The 1000 kW / 1250 kVA gensets derate 1 % per 100 m above 1000 m and 0.5 % per C above 25 C, and Xd'' is 0.15 pu. How many units are needed with n+1 redundancy, and what is the voltage dip on a 400 kW block step with 600 kVA of motor starting?",
     "tools": [
       "generator_sizing_screen"
     ],
@@ -17,6 +17,7 @@
           "ambient_temp_c": 40,
           "redundancy": "n+1",
           "unit_rating_kw": 1000,
+          "unit_rating_kva": 1250,
           "altitude_derate_pct_per_100m": 1,
           "derate_above_altitude_m": 1000,
           "temp_derate_pct_per_c": 0.5,
@@ -43,7 +44,7 @@
       }
     ],
     "warning": [
-      "no regulator action"
+      "maximum transient dip is not verified"
     ]
   }
 ]

@@ -26,17 +26,17 @@ const inputSchema = {
     mean_stress_mpa: { type: 'number', minimum: -5000, maximum: 5000, title: 'Nominal, compression negative [MPa]', description: 'Nominal mean stress, compression negative [MPa]' },
     ultimate_strength_mpa: strength('Ultimate tensile strength Sut [MPa]', 'Tensile Sut [MPa]'),
     endurance_limit_mpa: strength("Uncorrected endurance limit Se' [MPa]", "Uncorrected Se' [MPa]"),
-    kt: { type: 'number', minimum: 1, maximum: 20, title: 'Stress concentration, default 1 [dimensionless]', description: 'Stress concentration factor Kt, default 1 [dimensionless]' },
+    kt: { type: 'number', minimum: 1, maximum: 20, title: 'Stress concentration, default 1 [-]', description: 'Stress concentration factor Kt, default 1 [dimensionless]' },
     surface_and_size_factors: {
       type: 'object',
       additionalProperties: false,
       description: 'Marin factors in (0, 1], 1 if missing',
-      properties: Object.fromEntries(MARIN_KEYS.map(k => [k, factor(`${MARIN_NAMES[k]} factor ${k} [dimensionless]`, `${MARIN_NAMES[k]} [dimensionless]`)])),
+      properties: Object.fromEntries(MARIN_KEYS.map(k => [k, factor(`${MARIN_NAMES[k]} factor ${k} [dimensionless]`, `${MARIN_NAMES[k]} [-]`)])),
     },
     cycles: { type: 'number', exclusiveMinimum: 0, maximum: 1e12, title: 'For margin, default 1e6 [cycles]', description: 'Required cycles for the margin, default 1e6 [cycles]' },
     yield_strength_mpa: strength('Yield strength Sy, for Soderberg and first-cycle yield [MPa]', 'Sy for Soderberg and first-cycle yield [MPa]'),
-    notch_sensitivity: { type: 'number', minimum: 0, maximum: 1, title: 'q, default 1 (Kf = Kt) [dimensionless]', description: 'Notch sensitivity q, default 1 (Kf = Kt) [dimensionless]' },
-    fatigue_strength_fraction: factor('Fraction f of Sut at 1e3 cycles, default 0.9 [dimensionless]', 'f of Sut at 1e3 cycles, default 0.9 [dimensionless]'),
+    notch_sensitivity: { type: 'number', minimum: 0, maximum: 1, title: 'q, default 1 (Kf = Kt) [-]', description: 'Notch sensitivity q, default 1 (Kf = Kt) [dimensionless]' },
+    fatigue_strength_fraction: factor('Fraction f of Sut at 1e3 cycles, default 0.9 [dimensionless]', 'f of Sut at 1e3 cycles, default 0.9 [-]'),
   },
 };
 

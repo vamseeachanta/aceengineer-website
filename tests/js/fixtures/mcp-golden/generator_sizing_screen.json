@@ -1,6 +1,6 @@
 {
  "tool": "generator_sizing_screen",
- "review_basis": "Expected values written 2026-12-26 by calling digitalmodel main fdeec718 power.generator_sizing.generator_sizing_screen with each case's arguments (result keys, warnings and references taken from the engine's return value, the nested derating_factors flattened to derating_factor_<key>; none from the tool). Case 1 by hand: altitude 1 - 0.01 x 500 / 100 = 0.95; temperature 1 - 0.005 x 15 = 0.925; combined 0.87875; 1800 / 0.87875 = 2048.364 kW on 3 running units of 1000 kW, 4 with n+1; step 600 + 400 / 0.8 = 1100 kVA on 3 x 1250 kVA gives S = 0.29333 and dip 0.044 / 1.044 = 4.2146 %. The refused cases are the tool's own argument checks (positive peak; both rate and threshold, as in the engine).",
+ "review_basis": "Expected values of the matching power factor cases written 2026-12-26 by calling digitalmodel main fdeec718 power.generator_sizing.generator_sizing_screen with each case's arguments; their units carry a 1250 kVA nameplate, a rated power factor of 0.8 equal to the load power factor, so the kVA limit and the nameplate base equal the engine's unit_rating_kw / power_factor. Warnings and references are the tool's texts (revised 2026-12-31). Case 1 by hand: altitude 1 - 0.01 x 500 / 100 = 0.95; temperature 1 - 0.005 x 15 = 0.925; combined 0.87875; 1800 / 0.87875 = 2048.364 kW and 2560.455 kVA on 3 running units of 1000 kW / 1250 kVA, 4 with n+1; step 600 + 400 / 0.8 = 1100 kVA on 3 x 1250 kVA gives S = 0.29333 and dip 0.044 / 1.044 = 4.2146 %. The 0.7 power factor case is worked by hand only (the engine does not take a nameplate kVA): factors 1; 760 / 800 = 0.95 gives 1 unit on kW, 760 / 0.7 = 1085.714 kVA on 1000 kVA gives 2, so 2 run and 3 are installed; step 600 + 0 / 0.7 = 600 kVA on 2 x 1000 kVA gives S = 0.3 and dip 0.045 / 1.045 = 4.3062 %. The refused cases are the tool's own argument checks (positive peak; both rate and threshold, as in the engine).",
  "cases": [
   {
    "label": "Synthetic 1800 kW site at 1500 m and 40 C, 1000 kW units, n+1 (the tool example)",
@@ -17,6 +17,7 @@
     "ambient_temp_c": 40,
     "redundancy": "n+1",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
@@ -40,11 +41,11 @@
      "derating_factor_combined": 0.87875
     },
     "warnings": [
-     "voltage dip with the N running units and no regulator action; transient frequency dip of the engine is not checked here"
+     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
     ],
     "references": [
-     "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (factors not held here; edition not checked)",
-     "IEEE 3002.7: motor-starting studies, impedance method (edition not checked)"
+     "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
+     "IEEE 3002.7: motor-starting studies, impedance method (assumed: clause text not checked; edition not checked)"
     ]
    }
   },
@@ -63,6 +64,7 @@
     "ambient_temp_c": 50,
     "redundancy": "n+2",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
@@ -86,11 +88,56 @@
      "derating_factor_combined": 0.7000000000000001
     },
     "warnings": [
-     "voltage dip with the N running units and no regulator action; transient frequency dip of the engine is not checked here"
+     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
     ],
     "references": [
-     "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (factors not held here; edition not checked)",
-     "IEEE 3002.7: motor-starting studies, impedance method (edition not checked)"
+     "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
+     "IEEE 3002.7: motor-starting studies, impedance method (assumed: clause text not checked; edition not checked)"
+    ]
+   }
+  },
+  {
+   "label": "Synthetic 0.7 power factor load on 800 kW / 1000 kVA units at both thresholds: the kVA limit governs",
+   "arguments": {
+    "load_profile_kw": [
+     760
+    ],
+    "step_load_kw": 0,
+    "motor_starting_kva": 600,
+    "power_factor": 0.7,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 800,
+    "unit_rating_kva": 1000,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   },
+   "outcome": {
+    "result": {
+     "peak_load_kw": 760,
+     "required_site_kw": 760,
+     "required_site_kva": 1085.7142857142858,
+     "required_rated_kw": 760,
+     "required_rated_kva": 1085.7142857142858,
+     "units_running": 2,
+     "units_total": 3,
+     "redundancy": "n+1",
+     "step_kva": 600,
+     "voltage_dip_pct": 4.30622009569378,
+     "derating_factor_altitude": 1,
+     "derating_factor_temperature": 1,
+     "derating_factor_combined": 1
+    },
+    "warnings": [
+     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
+    ],
+    "references": [
+     "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
+     "IEEE 3002.7: motor-starting studies, impedance method (assumed: clause text not checked; edition not checked)"
     ]
    }
   },
@@ -128,13 +175,13 @@
     "warnings": [
      "altitude derating not established: give the manufacturer's rate and threshold",
      "temperature derating not established: give the manufacturer's rate and threshold",
-     "unit count not established: give unit_rating_kw",
+     "unit count not established: give unit_rating_kw and unit_rating_kva from the unit data",
      "voltage dip not established: give xd_subtransient_pu from the unit data",
-     "voltage dip with the N running units and no regulator action; transient frequency dip of the engine is not checked here"
+     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
     ],
     "references": [
-     "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (factors not held here; edition not checked)",
-     "IEEE 3002.7: motor-starting studies, impedance method (edition not checked)"
+     "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
+     "IEEE 3002.7: motor-starting studies, impedance method (assumed: clause text not checked; edition not checked)"
     ]
    }
   },
@@ -153,6 +200,7 @@
     "ambient_temp_c": 40,
     "redundancy": "n",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "xd_subtransient_pu": 0.15
    },
    "outcome": {
@@ -174,11 +222,11 @@
     "warnings": [
      "altitude derating not established: give the manufacturer's rate and threshold",
      "temperature derating not established: give the manufacturer's rate and threshold",
-     "voltage dip with the N running units and no regulator action; transient frequency dip of the engine is not checked here"
+     "voltage dip is the initial dip on the nameplate kVA of the N running units; excitation recovery and engine speed effects are not modelled, so the maximum transient dip is not verified; the engine transient frequency dip is not checked here"
     ],
     "references": [
-     "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (factors not held here; edition not checked)",
-     "IEEE 3002.7: motor-starting studies, impedance method (edition not checked)"
+     "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
+     "IEEE 3002.7: motor-starting studies, impedance method (assumed: clause text not checked; edition not checked)"
     ]
    }
   },
@@ -196,6 +244,7 @@
     "ambient_temp_c": 40,
     "redundancy": "n+1",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
@@ -219,6 +268,7 @@
     "ambient_temp_c": 40,
     "redundancy": "n+1",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,

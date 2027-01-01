@@ -11,6 +11,7 @@ module.exports = {
     ambient_temp_c: ['Ambient temperature', 'T_amb', 'degC'],
     redundancy: ['Redundancy', 'scheme', '—'],
     unit_rating_kw: ['Unit rating', 'P_unit', 'kW'],
+    unit_rating_kva: ['Unit nameplate rating', 'S_unit', 'kVA'],
     altitude_derate_pct_per_100m: ['Altitude derating rate', 'r_z', '%/100 m'],
     derate_above_altitude_m: ['Altitude derating threshold', 'z_0', 'm'],
     temp_derate_pct_per_c: ['Temperature derating rate', 'r_T', '%/C'],
@@ -31,7 +32,7 @@ module.exports = {
   },
   plot: ({ n }) => ({
     checked: i => `Genset count and voltage dip for a peak of ${n(Math.max(...i.load_profile_kw))} kW`,
-    still: 'the manufacturer sizing, voltage regulator action, the motor power factor and the engine transient frequency dip',
+    still: 'the manufacturer sizing, the maximum transient dip after excitation recovery and engine speed effects, voltage regulator action, the motor power factor and the engine transient frequency dip',
     limit: { none: 'No voltage dip limit is an input; the dip is reported, not judged.' },
     sweep: { input: 'step_load_kw', span: [0.5, 1.5], y: 'voltage_dip_pct' },
   }),

@@ -5,14 +5,15 @@ const { uniform, logUniform, notBelow, close } = require('./_helpers');
 
 module.exports = {
   // Invented sites: peak 100 kW to 50 MW, units of 5 to 100 % of the peak, derating rates and thresholds that keep
-  // capacity at the site, Xd'' 0.08 to 0.3 pu.
+  // capacity at the site, rated power factor 0.7 to 1, Xd'' 0.08 to 0.3 pu.
   cases: r => {
     const peak = logUniform(r, 100, 50000);
+    const unitKw = peak * uniform(r, 0.05, 1);
     return {
       load_profile_kw: [peak * uniform(r, 0.2, 0.9), peak, peak * uniform(r, 0.2, 0.9)],
       step_load_kw: peak * uniform(r, 0, 0.5), motor_starting_kva: peak * uniform(r, 0, 0.5),
       power_factor: uniform(r, 0.7, 1), altitude_m: uniform(r, 0, 3000), ambient_temp_c: uniform(r, 0, 50),
-      redundancy: 'n+1', unit_rating_kw: peak * uniform(r, 0.05, 1),
+      redundancy: 'n+1', unit_rating_kw: unitKw, unit_rating_kva: unitKw / uniform(r, 0.7, 1),
       altitude_derate_pct_per_100m: uniform(r, 0, 2), derate_above_altitude_m: uniform(r, 0, 1500),
       temp_derate_pct_per_c: uniform(r, 0, 1), derate_above_temp_c: uniform(r, 20, 40),
       xd_subtransient_pu: uniform(r, 0.08, 0.3),
@@ -33,6 +34,11 @@ module.exports = {
     args => ({
       args: { ...args, step_load_kw: args.step_load_kw * 1.15 + 1 },
       check: (a, b) => b.units_running !== a.units_running || notBelow(b.voltage_dip_pct, a.voltage_dip_pct),
+    }),
+    // A lower load power factor at the same kW cannot need fewer units.
+    args => ({
+      args: { ...args, power_factor: Math.max(0.5, args.power_factor - 0.1) },
+      check: (a, b) => notBelow(b.units_running, a.units_running),
     }),
     // 2n installs twice the running units; n+1 one more.
     args => ({

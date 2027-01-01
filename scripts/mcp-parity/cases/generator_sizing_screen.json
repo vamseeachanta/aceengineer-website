@@ -87,6 +87,7 @@
     "ambient_temp_c": 40,
     "redundancy": "n+1",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
@@ -109,6 +110,7 @@
     "ambient_temp_c": 40,
     "redundancy": "2n",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
@@ -131,6 +133,7 @@
     "ambient_temp_c": 50,
     "redundancy": "n+2",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
@@ -151,6 +154,7 @@
     "ambient_temp_c": 25,
     "redundancy": "n+1",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
@@ -173,6 +177,7 @@
     "ambient_temp_c": 40,
     "redundancy": "n+1",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
@@ -211,6 +216,7 @@
     "ambient_temp_c": 40,
     "redundancy": "n",
     "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
     "xd_subtransient_pu": 0.15
    }
   },
@@ -230,6 +236,49 @@
     "ambient_temp_c": 40,
     "redundancy": "n+1",
     "unit_rating_kw": 2500,
+    "unit_rating_kva": 2631.5789473684213,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   }
+  },
+  {
+   "label": "The second reader's case: 760 kW at 0.7 power factor on 800 kW / 1000 kVA units (engine counts on kW only, digitalmodel#9755)",
+   "arguments": {
+    "load_profile_kw": [
+     760
+    ],
+    "step_load_kw": 0,
+    "motor_starting_kva": 600,
+    "power_factor": 0.7,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 800,
+    "unit_rating_kva": 1000,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   }
+  },
+  {
+   "label": "The second reader's case: 650 kW at 0.7 power factor, dip on 1000 kVA nameplate (engine base 800 / 0.7 kVA, digitalmodel#9755)",
+   "arguments": {
+    "load_profile_kw": [
+     650
+    ],
+    "step_load_kw": 0,
+    "motor_starting_kva": 600,
+    "power_factor": 0.7,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 800,
+    "unit_rating_kva": 1000,
     "altitude_derate_pct_per_100m": 1,
     "derate_above_altitude_m": 1000,
     "temp_derate_pct_per_c": 0.5,
@@ -237,5 +286,14 @@
     "xd_subtransient_pu": 0.15
    }
   }
- ]
+ ],
+ "known_drift": {
+  "issue": "digitalmodel#9755",
+  "outputs": [
+   "units_running",
+   "units_total",
+   "voltage_dip_pct"
+  ],
+  "basis": "The Node tool takes the manufacturer's nameplate kVA (unit_rating_kva), counts running units on both the kW and the kVA limit and takes the dip on N x nameplate kVA. The engine takes no nameplate kVA: it counts on kW alone and uses unit_rating_kw / load power factor as the nameplate, and the adapter drops unit_rating_kva before the call. Where the rated power factor equals the load power factor the two agree; in the 0.7 power factor cases the engine gives 1 running and 2 installed for 760 kW (Node 2 and 3, 760 / 0.7 = 1085.714 kVA on 1000 kVA units), and a dip of 7.3001 % for 650 kW (Node 100 x 0.09 / 1.09 = 8.2569 %)."
+ }
 }

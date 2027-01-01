@@ -367,6 +367,23 @@ module.exports = {
   source: 'mcp-server/tools/lateral-pile-response.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The Matlock and Reese closed form for a long free-head pile on a soil modulus rising linearly with depth, '
+        + 'worked again in this batch: 1 m pile, EI 1.0e6 kN m2, 30 m of API sand with k 10,000 kN/m3, 10 kN at the mudline; '
+        + 'T = (EI / k)^(1/5) = 2.5119 m, y0 = 2.435 H T^3 / EI = 3.8592e-4 m against 3.8602e-4 m from the tool (+0.02 %; '
+        + 'test band 0.5 %). The soft-clay golden case (the tool example: 0.0055215 m, 276.28 kN m at 5.25 m) is '
+        + 'digitalmodel geotechnical.lateral_pile_cases.run_lateral_pile_case at a815437f, the ported engine, not an independent check. '
+        + 'No pile load test or published worked example is pinned.',
+    },
+    known_limits: [
+      'Static backbone springs only: cyclic degradation is not applied, so under repeated loading the head displacement is under-predicted.',
+      'The reported peak moment leaves out the applied head moment at the mudline (engine rule); when that moment governs, the result is low and a warning gives the mudline value.',
+      'The closed-form check holds only on the initial slope of the sand spring; the Matlock soft-clay branch and large displacements rest on the engine alone.',
+      'API RP 2A-WSD edition and API RP 2GEO compliance are not established; the PISA monopile springs are not in this tool.',
+    ],
+  },
   catalog: {
     label: { text: 'lateral pile response', intro: 'solve a laterally loaded pile on p-y springs' },
     page: {

@@ -5,7 +5,7 @@ requires-python = ">=3.10"
 dependencies = ["pyyaml"]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-cov"]
+dev = ["pytest", "pytest-cov", "markdown-it-py>=4,<5"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

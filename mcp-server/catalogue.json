@@ -2245,7 +2245,7 @@
       },
       "known_limits": [
         "Values as BSEE publishes them in a working database; errors may exist.",
-        "The coordinate datum is not stated by BSEE; coordinates are not converted.",
+        "The BSEE file layout omits the coordinate datum. Coordinates are unchanged.",
         "Masked depths (#####) are returned as null and named.",
         "A water depth published as 00000 (82 bores) is returned as 0 ft, as BSEE publishes it.",
         "The snapshot ends at its retrieval date; later status changes are not on file."

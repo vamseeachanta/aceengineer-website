@@ -12,6 +12,8 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
+const { validate } = require('../validate');
+const { RefusedInput } = require('./common');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const HEADER = ['API Well Number', 'Well Name', 'Well Name Suffix', 'Spud Date', 'Bottom Lease Number', 'BH Total MD',
@@ -160,7 +162,10 @@ const inputSchema = {
   },
 };
 
+// Direct callers also supply exactly { api }, a string of 10 or 12 ASCII digits.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
   const { about, rows } = loadSnapshot();
   const { api } = args;
   const bores = matching(rows, api).map(bore);
@@ -199,7 +204,7 @@ function compute(args) {
     validity_range: [
       `US Gulf bores in the BSEE borehole file retrieved ${source.retrieved}; the snapshot is ${age} days old `
         + 'on the day of this call. Status and depths change as BSEE updates the file.',
-      'Not a legal document and not for navigation. The coordinate datum is not stated by BSEE.',
+      'Not a legal document and not for navigation. The BSEE file layout omits the coordinate datum.',
     ],
     warnings,
   };
@@ -234,7 +239,7 @@ module.exports = {
     },
     known_limits: [
       'Values as BSEE publishes them in a working database; errors may exist.',
-      'The coordinate datum is not stated by BSEE; coordinates are not converted.',
+      'The BSEE file layout omits the coordinate datum. Coordinates are unchanged.',
       'Masked depths (#####) are returned as null and named.',
       'A water depth published as 00000 (82 bores) is returned as 0 ft, as BSEE publishes it.',
       'The snapshot ends at its retrieval date; later status changes are not on file.',

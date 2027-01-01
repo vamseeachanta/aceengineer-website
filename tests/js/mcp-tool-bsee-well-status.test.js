@@ -20,6 +20,16 @@ describe('bsee_well_status golden rows (issue #917)', () => {
     });
   });
 
+  test('the datum caveat is specific to the borehole file layout', () => {
+    // BSEE names the Gulf datum on its separate online query page.
+    const out = call({ api: '608124005900' }).structuredContent;
+    const labels = require('../../scripts/mcp/report-labels');
+    const limits = require('../../mcp-server/tools/bsee-well-status').evidence.known_limits;
+    for (const text of [out.validity_range.join(' '), limits.join(' '), labels.surface_latitude[0], labels.surface_longitude[0]]) {
+      expect(text).toMatch(/layout.*datum|datum.*layout/i);
+    }
+  });
+
   test('a 10-digit API returns every bore under it, in API order', () => {
     const r = result({ api: '6081240020' });
     expect(r.bores.length).toBeGreaterThan(1);
@@ -78,6 +88,16 @@ describe('bsee_well_status golden rows (issue #917)', () => {
 });
 
 describe('bsee_well_status refusals', () => {
+  test('direct lookups enforce the same API schema as the handler', () => {
+    const { compute } = require('../../mcp-server/tools/bsee-well-status');
+    const { RefusedInput } = require('../../mcp-server/tools/common');
+    const invalid = ['', '60812400590', '６０８１２４００５９００', '608124005900\n', 608124005900,
+      NaN, true, false, null, new Date(0), ['608124005900'], { real: 1, imaginary: 2 }];
+    for (const api of invalid) expect(() => compute({ api })).toThrow(RefusedInput);
+    expect(() => compute({})).toThrow(/api: field required/);
+    expect(() => compute({ api: '608124005900', extra: null })).toThrow(/unknown field/);
+  });
+
   test.each([
     [{ api: '60812400590' }, /api/],
     [{ api: '60812400590A' }, /api/],

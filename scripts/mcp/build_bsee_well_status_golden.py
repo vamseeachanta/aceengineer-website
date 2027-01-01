@@ -4,7 +4,7 @@ The result of each good case is the output of the worldenergydata engine,
 worldenergydata.bsee.borehole_status.mcp_tool, on the rows of the bundled snapshot read
 by the engine's own load_well_status_snapshot; the engine's tool and version are left out
 and its message is named not_found, as in the tool. The issue #917 golden row is asserted
-against the BSEE source line itself. Warning and reference texts are this server's wording
+against the bundled snapshot CSV row. Warning and reference texts are this server's wording
 of the limits in issue #917; the two refusal texts are this server's schema-check wording.
 
     uv run --frozen --project ../worldenergydata --python 3.12 \
@@ -92,7 +92,7 @@ def main() -> None:
         "review_basis": "Expected values are not the tool's: scripts/mcp/build_bsee_well_status_golden.py runs "
         f"worldenergydata.bsee.borehole_status.mcp_tool at {commit[:12]} on the bundled rows of BSEE 5010.txt (retrieved "
         f"{source['retrieved']}, archive sha256 {source['archive_sha256'][:12]}), read by the engine's load_well_status_snapshot. "
-        "The issue #917 golden row holds in the source line: API 608124005900, status COM, spud 2013-02-24, water depth 5,189 ft, "
+        "The issue #917 golden row matches the snapshot CSV: API 608124005900, status COM, spud 2013-02-24, water depth 5,189 ft, "
         "MD 23,217 ft, TVD 21,452 ft, WR 29, lease G16942. Warning and reference texts are this server's wording of the limits in "
         "issue #917; refusal texts are this server's schema-check wording. Area and block are cut at the 2-character area of the "
         "BSEE layout (the engine splits on spaces, which puts an addition block such as MUA0029 into the area).",

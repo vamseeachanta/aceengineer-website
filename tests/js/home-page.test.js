@@ -136,7 +136,7 @@ describe('changed module catalogue', () => {
     const { execFileSync } = require('node:child_process');
     const fixture = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'catalogue-build-'));
     try {
-      for (const input of ['build.js', 'scripts', 'content', 'assets', 'brand', 'config', 'data', 'demos', 'mcp-server', 'robots.txt']) {
+      for (const input of ['build.js', 'scripts', 'content', 'assets', 'brand', 'config', 'data', 'demos', 'mcp-server', 'robots.txt', 'docs/mcp/tools', 'tests/js/fixtures/mcp-golden']) {
         fs.cpSync(input, path.join(fixture, input), { recursive: true });
       }
       const file = path.join(fixture, 'assets/data/module-catalogue-summary.json');

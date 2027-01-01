@@ -341,6 +341,20 @@ describe('write_report', () => {
     expect(reply.content[0].text).toMatch(/results\.0: the result of generation_capacity_reliability does not match a recomputation/);
   });
 
+  test('MASP reports both well states and their warnings without giving a design verdict', () => {
+    const masp = envelopeOf('surface_pressure_masp', { influx_height_ft: 0, shoe_fg_ppg: 13 });
+    const { markdown, html } = report({ results: [masp] }).structuredContent.result;
+    for (const field of ['mud_column_holds_well', 'shoe_broken_down']) {
+      expect(markdown).toContain(`| ${field} | true |`);
+      expect(html).toContain(`<td>${field}</td><td>true</td>`);
+    }
+    for (const text of [markdown, html]) {
+      expect(text).toContain('the well does not flow with this influx');
+      expect(text).toContain('the shoe breaks down statically');
+      expect(text).toContain('no overall verdict is given');
+    }
+  });
+
   // Booleans in tool examples that are not pass/fail decisions: validity ranges, hazard and state flags, topology
   // properties, alternatives compared and catalogue fields. Every other Boolean must reach the answer.
   const NOT_DECISIONS = new Set([
@@ -357,6 +371,7 @@ describe('write_report', () => {
     'spudcan_clay_crust_punch_through capacity_drop',
     'spudcan_punch_through capacity_drop', 'spudcan_punch_through preload_reaches_peak',
     'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
+    'surface_pressure_masp mud_column_holds_well', 'surface_pressure_masp shoe_broken_down',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
   ]);

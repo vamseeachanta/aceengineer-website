@@ -989,7 +989,69 @@
     "uplift_remoulded_shear_strength_n_per_m2": 5000,
     "uplift_clay_roughness": 0.5
    }
+  },
+  {
+   "label": "springline interface at 0.3 m, unsplit lower sand",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.6,
+    "pipe_submerged_weight_n_per_m": 2699.979883,
+    "pipe_specific_gravity": 1.95,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0,
+    "layers": [
+     {
+      "name": "a",
+      "material": "sand",
+      "thickness_m": 0.3,
+      "submerged_unit_weight_n_per_m3": 8000
+     },
+     {
+      "name": "upper",
+      "material": "sand",
+      "thickness_m": 0.9,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000
+   }
+  },
+  {
+   "label": "springline interface at 0.3 m, split lower sand",
+   "arguments": {
+    "pipe_outer_diameter_m": 0.6,
+    "pipe_submerged_weight_n_per_m": 2699.979883,
+    "pipe_specific_gravity": 1.95,
+    "trench_depth_m": 2.0,
+    "trench_bottom_width_m": 1.0,
+    "trench_side_slope_h_per_v": 1.5,
+    "bedding_thickness_m": 0,
+    "layers": [
+     {
+      "name": "a",
+      "material": "sand",
+      "thickness_m": 0.1,
+      "submerged_unit_weight_n_per_m3": 8000
+     },
+     {
+      "name": "b",
+      "material": "sand",
+      "thickness_m": 0.2,
+      "submerged_unit_weight_n_per_m3": 8000
+     },
+     {
+      "name": "upper",
+      "material": "sand",
+      "thickness_m": 0.9,
+      "submerged_unit_weight_n_per_m3": 11000
+     }
+    ],
+    "flotation_safety_factor": 1.0,
+    "required_download_n_per_m": 6000
+   }
   }
  ],
- "not_compared": "Sand source and mobilisation notes, Schaminee negative-factor explanation, rock uplift model and reason when unavailable. The website has no rock model. Mixed-density buoyancy and clay caps below block weight differ from digitalmodel and are checked by hand in the golden cases. When supplied clay strength cannot establish uplift, the website withholds available download and gives the uplift reason. The tool tests check both fields."
+ "not_compared": "Sand source and mobilisation notes, Schaminee negative-factor explanation, rock uplift model and reason when unavailable. The website has no rock model. Mixed-density buoyancy and clay caps below block weight differ from digitalmodel and are checked by hand in the golden cases. When supplied clay strength cannot establish uplift, the website withholds available download and gives the uplift reason. The tool tests check both fields. F109 labels add the website qualification (assumed)."
 }

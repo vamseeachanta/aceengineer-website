@@ -1,0 +1,431 @@
+{
+ "tool": "wind_assist_thrust_and_heel",
+ "review_basis": "Generated 2027-01-01 from digitalmodel.wind_propulsion.thrust_heel.thrust_and_heel_screen at b5d22a693a313e7abc049e3b16c936944b71a418; result values and warnings are digitalmodel's, references are tool text. Hand check of the first case: q A = 0.5 x 1.225 x 10^2 x 500 = 30,625 N; in a beam wind X = L and Y = D, so the rows give X = 61,250, 245,000 and 214,375 N and Y = 15,312.5, 61,250 and 183,750 N; the most thrust is at spin ratio 2 (245,000 N) and the worst heel at spin ratio 3 (183,750 x 15 = 2,756,250 N m). All tables are made up, not published data.",
+ "cases": [
+  {
+   "label": "two rotors in a 10 m/s beam apparent wind (the tool example) (made up)",
+   "arguments": {
+    "rig_type": "rotor_sail",
+    "area_m2": 250,
+    "count": 2,
+    "heel_lever_m": 15,
+    "table": [
+     {
+      "setting": 1,
+      "cl": 2,
+      "cd": 0.5
+     },
+     {
+      "setting": 2,
+      "cl": 8,
+      "cd": 2
+     },
+     {
+      "setting": 3,
+      "cl": 7,
+      "cd": 6
+     }
+    ],
+    "table_source": "hand-calculation table (made up)",
+    "table_locator": "tool example",
+    "ship_speed_mps": 0,
+    "wind_reference": "apparent",
+    "wind_speed_mps": 10,
+    "wind_angle_deg": 90
+   },
+   "outcome": {
+    "result": {
+     "rig_type": "rotor_sail",
+     "setting_name": "spin_ratio",
+     "total_area_m2": 500,
+     "aws_mps": 10,
+     "awa_deg": 90,
+     "rows": [
+      {
+       "setting": 1,
+       "cl": 2,
+       "cd": 0.5,
+       "thrust_n": 61250.00000000001,
+       "side_force_n": 15312.500000000005,
+       "heel_moment_nm": 229687.5000000001
+      },
+      {
+       "setting": 2,
+       "cl": 8,
+       "cd": 2,
+       "thrust_n": 245000.00000000003,
+       "side_force_n": 61250.00000000002,
+       "heel_moment_nm": 918750.0000000003
+      },
+      {
+       "setting": 3,
+       "cl": 7,
+       "cd": 6,
+       "thrust_n": 214375.00000000003,
+       "side_force_n": 183750.00000000003,
+       "heel_moment_nm": 2756250.0000000005
+      }
+     ],
+     "best_thrust": {
+      "setting": 2,
+      "cl": 8,
+      "cd": 2,
+      "thrust_n": 245000.00000000003,
+      "side_force_n": 61250.00000000002,
+      "heel_moment_nm": 918750.0000000003
+     },
+     "worst_heel": {
+      "setting": 3,
+      "cl": 7,
+      "cd": 6,
+      "thrust_n": 214375.00000000003,
+      "side_force_n": 183750.00000000003,
+      "heel_moment_nm": 2756250.0000000005
+     },
+     "same_setting": false,
+     "table_source": "hand-calculation table (made up), tool example [to verify]"
+    },
+    "warnings": [],
+    "references": [
+     "IMO MEPC.1/Circ.896 (14 Dec 2021), Annex part 2: air density 2.4.3.1.6.2, wind power law 2.4.3.1.3, apparent wind 2.4.3.1.4, stability 2.4.4.4, as cited by digitalmodel wind_propulsion.aero; the clauses are marked to verify there",
+     "Lift and drag table: hand-calculation table (made up), tool example (the user's source; not checked by this tool)"
+    ]
+   }
+  },
+  {
+   "label": "rotor with CP, true wind at 10 m raised to 35 m, ship 6 m/s, wind 120 deg, heel with displacement and GM (made up)",
+   "arguments": {
+    "rig_type": "rotor_sail",
+    "area_m2": 250,
+    "count": 2,
+    "heel_lever_m": 15,
+    "table": [
+     {
+      "setting": 0.5,
+      "cl": 1.1,
+      "cd": 0.3,
+      "cp": 0.02
+     },
+     {
+      "setting": 1.5,
+      "cl": 5.3,
+      "cd": 1.1,
+      "cp": 0.09
+     },
+     {
+      "setting": 2.5,
+      "cl": 9.1,
+      "cd": 2.9,
+      "cp": 0.31
+     },
+     {
+      "setting": 3.3,
+      "cl": 10.7,
+      "cd": 4.3,
+      "cp": 0.7
+     }
+    ],
+    "table_source": "made-up table",
+    "table_locator": "parity case",
+    "ship_speed_mps": 6,
+    "wind_reference": "true_10m",
+    "wind_speed_mps": 11,
+    "wind_angle_deg": 120,
+    "z_ref_m": 35,
+    "displacement_t": 60000,
+    "gm_m": 2.2
+   },
+   "outcome": {
+    "result": {
+     "rig_type": "rotor_sail",
+     "setting_name": "spin_ratio",
+     "total_area_m2": 500,
+     "aws_mps": 10.953738648041222,
+     "awa_deg": 91.68149835892619,
+     "rows": [
+      {
+       "setting": 0.5,
+       "cl": 1.1,
+       "cd": 0.3,
+       "thrust_n": 40725.805942134175,
+       "side_force_n": 9832.763504749159,
+       "heel_moment_nm": 147491.45257123737,
+       "drive_power_w": 8049.950630462518,
+       "heel_deg": 0.006528221468819581
+      },
+      {
+       "setting": 1.5,
+       "cl": 5.3,
+       "cd": 1.1,
+       "thrust_n": 195851.85748873165,
+       "side_force_n": 34687.705331726036,
+       "heel_moment_nm": 520315.5799758905,
+       "drive_power_w": 36224.77783708133,
+       "heel_deg": 0.02303004929885593
+      },
+      {
+       "setting": 2.5,
+       "cl": 9.1,
+       "cd": 2.9,
+       "thrust_n": 337364.3826447963,
+       "side_force_n": 96703.33666542506,
+       "heel_moment_nm": 1450550.049981376,
+       "drive_power_w": 124774.23477216903,
+       "heel_deg": 0.06420381502847453
+      },
+      {
+       "setting": 3.3,
+       "cl": 10.7,
+       "cd": 4.3,
+       "thrust_n": 397640.94236696424,
+       "side_force_n": 146399.3203108215,
+       "heel_moment_nm": 2195989.8046623226,
+       "drive_power_w": 281748.2720661881,
+       "heel_deg": 0.09719827409200141
+      }
+     ],
+     "best_thrust": {
+      "setting": 3.3,
+      "cl": 10.7,
+      "cd": 4.3,
+      "thrust_n": 397640.94236696424,
+      "side_force_n": 146399.3203108215,
+      "heel_moment_nm": 2195989.8046623226,
+      "drive_power_w": 281748.2720661881,
+      "heel_deg": 0.09719827409200141
+     },
+     "worst_heel": {
+      "setting": 3.3,
+      "cl": 10.7,
+      "cd": 4.3,
+      "thrust_n": 397640.94236696424,
+      "side_force_n": 146399.3203108215,
+      "heel_moment_nm": 2195989.8046623226,
+      "drive_power_w": 281748.2720661881,
+      "heel_deg": 0.09719827409200141
+     },
+     "same_setting": true,
+     "table_source": "made-up table, parity case [to verify]"
+    },
+    "warnings": [
+     "The heel is the small-angle value asin(M / (Delta g GM)); the stability booklet of the ship governs (MEPC.1/Circ.896 2.4.4.4). Never a pass on stability."
+    ],
+    "references": [
+     "IMO MEPC.1/Circ.896 (14 Dec 2021), Annex part 2: air density 2.4.3.1.6.2, wind power law 2.4.3.1.3, apparent wind 2.4.3.1.4, stability 2.4.4.4, as cited by digitalmodel wind_propulsion.aero; the clauses are marked to verify there",
+     "Lift and drag table: made-up table, parity case (the user's source; not checked by this tool)"
+    ]
+   }
+  },
+  {
+   "label": "wing sail, true wind at the rig from port (250 deg), ship 7 m/s, air density 1.2 (made up)",
+   "arguments": {
+    "table_source": "made-up table",
+    "table_locator": "parity case",
+    "rig_type": "wing_sail",
+    "area_m2": 375,
+    "count": 3,
+    "heel_lever_m": 22.5,
+    "table": [
+     {
+      "setting": -5,
+      "cl": 0.4,
+      "cd": 0.04
+     },
+     {
+      "setting": 5,
+      "cl": 1,
+      "cd": 0.06
+     },
+     {
+      "setting": 12.5,
+      "cl": 1.55,
+      "cd": 0.13
+     },
+     {
+      "setting": 20,
+      "cl": 1.7,
+      "cd": 0.4
+     }
+    ],
+    "ship_speed_mps": 7,
+    "wind_reference": "true_at_rig",
+    "wind_speed_mps": 14,
+    "wind_angle_deg": 250,
+    "rho": 1.2
+   },
+   "outcome": {
+    "result": {
+     "rig_type": "wing_sail",
+     "setting_name": "wing_angle_deg",
+     "total_area_m2": 1125,
+     "aws_mps": 13.34031678440092,
+     "awa_deg": 80.45675271974063,
+     "rows": [
+      {
+       "setting": -5,
+       "cl": 0.4,
+       "cd": 0.04,
+       "thrust_n": 46588.67806782027,
+       "side_force_n": -12704.88639816129,
+       "heel_moment_nm": -285859.94395862904
+      },
+      {
+       "setting": 5,
+       "cl": 1,
+       "cd": 0.06,
+       "thrust_n": 117268.33067364761,
+       "side_force_n": -27023.6846382115,
+       "heel_moment_nm": -608032.9043597587
+      },
+      {
+       "setting": 12.5,
+       "cl": 1.55,
+       "cd": 0.13,
+       "thrust_n": 181029.02470286415,
+       "side_force_n": -46269.85269463017,
+       "heel_moment_nm": -1041071.6856291789
+      },
+      {
+       "setting": 20,
+       "cl": 1.7,
+       "cd": 0.4,
+       "thrust_n": 193421.2276396786,
+       "side_force_n": -81242.32249603789,
+       "heel_moment_nm": -1827952.2561608525
+      }
+     ],
+     "best_thrust": {
+      "setting": 20,
+      "cl": 1.7,
+      "cd": 0.4,
+      "thrust_n": 193421.2276396786,
+      "side_force_n": -81242.32249603789,
+      "heel_moment_nm": -1827952.2561608525
+     },
+     "worst_heel": {
+      "setting": 20,
+      "cl": 1.7,
+      "cd": 0.4,
+      "thrust_n": 193421.2276396786,
+      "side_force_n": -81242.32249603789,
+      "heel_moment_nm": -1827952.2561608525
+     },
+     "same_setting": true,
+     "table_source": "made-up table, parity case [to verify]"
+    },
+    "warnings": [],
+    "references": [
+     "IMO MEPC.1/Circ.896 (14 Dec 2021), Annex part 2: air density 2.4.3.1.6.2, wind power law 2.4.3.1.3, apparent wind 2.4.3.1.4, stability 2.4.4.4, as cited by digitalmodel wind_propulsion.aero; the clauses are marked to verify there",
+     "Lift and drag table: made-up table, parity case (the user's source; not checked by this tool)"
+    ]
+   }
+  },
+  {
+   "label": "rotor in a head wind: no row gives forward thrust (made up)",
+   "arguments": {
+    "rig_type": "rotor_sail",
+    "area_m2": 250,
+    "count": 2,
+    "heel_lever_m": 15,
+    "table": [
+     {
+      "setting": 1,
+      "cl": 0,
+      "cd": 1
+     },
+     {
+      "setting": 2,
+      "cl": 0.1,
+      "cd": 1.2
+     }
+    ],
+    "table_source": "made-up table",
+    "table_locator": "parity case",
+    "ship_speed_mps": 0,
+    "wind_reference": "apparent",
+    "wind_speed_mps": 10,
+    "wind_angle_deg": 0
+   },
+   "outcome": {
+    "result": {
+     "rig_type": "rotor_sail",
+     "setting_name": "spin_ratio",
+     "total_area_m2": 500,
+     "aws_mps": 10,
+     "awa_deg": 0,
+     "rows": [
+      {
+       "setting": 1,
+       "cl": 0,
+       "cd": 1,
+       "thrust_n": -30625.000000000004,
+       "side_force_n": 0,
+       "heel_moment_nm": 0
+      },
+      {
+       "setting": 2,
+       "cl": 0.1,
+       "cd": 1.2,
+       "thrust_n": -36750,
+       "side_force_n": 3062.5000000000005,
+       "heel_moment_nm": 45937.50000000001
+      }
+     ],
+     "best_thrust": {
+      "setting": 1,
+      "cl": 0,
+      "cd": 1,
+      "thrust_n": -30625.000000000004,
+      "side_force_n": 0,
+      "heel_moment_nm": 0
+     },
+     "worst_heel": {
+      "setting": 2,
+      "cl": 0.1,
+      "cd": 1.2,
+      "thrust_n": -36750,
+      "side_force_n": 3062.5000000000005,
+      "heel_moment_nm": 45937.50000000001
+     },
+     "same_setting": false,
+     "table_source": "made-up table, parity case [to verify]"
+    },
+    "warnings": [
+     "No setting in the table gives forward thrust in this wind."
+    ],
+    "references": [
+     "IMO MEPC.1/Circ.896 (14 Dec 2021), Annex part 2: air density 2.4.3.1.6.2, wind power law 2.4.3.1.3, apparent wind 2.4.3.1.4, stability 2.4.4.4, as cited by digitalmodel wind_propulsion.aero; the clauses are marked to verify there",
+     "Lift and drag table: made-up table, parity case (the user's source; not checked by this tool)"
+    ]
+   }
+  },
+  {
+   "label": "table settings not increasing are refused",
+   "arguments": {
+    "rig_type": "rotor_sail",
+    "area_m2": 250,
+    "count": 2,
+    "heel_lever_m": 15,
+    "table": [
+     {
+      "setting": 2,
+      "cl": 1,
+      "cd": 0.1
+     },
+     {
+      "setting": 1,
+      "cl": 1,
+      "cd": 0.1
+     }
+    ],
+    "table_source": "hand-calculation table (made up)",
+    "table_locator": "tool example",
+    "ship_speed_mps": 0,
+    "wind_reference": "apparent",
+    "wind_speed_mps": 10,
+    "wind_angle_deg": 90
+   },
+   "refused": "Input refused. table settings must be strictly increasing. Correct the inputs named above and call again."
+  }
+ ]
+}

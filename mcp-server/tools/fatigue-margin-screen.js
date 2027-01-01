@@ -223,6 +223,23 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The hand check of the golden reference case (the tool example), worked again in this batch: Se = 0.8 x 225 = '
+        + '180 MPa; Goodman n = 1 / (200/180 + 50/450) = 0.818; Soderberg n = 1 / (200/180 + 50/300) = 0.783 (governs); '
+        + 'sigma_rev = 200 / (1 - 50/450) = 225 MPa; Basquin a = 405^2 / 180 = 911.25 MPa, b = -log10(405/180) / 3 = -0.11739, '
+        + 'N = 1.494e5 cycles. The Shigley Ch. 6 closed forms are written by hand in the test of this tool; '
+        + 'the other golden values are digitalmodel fatigue.fatigue_margin.fatigue_margin_screen (review basis of the golden case). '
+        + 'No published worked example is pinned.',
+    },
+    known_limits: [
+      'Unwelded parent material only: the mean-stress criteria do not apply to as-welded details.',
+      'Uniaxial stress with Kf on both the alternating and the mean stress; multiaxial and variable-amplitude loading are not covered.',
+      'Above 1e6 cycles Se is taken as the fatigue strength, which overstates the life of materials without an endurance limit.',
+      'Shigley Ch. 6 is cited at chapter level; equation numbers are not checked against the text.',
+    ],
+  },
   portedFrom: ['digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen'],
   source: 'mcp-server/tools/fatigue-margin-screen.js',
   links: {},

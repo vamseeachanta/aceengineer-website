@@ -44,7 +44,7 @@ Every calculation repeats each number given, with its unit, in `assumptions`, fo
 
 To calculate with the values of an edition that we do not have, see [CODE_VALUES.md](CODE_VALUES.md).
 
-Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard carries `method.edition_basis` in one of two forms: "Follows <standard> <edition>. A later edition (<edition>) exists and was not checked." or "The edition was not established. Do not cite a clause from this result without checking it." The first form is used only where a named record shows that the clause was checked against that edition; the tool module names the record. Every other tool uses the second form. `tests/js/mcp-edition-basis.test.js` fails if a tool that cites a standard has no `edition_basis` or if this table differs from the tools.
+When a calculation uses an API, ASME, DNV, PIANC or other standard, the reply carries `method.edition_basis` in one of two forms: "Follows <standard> <edition>. A later edition (<edition>) exists and was not checked." or "The edition was not established. Do not cite a clause from this result without checking it." The first form is used only where a named record shows that the clause was checked against that edition; the tool module names the record. Every other tool uses the second form. `tests/js/mcp-edition-basis.test.js` fails if a tool that cites a standard has no `edition_basis` or if this table differs from the tools.
 
 | Tool | Standard and edition named in `citations` | `edition_basis` |
 |---|---|---|
@@ -59,12 +59,13 @@ Each reply from a tool that cites an API, ASME, DNV, PIANC or other standard car
 | `corrosion_capacity` | DNV-RP-F101, 2010-10 | Follows DNV-RP-F101 2010-10. A later edition (2019-09, amended 2025-09) exists and was not checked. |
 | `propagating_buckle` | API RP 1111, 2009 | Follows API RP 1111 2009. A later edition (5th edition, September 2015, reaffirmed April 2026) exists and was not checked. |
 | `pipeline_wall_check` | DNV-OS-F101, 2013-10, API RP 1111, 2009, and DNV-RP-F109, 2010-10, through its four steps | Follows DNV-OS-F101 2013-10; API RP 1111 2009; DNV-RP-F109 2010-10, amended 2011-11. A later edition (DNV-ST-F101 2021-08, amended 2021-12; 5th edition, September 2015, reaffirmed April 2026; 2021-05, amended 2025-09) exists and was not checked. |
-| `current_drag` | DNV-RP-C205, 2010-10 | Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked. |
+| `current_drag` | DNV-RP-C205, 2010-10 for `roughness_ratio` only. With `drag_coefficient`, the reply says “Caller-supplied Cd. The DNV-RP-C205 coefficient clause was not applied.” | Follows DNV-RP-C205 2010-10. A later edition (2025-04, amended 2026-03) exists and was not checked. |
 | `tank_sloshing_period` | API STD 650, 11th edition, 2007 | Follows API STD 650 11th edition, 2007. A later edition (14th edition, August 2025) exists and was not checked. |
 | `bollard_pull_required` | DNV-RP-H103, 2011-04, and DNV-OS-C301, 2011-04 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `box_hydro_coefficients` | DNV-RP-H103, 2011-04 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `buried_pipe_cover_screen` | DNV-RP-F109, 2010-10 (in `references`) | The edition was not established. Do not cite a clause from this result without checking it. |
 | `lateral_pile_response` | API RP 2A-WSD, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
+| `line_sizing` | API RP 14E, 1991 (in `references`) | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_bearing_capacity` | DNV-RP-C212, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 | `mudmat_vhm_capacity` | DNV-RP-C212, no edition, and API RP 2GEO, 2011 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `pipe_embedment` | DNV-RP-F114, no edition | The edition was not established. Do not cite a clause from this result without checking it. |

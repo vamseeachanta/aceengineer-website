@@ -217,6 +217,16 @@ function report(name, overrides = {}) {
   return document.querySelector('main');
 }
 
+test('a disputed buried pipe verdict prints the dimensionless SG implied by submerged weight', () => {
+  const main = report('buried_pipe_cover_screen', {
+    pipe_submerged_weight_n_per_m: 1772.4, pipe_specific_gravity: 1.89, required_download_n_per_m: 8850,
+  });
+  const rows = [...main.querySelectorAll('.pair tbody tr')].map(row => [...row.cells].map(cell => cell.textContent));
+  // 1 + 1772.4 / (1025 × 9.80665 × π × 0.25²), printed to four significant figures.
+  expect(rows).toContainEqual(['Pipe specific gravity implied by submerged weight', 'SGimplied', '1.898', '—']);
+  expect(rows).toContainEqual(['Assumed DNV-RP-F109 Sec. 3.3 flotation check', '—', 'not established', '—']);
+});
+
 test.each([
   ['wave_number', 'wave number', '3 entries'],
   ['tool_details', 'tool details', '1 entry'],
@@ -769,6 +779,35 @@ describe('a reply saved before a tool declared its verdict', () => {
     expect(d.querySelectorAll('.bar.fail-fill')).toHaveLength(1);
     expect(d.querySelector('.lead').textContent).toMatch(/sinking.*withheld/i);
     expect(d.querySelector('.pair').textContent).not.toMatch(/no further sinking|0\.9286/);
+  });
+
+  test.each([
+    ['sinking', 1.89, 1772.4, 'sinking', 'status'],
+    ['water flotation', 1.101, 196, 'vertical_stability_in_water', 'status'],
+    ['soil flotation', 1.9, 1767, 'liquefied_backfill', 'status'],
+    ['soil minimum', 1.9, 1767, 'liquefied_backfill', 'f109_status'],
+  ])('a saved %s pass needs recalculation when only the verdict changes', (name, sg, weight, group, key) => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, { ...tool.example, pipe_specific_gravity: sg,
+      pipe_submerged_weight_n_per_m: weight }).result.structuredContent;
+    expect(e.result[group][key]).toBe('not established');
+    // The old method used the supplied SG alone. Preserve its numbers and its soil failure.
+    const { implied_specific_gravity, reason, ...saved } = e.result[group];
+    e.result[group] = { ...saved, [key]: 'pass' };
+    if (group === 'sinking') {
+      e.result.sinking.reason = 'no further sinking analysis is required';
+      e.result.liquefied_backfill.status = e.result.liquefied_backfill.f109_status = 'fail';
+    }
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    const lead = d.querySelector('.lead').textContent;
+    expect(lead).toMatch(/recalculate/i);
+    expect(lead).toContain(labels[key === 'status' ? group : key][0]);
+    expect(d.querySelector('.pair').textContent).toMatch(/withheld/i);
+    if (group === 'sinking') expect(d.querySelector('.pair').textContent).not.toMatch(/no further sinking/);
+    expect(d.querySelectorAll('.bar.ok-fill')).toHaveLength(group === 'vertical_stability_in_water' ? 1 : 2);
+    expect(d.querySelector('.verdict').textContent).toBe(group === 'liquefied_backfill' ? 'Verdict withheld' : 'Below minimum');
+    expect(JSON.parse(d.querySelector('#result-data').textContent)).toEqual(e);
   });
 
   test('a saved lower-layer slip withholds soil passes and leaves independent bars green', () => {

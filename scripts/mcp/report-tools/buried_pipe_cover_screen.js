@@ -6,6 +6,7 @@ module.exports = {
     pipe_outer_diameter_m: ['Pipe outside diameter with coating', 'D', 'm'],
     pipe_submerged_weight_n_per_m: ['Pipe submerged weight', 'w_s', 'N/m'],
     pipe_specific_gravity: ['Pipe specific gravity', 'SG_p', '—'],
+    implied_specific_gravity: ['Pipe specific gravity implied by submerged weight', 'SG_implied', '—'],
     trench_depth_m: ['Trench depth below the seabed', 'H_t', 'm'],
     trench_bottom_width_m: ['Trench bottom width', 'w', 'm'],
     trench_side_slope_h_per_v: ['Trench side slope, H:V', 's', '—'],
@@ -24,9 +25,9 @@ module.exports = {
     soil_specific_gravity: ['Specific gravity of displaced saturated backfill', 'SG_s', '—'],
     ratio: ['Pipe over soil specific gravity', 'SG_p/SG_s', '—'],
     required_ratio: ['Required ratio', 'γ_f', '—'],
-    f109_minimum_ratio: ['Assumed F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
-    f109_status: ['Flotation against assumed F109 minimum'],
-    vertical_stability_in_water: ['Flotation in water, assumed F109 Sec. 3.2'],
+    f109_minimum_ratio: ['Assumed DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
+    f109_status: ['Assumed DNV-RP-F109 Sec. 3.3 flotation check'],
+    vertical_stability_in_water: ['Flotation in water, assumed DNV-RP-F109 Sec. 3.2'],
     safety_factor: ['Assumed safety factor on flotation in water', 'γ_W', '—'],
     sinking: ['Sinking in liquefied backfill, assumed F109 exemption'],
     uplift_shear_resistance: ['Uplift resistance (assumed F110 attributions)'],
@@ -86,15 +87,11 @@ module.exports = {
       vary: (i, d, base) => ({ ...i, pipe_outer_diameter_m: d,
         pipe_submerged_weight_n_per_m: i.pipe_submerged_weight_n_per_m * (d / base) ** 2 }) },
   }),
-  // Saved cover inputs, the report view of the verified result and the
-  // report number formatter. A withheld ratio is absent from the limit plot.
-  answer: (i, r, n) => (r.liquefied_backfill.status === 'withheld'
-    ? 'Soil flotation and sinking withheld. ' + r.liquefied_backfill.reason + ' '
-    : `The pipe to soil SG ratio is ${n(r.liquefied_backfill.ratio)}. `)
+  // Validated cover inputs and result, after reportView has ruled out recalculation.
+  answer: (i, r, n) => `The pipe to soil SG ratio is ${n(r.liquefied_backfill.ratio)}. `
     + `The cover is ${n(r.cover_over_crown_m)} m and the block overburden is ${n(r.overburden_block_n_per_m)} N/m. `
-    + (r.download.status === 'withheld' ? 'Download withheld. ' + r.download.reason
-      : r.download.available_n_per_m === undefined ? `The available download is not established. ${r.download.reason}.`
-        : `The available download is ${n(r.download.available_n_per_m)} N/m.`)
+    + (r.download.available_n_per_m === undefined ? `The available download is not established. ${r.download.reason}.`
+      : `The available download is ${n(r.download.available_n_per_m)} N/m.`)
     + ([r.liquefied_backfill.status, r.liquefied_backfill.f109_status, r.sinking.status, r.download.status]
       .includes('CHECK_UNITS') ? ' Affected verdicts withheld. Check the input units.' : ''),
 };

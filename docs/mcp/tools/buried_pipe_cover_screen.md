@@ -27,13 +27,13 @@ The engine reports sand mobilisation at 0.005H to 0.010H. The upper endpoint **0
 
 The clay screen requires 1 < H/D < 8 and warns for s_ur outside 2 to 20 kN/m2 or gamma' outside 5.5 to 8.5 kN/m3. When the user supplies clay strength and the model does not apply, download is not established. The screen reports the reason and withholds the available load and margin. A friction angle and a shear strength together are refused. Uplift in jetted or intact clay, rock and layered covers is not established. The values are characteristic: the F110 Sec. 8.3 factor gamma_UR is not applied, and the download check gives no credit for additional shear resistance.
 
-**Checks and saved reports.** The upper layer owns a springline interface within 10⁻⁹ relative or 10⁻¹² m absolute, whichever is larger. Inclusive limits use a relative tolerance of 10⁻⁹. The download margin retains its sign.
+**Checks and saved reports.** The upper layer owns a springline interface within the larger of 10⁻¹² m and 10⁻⁹ times the springline height above the trench bottom. Inclusive limits use a relative tolerance of 10⁻⁹. The download margin retains its sign.
 
-The assumed range for submerged unit weight is 4,000–16,000 N/m³. Outside this range, a pass that depends on the suspect weight reads `CHECK_UNITS`. Flotation in soil and sinking use all layers that displace pipe area. Download uses the layers above the springline, including any layer that crosses it. Water flotation uses no layer weights. Saved reports withhold passes for inputs that fail current checks. They request recalculation when the saved springline, soil ratio or available download disagrees with the current method.
+The assumed range for submerged unit weight is 4,000–16,000 N/m³. Outside this range, a pass that depends on the suspect weight reads `CHECK_UNITS`. Flotation in soil and sinking use all layers that displace pipe area. Download uses the layers above the springline, including any layer that crosses it. Water flotation uses no layer weights. Saved reports withhold passes for inputs that fail current checks. A change in the springline layer, soil ratio or available download hides the affected results until recalculation. Even when the numbers agree, a saved pass is withheld if the current check no longer passes. The original saved reply stays intact.
 
 **Vertical stability.** The water factor, minimum soil ratio and sinking exemption attributed to F109 are assumed pending verification for the project. For flotation in water the screen uses DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1), gamma_W / s_g <= 1.00 with gamma_W = 1.1. For flotation in liquefied backfill, it compares pipe SG divided by saturated soil SG with both the Sec. 3.3 minimum of 1.00 and the requested ratio. Sinking passes only when pipe SG is lower than soil SG. Otherwise sinking is `not established` because the screen does not calculate bearing capacity or sinking depth.
 
-**Pipe and contents.** Run the screen with maximum contents density for sinking and minimum contents density for flotation. For each case, SG must be at least 1 and the expected submerged weight is (SG − 1) × 1025 × 9.80665 × πD²/4. The tolerance is the larger of 1% of this weight and 0.005 × 1025 × 9.80665 × πD²/4 to allow for SG rounded to two decimals. The example uses the geometry of digitalmodel #7717. At SG 2.2 and D = 0.5 m the weight is 2368.4 N/m.
+**Pipe and contents.** Run the screen with maximum contents density for sinking and minimum contents density for flotation. For each case, SG must be at least 1 and the expected submerged weight is (SG − 1) × 1025 × 9.80665 × πD²/4. The tolerance is the larger of 1% of this weight and 0.005 × 1025 × 9.80665 × πD²/4 to allow for SG rounded to two decimals. The supplied SG must also be within 1% of the SG implied by the weight. The screen checks water flotation, both soil flotation criteria and sinking with both SG values. If they give different verdicts, that check reads `not established` with the implied SG and the reason. For example, 1772.4 N/m with SG 1.89 implies SG 1.898023, above the saturated sand SG 1.895361, so sinking is not established. A weight of 196 N/m with SG 1.101 implies SG 1.099307, utilisation 1.000630, so water flotation is not established. The example uses the geometry of digitalmodel #7717. At SG 2.2 and D = 0.5 m the weight is 2368.4 N/m.
 
 Prompt:
 
@@ -85,7 +85,7 @@ Result:
     "ratio": 1.160729006611115,
     "f109_minimum_ratio": 1,
     "f109_status": "pass",
-    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3 (assumed)",
     "required_ratio": 1,
     "status": "pass",
     "source_status": "The minimum ratio of 1.00 is assumed pending verification of F109 Sec. 3.3."
@@ -94,12 +94,12 @@ Result:
     "safety_factor": 1.1,
     "utilisation": 0.5,
     "status": "pass",
-    "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1) (assumed)",
     "source_status": "The water factor of 1.1 is assumed pending verification of F109 Sec. 3.2, Eq. (3.1)."
   },
   "sinking": {
     "status": "not established",
-    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3 (assumed)",
     "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
     "soil_specific_gravity": 1.8953605772489126,
     "source_status": "The sinking exemption for a lighter pipe is assumed pending verification of F109 Sec. 3.3."

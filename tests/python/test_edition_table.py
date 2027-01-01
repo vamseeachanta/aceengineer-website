@@ -150,7 +150,7 @@ def test_removing_an_existing_row_needs_review(tmp_path):
     reviewed = yaml.safe_load(LABELS.read_text())
     labels = tmp_path / "labels.json"
 
-    # Dropping the label alone must not delete the published row (36 -> 35).
+    # Dropping the label alone must not delete the published row (37 -> 36).
     del reviewed["towline_load"]
     labels.write_text(json.dumps(reviewed))
     result = run(doc, labels, "--catalogue", catalogue)
@@ -180,7 +180,7 @@ def test_removing_an_existing_row_needs_review(tmp_path):
     result = run(doc, labels, "--catalogue", catalogue)
     assert result.returncode == 0, result.stderr
     after = doc.read_text()
-    assert len(published_rows(original)) == 36 and len(published_rows(after)) == 35
+    assert len(published_rows(original)) == 37 and len(published_rows(after)) == 36
     assert [r for r in published_rows(original) if "`towline_load`" not in r] == published_rows(after)
     assert run(doc, labels, "--catalogue", catalogue).returncode == 0
     assert doc.read_text() == after

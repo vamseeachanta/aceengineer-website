@@ -1,6 +1,6 @@
 {
  "tool": "energization_readiness_check",
- "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is energization_readiness_check(**arguments) of power.datacenter.commissioning, run directly at digitalmodel main cf1a5007 and regenerated 2026-12-30 through the parity adapter at digitalmodel main 46ec05b5 (switchgear now also needs contact_resistance; the ground limit is an assumed default pending project confirmation), with ground_ohm None when the argument is left out, the input echo, screening notice and empty review block removed, is_signoff returned as sign_off (always false, not a verdict), gaps returned as readiness_gaps and equipment_type taken from the input echo; the references are the engine method_references. The warnings are written from the engine output by one rule: \"not ready: <n> gap(s) named in result.readiness_gaps\" when the engine names n > 0 gaps, otherwise the screening-verdict sentence, then each engine not_established entry prefixed \"not established: \". The tool output equals these values; parity (scripts/mcp-parity/adapters/energization_readiness_check.py) covers 10 cases. Independent check: the gate list written in tests/js/mcp-tool-energization-readiness-check.test.js from the engine docstring and the digitalmodel tests tests/power/datacenter (records per type, 5 ohm assumed default, equal-limit pass, the safe-work gate on electrical types only).",
+ "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is energization_readiness_check(**arguments) of power.datacenter.commissioning, run directly at digitalmodel main cf1a5007 and regenerated 2026-12-30 through the parity adapter at digitalmodel main 46ec05b5 (switchgear now also needs contact_resistance; the ground limit is an assumed default pending project confirmation), and regenerated 2027-01-01 through the parity adapter at digitalmodel main b5d22a69 (after #9722: a type with no ground_resistance record records a measured value but does not screen it, with an engine warning returned as result.screening_warnings; source strings mark the standard contents assumed), with ground_ohm None when the argument is left out, the input echo, screening notice and empty review block removed, is_signoff returned as sign_off (always false, not a verdict), gaps returned as readiness_gaps and equipment_type taken from the input echo; the references are the engine method_references. The warnings are written from the engine output by one rule: \"not ready: <n> gap(s) named in result.readiness_gaps\" when the engine names n > 0 gaps, otherwise the screening-verdict sentence, then each engine warning, then each engine not_established entry prefixed \"not established: \". The tool output equals these values; parity (scripts/mcp-parity/adapters/energization_readiness_check.py) covers 12 cases. Independent check: the gate list written in tests/js/mcp-tool-energization-readiness-check.test.js from the engine docstring and the digitalmodel tests tests/power/datacenter (records per type, 5 ohm assumed default, equal-limit pass, the safe-work gate on electrical types only).",
  "cases": [
   {
    "label": "synthetic switchgear with every record, 2.4 ohm, settings, as-builts and the safe work condition (the tool example)",
@@ -34,6 +34,7 @@
      "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
      "ready": true,
      "readiness_gaps": [],
+     "screening_warnings": [],
      "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
      "safe_work_gate_applies": true,
      "sign_off": false,
@@ -48,8 +49,8 @@
      "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
     ],
     "references": [
-     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
-     "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
+     "ANSI/NETA ATS, Standard for Acceptance Testing Specifications for Electrical Power Equipment and Systems (field acceptance tests; the visual and mechanical inspection and electrical test categories are assumed, table of contents not confirmed)",
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)",
      "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
     ]
    }
@@ -90,6 +91,7 @@
        "source": "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
       }
      ],
+     "screening_warnings": [],
      "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
      "safe_work_gate_applies": true,
      "sign_off": false,
@@ -104,8 +106,8 @@
      "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
     ],
     "references": [
-     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
-     "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
+     "ANSI/NETA ATS, Standard for Acceptance Testing Specifications for Electrical Power Equipment and Systems (field acceptance tests; the visual and mechanical inspection and electrical test categories are assumed, table of contents not confirmed)",
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)",
      "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
     ]
    }
@@ -143,7 +145,7 @@
      "readiness_gaps": [
       {
        "gap": "turns_ratio: acceptance record not present",
-       "source": "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories"
+       "source": "ANSI/NETA ATS, Standard for Acceptance Testing Specifications for Electrical Power Equipment and Systems (field acceptance tests; the visual and mechanical inspection and electrical test categories are assumed, table of contents not confirmed)"
       },
       {
        "gap": "measured ground resistance 7.5 ohm exceeds the screening limit of 5 ohm (screening default: assumed pending project confirmation)",
@@ -151,9 +153,10 @@
       },
       {
        "gap": "as-built drawings and the one-line diagram not issued for this scope",
-       "source": "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)"
+       "source": "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)"
       }
      ],
+     "screening_warnings": [],
      "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
      "safe_work_gate_applies": true,
      "sign_off": false,
@@ -168,8 +171,8 @@
      "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
     ],
     "references": [
-     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
-     "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
+     "ANSI/NETA ATS, Standard for Acceptance Testing Specifications for Electrical Power Equipment and Systems (field acceptance tests; the visual and mechanical inspection and electrical test categories are assumed, table of contents not confirmed)",
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)",
      "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)",
      "screening default: assumed pending project confirmation"
     ]
@@ -203,6 +206,7 @@
      "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
      "ready": true,
      "readiness_gaps": [],
+     "screening_warnings": [],
      "energized_work_gate": "stored energy shall be isolated and the equipment locked out before any work inside the enclosure",
      "safe_work_gate_applies": false,
      "sign_off": false,
@@ -219,8 +223,60 @@
      "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
     ],
     "references": [
-     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
-     "ASHRAE Guideline 1.1, HVAC&R Technical Requirements for the Commissioning Process"
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)",
+     "ASHRAE Guideline 1.1, HVAC&R Technical Requirements for the Commissioning Process (title and content assumed, table of contents not confirmed)"
+    ]
+   }
+  },
+  {
+   "label": "chiller with every record at 7.5 ohm: no ground record, so the value is recorded but not screened (made up)",
+   "arguments": {
+    "equipment_type": "chiller",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "motor_insulation_resistance",
+     "rotation_check",
+     "safety_interlock_test"
+    ],
+    "ground_ohm": 7.5,
+    "protection_set": true,
+    "as_builts": true
+   },
+   "outcome": {
+    "result": {
+     "equipment_type": "chiller",
+     "discipline": "mechanical",
+     "required_records": [
+      "visual_and_mechanical_inspection",
+      "motor_insulation_resistance",
+      "rotation_check",
+      "safety_interlock_test"
+     ],
+     "missing_records": [],
+     "ground_resistance_threshold_ohm": 5,
+     "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
+     "ready": true,
+     "readiness_gaps": [],
+     "screening_warnings": [
+      "measured ground resistance 7.5 ohm recorded but not screened: the chiller record set has no ground_resistance record"
+     ],
+     "energized_work_gate": "stored energy shall be isolated and the equipment locked out before any work inside the enclosure",
+     "safe_work_gate_applies": false,
+     "sign_off": false,
+     "not_established": [
+      "project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+     ]
+    },
+    "warnings": [
+     "ready is a screening verdict on the records and gates given; it is not a release to energize and not a sign-off",
+     "measured ground resistance 7.5 ohm recorded but not screened: the chiller record set has no ground_resistance record",
+     "not established: project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
+     "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+    ],
+    "references": [
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)",
+     "ASHRAE Guideline 1.1, HVAC&R Technical Requirements for the Commissioning Process (title and content assumed, table of contents not confirmed)"
     ]
    }
   },

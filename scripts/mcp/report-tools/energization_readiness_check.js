@@ -17,6 +17,7 @@ module.exports = {
     ground_resistance_limit_basis: ['Basis of the ground-resistance limit', 'basis', '—'],
     ready: ['Ready to energize (screening)', 'ready', '—'],
     readiness_gaps: ['Readiness gaps named', 'gaps', '—'],
+    screening_warnings: ['Measured values recorded but not screened', 'not screened', '—'],
     energized_work_gate: ['Gate before work inside the enclosure', 'gate', '—'],
     safe_work_gate_applies: ['NFPA 70E gate applies', 'electrical', '—'],
     sign_off: ['Sign-off', 'sign-off', '—'],

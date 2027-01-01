@@ -26,4 +26,7 @@ def energization_readiness_check(a):
     out["sign_off"] = out.pop("is_signoff")
     # gaps is returned as readiness_gaps: the report table holds "gaps" for ownership history.
     out["readiness_gaps"] = out.pop("gaps")
+    # The engine's warnings (a measured ground value recorded but not screened, digitalmodel #9722) are returned as
+    # result.screening_warnings and compared; the tool also repeats them in its envelope warnings.
+    out["screening_warnings"] = out.pop("warnings")
     return out

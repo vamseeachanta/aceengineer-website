@@ -103,24 +103,61 @@ describe('energization_readiness_check', () => {
       'as-built drawings and the one-line diagram not issued for this scope',
     ]);
     expect(r.readiness_gaps[0].source).toMatch(/^ASHRAE Guideline 1\.1/);
-    expect(ok({ ...CASE, records_present: [] }).result.readiness_gaps[0].source).toMatch(/^NETA/);
+    expect(ok({ ...CASE, records_present: [] }).result.readiness_gaps[0].source).toMatch(/^ANSI\/NETA ATS/);
   });
-  test('a measured ground value is screened on every type, and the method and doc say so', () => {
-    // A chiller requires no ground record, yet 7.5 ohm still fails the assumed 5 ohm screen, as in digitalmodel.
-    // The published text once limited the screen to types requiring the record (review round 3, point 2).
-    const chiller = ok({
-      equipment_type: 'chiller', protection_set: true, as_builts: true,
-      records_present: ['visual_and_mechanical_inspection', 'motor_insulation_resistance', 'rotation_check', 'safety_interlock_test'],
-      ground_ohm: 7.5,
-    });
-    expect(chiller.result.ready).toBe(false);
-    const gaps = chiller.result.readiness_gaps.map(g => g.gap);
-    expect(gaps).toHaveLength(1);
-    expect(gaps[0]).toMatch(/^measured ground resistance 7\.5 ohm exceeds the screening limit of 5 ohm /);
+  test('a mechanical type records a measured ground value without screening it, as digitalmodel main does', () => {
+    // digitalmodel #9722 (31 Dec 2026): a type with no ground_resistance record is not screened; the value is
+    // recorded and a warning says so (review s2, point 2). Before it the tool named a 7.5 > 5 ohm gap.
+    const records = ['visual_and_mechanical_inspection', 'motor_insulation_resistance', 'rotation_check', 'safety_interlock_test'];
+    const chiller = ok({ equipment_type: 'chiller', protection_set: true, as_builts: true, records_present: records, ground_ohm: 7.5 });
+    const note = 'measured ground resistance 7.5 ohm recorded but not screened: the chiller record set has no ground_resistance record';
+    expect(chiller.result.ready).toBe(true);
+    expect(chiller.result.readiness_gaps).toEqual([]);
+    expect(chiller.result.screening_warnings).toEqual([note]);
+    expect(chiller.warnings).toContain(note);
+    expect(ok(CASE).result.screening_warnings).toEqual([]);
+    // Unusual readings keep the engine's :g text: -0.0 prints as -0 in Python, the smallest subnormal in exponent form.
+    const unscreened = v => ok({ equipment_type: 'chiller', protection_set: true, as_builts: true, records_present: records, ground_ohm: v }).result;
+    // JSON.stringify writes -0 as 0, so the raw request text carries -0.0 as a Python client writes it.
+    const { ground_ohm: _g, ...rawArgs } = { equipment_type: 'chiller', protection_set: true, as_builts: true, records_present: records };
+    const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'energization_readiness_check', arguments: rawArgs } })
+      .replace('"as_builts":true', '"as_builts":true,"ground_ohm":-0.0');
+    const raw = JSON.parse(server().handle({ method: 'POST', headers: { 'content-type': 'application/json' }, body }).body).result;
+    expect(raw.structuredContent.result.screening_warnings[0]).toMatch(/^measured ground resistance -0 ohm recorded/);
+    expect(unscreened(5e-324).screening_warnings[0]).toMatch(/^measured ground resistance 4\.94066e-324 ohm recorded/);
+    expect(unscreened(1e6).ready).toBe(true);
+    expect(ok({ ...CASE, ground_ohm: 7.5 }).result.screening_warnings).toEqual([]);
     const doc = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'docs/mcp/tools/energization_readiness_check.md'), 'utf8');
-    for (const text of [chiller.method.description, doc.split('\n')[2]]) {
-      expect(text).not.toMatch(/where a ground resistance record is required, the measured value/);
-      expect(text).toMatch(/for every equipment type/);
+    for (const text of [chiller.method.description, doc.split('\n')[2], tool.catalog.page.summary]) {
+      expect(text).not.toMatch(/for every equipment type/);
+      expect(text).toMatch(/recorded but not screened|recorded and not screened/);
+    }
+  });
+
+  test('standard contents are marked assumed wherever they are stated', () => {
+    // Review s2, point 3: the NETA ATS categories and the ASHRAE Guideline 0 and 1.1 contents are not confirmed.
+    const mech = ok({ equipment_type: 'pump', records_present: [], protection_set: true, as_builts: true });
+    const refs = [...ok(CASE).method.references, ...mech.method.references].filter(r => /NETA|ASHRAE/.test(r));
+    expect(refs).toHaveLength(4);
+    for (const ref of refs) expect(ref).toMatch(/assumed/);
+    const doc = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'docs/mcp/tools/energization_readiness_check.md'), 'utf8');
+    for (const text of [mech.method.description, doc.split('\n')[2], tool.catalog.page.basis]) {
+      expect(text).toMatch(/NETA ATS[^;.]*assumed/);
+      expect(text).toMatch(/Guideline 1\.1[^;.]*assumed/);
+    }
+  });
+
+  test('the settings gate is credited to the record source, and Guideline 0 to as-builts only', () => {
+    // Review s2, point 4.
+    const electrical = ok({ ...CASE, protection_set: false, as_builts: false }).result.readiness_gaps;
+    expect(electrical.map(g => g.source.split(',')[0])).toEqual(['ANSI/NETA ATS', 'ASHRAE Guideline 0']);
+    const pump = ok({ equipment_type: 'pump', records_present: ['visual_and_mechanical_inspection', 'motor_insulation_resistance', 'rotation_check'], protection_set: false, as_builts: true }).result;
+    expect(pump.readiness_gaps[0].source).toMatch(/^ASHRAE Guideline 1\.1/);
+    const doc = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'docs/mcp/tools/energization_readiness_check.md'), 'utf8');
+    for (const text of [ok(CASE).method.description, doc.split('\n')[2]]) {
+      expect(text).not.toMatch(/settings (must be )?applied and as-builts issued \(ASHRAE Guideline 0\)/);
+      expect(text).toMatch(/as-builts (must be )?issued \(ASHRAE Guideline 0/);
+      expect(text).toMatch(/settings[^;]*NETA ATS[^;]*Guideline 1\.1[^;]*assumed/);
     }
   });
 });

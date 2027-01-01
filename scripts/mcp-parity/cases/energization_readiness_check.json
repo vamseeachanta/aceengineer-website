@@ -64,6 +64,11 @@
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
   },
+  "screening_warnings[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
   "sign_off": {
    "rel": 0,
    "abs": 0,
@@ -220,6 +225,36 @@
     "protection_set": true,
     "as_builts": true,
     "safe_work_confirmed": true
+   }
+  },
+  {
+   "label": "chiller with every record at 7.5 ohm: no ground record, so the value is recorded but not screened (the second reader's repro)",
+   "arguments": {
+    "equipment_type": "chiller",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "motor_insulation_resistance",
+     "rotation_check",
+     "safety_interlock_test"
+    ],
+    "ground_ohm": 7.5,
+    "protection_set": true,
+    "as_builts": true
+   }
+  },
+  {
+   "label": "CRAH at 12 ohm against a 1 ohm project limit, interlock set points not applied: not screened, one gap (made up)",
+   "arguments": {
+    "equipment_type": "crah",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "motor_insulation_resistance",
+     "rotation_check"
+    ],
+    "ground_ohm": 12,
+    "ground_limit_ohm": 1,
+    "protection_set": false,
+    "as_builts": true
    }
   }
  ]

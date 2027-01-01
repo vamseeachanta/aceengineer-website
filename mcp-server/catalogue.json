@@ -2930,7 +2930,7 @@
       "name": "energization_readiness_check",
       "title": "Energization readiness screen (commissioning gates)",
       "domain": "power",
-      "purpose": "Ready or not ready to energize one switchgear, transformer, UPS, generator, ATS, chiller, pump or AHU, with each missing record or gate named. Not a sign-off.",
+      "purpose": "Ready or not ready to energize one switchgear, transformer, UPS, generator, ATS, chiller, pump, cooling tower, AHU or CRAH, with each missing record or gate named. Not a sign-off.",
       "inputs": [
         {
           "name": "equipment_type",
@@ -2994,8 +2994,8 @@
         }
       ],
       "method_references": [
-        "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists)",
-        "NETA Acceptance Testing Specifications (ATS), visual and mechanical inspection and electrical test categories",
+        "ANSI/NETA ATS, Standard for Acceptance Testing Specifications for Electrical Power Equipment and Systems (field acceptance tests; the visual and mechanical inspection and electrical test categories are assumed, table of contents not confirmed)",
+        "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)",
         "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
       ],
       "edition_basis": null,
@@ -3006,7 +3006,7 @@
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "The golden cases worked against the engine gate list by hand: switchgear needs visual and mechanical inspection, insulation resistance, contact resistance, protective-device test and ground resistance; with all five, 2.4 ohm against the assumed 5 ohm default, settings applied, as-builts issued and the safe work condition confirmed, no gap is named and the verdict is ready; leaving the confirmation at its default names one gap; a transformer at 7.5 ohm names the 7.5 > 5 ohm gap. The golden values are digitalmodel power.datacenter.commissioning.energization_readiness_check on main. No published worked example is pinned."
+        "comparator": "The golden cases worked against the engine gate list by hand: switchgear needs visual and mechanical inspection, insulation resistance, contact resistance, protective-device test and ground resistance; with all five, 2.4 ohm against the assumed 5 ohm default, settings applied, as-builts issued and the safe work condition confirmed, no gap is named and the verdict is ready; leaving the confirmation at its default names one gap; a transformer at 7.5 ohm names the 7.5 > 5 ohm gap; a chiller at 7.5 ohm, which has no ground record, is ready with a recorded-but-not-screened warning. The golden values are digitalmodel power.datacenter.commissioning.energization_readiness_check at the commit named in the parity fixture. No published worked example is pinned."
       },
       "known_limits": [
         "The ground limit defaults to an assumed 5 ohm pending project confirmation; no standard edition or clause supports it.",

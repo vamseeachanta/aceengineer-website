@@ -5,6 +5,8 @@ const { depthText } = require('../../../mcp-server/tools/host-concept-screen');
 const words = text => String(text).replaceAll('_', ' ');
 
 const rigDayWeight = ['Rig-day weight', 'w_rig'];
+// line_sizing owns the plain key schedule (a pipe schedule), so the weight is labelled under its parents.
+const scheduleWeight = ['Schedule weight', 'w_t'];
 
 // Report entries for host_concept_screen (format in README.md).
 module.exports = {
@@ -41,7 +43,8 @@ module.exports = {
     schedule_score: ['Schedule score', 'N_t'],
     rig_days_score: ['Rig-day score', 'N_rig'],
     intervention_score: ['Intervention score', 'N_I'],
-    schedule: ['Schedule weight', 'w_t'],
+    'weights.schedule': scheduleWeight,
+    'weights_used.schedule': scheduleWeight,
     'weights.rig_days': rigDayWeight,
     'weights_used.rig_days': rigDayWeight,
     intervention: ['Intervention weight', 'w_I'],

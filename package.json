@@ -138,7 +138,7 @@
       },
       {
         "displayName": "node",
-        "testMatch": ["<rootDir>/tests/js/build.test.js", "<rootDir>/tests/js/theme.test.js"]
+        "testMatch": ["<rootDir>/tests/js/build.test.js", "<rootDir>/tests/js/citation-links.test.js", "<rootDir>/tests/js/theme.test.js"]
       },
       {
         "displayName": "copy-lint",

@@ -1358,13 +1358,13 @@ border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-siz
 
 <section class="appx" aria-label="Appendices">
 <h2 id="appA">Appendix A. Revision history</h2>
-<ul><li><strong>30 Dec 2026.</strong> Section 3 and the downloadable calculation now agree with Figure 1b on the governing check and count.</li>
+<ul><li><strong>30 Dec 2026.</strong> <a href="#s1">Section 3</a> and the downloadable calculation now agree with <a href="#fig1">Figure 1b</a> on the governing check and count.</li>
 <li><strong>19 Dec 2026.</strong> The rerun used an assumed end-of-life geometry pending independent verification of DNV-RP-B401 (2010), Clauses 7.9.3 to 7.9.6. The earlier runs kept the full anode length and, where a radius was given, scaled the stated radius instead of the remaining mass. The six case files were rerun. The 84.1 m jacket rises from 575 to 595 anodes and final current now governs it, not initial current. The manifold falls from 64 to 50 and the monopile from 48 to 40. The wind jacket (424), pipeline (34) and riser (25) are unchanged, and so are all alloy masses and annual rates.</li>
 <li><strong>3 Dec 2026 · r5.5.3.</strong> Engineering correction: the bracelet output check takes the area facing the pipe (DNV-RP-B401 (2010), Clause 7.9.6), so output per bracelet falls from 1.33 A to 1.19 A; six still meet the final demand of 6.87 A and mass still governs at 34.</li>
-<li><strong>3 Dec 2026 · r5.5.2.</strong> Each clause listed in the references is now cited in the text, and the bracelet area rule cites DNV-RP-B401 (2010), Clause 7.9.6.</li>
-<li><strong>3 Dec 2026 · r5.5.1.</strong> The road map uses the compact house cards, each label beside its icon, and figure titles and notes take the house sizes; layout only.</li>
+<li><strong>3 Dec 2026 · r5.5.2.</strong> Each clause listed in <a href="#refs">the references</a> is now cited in the text, and the bracelet area rule cites DNV-RP-B401 (2010), Clause 7.9.6.</li>
+<li><strong>3 Dec 2026 · r5.5.1.</strong> <a href="#roadmap">The road map</a> uses the compact house cards, each label beside its icon, and figure titles and notes take the house sizes; layout only.</li>
 <li><strong>3 Dec 2026 · r5.5.</strong> The pipeline example now shows the bracelet output and its assumptions. The zone arithmetic is linked from the shorter appendices. Table introductions, citation links and the term current density were then clarified.</li>
-<li><strong>3 Dec 2026 · r5.4.</strong> The main text now gives the input contrasts and sizing decisions. Appendices B and C retain the detailed checks.</li>
+<li><strong>3 Dec 2026 · r5.4.</strong> The main text now gives the input contrasts and sizing decisions. <a href="#input-basis">Appendices B</a> and <a href="#mass-basis">C</a> retain the detailed checks.</li>
 <li><strong>3 Dec 2026 · r5.3.</strong> The six cases were compared per protected square metre per design year, with each riser component on its own life. The earlier study appeared on <a href="https://www.aceengineer.com/newsletter/issue-002-energy-street/">4 Nov 2026</a>.</li></ul>
 <section class="appendix-block" aria-labelledby="input-basis">
 <h2 id="input-basis">Appendix B. Coating and current density</h2>
@@ -1399,7 +1399,7 @@ border-top:2px solid var(--dk-rim);border-bottom:2px solid var(--dk-rim);box-siz
 <li>Output <i>I</i> = Δ<i>E</i>/<i>R</i> = 1.1934 A (F103 (2019), Clause 6.5.1, Eq. 6 <a href="#ref1">[1]</a>). Under Clause 6.5.3 <a href="#ref1">[1]</a>, the required count is 6.8685/1.1934 = 5.76, rounded up to 6. Five give 5.97 A &lt; 6.87 A. Six give 7.16 A ≥ 6.87 A, a margin of 4%. Mass governs at 34 <a href="#ref4">[4]</a>, <a href="#ref5">[5]</a> (<a href="https://github.com/vamseeachanta/digitalmodel/blob/09089a121a16069c4b657d1a320a630a23ab1dd5/docs/domains/cathodic_protection/reports/cases/S06/results.json">pipeline results</a>).</li>
 </ul></li>
 </ul>
-<p><a href="#arithmetic">Table C2</a> gives the lifetime net-alloy calculation and total for the six assets and the 2010 pipeline baseline. Table C1, the annual rates before rounding, is in the text trace in <a href="#trace-downloads">Appendix F</a>.</p>
+<p><a href="#arithmetic">Table C2</a> gives the lifetime net-alloy calculation and total for the six assets and the 2010 pipeline baseline. <a href="#trace-downloads">Table C1</a>, the annual rates before rounding, is in the text trace in <a href="#trace-downloads">Appendix F</a>.</p>
 <figure class="fg" id="arithmetic" aria-describedby="a1-note"><div class="tw"><table><thead><tr><th scope="col">Case input</th><th scope="col">Mass calculation before multiplying by 8,760 h/year</th><th scope="col">Net alloy (kg)</th></tr></thead><tbody>
 <tr><th scope="row"><a href="https://github.com/vamseeachanta/digitalmodel/blob/09089a121a16069c4b657d1a320a630a23ab1dd5/tests/fixtures/cathodic_protection/workflow_inputs/published_jacket_84m.yml">84.1 m jacket</a></th><td>1,452.450 × 25 ÷ (0.90 × 2,000)</td><td>176,714.75</td></tr>
 <tr><th scope="row"><a href="https://github.com/vamseeachanta/digitalmodel/blob/09089a121a16069c4b657d1a320a630a23ab1dd5/tests/fixtures/cathodic_protection/workflow_inputs/reference_jacket_60m_members.yml">60 m wind jacket</a></th><td>75.117179 × 25 ÷ (0.90 × 2,000)</td><td>9,139.26</td></tr>

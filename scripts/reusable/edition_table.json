@@ -1,0 +1,9 @@
+{
+  "name": "edition_table",
+  "need": "Use this when a tool gains or changes a standard citation or edition basis.",
+  "replaces": "Writing standard and edition rows by hand and checking each one against the MCP catalogue.",
+  "input": "mcp-server/catalogue.json, reviewed YAML or JSON labels keyed by tool, and docs/mcp/EXAMPLES.md",
+  "output": "The edition table in docs/mcp/EXAMPLES.md or a preview on stdout with --dry",
+  "example": "uv run python scripts/reusable/edition_table.py render scripts/reusable/editions.yaml --dry",
+  "minutes_saved_per_use": 5
+}

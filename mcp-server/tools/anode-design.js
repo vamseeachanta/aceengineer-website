@@ -5,7 +5,7 @@
 // the Table 10-7 resistance formulas in digitalmodel.cathodic_protection._kernels.
 
 const { pyRound } = require('../numeric');
-const { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition, listSchema } = require('./common');
+const { SITE, RefusedInput, EDITION_NOT_ESTABLISHED, followsEdition } = require('./common');
 const { atMost, below, exceeds } = require('../limits');
 const { CODE_VALUES_SCHEMA, suppliedValues } = require('../code-values');
 
@@ -150,6 +150,17 @@ function resistances(args) {
   return [shortFlush(rho, footprint + 2 * (L + w) * t), shortFlush(rho, footprint)];
 }
 
+// Match digitalmodel's _kernels.py at whole-anode boundaries.
+function anodeCount(ratio) {
+  const nearest = Math.round(ratio);
+  return Math.abs(ratio - nearest) <= 1e-12 * ratio ? nearest : Math.ceil(ratio);
+}
+
+// Keep significant figures when fixed decimals would leave fewer than three.
+function roundedDemand(value, decimals) {
+  return value < 10 ** (2 - decimals) ? Number(value.toPrecision(4)) : pyRound(value, decimals);
+}
+
 function governing(nMass, nInitial, nFinal) {
   const n = Math.max(nMass, nInitial, nFinal);
   if (nMass === n) return 'mass';
@@ -184,6 +195,8 @@ const unitChecks = [
 
 function compute(inputs) {
   const args = { ...codeValues.ours(inputs), ...suppliedValues(inputs) };
+  // A one-field sensitivity can mix two valid sets into an invalid sequence.
+  if (!breakdownRises(args)) throw new RefusedInput(BREAKDOWN_FALLS);
   const { anode_capacity_ah_per_kg: capacity, design_driving_voltage_v: voltage } = args;
   const edition = EDITIONS[args.b401_edition];
   const L = args.anode_length_m;
@@ -203,14 +216,14 @@ function compute(inputs) {
   const iFinal = demand(args.final_current_density_ma_m2, args.final_coating_breakdown_factor);
 
   const totalMass = (iMean * args.design_life_years * HOURS_PER_YEAR) / (capacity * u);
-  const nMass = Math.ceil(totalMass / mass);
+  const nMass = anodeCount(totalMass / mass);
 
   const [rFresh, rFinal] = resistances(args);
   const iAnode = voltage / rFresh;
-  const nInitial = Math.ceil(iInitial / iAnode);
+  const nInitial = anodeCount(iInitial / iAnode);
 
   const iAnodeFinal = voltage / rFinal;
-  const nFinal = Math.ceil(iFinal / iAnodeFinal);
+  const nFinal = anodeCount(iFinal / iAnodeFinal);
 
   const n = Math.max(1, nMass, nInitial, nFinal);
   const assumptions = [
@@ -230,8 +243,8 @@ function compute(inputs) {
   if (args.component === 'flange') {
     assumptions.push(
       'Flange: the area given includes both flanges and the exposed bolting. No flange geometry is calculated.',
-      'Flange: the joint is electrically continuous. An isolating flange or coated bolting without a bonding '
-        + 'strap breaks the path, and each side then needs its own anodes.',
+      'Verify electrical continuity across the joint. A conductive gasket can maintain continuity even with coated bolts. '
+        + 'If the flanges are electrically isolated, protect each side separately.',
       'Flange: this is corrosion protection only. The pressure, bolt load and seal capacity of the flange are '
         + 'not checked, nor is hydrogen embrittlement of high-strength bolting under cathodic protection.',
     );
@@ -241,12 +254,12 @@ function compute(inputs) {
       number_of_anodes: n,
       governing_case: governing(nMass, nInitial, nFinal),
       number_of_anodes_by_case: { mass: nMass, initial_current: nInitial, final_current: nFinal },
-      required_total_net_anode_mass_kg: pyRound(totalMass, 2),
+      required_total_net_anode_mass_kg: roundedDemand(totalMass, 2),
       installed_net_anode_mass_kg: n * mass,
       current_demand_a: {
-        initial: pyRound(iInitial, 4),
-        mean: pyRound(iMean, 4),
-        final: pyRound(iFinal, 4),
+        initial: roundedDemand(iInitial, 4),
+        mean: roundedDemand(iMean, 4),
+        final: roundedDemand(iFinal, 4),
       },
       one_anode: {
         initial_resistance_ohm: pyRound(rFresh, 6),
@@ -324,6 +337,7 @@ const codeValues = {
   formulas: 'Current demand is area x current density x breakdown factor for each phase. Net mass is the mean demand x life x 8760 / (capacity x '
     + 'utilisation). The output of one anode is the driving voltage / its resistance, when new and when depleted.',
   kept: [
+    'Our capacity and driving voltage apply to Al-Zn-In in ambient seawater at an anode surface temperature up to 30 °C.',
     'The anode resistance formulas, the depleted shape and the alloy density of 2750 kg/m3 are ours.',
   ],
   check: values => (breakdownRises(values) ? null : `in code_values the ${BREAKDOWN_FALLS}`),
@@ -333,10 +347,10 @@ const codeValues = {
 
 module.exports = {
   name: 'cathodic_protection_anode_design',
+  listTitle: 'Anode design',
   title: 'Cathodic protection anode design (DNV-RP-B401)',
   description: 'DNV-RP-B401 aluminium anodes. Same ambient seawater constants across editions. Bare steel current densities. Breakdown 1 if bare. No strength or leak check. See code_values_needed.',
   inputSchema,
-  listSchema: listSchema(inputSchema, { id: CODE_VALUES_SCHEMA.properties.standard, J: density }),
   crossCheck,
   compute,
   unitChecks,
@@ -349,7 +363,7 @@ module.exports = {
   ],
   source: 'mcp-server/tools/anode-design.js',
   links: { standards_page: `${SITE}/standards/dnv-rp-b401-cathodic-protection.html` },
-  // Issue #374 record: review_basis in tests/js/fixtures/mcp-golden/cathodic_protection_anode_design.json.
+  // Issue #374 record: review_basis in the mcp-golden fixture cathodic_protection_anode_design.json.
   // Sections 7.7 to 7.9 and Tables 10-6 to 10-8 were read in the 2005 and 2010 editions. For the 2017 and 2021
   // editions only the value tables were checked, not the resistance formulas and the depletion clauses.
   editionBasis: args => (EDITIONS[args.b401_edition].follows
@@ -372,6 +386,24 @@ module.exports = {
     anode_length_m: 2,
     anode_equivalent_radius_m: 0.1076,
     anode_utilisation_factor: 0.9,
+  },
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel cathodic_protection.anode_sizing.design_cp_system and b401_tables at 141aa9fa (5 parity cases; counts exact, '
+        + 'resistances to one unit in the sixth decimal). The golden review basis (issue #374) read DNV-RP-B401 2005 (amended 2008) and '
+        + '2010 (amended 2011), 7.7.1, 7.8.2 to 7.8.4, 7.9.1 to 7.9.6 and Tables 10-6 to 10-8, and all match. Hand check of the tool example: '
+        + 'R = 0.3 / (2 pi x 2) x (ln(8 / 0.1076) - 1) = 0.078991 ohm, 1600 x 0.078991 / 0.25 = 505.5, so 506 anodes; final r = '
+        + 'sqrt(20 / 2750 / (1.8 pi)) = 0.035862 m, R = 0.114118 ohm, 475 anodes; mass 800 x 25 x 8760 / (2000 x 0.9) = 97,333.33 kg, 487 anodes.',
+    },
+    known_limits: [
+      'No published worked example of an anode count is compared; the reference case is a hand check of the same formulas.',
+      'For the June 2017 and May 2021 editions the resistance formulas and depletion clauses were not read, so those selections do not claim the edition.',
+      'Aluminium anodes in ambient seawater only (2000 Ah/kg, 0.25 V): elevated temperature, sediment, bracelet anodes, pipelines to DNV-RP-F103 and impressed current are not covered.',
+      'Current densities and coating breakdown factors are taken as given and are not checked against the tables of the edition.',
+      'Anode spacing, shielding between anodes and current drain to other steel are not considered, so the count is a lower bound where drain exists.',
+      'The depleted volume uses an assumed alloy density of 2750 kg/m3 and neglects the insert.',
+    ],
   },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {

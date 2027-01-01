@@ -1,0 +1,449 @@
+{
+ "tool": "hull_resistance_holtrop",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "b43b0c8971776d10a907879544aaf2844dbf56b2",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-25",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.naval_architecture.holtrop_mennen.hull_resistance_holtrop"
+ ],
+ "outputs": {
+  "block_coefficient": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "prismatic_coefficient": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "wetted_surface_m2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "form_factor_1_plus_k1": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "correlation_allowance": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].speed_knots": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].speed_m_s": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].froude_number": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rf_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rapp_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rw_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rb_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rtr_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].ra_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].rt_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].pe_kw": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order and pow only"
+  },
+  "by_speed[].status": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "label: must be equal"
+  },
+  "by_speed[].reason": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "text with Fn to three decimals: must be equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "H82 p. 170 numerical example at 15, 20 and 25 kn (the tool example)",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     15,
+     20,
+     25
+    ]
+   },
+   "expected": {
+    "block_coefficient": 0.5716463414634146,
+    "prismatic_coefficient": 0.583312593330015,
+    "wetted_surface_m2": 7381.449071891533,
+    "form_factor_1_plus_k1": 1.1564442458540853,
+    "correlation_allowance": 0.000352499334768404,
+    "by_speed[0].speed_knots": 15,
+    "by_speed[0].speed_m_s": 7.716666666666667,
+    "by_speed[0].froude_number": 0.1721045976388692,
+    "by_speed[0].status": "computed",
+    "by_speed[0].rf_n": 332902.54370587104,
+    "by_speed[0].rapp_n": 3382.491775634812,
+    "by_speed[0].rw_n": 12317.105047185372,
+    "by_speed[0].rb_n": 24.592421805182763,
+    "by_speed[0].rtr_n": 33988.90905523388,
+    "by_speed[0].ra_n": 79405.99287246936,
+    "by_speed[0].rt_n": 514102.3222711713,
+    "by_speed[0].pe_kw": 3967.156253525872,
+    "by_speed[1].speed_knots": 20,
+    "by_speed[1].speed_m_s": 10.28888888888889,
+    "by_speed[1].froude_number": 0.22947279685182562,
+    "by_speed[1].status": "computed",
+    "by_speed[1].rf_n": 571601.552650379,
+    "by_speed[1].rapp_n": 5807.818496239079,
+    "by_speed[1].rw_n": 118087.43341078918,
+    "by_speed[1].rb_n": 37.746904580339844,
+    "by_speed[1].rtr_n": 22695.494715286884,
+    "by_speed[1].ra_n": 141166.20955105664,
+    "by_speed[1].rt_n": 948820.0295617438,
+    "by_speed[1].pe_kw": 9762.303859713053,
+    "by_speed[2].speed_knots": 25,
+    "by_speed[2].speed_m_s": 12.861111111111112,
+    "by_speed[2].froude_number": 0.28684099606478203,
+    "by_speed[2].status": "computed",
+    "by_speed[2].rf_n": 869717.4980913263,
+    "by_speed[2].rapp_n": 8836.857332693658,
+    "by_speed[2].rw_n": 556952.5080080323,
+    "by_speed[2].rb_n": 49.18771576992078,
+    "by_speed[2].rtr_n": 0.0,
+    "by_speed[2].ra_n": 220572.20242352603,
+    "by_speed[2].rt_n": 1792190.5516663478,
+    "by_speed[2].pe_kw": 23049.56181726442
+   }
+  },
+  {
+   "label": "H82 ship at 25 and 40 kn: 40 kn is above Fn 0.4 and not established",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     25,
+     40
+    ]
+   },
+   "expected": {
+    "block_coefficient": 0.5716463414634146,
+    "prismatic_coefficient": 0.583312593330015,
+    "wetted_surface_m2": 7381.449071891533,
+    "form_factor_1_plus_k1": 1.1564442458540853,
+    "correlation_allowance": 0.000352499334768404,
+    "by_speed[0].speed_knots": 25,
+    "by_speed[0].speed_m_s": 12.861111111111112,
+    "by_speed[0].froude_number": 0.28684099606478203,
+    "by_speed[0].status": "computed",
+    "by_speed[0].rf_n": 869717.4980913263,
+    "by_speed[0].rapp_n": 8836.857332693658,
+    "by_speed[0].rw_n": 556952.5080080323,
+    "by_speed[0].rb_n": 49.18771576992078,
+    "by_speed[0].rtr_n": 0.0,
+    "by_speed[0].ra_n": 220572.20242352603,
+    "by_speed[0].rt_n": 1792190.5516663478,
+    "by_speed[0].pe_kw": 23049.56181726442,
+    "by_speed[1].speed_knots": 40,
+    "by_speed[1].speed_m_s": 20.57777777777778,
+    "by_speed[1].froude_number": 0.45894559370365123,
+    "by_speed[1].status": "not established",
+    "by_speed[1].rf_n": null,
+    "by_speed[1].rapp_n": null,
+    "by_speed[1].rw_n": null,
+    "by_speed[1].rb_n": null,
+    "by_speed[1].rtr_n": null,
+    "by_speed[1].ra_n": null,
+    "by_speed[1].rt_n": null,
+    "by_speed[1].pe_kw": null,
+    "by_speed[1].reason": "Fn = 0.459 exceeds the wave-resistance range Fn <= 0.4 (H84 section 2)"
+   }
+  },
+  {
+   "label": "H82 ship without bulb, transom or appendages, 10 to 22 kn",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 32,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 37500,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 0,
+    "bulb_centre_height_m": 0,
+    "transom_area_m2": 0,
+    "appendage_areas_m2": [],
+    "appendage_form_factors": [],
+    "speeds_knots": [
+     10,
+     16,
+     22
+    ]
+   },
+   "expected": {
+    "block_coefficient": 0.5716463414634146,
+    "prismatic_coefficient": 0.583312593330015,
+    "wetted_surface_m2": 7298.180805224866,
+    "form_factor_1_plus_k1": 1.1564442458540853,
+    "correlation_allowance": 0.000352499334768404,
+    "by_speed[0].speed_knots": 10,
+    "by_speed[0].speed_m_s": 5.144444444444445,
+    "by_speed[0].froude_number": 0.11473639842591281,
+    "by_speed[0].status": "computed",
+    "by_speed[0].rf_n": 153796.84172600048,
+    "by_speed[0].rapp_n": 0.0,
+    "by_speed[0].rw_n": 172.47043288246053,
+    "by_speed[0].rb_n": 0.0,
+    "by_speed[0].rtr_n": 0.0,
+    "by_speed[0].ra_n": 34893.43727964868,
+    "by_speed[0].rt_n": 212923.38035709588,
+    "by_speed[0].pe_kw": 1095.3725011703932,
+    "by_speed[1].speed_knots": 16,
+    "by_speed[1].speed_m_s": 8.231111111111112,
+    "by_speed[1].froude_number": 0.1835782374814605,
+    "by_speed[1].status": "computed",
+    "by_speed[1].rf_n": 371566.7459211451,
+    "by_speed[1].rapp_n": 0.0,
+    "by_speed[1].rw_n": 28983.39880806025,
+    "by_speed[1].rb_n": 0.0,
+    "by_speed[1].rtr_n": 0.0,
+    "by_speed[1].ra_n": 89327.19943590062,
+    "by_speed[1].rt_n": 548006.8235151961,
+    "by_speed[1].pe_kw": 4510.705054000637,
+    "by_speed[2].speed_knots": 22,
+    "by_speed[2].speed_m_s": 11.317777777777778,
+    "by_speed[2].froude_number": 0.25242007653700815,
+    "by_speed[2].status": "computed",
+    "by_speed[2].rf_n": 676092.3580597563,
+    "by_speed[2].rapp_n": 0.0,
+    "by_speed[2].rw_n": 370351.4036303015,
+    "by_speed[2].rb_n": 0.0,
+    "by_speed[2].rtr_n": 0.0,
+    "by_speed[2].ra_n": 168884.2364334996,
+    "by_speed[2].rt_n": 1321098.7572079264,
+    "by_speed[2].pe_kw": 14951.902156577708
+   }
+  },
+  {
+   "label": "wide hull outside the form envelope (L/B 3.417, B/T 6.0): warned, computed",
+   "arguments": {
+    "length_waterline_m": 205,
+    "beam_m": 60,
+    "draft_m": 10,
+    "draft_forward_m": 10,
+    "displacement_volume_m3": 70000,
+    "midship_coefficient": 0.98,
+    "waterplane_coefficient": 0.75,
+    "lcb_aft_percent_lwl": 0.75,
+    "stern_shape_cstern": 10,
+    "bulb_transverse_area_m2": 20,
+    "bulb_centre_height_m": 4,
+    "transom_area_m2": 16,
+    "appendage_areas_m2": [
+     50
+    ],
+    "appendage_form_factors": [
+     1.5
+    ],
+    "speeds_knots": [
+     15,
+     20,
+     25
+    ]
+   },
+   "expected": {
+    "block_coefficient": 0.5691056910569106,
+    "prismatic_coefficient": 0.5807200929152149,
+    "wetted_surface_m2": 11135.753723030828,
+    "form_factor_1_plus_k1": 1.3112215386052368,
+    "correlation_allowance": 0.000352499334768404,
+    "by_speed[0].speed_knots": 15,
+    "by_speed[0].speed_m_s": 7.716666666666667,
+    "by_speed[0].froude_number": 0.1721045976388692,
+    "by_speed[0].status": "computed",
+    "by_speed[0].rf_n": 502221.2717819535,
+    "by_speed[0].rapp_n": 3382.491775634812,
+    "by_speed[0].rw_n": 5174.144061800756,
+    "by_speed[0].rb_n": 24.592421805182763,
+    "by_speed[0].rtr_n": 10475.880094057346,
+    "by_speed[0].ra_n": 119792.95286717567,
+    "by_speed[0].rt_n": 797373.4099266856,
+    "by_speed[0].pe_kw": 6153.064813267591,
+    "by_speed[1].speed_knots": 20,
+    "by_speed[1].speed_m_s": 10.28888888888889,
+    "by_speed[1].froude_number": 0.22947279685182562,
+    "by_speed[1].status": "computed",
+    "by_speed[1].rf_n": 862325.8192290883,
+    "by_speed[1].rapp_n": 5807.818496239079,
+    "by_speed[1].rw_n": 123933.1724048552,
+    "by_speed[1].rb_n": 37.746904580339844,
+    "by_speed[1].rtr_n": 0.0,
+    "by_speed[1].ra_n": 212965.24954164567,
+    "by_speed[1].rt_n": 1473444.174815907,
+    "by_speed[1].pe_kw": 15160.103398661444,
+    "by_speed[2].speed_knots": 25,
+    "by_speed[2].speed_m_s": 12.861111111111112,
+    "by_speed[2].froude_number": 0.28684099606478203,
+    "by_speed[2].status": "computed",
+    "by_speed[2].rf_n": 1312067.5592324755,
+    "by_speed[2].rapp_n": 8836.857332693658,
+    "by_speed[2].rw_n": 1026435.4249052953,
+    "by_speed[2].rb_n": 49.18771576992078,
+    "by_speed[2].rtr_n": 0.0,
+    "by_speed[2].ra_n": 332758.20240882144,
+    "by_speed[2].rt_n": 3088490.9161334042,
+    "by_speed[2].pe_kw": 39721.42483804906
+   }
+  },
+  {
+   "label": "invented 120 m hull, Cstern 0, two appendages, LCB 1.5 % forward (-1.5 aft)",
+   "arguments": {
+    "length_waterline_m": 120,
+    "beam_m": 18,
+    "draft_m": 6.5,
+    "draft_forward_m": 6.3,
+    "displacement_volume_m3": 9000,
+    "midship_coefficient": 0.97,
+    "waterplane_coefficient": 0.78,
+    "lcb_aft_percent_lwl": -1.5,
+    "stern_shape_cstern": 0,
+    "bulb_transverse_area_m2": 6,
+    "bulb_centre_height_m": 2.5,
+    "transom_area_m2": 2,
+    "appendage_areas_m2": [
+     20,
+     8
+    ],
+    "appendage_form_factors": [
+     1.5,
+     2.8
+    ],
+    "speeds_knots": [
+     8,
+     12,
+     16
+    ]
+   },
+   "expected": {
+    "block_coefficient": 0.6410256410256411,
+    "prismatic_coefficient": 0.6608511763150939,
+    "wetted_surface_m2": 2725.1423330421226,
+    "form_factor_1_plus_k1": 1.1460281852624994,
+    "correlation_allowance": 0.00048141658688948116,
+    "by_speed[0].speed_knots": 8,
+    "by_speed[0].speed_m_s": 4.115555555555556,
+    "by_speed[0].froude_number": 0.11997133947447527,
+    "by_speed[0].status": "computed",
+    "by_speed[0].rf_n": 40504.30344640076,
+    "by_speed[0].rapp_n": 778.8310631915141,
+    "by_speed[0].rw_n": 99.50002455386719,
+    "by_speed[0].rb_n": 0.12072563071712272,
+    "by_speed[0].rtr_n": 889.2438754601615,
+    "by_speed[0].ra_n": 11388.356311678972,
+    "by_speed[0].rt_n": 59575.1253745155,
+    "by_speed[0].pe_kw": 245.18473820800602,
+    "by_speed[1].speed_knots": 12,
+    "by_speed[1].speed_m_s": 6.173333333333334,
+    "by_speed[1].froude_number": 0.1799570092117129,
+    "by_speed[1].status": "computed",
+    "by_speed[1].rf_n": 86472.03239232421,
+    "by_speed[1].rapp_n": 1662.7148029731009,
+    "by_speed[1].rw_n": 7042.56416760727,
+    "by_speed[1].rb_n": 0.26323763804129363,
+    "by_speed[1].rtr_n": 0.0,
+    "by_speed[1].ra_n": 25623.801701277684,
+    "by_speed[1].rt_n": 133428.73026803148,
+    "by_speed[1].pe_kw": 823.700028187981,
+    "by_speed[2].speed_knots": 16,
+    "by_speed[2].speed_m_s": 8.231111111111112,
+    "by_speed[2].froude_number": 0.23994267894895055,
+    "by_speed[2].status": "computed",
+    "by_speed[2].rf_n": 148226.64683810552,
+    "by_speed[2].rapp_n": 2850.154357129013,
+    "by_speed[2].rw_n": 56618.44162860554,
+    "by_speed[2].rb_n": 0.4054631360798126,
+    "by_speed[2].rtr_n": 0.0,
+    "by_speed[2].ra_n": 45553.42524671589,
+    "by_speed[2].rt_n": 274894.34177900595,
+    "by_speed[2].pe_kw": 2262.6858709987514
+   }
+  }
+ ],
+ "not_compared": "the inputs echoed by the envelope; warnings, assumptions, method and references (text the tool writes; the tool test checks the range warnings against the engine wording)."
+}

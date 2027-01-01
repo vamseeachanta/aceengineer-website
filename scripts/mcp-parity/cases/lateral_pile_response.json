@@ -20,19 +20,13 @@
    "basis": "secant iteration in both engines with the same grid, operations and stopping test; differences come from libm (pow, tanh) rounding only"
   },
   "residual_kn": {
-   "rel": 1e-06,
-   "abs": 1e-07,
-   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces of order 1e3 to 1e5 kN, so the last-bit differences of libm pow and tanh between the engines appear here; compared absolutely at 1e-7 kN, below the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+   "basis": "Absolute equilibrium tolerance from the case loads in scripts/mcp-parity/tolerances.js"
   },
   "force_balance_kn": {
-   "rel": 1e-06,
-   "abs": 1e-07,
-   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces of order 1e3 to 1e5 kN, so the last-bit differences of libm pow and tanh between the engines appear here; compared absolutely at 1e-7 kN, below the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+   "basis": "Absolute equilibrium tolerance from the case loads in scripts/mcp-parity/tolerances.js"
   },
   "moment_balance_kn_m": {
-   "rel": 1e-06,
-   "abs": 1e-07,
-   "basis": "equilibrium residual at convergence (order 1e-5 kN or less): a difference of nodal bending forces of order 1e3 to 1e5 kN, so the last-bit differences of libm pow and tanh between the engines appear here; compared absolutely at 1e-7 kN, below the 1e-5 kN stopping tolerance; sums use math.fsum in both engines"
+   "basis": "Absolute equilibrium tolerance from the case loads in scripts/mcp-parity/tolerances.js"
   },
   "iterations": {
    "rel": 0,

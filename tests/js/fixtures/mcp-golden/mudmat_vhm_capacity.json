@@ -1,6 +1,6 @@
 {
  "tool": "mudmat_vhm_capacity",
- "review_basis": "Generated 2026-12-25 from digitalmodel main 017700131f9ae2be8b1a0b13ebb2ed5babbbc68c: geotechnical.mudmat_vhm.evaluate_case and _capacity through scripts/mcp-parity/adapters/mudmat_vhm_capacity.py. The adapter takes the drainage from the strength given and passes undrained_shear_strength_kpa as su_mudline_kpa when a gradient is given. Every result value is the Python value (the tool agrees exactly on all 100 compared values of the 11 parity cases); infinite or undefined utilisations are null in both, and factored_pass_fail is digitalmodel status_factored. Independent checks (digitalmodel tests/geotechnical): uniform clay 5 m x 5 m, su 20 kPa, 1000 kN: V_ult = 25 x 20 x (2 + pi) x 1.2 = 3084.96 kN, utilisation 0.32415 (test_mudmat_vhm_7319.py); two-way M 500 and 250 kNm: B' 4.0 m, L' 4.5 m, V_ult = 18 x 20 x (2 + pi) x (1 + 0.2 x 4/4.5) = 2179.70 kN, e/B 0.1, e_L/L 0.05; 6 m x 10 m surface base, su = 5 + 1.5 z: groundhog 0.15.0 V = 2133.19 kN (test_mudmat_groundhog_benchmark_7319.py); skirts K_ru 4 on 4 m x 6 m at 0.5 m: 480 + 240 = 720 kN sliding (test_mudmat_skirt_sliding_7319.py); 120 kN on A su = 300 kN: 0.4 unfactored, 0.6 with a sliding factor of 1.5 (test_mudmat_resistance_factors_7319.py). Resistance factors are caller examples, not code values. Warnings, references and the refusal text are tool text.",
+ "review_basis": "Generated 2026-12-26 from digitalmodel main 401dbf07ca1da1278faf33780155c673a8ab124d: geotechnical.mudmat_vhm.evaluate_case and _capacity through scripts/mcp-parity/adapters/mudmat_vhm_capacity.py. The adapter takes the drainage from the strength given and passes undrained_shear_strength_kpa as su_mudline_kpa when a gradient is given. Every result value is the Python value (the tool agrees exactly on all 100 compared values of the 11 parity cases); infinite or undefined utilisations are null in both, and factored_pass_fail is digitalmodel status_factored. Independent checks (digitalmodel tests/geotechnical): uniform clay 5 m x 5 m, su 20 kPa, 1000 kN: V_ult = 25 x 20 x (2 + pi) x 1.2 = 3084.96 kN, utilisation 0.32415 (test_mudmat_vhm_7319.py); two-way M 500 and 250 kNm: B' 4.0 m, L' 4.5 m, V_ult = 18 x 20 x (2 + pi) x (1 + 0.2 x 4/4.5) = 2180.04 kN, e/B 0.1, e_L/L 0.05; 6 m x 10 m surface base, su = 5 + 1.5 z: groundhog 0.15.0 V = 2133.19 kN (test_mudmat_groundhog_benchmark_7319.py); skirts K_ru 4 on 4 m x 6 m at 0.5 m: 480 + 240 = 720 kN sliding (test_mudmat_skirt_sliding_7319.py); 120 kN on A su = 300 kN: 0.4 unfactored, 0.6 with a sliding factor of 1.5, bearing checked at 180 kN (test_mudmat_resistance_factors_7319.py). Resistance factors are caller examples, not code values. Warnings, references and the refusal text are tool text.",
  "cases": [
   {
    "tool": "mudmat_vhm_capacity",
@@ -57,7 +57,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -88,7 +88,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -148,8 +148,8 @@
      "skirt_resistance_kn": 0,
      "eccentricity_ratio_b": 0,
      "eccentricity_ratio_l": 0,
-     "bearing_utilisation_factored": 0.8459516041480872,
-     "sliding_utilisation_factored": 0.6000000000000001,
+     "bearing_utilisation_factored": 0.9201409581021511,
+     "sliding_utilisation_factored": 0.6,
      "factored_pass_fail": "pass",
      "resistance_factor_source": "caller example, not a code value"
     },
@@ -185,7 +185,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -249,7 +249,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -279,7 +279,7 @@
     },
     "warnings": [],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
@@ -360,14 +360,14 @@
      "The load eccentricity falls outside the base (L - 2e <= 0): the foundation overturns. No capacity or utilisation is given."
     ],
     "references": [
-     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (digitalmodel uses a multiplicative variant for uniform clay)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
     ]
    }
   },
   {
    "tool": "mudmat_vhm_capacity",
-   "label": "su gradient outside the F fit range (x = 180): not established, digitalmodel refuses it too",
+   "label": "su gradient outside the s_c fit range (x = 180): not established, digitalmodel refuses it too",
    "arguments": {
     "width_b_m": 6,
     "length_l_m": 10,
@@ -376,7 +376,7 @@
     "su_gradient_kpa_per_m": 30,
     "vertical_load_kn": 100
    },
-   "refused": "Input refused. capacity not established: su_gradient_kpa_per_m x B' / su at base = 180 is outside the fit range [0, 10] of F; use a smaller su_gradient_kpa_per_m or a uniform su. Received: su_gradient_kpa_per_m 30 kPa/m."
+   "refused": "Input refused. capacity not established: su_gradient_kpa_per_m x B' / su at base = 180 is outside the fit range [0, 10] of s_c; use a smaller su_gradient_kpa_per_m or a uniform su. Received: su_gradient_kpa_per_m 30 kPa/m."
   }
  ]
 }

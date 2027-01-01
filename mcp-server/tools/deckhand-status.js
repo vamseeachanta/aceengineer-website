@@ -9,19 +9,15 @@ const { editionBasisFor } = require('./common');
 
 const SNAPSHOT_FILE = path.join(__dirname, '..', 'data', 'deckhand_status.json');
 const DAY_MS = 24 * 3600 * 1000;
-const NO_ENGINE = 'deckhand';
 
 let snapshotCache = null;
 const snapshot = () => (snapshotCache ||= require(SNAPSHOT_FILE));
 // Read on call: the registry loads this module, so it cannot be read while this module loads.
 const releaseTools = () => require('../catalog').loadTools();
 
-/** Engine module of a tool: package and first sub-package of its first ported function. */
-function engineModule(tool) {
-  const first = tool.portedFrom && tool.portedFrom[0];
-  return first ? first.split('.').slice(0, 2).join('.') : null;
-}
-const domainOf = tool => (engineModule(tool) || `${NO_ENGINE}.`).split('.')[1] || NO_ENGINE;
+// The registry loads this module, so the helpers are read from catalog.js on call, not at load.
+const engineModule = tool => require('../catalog').engineModule(tool);
+const domainOf = tool => require('../catalog').domainOf(tool);
 
 const inputSchema = {
   type: 'object',
@@ -30,6 +26,7 @@ const inputSchema = {
     domain: {
       type: 'string',
       pattern: '^[a-z_]{2,40}$',
+      title: 'Optional engine filter, e.g. geotechnical or subsea',
       description: 'Engine domain to keep, for example geotechnical or subsea (optional)',
     },
   },
@@ -73,7 +70,11 @@ function compute({ domain }) {
         live_since: row.since,
       };
     });
-  const inProof = snap.in_proof.map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
+  // A pull request that was open at the snapshot may since have merged: a tool of this release is live, not in proof
+  // (the builder applies the same rule at build time). Applied before the counts, on all release tools, not the domain.
+  const released = new Set(releaseTools().map(tool => tool.name));
+  const inProof = snap.in_proof.filter(([tool]) => !released.has(tool))
+    .map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
   const inBuild = snap.in_build.map(([issue, engine_repo, opened, goal]) => ({ issue, engine_repo: engine_repo || 'not stated', opened, goal }));
   const newer = live.filter(r => !byName.has(r.tool)).map(r => r.tool);
   const promised = snap.promised.map(([issue, opened, goal]) => ({ issue, opened, goal }));
@@ -101,12 +102,12 @@ function compute({ domain }) {
       repos_read: snap.repos,
     },
     method: 'Release snapshot of public GitHub state joined to the tool modules of this release. Nothing is calculated.',
-    references: ['scripts/mcp/build-deckhand-status.js (snapshot builder)', 'tests/parity/ (parity cases per tool)'],
+    references: ['scripts/mcp/build-deckhand-status.js (snapshot builder)', 'scripts/mcp-parity/cases/ (parity cases per tool)'],
     assumptions: [
       'Live means a tool of this release. live_since is the date its file first reached main at its current path (renames are not followed, so a tool moved from an older file shows the move date); null for a tool not yet on main at the snapshot.',
       'Parity pass equals the case count: the parity suite runs on every pull request and a failing case blocks it. '
-        + 'A tool with no digitalmodel or worldenergydata engine has parity null.',
-      'In proof: an open pull request here that adds a tool file. In build: an open mcp-candidate issue in a public repo. '
+        + 'A tool with no case in the parity fixture sets (digitalmodel, worldenergydata, assethold) has parity null.',
+      'In proof: an open pull request here that adds a tool file, unless the tool is live in this release. In build: an open mcp-candidate issue in a public repo. '
         + 'Promised: an open mcp-candidate issue of digitalmodel programme #7286 that no Deckhand tool issue names yet.',
       'entered_last_7_days and entered_last_30_days count rows of the stage dated in that window before the snapshot. '
         + 'Rows that left the stage are not counted.',
@@ -120,8 +121,9 @@ function compute({ domain }) {
 
 module.exports = {
   name: 'deckhand_status',
+  listTitle: 'Deckhand status',
   title: 'Deckhand status: live, in proof, in build and promised tools',
-  description: 'What Deckhand does today and what is coming: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.',
+  description: 'What Deckhand does today: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.',
   inputSchema,
   crossCheck,
   compute,

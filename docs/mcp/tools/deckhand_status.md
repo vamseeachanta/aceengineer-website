@@ -1,6 +1,6 @@
 # `deckhand_status`
 
-`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. Counts per stage give the rows that entered the stage in the 7 and 30 days before the snapshot; rows that left a stage are not counted. The data are a release-time snapshot of public GitHub state, `mcp-server/data/deckhand_status.json`, built by `node scripts/mcp/build-deckhand-status.js` and checked with `--check --strict`; the tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. The call allowance reads "not counted yet" until the per-user call counter (#544) exists.
+`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file, and the tool is not live in this release); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. Counts per stage give the rows that entered the stage in the 7 and 30 days before the snapshot; rows that left a stage are not counted. The data are a release-time snapshot of public GitHub state, `mcp-server/data/deckhand_status.json`, built by `node scripts/mcp/build-deckhand-status.js` and checked with `--check --strict`; the tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. The call allowance reads "not counted yet" until the per-user call counter (#544) exists.
 
 Prompt:
 
@@ -22,14 +22,14 @@ Result:
   "domain": "tug",
   "counts": {
     "live": {
-      "now": 3,
+      "now": 8,
       "entered_last_7_days": 3,
       "entered_last_30_days": 3
     },
     "in_proof": {
-      "now": 8,
-      "entered_last_7_days": 8,
-      "entered_last_30_days": 8
+      "now": 4,
+      "entered_last_7_days": 4,
+      "entered_last_30_days": 4
     },
     "in_build": {
       "now": 8,
@@ -59,7 +59,7 @@ Result:
       "tool": "bollard_pull_required",
       "domain": "tug",
       "engine_module": "digitalmodel.tug",
-      "method_reference": "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+      "method_reference": "DNV-OS-C301 (April 2011), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "parity": {
         "pass": 6,
@@ -78,29 +78,54 @@ Result:
         "total_cases": 7
       },
       "live_since": "2026-12-19"
+    },
+    {
+      "tool": "tug_beam_coefficients",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
+      "edition_basis": null,
+      "parity": null,
+      "live_since": null
+    },
+    {
+      "tool": "tug_push_alongside",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
+      "parity": null,
+      "live_since": null
+    },
+    {
+      "tool": "tug_rom31_beam_coefficients",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+      "edition_basis": null,
+      "parity": null,
+      "live_since": null
+    },
+    {
+      "tool": "tug_rom31_bollard_pull",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
+      "edition_basis": null,
+      "parity": null,
+      "live_since": null
+    },
+    {
+      "tool": "tug_rom31_speed_thrust",
+      "domain": "tug",
+      "engine_module": "digitalmodel.tug",
+      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
+      "edition_basis": null,
+      "parity": null,
+      "live_since": null
     }
   ],
   "in_proof": [
-    {
-      "tool": "mudmat_vhm_capacity",
-      "pull_request": "aceengineer-website#555",
-      "opened": "2026-12-25"
-    },
-    {
-      "tool": "asset_class_value_anchor",
-      "pull_request": "aceengineer-website#554",
-      "opened": "2026-12-25"
-    },
-    {
-      "tool": "lateral_pile_response",
-      "pull_request": "aceengineer-website#553",
-      "opened": "2026-12-25"
-    },
-    {
-      "tool": "ttr_static_screen",
-      "pull_request": "aceengineer-website#551",
-      "opened": "2026-12-25"
-    },
     {
       "tool": "riser_min_top_tension",
       "pull_request": "aceengineer-website#475",
@@ -217,3 +242,5 @@ Result:
   ]
 }
 ```
+
+Warning: tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients, tug_rom31_bollard_pull, tug_rom31_speed_thrust: newer than the snapshot, so live_since and parity are not established here.

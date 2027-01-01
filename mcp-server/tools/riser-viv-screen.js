@@ -548,7 +548,7 @@ const unitChecks = [
   },
 ];
 
-// Invented 1,000 m riser with buoyancy, the digitalmodel long-riser test case (tests/riser_capability/test_viv_long_riser_4868.py).
+// Invented 1,000 m riser with buoyancy, the digitalmodel long-riser test case (test_viv_long_riser_4868.py).
 const EXAMPLE = {
   length_m: 1000,
   od_m: 0.5334,
@@ -590,6 +590,24 @@ module.exports = {
   source: 'mcp-server/tools/riser-viv-screen.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel viv_screening.workflow.router at d28bf023 (19 parity cases, 8,183 values, largest relative difference 4.5e-12), '
+        + 'including the digitalmodel long-riser test case of digitalmodel#4868 (escalate by T6, long-riser verdict pass, '
+        + 'dominant mode 3), and a hand check of the cantilever case: f_1 = 1.875104^2 / (2 pi 30^2) sqrt(3.11656e7 / 200) = 0.245443 Hz, '
+        + 'Vr = 0.477 / (0.245443 x 0.3239) = 6.00007, Ks = pi^2 x 1.5 x 0.15 = 2.22066, A/D = exp(-0.15 Ks) = 0.716699, stress range 14.3340 MPa, '
+        + 'life 4,306.07 years against 250 required: pass (golden fixture riser_viv_screen.json).',
+    },
+    known_limits: [
+      'No published riser VIV case and no SHEAR7/VIVANA-class result is compared; the golden inputs are invented and the code edition basis is not established.',
+      'Cross-flow damage only: an in-line lock-in is not assessed and escalates (T6), so the screen gives no in-line fatigue life.',
+      'The cross-flow amplitude A/D = exp(-0.15 Ks) (1 - ((Vr - 6) / 2)^2) over Vr 4 to 8 is the digitalmodel curve; its 4 to 8 interval is not a verified standard limit.',
+      'The long-riser path counts the damage of the dominant mode only: multi-mode sharing of length and time is not modelled, and the verdict moves with the power-in cut-off '
+        + '(the fourth golden case passes at 0.3, escalates at 0.20 and fails at 0.05).',
+      'One tension along the whole length, with the axial-load correction for pinned ends only; other boundaries must take zero tension.',
+    ],
+  },
   catalog: {
     label: { text: 'riser VIV screen', intro: 'screen a riser for vortex-induced vibration' },
     page: {

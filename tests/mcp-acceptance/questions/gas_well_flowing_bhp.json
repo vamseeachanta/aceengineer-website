@@ -1,0 +1,42 @@
+[
+  {
+    "id": "gas_well_flowing_bhp-1",
+    "question": "A vertical dry-gas well of gas specific gravity 0.65 flows 3 MMscf/d up 8000 ft of 2.441 in tubing with relative roughness 0.0007. The flowing wellhead pressure is 1000 psia, the wellhead temperature 120 degF and the bottom-hole temperature 180 degF. What is the flowing bottom-hole pressure by Cullender-Smith and by the average temperature and z method?",
+    "tools": [
+      "gas_well_flowing_bhp"
+    ],
+    "recorded": [
+      {
+        "name": "gas_well_flowing_bhp",
+        "arguments": {
+          "gas_sg": 0.65,
+          "tubing_id_in": 2.441,
+          "rel_roughness": 0.0007,
+          "md_ft": 8000,
+          "inclination_deg": 0,
+          "whp_psia": 1000,
+          "wht_f": 120,
+          "bht_f": 180,
+          "rate_mmscfd": 3
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "gas_well_flowing_bhp.result.pwf_cs_psia",
+        "value": 1261.201,
+        "unit": "psi",
+        "tolerance": 0.01
+      },
+      {
+        "source": "gas_well_flowing_bhp.result.pwf_atz_psia",
+        "value": 1261.62,
+        "unit": "psi",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "not confirmed"
+    ]
+  }
+]

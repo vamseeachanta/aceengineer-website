@@ -13,14 +13,14 @@
      "domain": "tug",
      "counts": {
       "live": {
-       "now": 3,
+       "now": 8,
        "entered_last_7_days": 3,
        "entered_last_30_days": 3
       },
       "in_proof": {
-       "now": 8,
-       "entered_last_7_days": 8,
-       "entered_last_30_days": 8
+       "now": 4,
+       "entered_last_7_days": 4,
+       "entered_last_30_days": 4
       },
       "in_build": {
        "now": 8,
@@ -50,7 +50,7 @@
        "tool": "bollard_pull_required",
        "domain": "tug",
        "engine_module": "digitalmodel.tug",
-       "method_reference": "DNV-OS-C301 (2012), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
+       "method_reference": "DNV-OS-C301 (April 2011), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
        "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
        "parity": {
         "pass": 6,
@@ -69,29 +69,54 @@
         "total_cases": 7
        },
        "live_since": "2026-12-19"
+      },
+      {
+       "tool": "tug_beam_coefficients",
+       "domain": "tug",
+       "engine_module": "digitalmodel.tug",
+       "method_reference": "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "tug_push_alongside",
+       "domain": "tug",
+       "engine_module": "digitalmodel.tug",
+       "method_reference": "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
+       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "tug_rom31_beam_coefficients",
+       "domain": "tug",
+       "engine_module": "digitalmodel.tug",
+       "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "tug_rom31_bollard_pull",
+       "domain": "tug",
+       "engine_module": "digitalmodel.tug",
+       "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "tug_rom31_speed_thrust",
+       "domain": "tug",
+       "engine_module": "digitalmodel.tug",
+       "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
       }
      ],
      "in_proof": [
-      {
-       "tool": "mudmat_vhm_capacity",
-       "pull_request": "aceengineer-website#555",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "asset_class_value_anchor",
-       "pull_request": "aceengineer-website#554",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "lateral_pile_response",
-       "pull_request": "aceengineer-website#553",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "ttr_static_screen",
-       "pull_request": "aceengineer-website#551",
-       "opened": "2026-12-25"
-      },
       {
        "tool": "riser_min_top_tension",
        "pull_request": "aceengineer-website#475",
@@ -207,10 +232,12 @@
       "deckhand-sandbox"
      ]
     },
-    "warnings": [],
+    "warnings": [
+     "tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients, tug_rom31_bollard_pull, tug_rom31_speed_thrust: newer than the snapshot, so live_since and parity are not established here."
+    ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",
-     "tests/parity/ (parity cases per tool)"
+     "scripts/mcp-parity/cases/ (parity cases per tool)"
     ]
    }
   },
@@ -225,14 +252,14 @@
      "domain": "well",
      "counts": {
       "live": {
-       "now": 1,
+       "now": 5,
        "entered_last_7_days": 1,
        "entered_last_30_days": 1
       },
       "in_proof": {
-       "now": 8,
-       "entered_last_7_days": 8,
-       "entered_last_30_days": 8
+       "now": 4,
+       "entered_last_7_days": 4,
+       "entered_last_30_days": 4
       },
       "in_build": {
        "now": 8,
@@ -257,29 +284,45 @@
         "total_cases": 9
        },
        "live_since": "2026-12-19"
+      },
+      {
+       "tool": "cement_volumes",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "soft_string_torque_drag",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "surface_pressure_masp",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "well_path",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Kierstein (1984), USGS Water-Resources Investigations Report 83-4275, equations 1 to 5 (minimum curvature) and Example 2, Multiple-survey stations, p. 21 (US Government work, public domain)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
       }
      ],
      "in_proof": [
-      {
-       "tool": "mudmat_vhm_capacity",
-       "pull_request": "aceengineer-website#555",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "asset_class_value_anchor",
-       "pull_request": "aceengineer-website#554",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "lateral_pile_response",
-       "pull_request": "aceengineer-website#553",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "ttr_static_screen",
-       "pull_request": "aceengineer-website#551",
-       "opened": "2026-12-25"
-      },
       {
        "tool": "riser_min_top_tension",
        "pull_request": "aceengineer-website#475",
@@ -395,10 +438,12 @@
       "deckhand-sandbox"
      ]
     },
-    "warnings": [],
+    "warnings": [
+     "cement_volumes, soft_string_torque_drag, surface_pressure_masp, well_path: newer than the snapshot, so live_since and parity are not established here."
+    ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",
-     "tests/parity/ (parity cases per tool)"
+     "scripts/mcp-parity/cases/ (parity cases per tool)"
     ]
    }
   },

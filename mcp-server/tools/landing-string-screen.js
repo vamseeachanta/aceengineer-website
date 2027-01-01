@@ -120,7 +120,7 @@ function compute(args) {
     result: { sections: out, hook_load_n: hook, axial_stretch_m: stretch },
     method: 'Static force ledger from the bottom up. Effective tension Te = Tw - p_i A_i + p_o A_o with hydrostatic p_o = rho_o g z '
       + 'and p_i = p_s + rho_i g z; Te at the bottom is the payload (an effective force) plus the overpull, and Te rises by the '
-      + 'effective weight w_e = g (rho_s A_s + rho_i A_i - rho_o A_o) per metre. The wall tension Tw steps at each section change. '
+      + 'effective weight w_e = g (rho_s A_s + rho_i A_i - rho_o A_o) per metre. Wall tension Tw can change by p_i ΔA_i - p_o ΔA_o at a section boundary. '
       + 'Axial stress Tw / A_s; hook load Tw(0) - p_s A_i(0); axial-force stretch sum (Tw_top + Tw_bottom)/2 L / (E A_s).',
     references: [
       'OpenStax University Physics Volume 1 (2016), section 14.1 (hydrostatic pressure) and section 14.4 (Archimedes), '
@@ -170,7 +170,7 @@ const unitChecks = [
   },
 ];
 
-// Invented two-section string, from digitalmodel tests/drilling_riser/test_landing_string.py (pressure-area march).
+// Invented two-section string, from digitalmodel test test_landing_string.py (pressure-area march).
 const EXAMPLE = {
   sections: [
     { od_m: 0.168275, wall_m: 0.0127, length_m: 1200, steel_kg_m3: 7850, modulus_pa: 2.07e11 },
@@ -196,6 +196,22 @@ module.exports = {
   source: 'mcp-server/tools/landing-string-screen.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel drilling_riser.landing_string.analyse_landing_string at e5f5779e (4 parity cases, tolerance 1e-9 relative), '
+        + 'whose tests check the stretch in air against the hanging-bar closed form, the hook load against air weight less Archimedes buoyancy '
+        + 'and the wall tension against a two-section pressure-area march. Hand check of the tool example: the hook load equals the effective '
+        + 'tension at the top, 120,000 + 367.263 x 1,200 + 219.611 x 800 = 736,404.386 N, and the axial-force stretch is 1.053251 m.',
+    },
+    known_limits: [
+      'No published landing-string case or field measurement is compared; the example string is invented.',
+      'Static and hydrostatic only: dynamic heave loads, bending, buckling of a wall in compression, slip-crush and BOP shear or seal loads are not checked.',
+      'The stretch is the axial-force part only; pressure-driven Poisson strain is left out, so it is not the total elongation of a pressurized string.',
+      'Uniform vertical sections: tool joints, upsets and couplings are not modelled, so the wall area and weight of a jointed string are approximate.',
+      'No yield, code or utilisation limit is applied to the axial stress.',
+    ],
+  },
   // Text for the generated tool lists (see mcp-server/catalog.js).
   catalog: {
     label: { text: 'landing string force ledger', intro: 'find the hook load, stress and stretch of a landing string' },

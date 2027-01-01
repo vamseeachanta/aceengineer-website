@@ -1,10 +1,11 @@
 const fs = require('fs');
 const path = require('path');
+const { parseDocument, DomUtils } = require('htmlparser2');
 const { loadRegistry } = require('../../scripts/validate-capabilities');
 const { hydrateRegistry } = require('../../scripts/hf-fetch');
 const { datasetJsonLd } = require('../../scripts/render-capabilities');
 const {
-  checkPage, checkDist, dataLiterals, drilldownData, hubChartCheck, SNAPSHOT_DIR,
+  checkPage, checkDist, dataLiterals, drilldownData, hubChartCheck, hubChartMatches, SNAPSHOT_DIR,
 } = require('../../scripts/check-capability-provenance');
 
 // Issue #103: figures on a capability page come from the registry, not the page source.
@@ -247,6 +248,68 @@ describe('embedded data fails', () => {
     expect(hubCheck(html)).toEqual([]);
   });
 
+  // Round 7 #1: a note names the current finding, not a word the status keeps as history.
+  test.each([
+    ['Buckskin called missing entirely', html => edit(html, '>+52 · recovered bore<', '>+52 · missing entirely<')],
+    ['Buckskin called was missing', html => edit(html, '>+52 · recovered bore<', '>+52 · was missing entirely<')],
+    ['Shenandoah called frozen', html => edit(html, '>+24 · recompletion<', '>+24 · frozen<')],
+    ['Jack St Malo called suspect', html => edit(html, '>+119 · open<', '>+119 · suspect<')],
+  ])('the hub chart refuses a note that is not the current finding: %s', (_, change) => {
+    expect(hubCheck(read(HUB))).toEqual([]);
+    expect(hubCheck(change(read(HUB)))).toEqual([expect.stringMatching(/hub delta chart/)]);
+  });
+
+  test('a status of "no longer open" does not support the note "open"', () => {
+    const { rows } = JSON.parse(fs.readFileSync(path.join(SNAPSHOT_DIR,
+      'aceengineer__worldenergydata-explorer__dc_development_summary.json'), 'utf8'));
+    const svg = DomUtils.findOne(n => n.name === 'svg' && /^Delta bars:/.test(n.attribs['aria-label'] || ''),
+      parseDocument(read(HUB)).children, true);
+    expect(hubChartMatches(svg, rows)).toBe(true);
+    const closed = rows.map(r => (r.development === 'Jack St Malo' ? { ...r, status: 'no longer open — +119 days' } : r));
+    expect(hubChartMatches(svg, closed)).toBe(false);
+  });
+
+  // Round 7 #2: U+00A0 and the other non-ASCII spaces survive SVG white-space processing.
+  test.each([
+    ['ten nonbreaking spaces before the scale label', '&nbsp;'.repeat(10) + '+100 days'],
+    ['a raw U+00A0 before the scale label', '\u00a0+100 days'],
+    ['a figure space inside the scale label', '+100\u2007days'],
+  ])('the hub chart refuses %s', (_, label) => {
+    const html = edit(read(HUB), '<text x="440" y="216">+100 days</text>',
+      `</g><g font-family="Courier New" font-size="10"><text x="440" y="216">${label}</text></g>` +
+      '<g font-family="ui-monospace, monospace" font-size="10" fill="var(--ink-faint)">');
+    expect(hubCheck(html)).toEqual([expect.stringMatching(/hub delta chart/)]);
+  });
+
+  test('the hub chart refuses a nonbreaking space in a name', () => {
+    expect(hubCheck(edit(read(HUB), '>Jack St Malo<', '>&nbsp;Jack St Malo<')))
+      .toEqual([expect.stringMatching(/hub delta chart/)]);
+  });
+
+  // Round 7 #3: an x, y, dx or dy list positions each character on its own (SVG 2, 11.2.1).
+  test('a coordinate list that places ten two-digit values counts each digit', () => {
+    const xs = n => Array.from({ length: n }, (_, i) => `${4 + 34 * i} ${11 + 34 * i}`).join(' ');
+    const digits = n => Array.from({ length: n }, (_, i) => 10 + i).join('');
+    const chart = (n, attr = 'x') => `<svg viewBox="0 0 420 60"><text font-family="Courier New" font-size="12" ` +
+      `${attr}="${xs(n)}" y="30">${digits(n)}</text></svg>`;
+    expect(check('index.html', addToMain(read('index.html'), chart(4)))).toEqual([]);
+    for (const n of [10, 11, 12]) {
+      expect(check('index.html', addToMain(read('index.html'), chart(n))))
+        .toEqual([expect.stringMatching(new RegExp(`chart with ${2 * n} figures`))]);
+    }
+    for (const attr of ['dx', 'y', 'dy']) {
+      expect(check('index.html', addToMain(read('index.html'), chart(10, attr)))).toHaveLength(1);
+    }
+    // The list on a text applies to the characters of its tspans too.
+    const nested = `<svg viewBox="0 0 420 60"><text x="${xs(10)}" y="30"><tspan>${digits(10)}</tspan></text></svg>`;
+    expect(check('index.html', addToMain(read('index.html'), nested))).toHaveLength(1);
+  });
+
+  test('a single coordinate still reads a label as one figure', () => {
+    const chart = `<svg viewBox="0 0 420 60"><text x="4" y="30">10111213141516171819</text></svg>`;
+    expect(check('index.html', addToMain(read('index.html'), chart))).toEqual([]);
+  });
+
   test('ten separately positioned tspans in one SVG text are ten figures', () => {
     const spans = n => Array.from({ length: n }, (_, i) => `<tspan x="${4 + 34 * i}" y="30">${10 + i}</tspan>`).join('');
     const chart = n => `<svg viewBox="0 0 360 60"><text>${spans(n)}</text></svg>`;
@@ -262,6 +325,14 @@ describe('embedded data fails', () => {
     ['a null status', r => ({ ...r, status: null })],
     ['a numeric status', r => ({ ...r, status: 119 })],
     ['a resolved status', r => ({ ...r, status: 'resolved' })],
+    ['a NaN status', r => ({ ...r, status: NaN })],
+    ['a Boolean status', r => ({ ...r, status: true })],
+    ['an array status', r => ({ ...r, status: ['open'] })],
+    ['a prototype-key status', r => ({ ...r, status: 'constructor' })],
+    ['an empty status', r => ({ ...r, status: '' })],
+    ['a no-longer-open status', r => ({ ...r, status: 'no longer open — +119 days' })],
+    ['an open status only in its history', r => ({ ...r, status: 'closed (was open)' })],
+    ['a status with a nonbreaking space', r => ({ ...r, status: '\u00a0open' })],
   ])('the hub open note fails against a snapshot with %s', (_, change) => {
     const file = path.join(SNAPSHOT_DIR, 'aceengineer__worldenergydata-explorer__dc_development_summary.json');
     const snapshot = JSON.parse(fs.readFileSync(file, 'utf8'));

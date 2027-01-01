@@ -66,16 +66,22 @@ function spacedText(node) {
 }
 // SVG label text: every element inside a text element may carry its own x, y, dx or dy
 // (SVG 2, 11.2.1), so each element boundary separates figures: ten positioned tspans are ten.
+// A list of more than one value in x, y, dx or dy places successive characters one by one,
+// through the element's descendants too, so under such a list every character stands alone:
+// x="4 11 38 45 ..." on "1011..." draws separate figures, and each digit counts as one.
+const POSITIONS = ['x', 'y', 'dx', 'dy'];
+const listed = n => POSITIONS.some(a => ((n.attribs || {})[a] || '').trim().split(/[\s,]+/).length > 1);
 function svgText(node) {
   const parts = [];
-  (function walk(n) {
-    if (n.type === 'text') parts.push(n.data);
+  (function walk(n, split) {
+    if (n.type === 'text') parts.push(split ? [...n.data].join(' ') : n.data);
     else {
+      const inner = split || listed(n);
       parts.push(' ');
-      (n.children || []).forEach(walk);
+      (n.children || []).forEach(c => walk(c, inner));
       parts.push(' ');
     }
-  }(node));
+  }(node, false));
   return collapse(parts.join(''));
 }
 
@@ -295,12 +301,26 @@ function hubPlacedPlainly(svg) {
 // A coordinate as the template writes it: a plain decimal. Anything else is NaN and matches nothing.
 const coord = (node, name) => (/^-?\d+(?:\.\d+)?$/.test(node.attribs[name] || '') ? Number(node.attribs[name]) : NaN);
 
-// A note states a snapshot status when its words are a run of the status's words, lowercased,
-// with punctuation and figures dropped: "open" states "open — +119 days, suspect ...", and
-// "exact" or "resolved" does not. A status that is not text states nothing.
-const words = text => text.toLowerCase().match(/[a-z]+/g) || [];
-const states = (status, note) => typeof status === 'string' && typeof note === 'string' &&
-  ` ${words(status).join(' ')} `.includes(` ${note} `);
+// The note after the dot names the row's current reconciliation finding. That finding is the
+// status's lead clause, before its first " — ", ";" or "(" ("recovered" in "recovered — +1 bore
+// / +52 days vs article (was missing entirely)"); what follows is detail and history. Each lead
+// the snapshot uses has one note; any other lead ("no longer open", "missing entirely") or a
+// status that is not text has none, so the chart fails until this list is reviewed. Only ASCII
+// white space is trimmed, so a lead holding U+00A0 matches no entry.
+const HUB_NOTES = {
+  exact: 'exact', 'days exact': 'exact', 'exact vs article': 'exact',
+  open: 'open', recovered: 'recovered bore', resolved: 'recompletion',
+};
+const finding = status => (typeof status === 'string' ? status.split(/\s+—\s+|;|\(/)[0].replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, '') : null);
+const states = (status, note) => Object.hasOwn(HUB_NOTES, finding(status)) &&
+  HUB_NOTES[finding(status)] === note;
+// Hub text as drawn. SVG collapses only ASCII space, tab and line breaks (SVG 2 white space,
+// CSS Text 3, 4.1); U+00A0 and the other Unicode spaces are kept and move the glyphs after them,
+// so a label holding one reads as '', which matches no name, value or note.
+const hubText = node => {
+  const raw = DomUtils.textContent(node);
+  return /[^\S \t\n\r]/.test(raw) ? '' : raw.replace(/[ \t\n\r]+/g, ' ').trim();
+};
 
 // Each data row is a development name, a bar and a "+N · note" or "0 · note" label; "N others"
 // stands for the rest, all zero. The axis row is "0", "+100 days" and the title.
@@ -341,9 +361,9 @@ function hubChartMatches(svg, rows) {
       // The template starts the +100 label 10 px to the left of the scale position.
       const [zero, scale, title] = texts;
       if (axisChecked || texts.some(t => anchor(t) !== 'start') ||
-          textOf(zero) !== '0' || coord(zero, 'x') !== HUB.origin ||
-          textOf(scale) !== '+100 days' || coord(scale, 'x') + 10 !== HUB.origin + 100 * HUB.pxPerDay ||
-          textOf(title) !== HUB_AXIS_TITLE) return false;
+          hubText(zero) !== '0' || coord(zero, 'x') !== HUB.origin ||
+          hubText(scale) !== '+100 days' || coord(scale, 'x') + 10 !== HUB.origin + 100 * HUB.pxPerDay ||
+          hubText(title) !== HUB_AXIS_TITLE) return false;
       axisChecked = true;
       continue;
     }
@@ -361,20 +381,20 @@ function hubChartMatches(svg, rows) {
     if (!name || !label || name === label || anchor(name) !== 'end' || anchor(label) !== 'start') return false;
     // The note after the dot is words only ("open", "recovered bore", "recompletion", "exact"):
     // lowercase ASCII letters and spaces, so no figure in any script can ride in it unchecked.
-    const value = textOf(label).match(/^\+?(-?\d+) · ([a-z]+(?: [a-z]+)*)$/);
+    const value = hubText(label).match(/^\+?(-?\d+) · ([a-z]+(?: [a-z]+)*)$/);
     if (!value) return false;
     const note = value[2];
     const delta = Number(value[1]);
     if (width !== (delta === 0 ? HUB.zeroBar : delta * HUB.pxPerDay)) return false;
-    const rest = textOf(name).match(/^(\d+) others$/);
+    const rest = hubText(name).match(/^(\d+) others$/);
     if (rest) {
       if (delta !== 0 || others) return false;
       others = Number(rest[1]);
       othersNote = note;
     } else {
-      if (deltas.get(textOf(name)) !== delta || seen.has(textOf(name)) ||
-          !states(statuses.get(textOf(name)), note)) return false;
-      seen.add(textOf(name));
+      if (deltas.get(hubText(name)) !== delta || seen.has(hubText(name)) ||
+          !states(statuses.get(hubText(name)), note)) return false;
+      seen.add(hubText(name));
     }
   }
   const unnamed = [...deltas].filter(([name]) => !seen.has(name));

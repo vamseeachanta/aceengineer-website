@@ -1,7 +1,7 @@
 'use strict';
 
 // Failure pressure, safe pressure and an accept, repair or replace screen of one corrosion defect by the original
-// B31G criterion (ASME B31G-1991, as identified and stated in ORNL/TM-2019/1192, sections 2.1 to 2.4 and 3.5, equations
+// B31G criterion (ASME B31G-1991, as identified and stated in ORNL/TM-2019/1192, sections 2.1 to 2.4, 3.5 and 3.6, equations
 // 2, 5, 6 and 8). Port of worldenergydata pipeline_safety.workflow._failure_pressure_b31g and _determine_verdict
 // (issue #914). The safe pressure adds the cap of equations 5 and 6, which the engine leaves out: P' may not exceed
 // P = 2 S t F T / D (ORNL sections 2.4.1 and 3.5), here with F = 1 / safety factor and T = 1.
@@ -15,6 +15,7 @@ const { SMYS_MPA, internalPressure } = require('../unit-check');
 const SOURCE_URL = 'https://www.osti.gov/servlets/purl/1855701';
 const ORNL_URL = 'https://info.ornl.gov/sites/publications/Files/Pub126720.pdf';
 const MAX_DEPTH_PCT = 80; // ORNL/TM-2019/1192, section 2.1.1: the criterion covers depths up to 80 % of the wall
+const MIN_SAFETY_FACTOR = 1.39; // ORNL sections 3.5 and 3.6. The exact reciprocal of 0.72 falls short.
 const LONG_FLAW_Z = 20; // z = L^2 / (D t) above 20: long flaw, reduction 1 - d/t (ORNL section 2.2.1)
 const FLOW_FACTOR = 1.1; // original criterion: flow stress = 1.1 x SMYS (ORNL section 2.2.1)
 
@@ -30,20 +31,20 @@ const inputSchema = {
     smys_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 2000, description: 'specified minimum yield strength [MPa]' },
     maop_mpa: { type: 'number', exclusiveMinimum: 0, maximum: 1000, description: 'maximum allowable operating pressure [MPa]' },
     safety_factor: {
-      type: 'number', minimum: 1, maximum: 100,
-      description: 'safety factor Fs = 1 / design factor F. For F = 0.72 use 1.3888888888888888 [-]',
+      type: 'number', minimum: MIN_SAFETY_FACTOR, maximum: 100,
+      description: `safety factor Fs, at least ${MIN_SAFETY_FACTOR} for original B31G. The screen assumes F = 1/Fs [-]`,
     },
   },
 };
 
 // Direct calls take the seven finite JSON numbers in inputSchema. The server first
-// converts plain numeric text. A positive bore and a divisor of at least one are
-// physical prerequisites, so even a rounding-sized shortfall is refused.
+// converts plain numeric text. Require a positive bore and enforce the method's
+// factor and depth bounds even inside the shared validator's rounding tolerance.
 function compute(args) {
   const invalid = validate(inputSchema, args);
   if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
   const { od_mm: D, wall_mm: t, depth_pct_wall: depth, length_mm: L, smys_mpa: smys, maop_mpa: maop, safety_factor: sf } = args;
-  if (sf < 1) throw new RefusedInput('safety_factor: must be at least 1. Supply the reciprocal of the design factor.');
+  if (sf < MIN_SAFETY_FACTOR) throw new RefusedInput(`safety_factor: must be at least ${MIN_SAFETY_FACTOR} for original B31G.`);
   if (depth > MAX_DEPTH_PCT) throw new RefusedInput('depth_pct_wall: must be at most 80 percent for original B31G.');
   if (!(t < D / 2)) throw new RefusedInput('wall_mm must be less than half of od_mm, so that the pipe has a bore.');
   const dt = depth / 100;
@@ -75,10 +76,6 @@ function compute(args) {
   else if (below(safe, maop)) verdict = 'repair';
   else verdict = 'accept';
   const warnings = [];
-  if (below(sf, 1 / 0.72)) {
-    const margin = sf === 1 ? 'A safety factor of 1 leaves no margin from the divisor. ' : '';
-    warnings.push(margin + 'The implied design factor is above 0.72. This scenario falls outside the design factors in ORNL section 2.4.1.');
-  }
   if (governing === 'depth') warnings.push('The defect reaches the 80 % depth limit. The screen calls for replacement regardless of pressure.');
   return {
     result: {
@@ -100,10 +97,10 @@ function compute(args) {
       + "The screen returns replace at the depth limit or when P_f < MAOP, repair when P' < MAOP and accept otherwise.",
     citations: [{
       code_id: 'ornl-tm-2019-1192', publisher: 'Oak Ridge National Laboratory', revision: '2019',
-      section: '2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8',
+      section: '2.1 to 2.4, 3.5 and 3.6, equations 2, 5, 6 and 8',
       note: 'The report states the original criterion of ASME B31G-1991 (reaffirmed 2004); the ASME text was not read.',
     }],
-    references: [`ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, ${SOURCE_URL}, `
+    references: [`ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, 3.5 and 3.6, equations 2, 5, 6 and 8, ${SOURCE_URL}, `
       + `also ${ORNL_URL} (public US government report checked 2027-01-01, no data bundled)`],
     assumptions: [
       'One isolated corrosion defect, oriented along the pipe axis, under internal pressure only.',
@@ -112,6 +109,7 @@ function compute(args) {
     ],
     validity_range: [
       'Original B31G only (flow stress 1.1 x SMYS); not modified B31G, RSTRENG or DNV-RP-F101.',
+      `Fs must be at least ${MIN_SAFETY_FACTOR}. The screen cannot qualify operation above 72 % SMYS.`,
       'Depth 0 to 80 % of the wall. No interaction between defects, no axial or bending load and no remaining life.',
       'No monitoring band: the screen gives accept, repair or replace only.',
       'The screen does not establish an operating limit. Verify the applicable design factor and temperature derating before use.',
@@ -154,7 +152,7 @@ module.exports = {
     known_limits: [
       'Original B31G only: the modified criterion (0.85 shape factor, flow stress SMYS + 69 MPa, ORNL section 2.2.2) is not applied.',
       'One isolated axial defect under internal pressure; no interaction, no axial or bending load, no remaining life.',
-      'The verdict follows the user\'s safety factor; the tool qualifies no factor for a pipeline class.',
+      `The screen requires Fs of at least ${MIN_SAFETY_FACTOR}. It cannot qualify a pipeline class or operation above 72 % SMYS.`,
       'The screen assumes F = 1/Fs and T = 1. It uses design pressure as the basis even when MAOP is higher.',
     ],
   },

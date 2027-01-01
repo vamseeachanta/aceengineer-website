@@ -2495,7 +2495,7 @@
      }
     },
     {
-     "label": "914 mm X65 line, 30 % deep, 300 mm long, factor 1.25",
+     "label": "914 mm X65 line, 30 % deep, 300 mm long, factor 1.39",
      "arguments": {
       "od_mm": 914,
       "wall_mm": 20.6,
@@ -2503,7 +2503,7 @@
       "length_mm": 300,
       "smys_mpa": 448,
       "maop_mpa": 12,
-      "safety_factor": 1.25
+      "safety_factor": 1.39
      }
     },
     {
@@ -2531,7 +2531,7 @@
      }
     },
     {
-     "label": "F = 0.72, T = 1, shallow long flaw at MAOP 15.5 MPa, repair at the design cap",
+     "label": "F = 0.60, T = 1, shallow long flaw at MAOP 15.5 MPa, repair at the design cap",
      "arguments": {
       "od_mm": 323.85,
       "wall_mm": 9.525,
@@ -2539,7 +2539,7 @@
       "length_mm": 400,
       "smys_mpa": 358.5,
       "maop_mpa": 15.5,
-      "safety_factor": 1.3888888888888888
+      "safety_factor": 1.6666666666666667
      }
     },
     {

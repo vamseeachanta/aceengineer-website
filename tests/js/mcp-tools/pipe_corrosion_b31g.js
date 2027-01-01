@@ -11,7 +11,7 @@ module.exports = {
     ['negative depth', a => { a.depth_pct_wall = -5; }, /depth_pct_wall/],
     ['zero length', a => { a.length_mm = 0; }, /length_mm/],
     ['zero safety factor', a => { a.safety_factor = 0; }, /safety_factor/],
-    ['a design factor of 0.72 as the safety factor', a => { a.safety_factor = 0.72; }, /safety_factor: must be at least 1/],
+    ['a design factor of 0.72 as the safety factor', a => { a.safety_factor = 0.72; }, /safety_factor: must be at least 1\.39/],
     ['a wall that leaves no bore', a => { a.wall_mm = 200; }, /wall_mm must be less than half of od_mm/],
     ['a diameter above range', a => { a.od_mm = SENTINEL; }, /od_mm/],
     ['a field the tool does not take', a => { a.method = 'modified_b31g'; }, /unknown field/],

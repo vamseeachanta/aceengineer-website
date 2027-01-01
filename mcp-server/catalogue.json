@@ -6062,11 +6062,11 @@
           "type": "number",
           "unit": "-",
           "required": true,
-          "description": "safety factor Fs = 1 / design factor F. For F = 0.72 use 1.3888888888888888 [-]"
+          "description": "safety factor Fs, at least 1.39 for original B31G. The screen assumes F = 1/Fs [-]"
         }
       ],
       "method_references": [
-        "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4 and 3.5, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
+        "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, 3.5 and 3.6, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
       ],
       "edition_basis": null,
       "status": "live",
@@ -6082,7 +6082,7 @@
       "known_limits": [
         "Original B31G only: the modified criterion (0.85 shape factor, flow stress SMYS + 69 MPa, ORNL section 2.2.2) is not applied.",
         "One isolated axial defect under internal pressure; no interaction, no axial or bending load, no remaining life.",
-        "The verdict follows the user's safety factor; the tool qualifies no factor for a pipeline class.",
+        "The screen requires Fs of at least 1.39. It cannot qualify a pipeline class or operation above 72 % SMYS.",
         "The screen assumes F = 1/Fs and T = 1. It uses design pressure as the basis even when MAOP is higher."
       ]
     },

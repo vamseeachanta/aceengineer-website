@@ -8,6 +8,6 @@
     "$.length_mm": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"mm"},
     "$.smys_mpa": {"type":"number","exclusiveMinimum":0,"maximum":2000,"unit":"MPa"},
     "$.maop_mpa": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"MPa"},
-    "$.safety_factor": {"type":"number","minimum":1,"maximum":100,"unit":"-"}
+    "$.safety_factor": {"type":"number","minimum":1.39,"maximum":100,"unit":"-"}
   }
 }

@@ -14,9 +14,9 @@ Supply all seven finite numbers for one isolated axial corrosion defect under in
 | `length_mm` | Axial length L above 0 and up to 100,000 mm |
 | `smys_mpa` | Specified minimum yield strength S above 0 and up to 2,000 MPa |
 | `maop_mpa` | Maximum allowable operating pressure above 0 and up to 1,000 MPa |
-| `safety_factor` | Divisor Fs from 1 to 100. No default applies. |
+| `safety_factor` | Divisor Fs from 1.39 to 100. No default applies. |
 
-Supply the reciprocal of the applicable design factor F. For F = 0.72, enter `1.3888888888888888`. Entering `1.39` implies F ≈ 0.71942446. The tool refuses any Fs below 1. It warns when F exceeds 0.72, the largest design factor listed in Oak Ridge section 2.4.1. This includes Fs = 1.
+The [Oak Ridge report, sections 3.5 and 3.6](https://info.ornl.gov/sites/publications/Files/Pub126720.pdf#page=41) gives a minimum factor of 1.39 for original B31G at operating stresses up to 72 % of SMYS. The tool refuses any smaller factor, including 1.25 and 1/0.72 ≈ 1.388889. It never rounds a factor up to the minimum. With the assumed F = 1/Fs, entering 1.39 implies F ≈ 0.71942446. The cap therefore prevents acceptance above 72 % of SMYS.
 
 ## Method and limits
 
@@ -26,7 +26,7 @@ The [Oak Ridge report](https://info.ornl.gov/sites/publications/Files/Pub126720.
 - Failure pressure is P_f = 1.1 × S × (2t/D) × R. The engine divides P_f by Fs. This screen also caps that pressure at P = 2StFT/D, with F = 1/Fs and T = 1. Thus `safe_pressure_mpa` is min(P_f, 2St/D) / Fs. The field `safe_pressure_capped` tells whether the cap reduced the result.
 - The screen uses design pressure as its basis even when established MAOP is higher. MAOP serves only as the comparison target. The tool does not select a pipeline class or cover temperature derating, interacting defects, bending, axial load, modified B31G or remaining life.
 
-The first applicable condition governs. At the 80 % depth limit or with failure pressure below MAOP the screen returns `replace`. Otherwise it returns `repair` if the capped pressure is below MAOP and `accept` if it meets MAOP. Verdicts treat differences within 1e-9 relative as equality. A suspected unit error in strength or MAOP changes a passing verdict to `CHECK_UNITS`. The report then withholds the comparison.
+The first applicable condition governs. At the 80 % depth limit or with failure pressure below MAOP the screen returns `replace`. Otherwise it returns `repair` if the capped pressure is below MAOP and `accept` if it meets MAOP. Verdicts treat differences within 1e-9 relative as equality. A suspected unit error in strength or MAOP changes a passing verdict to `CHECK_UNITS`. The report then withholds the verdict, margin and both pressure comparisons until the units are confirmed.
 
 ## Worked example
 
@@ -71,9 +71,11 @@ Here 2t/D = 1/17, z ≈ 7.294132 and M ≈ 2.614442. With a = 0.3 the failure pr
 | Change to this example | Capped screening pressure | Decision |
 |---|---|---|
 | 5 % deep, 400 mm long, MAOP 15.5 MPa, Fs = 1.39 | 15.171392 MPa, reduced from 15.854105 MPa | repair |
-| Same shallow defect and MAOP, Fs = 1/0.72 | 15.183529 MPa | repair |
+| Same shallow defect and MAOP, Fs = 1/0.60 | 12.652941 MPa | repair |
 | Original defect, MAOP 12.5 MPa, Fs = 1/0.60 | 11.005631 MPa | repair |
-| Original defect, MAOP 14 MPa, Fs = 0.72 | No pressure calculated | input refused |
+| Original defect, MAOP 14 MPa, Fs = 1.39 | 13.196200 MPa | repair |
+| Original defect, MAOP 14 MPa, Fs = 0.72, 1.25 or 1/0.72 | No pressure calculated | input refused |
+| Original defect, MAOP 0.009 MPa, Fs = 1.39 | 13.196200 MPa | `CHECK_UNITS`, verdict withheld |
 
 ## Continual improvement
 

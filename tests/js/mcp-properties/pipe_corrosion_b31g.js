@@ -14,7 +14,7 @@ module.exports = {
       length_mm: logUniform(r, 5, 2000),
       smys_mpa: uniform(r, 200, 560),
       maop_mpa: uniform(r, 1, 20),
-      safety_factor: uniform(r, 1, 2),
+      safety_factor: uniform(r, 1.39, 2),
     };
   },
   dirs: {

@@ -43,11 +43,20 @@ describe('pipe_corrosion_b31g', () => {
     expect(r.governing_condition).toBe('depth');
   });
 
-  // Review point 1: a design factor entered as the safety factor must not give a safe pressure above failure.
-  test.each([0.72, 0.999999, 0.5, 1 - 5e-10, 1 - Number.EPSILON / 2])('refuses a safety factor of %s, below 1', sf => {
-    const r = call({ safety_factor: sf, maop_mpa: 14 });
+  // ORNL sections 3.5 and 3.6. At 14 MPa the hoop stress is 14 × 17 = 238 MPa, 66.39 % of SMYS.
+  test.each([0.5, 0.72, 0.999999, 1 - 5e-10, 1, 1.25, 1 / 0.72, 1.39 - Number.EPSILON, '1.25'])(
+    'refuses safety factor %p below 1.39 without returning a screening pressure', sf => {
+      const args = { safety_factor: sf, maop_mpa: 14 };
+      const r = call(args);
+      expect(r.isError).toBe(true);
+      expect(r.content[0].text).toContain('safety_factor: must be at least 1.39');
+      expect(r.structuredContent).toBeUndefined();
+      expect(() => compute({ ...BASE, ...args })).toThrow('safety_factor');
+    });
+
+  test('the original criterion refuses a factor of 1 even at MAOP above 72 % SMYS', () => {
+    const r = call({ safety_factor: 1, maop_mpa: 18 });
     expect(r.isError).toBe(true);
-    expect(r.content[0].text).toMatch(/safety_factor: must be at least 1/);
     expect(r.structuredContent).toBeUndefined();
   });
 
@@ -61,29 +70,18 @@ describe('pipe_corrosion_b31g', () => {
     }
   });
 
-  test('the example at MAOP 14 MPa needs repair with the supplied factor, which implies F below 0.72', () => {
+  test('at the minimum factor of 1.39 the example needs repair at MAOP 14 MPa', () => {
     const reply = call({ maop_mpa: 14 }).structuredContent;
+    expect(reply.result.safe_pressure_mpa).toBeCloseTo(13.196199673048316, 12);
     expect(reply.result.verdict).toBe('repair');
     expect(reply.assumptions.join(' ')).toContain('F = 0.71942446');
   });
 
-  test('a factor implying F above 0.72 carries a warning even on an accept screen', () => {
-    const reply = call({ safety_factor: 1.25 }).structuredContent;
-    expect(reply.result.verdict).toBe('accept');
-    expect(reply.warnings.join(' ')).toMatch(/design factor.*above 0\.72/);
-  });
-
-  test('a safety factor of 1 is accepted with a warning and never gives a safe pressure above failure', () => {
-    const reply = call({ safety_factor: 1 }).structuredContent;
-    expect(reply.result.safe_pressure_mpa).toBe(reply.result.failure_pressure_mpa);
-    expect(reply.warnings).toEqual([expect.stringMatching(/safety factor of 1 leaves no margin.*above 0\.72/)]);
-  });
-
   // Review point 2: ORNL equations 5 and 6 cap the safe pressure at 2 S t F T / D.
   test.each([
-    [0.72, 5, 400, 15.5, 15.183529411764706, true],
+    [0.60, 5, 400, 15.5, 12.652941176470588, true],
     [0.60, 45, 150, 12.5, 11.005630527322295, false],
-  ])('the unrounded reciprocal of F = %s scales both the cap and the defect pressure', (f, depth, length, maop, safe, capped) => {
+  ])('the reciprocal of F = %s scales the screening pressure at %s %% depth', (f, depth, length, maop, safe, capped) => {
     const reply = call({ depth_pct_wall: depth, length_mm: length, maop_mpa: maop, safety_factor: 1 / f }).structuredContent;
     expect(reply.result.pressure_cap_mpa).toBeCloseTo(358.5 / 17 * f, 12);
     expect(reply.result.safe_pressure_mpa).toBeCloseTo(safe, 12);
@@ -158,7 +156,8 @@ describe('pipe_corrosion_b31g report', () => {
     const { document } = new JSDOM(html).window;
     const items = Object.fromEntries([...document.querySelectorAll('.summary dl > div')]
       .map(div => [div.querySelector('dt').textContent, div.querySelector('dd').textContent]));
-    return { items, verdict: document.querySelector('.verdict').textContent, text: document.querySelector('main').textContent };
+    const limits = document.querySelector('figure svg').textContent;
+    return { items, limits, verdict: document.querySelector('.verdict').textContent, text: document.querySelector('main').textContent };
   };
 
   test('the example: a pass on the safe pressure, with the factor 1.39 stated and no claim of no factor', () => {
@@ -199,8 +198,11 @@ describe('pipe_corrosion_b31g report', () => {
   });
 
   test('a withheld screen gives no repair recommendation or pressure verdict', () => {
-    const { items, verdict, text } = summary({ maop_mpa: 0.009 });
+    const { items, limits, verdict, text } = summary({ maop_mpa: 0.009 });
     expect(verdict).toBe('Verdict withheld');
+    expect(limits).toMatch(/Failure pressure[^,]+, verdict withheld/);
+    expect(limits).toMatch(/Safe pressure[^,]+, verdict withheld/);
+    expect(items.Margin).toMatch(/withheld/i);
     expect(items.Governs).toMatch(/check the input units/i);
     expect(items.Result).toMatch(/withheld/i);
     expect(items.Checked).toMatch(/safety factor of 1\.39/);

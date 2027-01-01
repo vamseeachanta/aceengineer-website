@@ -242,7 +242,7 @@ def safety_incidence_rate(a):
 
 
 def pipe_corrosion_b31g(a):
-    """Seven finite numeric scalars in the MCP ranges, including real NumPy scalars."""
+    """Seven finite MCP numbers, including NumPy integer and float scalars, with Fs in [1.39, 100]."""
     from scripts.reusable.new_tool import keys, number, require
 
     maxima = {"od_mm": 10000, "wall_mm": 1000, "depth_pct_wall": 80, "length_mm": 100000,
@@ -256,7 +256,8 @@ def pipe_corrosion_b31g(a):
             value = value.item()
         a[field] = number(value, field)
         require(0 <= value <= maximum and (field == "depth_pct_wall" or value > 0), f"{field} outside range")
-    require(a["safety_factor"] >= 1, "safety_factor must be at least 1")
+    # ORNL sections 3.5 and 3.6 require this margin even though the engine accepts smaller divisors.
+    require(a["safety_factor"] >= 1.39, "safety_factor must be at least 1.39 for original B31G")
     require(a["wall_mm"] < a["od_mm"] / 2, "wall_mm must be less than half of od_mm")
 
     from worldenergydata.pipeline_safety.workflow import _determine_verdict, _failure_pressure_b31g

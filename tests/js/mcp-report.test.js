@@ -221,6 +221,30 @@ describe('cooling loop checks', () => {
   const branches = TOOLS.find(t => t.name === name).example.branches.slice(0, 1);
   const thermal = { coldplate_thermal_resistance_c_per_w: 0.1, chip_power_w: 1000, junction_limit_c: 85 };
 
+  test('junction headroom uses the absolute limit while readings stay in Celsius', () => {
+    const main = report(name, { branches, ...thermal, coldplate_thermal_resistance_c_per_w: 0.02 });
+    // 40 + 0.02 × 1000 = 60 °C. Headroom is 25 K out of 358.15 K.
+    expect(main.querySelector('.summary').textContent).toContain('25 K (6.98 %) below the junction limit');
+    expect(main.querySelector('figure').textContent).toMatch(/60 °C against junction limit 85 °C.*ratio 0\.9302 \(kelvin scale\)/is);
+  });
+
+  test('the junction governs when its absolute ratio exceeds required flow divided by delivered flow', () => {
+    const main = report(name, {
+      branches, ...thermal, coldplate_thermal_resistance_c_per_w: 0.02, pump_curve: [[0, 300], [400, 0]],
+    });
+    // 333.15 / 358.15 > 144.427887 / 163.984475. Both checks pass.
+    expect(main.querySelector('.summary').textContent).toContain('The junction limit governs (ratio 0.9302)');
+    expect(main.querySelector('.attention').textContent).toContain('Junction temperature uses 93 %');
+    expect(main.querySelector('figure').textContent).toMatch(/within limit.*meets minimum/s);
+  });
+
+  test('a junction above its limit uses the same absolute scale for the excess', () => {
+    const main = report(name, { branches, ...thermal });
+    // 140 °C is 55 K above 358.15 K.
+    expect(main.querySelector('.summary').textContent).toContain('55 K (15.36 %) above the junction limit');
+    expect(main.querySelector('figure').textContent).toMatch(/140 °C against junction limit 85 °C.*ratio 1\.154.*exceeds limit/is);
+  });
+
   test('the first page compares the hot junction and the low pump flow with their limits', () => {
     const main = report(name, { branches, ...thermal, pump_curve: [[0, 30], [100, 20], [300, 0]] });
     expect(main.querySelector('.verdict').textContent).toBe('Below minimum');

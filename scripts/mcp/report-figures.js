@@ -34,6 +34,8 @@ function entryFor(tool) {
 
 // ---------------------------------------------------------------- limit rows
 
+// A report definition and a validated report view. Only finite pairs enter
+// the plot. A missing or unresolved reading must stay absent after conversion.
 function limitRows(entry, e) {
   if (entry.limit.none) return { none: entry.limit.none };
   const spec = Array.isArray(entry.limit) ? { rows: entry.limit } : entry.limit;
@@ -41,8 +43,12 @@ function limitRows(entry, e) {
     .filter(row => Number.isFinite(row.value) && Number.isFinite(row.limit) && row.limit !== 0);
   if (!rows.length) return { none: spec.absent || 'The result holds no limit to compare.' };
   for (const row of rows) {
-    row.ratio = row.value / row.limit;
-    row.use = row.minimum ? row.limit / row.value : row.ratio; // above 1 means the limit is not met
+    // Keep the readings for display. Absolute temperatures need a common zero.
+    const offset = row.kelvinRatio ? 273.15 : 0;
+    const value = row.value + offset;
+    row.ratioLimit = row.limit + offset;
+    row.ratio = value / row.ratioLimit;
+    row.use = row.minimum ? row.ratioLimit / value : row.ratio; // above 1 means the limit is not met
     if (row.verdict) {
       const saved = row.verdict(e.result);
       row.status = saved === 'FAIL' ? 'fail' : saved === 'PASS' ? 'ok' : 'warn';
@@ -202,7 +208,8 @@ function rowText(row) {
   const value = withUnit(number(row.value, false, failed, row.limit), row.unit);
   const limit = withUnit(number(row.limit, false, failed, row.value), row.unit);
   const against = `${value} against ${row.limitName} ${limit}`;
-  const ratio = `ratio ${number(row.ratio, false, failed)}${words ? ',' + words : ''}`;
+  const basis = row.kelvinRatio ? ' (kelvin scale)' : '';
+  const ratio = `ratio ${number(row.ratio, false, failed)}${basis}${words ? ',' + words : ''}`;
   const one = `${against}; ${ratio}`;
   return one.length <= CHARS ? [one] : [against, ratio[0].toUpperCase() + ratio.slice(1)];
 }
@@ -379,6 +386,7 @@ function figures(e, toolDef, codeProblem = null, { maxRows = 3 } = {}) {
   return { html, appendix, limits, sweep, layout };
 }
 
+// limitRows supplies the governing pair, or a reason no comparison is available.
 function margin(limits, e) {
   if (!limits.rows) return `Not applicable. ${limits.none}`;
   if (e.pass === null) return 'Not stated while the verdict is withheld; check the input units first.';
@@ -388,8 +396,8 @@ function margin(limits, e) {
     return `${g.name} is at the limit and must be below ${g.limit}.`;
   }
   if (diff === 0) return `${g.name} equals the ${g.limitName}; there is no margin.`;
-  const amount = withUnit(number(Math.abs(diff), false), g.unit);
-  const pct = number(Math.abs(diff / g.limit) * 100, false);
+  const amount = withUnit(number(Math.abs(diff), false), g.kelvinRatio ? 'K' : g.unit);
+  const pct = number(Math.abs(diff / g.ratioLimit) * 100, false);
   const side = diff > 0 ? 'above' : 'below';
   const tail = g.status === 'info' ? '; the tool applies no safety factor' : '';
   return `${g.name} is ${amount} (${pct} %) ${side} the ${g.limitName}${tail}.`;

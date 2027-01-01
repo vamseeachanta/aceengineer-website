@@ -59,7 +59,7 @@ module.exports = {
     limit: {
       rows: [
         { name: 'Junction temperature', value: (i, r) => r.junction_temp_c,
-          limitName: 'junction limit', limit: i => i.junction_limit_c, unit: '°C',
+          limitName: 'junction limit', limit: i => i.junction_limit_c, unit: '°C', kelvinRatio: true,
           verdict: r => r.junction_headroom_k < 0 ? 'FAIL' : 'PASS' },
         { name: 'Pump flow', value: (i, r) => r.pump_flow_lpm,
           limitName: 'required flow', limit: (i, r) => r.total_flow_lpm, unit: 'L/min', minimum: true,

@@ -128,6 +128,10 @@ An equal pressure drop across the branches establishes the flow split. The pump 
 - With a junction limit, `write_report` flags negative or unknown headroom. Zero headroom means the temperature equals the limit.
 - The printable report compares pump flow with the required minimum and junction temperature with the supplied maximum. It plots only comparisons with both values available. The summary names each failed or unresolved check.
 
+The printable report shows temperature readings in °C and headroom in K. It uses [absolute temperatures in kelvin](https://www.nist.gov/pml/owm/si-units-temperature) for the junction ratio and percentage. For example, a 60 °C junction against an 85 °C limit has 25 K of headroom. The ratio is 333.15 / 358.15 = 0.9302 and the headroom is 100 × 25 / 358.15 = 6.98%.
+
+When both checks have results, the larger of the junction ratio and required flow divided by delivered flow governs. The pump bar shows delivered flow divided by required flow, so a bar below one falls short of the minimum.
+
 The printable report shows a failure even if another check is unresolved. Otherwise, an unresolved check gives “Verdict withheld”. Any measured margin remains visible. If every requested check is unresolved, the margin also reads “Unresolved”.
 
 Omitting the pump curve or junction limit leaves that comparison out of both reports. Only omitting both gives “No limit checked”.

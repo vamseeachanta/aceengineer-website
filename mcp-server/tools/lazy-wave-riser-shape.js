@@ -17,7 +17,7 @@ const ENGINE = 'digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyW
 
 const REFERENCES = [
   'Multi-segment closed-form catenary: sag, buoyed (hog) and touchdown segments sharing one horizontal force '
-    + `(digitalmodel ${ENGINE}, ported from the legacy catenaryMethods sagHogEquation and lazyWaveCatenaryEquation)`,
+    + `(${ENGINE}, ported from the legacy catenaryMethods sagHogEquation and lazyWaveCatenaryEquation)`,
 ];
 
 // Closure residual allowed by the engine (CLOSURE_ABS_TOL) [m].
@@ -32,7 +32,7 @@ const inputSchema = {
     hangoff_angle_deg: { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 90, description: 'Departure angle from vertical [deg]' },
     hangoff_to_seabed_m: { type: 'number', exclusiveMinimum: 0, maximum: 4000, description: 'Hang-off to seabed, vertical [m]' },
     sag_bend_above_seabed_m: { type: 'number', exclusiveMinimum: 0, maximum: 4000, description: 'Sag bend elevation [m]' },
-    hog_bend_above_seabed_m: { type: 'number', exclusiveMinimum: 0, maximum: 4000, description: 'Hog bend elevation [m]' },
+    hog_bend_above_seabed_m: { type: 'number', exclusiveMinimum: 0, maximum: 4000, description: 'Hog bend elevation, strictly above the sag bend and below the hang-off [m]' },
     bare_weight_n_m: { type: 'number', exclusiveMinimum: 0, maximum: 50000, description: 'Submerged weight, bare riser [N/m]' },
     buoyed_net_uplift_n_m: { type: 'number', exclusiveMinimum: 0, maximum: 50000, description: 'Net uplift over buoyed length, = -w_b [N/m]' },
   },
@@ -50,7 +50,7 @@ const SEGMENTS = ['hangoff_to_sag_bend', 'sag_bend_to_buoyancy_start', 'buoyancy
   'hog_bend_to_buoyancy_end', 'buoyancy_end_to_touchdown'];
 
 // Direct callers supply the same six finite JSON numbers as the server after input conversion.
-// The schema sets the bounds. Both the hang-off and the hog bend must be above the sag bend.
+// The schema sets the bounds. Elevations above the seabed must satisfy sag < hog < hang-off.
 function compute(args) {
   const invalid = validate(inputSchema, args);
   if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
@@ -69,6 +69,10 @@ function compute(args) {
   if (!(d1 > 0)) {
     throw new RefusedInput('hangoff_to_seabed_m must exceed sag_bend_above_seabed_m: the hang-off point must sit '
       + 'above the sag bend');
+  }
+  // Stricter than LazyWaveSolver: without a hang-off depth we cannot verify submergence of a higher crest.
+  if (hog >= depth) {
+    throw new RefusedInput('hog_bend_above_seabed_m must be less than hangoff_to_seabed_m');
   }
   const b = -wb;
   const angle = (90 - q) * Math.PI / 180;
@@ -137,7 +141,7 @@ function compute(args) {
     references: REFERENCES,
     assumptions: [
       'Static, two-dimensional shape in still water: no current, vessel offset, wave loads or dynamics.',
-      'The riser is perfectly flexible. With no bending stiffness, the radius at each vertex is H / |wᵢ|, '
+      'The riser is perfectly flexible and inextensible. The radius at each vertex is H / |wᵢ|, '
         + 'where wᵢ is the local section weight per metre, including buoyancy.',
       'The touchdown point is the vertex of the last segment: the seabed is flat and rigid, with no soil contact or '
         + 'friction, and the line on the seabed is not modelled.',
@@ -148,8 +152,9 @@ function compute(args) {
         + 'buoyancy length that sets them.',
       'Top tension, sag and hog bend radii are static screening values; curvature from bending stiffness near '
         + 'the touchdown and at the buoyancy ends is not established by this tool.',
-      'Tool limits are 0 to 90 deg from vertical, up to 4,000 m of vertical span, 0 to 50,000 N/m bare and '
-        + '0 to 50,000 N/m net uplift over the buoyed length.',
+      'The sag bend must lie above the seabed and below the hog bend. The hog bend must lie below the hang-off.',
+      'The departure angle must be strictly between 0 and 90 deg from vertical. The hang-off height is at most '
+        + '4,000 m. Bare weight and net uplift must each be positive and at most 50,000 N/m.',
     ],
     warnings: [
       'static catenary screen: dynamic tension, vessel offset, current and bending stiffness are not included',
@@ -188,17 +193,17 @@ module.exports = {
         + 'No published worked example is pinned.',
     },
     known_limits: [
-      'Static, flexible-line catenary: no bending stiffness, current, offset or dynamics.',
-      'The sag and hog bend elevations are inputs, not the result of a buoyancy length.',
+      'Static, inextensible catenary with no bending stiffness, current, offset or dynamics.',
+      'Prescribe the bend elevations above the seabed with the sag below the hog and the hog below the hang-off.',
       'No seabed contact: the touchdown is the vertex of the last segment.',
     ],
   },
   catalog: {
     label: { text: 'lazy-wave riser shape', intro: 'find the static shape of a steel lazy-wave riser' },
     page: {
-      summary: 'Static shape of a steel lazy-wave riser from its hang-off angle, water depth, sag and hog bend '
-        + 'elevations and the bare and buoyed weights: the sag and hog bend radii, the length and horizontal '
-        + 'reach of each segment and the tension at hang-off.',
+      summary: 'Enter the departure angle, hang-off height above the seabed, sag and hog bend elevations, bare '
+        + 'weight and net uplift. The static calculation gives both bend radii, the length and horizontal reach '
+        + 'of each segment and the tension at hang-off.',
       basis: 'closed-form multi-segment catenary, as implemented by digitalmodel',
       example: 'A steel lazy-wave riser leaves the vessel at 10 degrees from vertical, 1,500 m above the seabed, '
         + 'with the sag bend at 300 m and the hog bend at 500 m above the seabed. The bare pipe weighs 1,000 N/m '

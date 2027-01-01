@@ -22,7 +22,7 @@ module.exports = {
     horizontal_force_n: ['Horizontal force', 'H', 'N'],
     vertical_force_n: ['Vertical force at hang-off', 'V', 'N'],
     top_tension_n: ['Top effective tension', 'T_top', 'N'],
-    vertical_closure_error_m: ['Water-depth closure residual', 'e_z', 'm'],
+    vertical_closure_error_m: ['Vertical closure residual', 'e_z', 'm'],
     vertical_distance_m: ['Segment vertical span', 'd_i', 'm'],
     bend_radius_m: ['Segment bend radius', 'a_i', 'm'],
     weight_n_m: ['Segment weight', 'w_i', 'N/m'],

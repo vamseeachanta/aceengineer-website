@@ -67,6 +67,7 @@ describe('lazy_wave_riser_shape', () => {
     const { method, result } = envelope;
     const [first, second] = byHand(ARGS).segs;
     const html = renderReport(JSON.stringify(envelope));
+    expect(html).toContain('Vertical closure residual</th>');
     expect(html).toContain('Hang-off to buoyancy start, arc</th><td>S<sub>pre</sub>');
     expect(html).toContain('Hang-off to buoyancy start, horizontal</th><td>X<sub>pre</sub>');
     expect(result.hangoff_to_buoyancy_arc_m).toBeCloseTo(first.s + second.s, 8);
@@ -111,11 +112,28 @@ describe('lazy_wave_riser_shape', () => {
     }
   });
 
-  test('names its engine and states the static, no-seabed-contact limits', () => {
+  test('names its engine and states the static, inextensible line and elevation limits', () => {
     const env = server().call('lazy_wave_riser_shape', tool().example).structuredContent;
     expect(tool().portedFrom).toEqual(['digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve']);
+    expect(env.assumptions.join(' ')).toMatch(/inextensible/);
+    expect(env.validity_range.join(' ')).toMatch(/hog bend must lie below the hang-off/);
+    expect(tool().catalog.page.summary).toContain('hang-off height above the seabed');
     expect(env.warnings.join(' ')).toMatch(/static/);
     expect(env.validity_range.join(' ')).toMatch(/touchdown/);
+  });
+
+  test('requires the hog bend to be strictly below the hang-off for direct and server calls', () => {
+    const { call } = server();
+    const below = { ...ARGS, hog_bend_above_seabed_m: ARGS.hangoff_to_seabed_m - 0.001 };
+    expect(call(tool().name, below).isError).toBe(false);
+    for (const hog of [ARGS.hangoff_to_seabed_m, 1600, 4000]) {
+      const args = { ...ARGS, hog_bend_above_seabed_m: hog };
+      const message = /hog_bend_above_seabed_m must be less than hangoff_to_seabed_m/;
+      expect(() => tool().compute(args)).toThrow(message);
+      const reply = call(tool().name, args);
+      expect(reply.isError).toBe(true);
+      expect(reply.content[0].text).toMatch(message);
+    }
   });
 
   test('refuses a buoyed section with no net uplift, a hog bend below the sag bend and a sag bend above the hang-off', () => {

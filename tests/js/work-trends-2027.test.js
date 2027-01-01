@@ -39,7 +39,15 @@ function parseCsv(text) {
   return { header, rows: rows.map(r => Object.fromEntries(header.map((k, idx) => [k, r[idx]]))) };
 }
 
-describe('2027 work-trends decision-maker draft and dataset', () => {
+const words = t => t.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+const clean = el => el.textContent.replace(/\s+/g, ' ').trim();
+
+const INDUSTRIES = [
+  'Oil and gas', 'Power and data centres', 'Manufacturing and shipbuilding',
+  'Construction and skilled trades', 'Software', 'Finance and professional services',
+];
+
+describe('2027 work-trends draft: Anthropic reports, the data test and predictions', () => {
   let doc;
   let facts;
 
@@ -48,6 +56,15 @@ describe('2027 work-trends decision-maker draft and dataset', () => {
     doc = new JSDOM(fs.readFileSync(DIST_PAGE, 'utf8')).window.document;
     facts = parseCsv(fs.readFileSync(FACTS_CSV, 'utf8'));
   });
+
+  // Main text = <main> without charts, folds, and the references list.
+  function mainText() {
+    const main = doc.querySelector('main#main').cloneNode(true);
+    main.querySelectorAll('svg, details').forEach(el => el.remove());
+    let n = main.querySelector('#references');
+    while (n) { const next = n.nextElementSibling; n.remove(); n = next; }
+    return clean(main);
+  }
 
   test('draft page is noindex and excluded from blog index, sitemap, llms.txt and RSS feed', () => {
     expect(doc.querySelector('meta[name="robots"]')?.content).toMatch(/\bnoindex\b/i);
@@ -58,42 +75,93 @@ describe('2027 work-trends decision-maker draft and dataset', () => {
     }
   });
 
-  test('main text above the folds stays short; folds hold the detail; no question-style sentences or share advice', () => {
-    const count = el => el.textContent.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
-    const main = doc.querySelector('main#main').cloneNode(true);
-    main.querySelectorAll('svg').forEach(el => el.remove());
-    const text = main.textContent.replace(/\s+/g, ' ').trim();
-    expect(count(main)).toBeLessThanOrEqual(2500);
-    main.querySelectorAll('details').forEach(el => el.remove());
-    expect(count(main)).toBeGreaterThan(600);
-    expect(count(main)).toBeLessThanOrEqual(1650);
+  test('main text is at most about 1,300 words, plain, with one short quotation and the required notices', () => {
+    const text = mainText();
+    expect(words(text).length).toBeGreaterThan(900);
+    expect(words(text).length).toBeLessThanOrEqual(1350);
     expect(text).not.toContain('?');
-    expect(text.toLowerCase()).toContain('not forecasts or share advice');
-    expect(text.toLowerCase()).toContain('nothing here is advice to buy or sell shares');
+    const quotes = text.match(/“[^”]*”/g) || [];
+    expect(quotes.length).toBeLessThanOrEqual(1);
+    for (const q of quotes) expect(words(q).length).toBeLessThan(15);
+    expect(text).toContain('not forecasts or share advice');
+    expect(text).toContain('Nothing here is advice to buy or sell shares');
+    expect((text.match(/\bsells\b/g) || []).length).toBe(1);
+    expect(text).toMatch(/Anthropic sells AI/);
   });
 
   test('answer box: at most four sentences and 120 words, no string of percentages', () => {
-    const answer = doc.querySelector('main .answer').textContent.replace(/\s+/g, ' ').trim();
-    const sentences = answer.replace(/^Answer\.\s*Data\s*/, '').split(/(?<=\.)\s+(?=[A-Z])/);
+    const answer = clean(doc.querySelector('main .answer'));
+    const sentences = answer.replace(/^Answer\.\s*/, '').split(/(?<=\.)\s+(?=[A-Z])/);
     expect(sentences.length).toBeLessThanOrEqual(4);
-    expect(answer.split(' ').length).toBeLessThanOrEqual(120);
+    expect(words(answer).length).toBeLessThanOrEqual(120);
     expect((answer.match(/\d%/g) || []).length).toBeLessThanOrEqual(1);
   });
 
-  test('industry table cells are short plain sentences; figures sit in a fold per industry', () => {
-    for (const td of doc.querySelectorAll('main table tbody td')) {
-      const cell = td.textContent.replace(/\s+/g, ' ').trim();
+  test('order: Anthropic reports, then the data test, then predictions; MCP link near the end; continual improvement', () => {
+    const ids = [...doc.querySelectorAll('main h2')].map(h => h.id);
+    const at = id => ids.indexOf(id);
+    for (const id of ['use', 'anthropic', 'test', 'industries', 'future', 'decide', 'trust', 'reads', 'limits', 'improve', 'references']) {
+      expect(at(id)).toBeGreaterThanOrEqual(0);
+    }
+    expect(at('use')).toBeLessThan(at('anthropic'));
+    expect(at('anthropic')).toBeLessThan(at('test'));
+    expect(at('test')).toBeLessThan(at('future'));
+    expect(at('future')).toBeLessThan(at('decide'));
+    const mcp = [...doc.querySelectorAll('main a[href="/mcp/"]')];
+    expect(mcp).toHaveLength(1);
+    expect(mcp[0].closest('p').previousElementSibling.id === 'trust' || mcp[0].closest('p').previousElementSibling.previousElementSibling.id === 'trust').toBe(true);
+    expect(doc.querySelector('h2#improve')?.textContent.trim()).toBe('Continual improvement');
+    expect(doc.querySelectorAll('section[aria-labelledby="improve"] li').length).toBeGreaterThanOrEqual(2);
+  });
+
+  test('claim table: one row per claim, short data cells, a verdict word in each row, and all three verdicts used', () => {
+    const table = doc.querySelector('#claim-table');
+    expect([...table.querySelectorAll('thead th')].map(th => clean(th).toLowerCase()))
+      .toEqual(['anthropic’s claim', 'what the data show', 'verdict']);
+    const rows = [...table.querySelectorAll('tbody tr')];
+    expect(rows.length).toBeGreaterThanOrEqual(6);
+    expect(rows.length).toBeLessThanOrEqual(10);
+    const verdicts = [];
+    for (const tr of rows) {
+      const [data, verdict] = tr.querySelectorAll('td');
+      const cell = clean(data);
       expect(cell).toMatch(/\.$/);
-      expect(cell.split(/(?<=\.)\s+(?=[A-Z])/).length).toBeLessThanOrEqual(3);
+      expect(cell.split(/(?<=\.)\s+(?=[A-Z])/).length).toBeLessThanOrEqual(2);
       const figures = (cell.match(/\d[\d.,]*\d|\d/g) || []).filter(n => !/^(19|20)\d\d$/.test(n));
       expect(figures.length).toBeLessThanOrEqual(4);
-      expect(cell).not.toMatch(/\b(SAAR|BTOS|CapEx|FY\d\d|C30|NAICS)\b|#\d/);
+      expect(cell).not.toMatch(/\b(SAAR|BTOS|CapEx|FY\d\d|C30|NAICS|JOLTS)\b/);
+      const v = clean(verdict);
+      expect(v).toMatch(/^(Agrees|Does not agree|Cannot be told)\b/);
+      verdicts.push(...(v.match(/Agrees|Does not agree|Cannot be told/g)));
     }
-    const fold = doc.querySelector('main details');
-    expect([...fold.querySelectorAll('h3')].map(h => h.textContent.trim())).toEqual([
-      'Oil and gas', 'Power and data centres', 'Manufacturing and shipbuilding',
-      'Construction and skilled trades', 'Software', 'Finance and professional services',
-    ]);
+    for (const word of ['Agrees', 'Does not agree', 'Cannot be told']) expect(verdicts).toContain(word);
+  });
+
+  test('every number in the Anthropic section, the answer and the claim table is in facts.csv', () => {
+    const haystack = facts.rows.map(r => `${r.definition} ${r.measure}`).join(' | ');
+    const values = new Set(facts.rows.map(r => Number(r.value)));
+    const blocks = [doc.querySelector('main .answer'), doc.querySelector('#anthropic + p + ul.claims'), doc.querySelector('#claim-table tbody')];
+    const missing = [];
+    for (const block of blocks) {
+      expect(block).not.toBeNull();
+      for (const n of clean(block).match(/\d+(?:\.\d+)?/g) || []) {
+        if (/^(19|20)\d\d$/.test(n)) continue;
+        if (values.has(Number(n)) || haystack.includes(n)) continue;
+        missing.push(n);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  test('six industries, short cells, and the figures fold per industry', () => {
+    const table = doc.querySelector('#industry-table');
+    expect([...table.querySelectorAll('tbody th')].map(clean)).toEqual(INDUSTRIES);
+    for (const td of table.querySelectorAll('tbody td')) {
+      expect(clean(td)).toMatch(/\.$/);
+      expect(words(clean(td)).length).toBeLessThanOrEqual(16);
+    }
+    const fold = doc.querySelector('#figures + details');
+    expect([...fold.querySelectorAll('h3')].map(clean)).toEqual(INDUSTRIES);
     for (const ul of fold.querySelectorAll('h3 + ul')) expect(ul.querySelectorAll('li').length).toBeGreaterThanOrEqual(5);
     expect(fold.textContent).toContain('February 2020, which is set to 100');
     for (const n of ['USD 144,910', '163.2 (February 2020 = 100)', '137.7 (February 2020 = 100)', '82.0 (February 2020 = 100)', 'USD 90,090', '318,512']) {
@@ -101,67 +169,64 @@ describe('2027 work-trends decision-maker draft and dataset', () => {
     }
   });
 
-  test('Figure 4 says only that data-centre and power building both rose', () => {
-    const fig = doc.querySelector('#figure-4');
-    const words = [fig.querySelector('svg title').textContent, fig.querySelector('svg text').textContent,
-      fig.querySelector('figcaption').textContent].join(' ');
-    expect(words).not.toMatch(/pull|lift|driv|push/i);
-    expect(fig.querySelector('figcaption').textContent).toMatch(/electric power building also rose/);
+  test('predictions to 2030: few, each with basis, a confidence word and the sign that would prove it wrong', () => {
+    const items = doc.querySelectorAll('#future ~ ol.predictions > li');
+    expect(items.length).toBeGreaterThanOrEqual(3);
+    expect(items.length).toBeLessThanOrEqual(6);
+    for (const li of items) {
+      const t = clean(li);
+      expect(t).toMatch(/Basis:/);
+      expect(t).toMatch(/Confidence: (likely|even chance|unlikely)\b/);
+      expect(t).toMatch(/Wrong if:/);
+    }
   });
 
-  test('required executive structure: 6-industry table, 4 SVG charts, 3 scenarios, 3x3 decisions, one /mcp/ link, continual improvement', () => {
-    const table = doc.querySelector('main table');
-    const headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim().toLowerCase());
-    expect(headers).toEqual([
-      'industry',
-      'what already changed (data)',
-      'what comes next (forecast)',
-      'the sign to watch',
-    ]);
-    const rows = [...table.querySelectorAll('tbody th')].map(th => th.textContent.trim());
-    expect(rows).toEqual([
-      'Oil and gas',
-      'Power and data centres',
-      'Manufacturing and shipbuilding',
-      'Construction and skilled trades',
-      'Software',
-      'Finance and professional services',
-    ]);
+  test('decision cards: three roles, two short items each', () => {
+    const cards = doc.querySelectorAll('.decisions .card');
+    expect([...cards].map(c => clean(c.querySelector('h3')))).toEqual(['Chief executive', 'Hiring manager', 'Team leader']);
+    for (const card of cards) {
+      const items = card.querySelectorAll('li');
+      expect(items).toHaveLength(2);
+      for (const li of items) expect(words(clean(li)).length).toBeLessThanOrEqual(12);
+    }
+  });
 
+  test('Anthropic publications fold lists each read publication with a date and an anthropic.com link', () => {
+    const items = doc.querySelectorAll('#anthropic-reads ol.reads > li');
+    expect(items.length).toBeGreaterThanOrEqual(20);
+    for (const li of items) {
+      expect(clean(li)).toMatch(/^\d{1,2} [A-Z][a-z]{2} 20(25|26):/);
+      expect(li.querySelector('a').href).toMatch(/^https:\/\/www\.anthropic\.com\//);
+    }
+    const text = doc.querySelector('#anthropic-reads').textContent;
+    for (const slug of ['labor-market-impacts', 'economic-index-december-2026-report', 'working-with-ai', 'the-anthropic-economic-index']) {
+      expect(doc.querySelector(`#anthropic-reads a[href*="${slug}"]`)).not.toBeNull();
+    }
+    expect(text).toContain('Dec 2026');
+  });
+
+  test('charts are accessible and their numbers match facts.csv', () => {
     const svgs = doc.querySelectorAll('main figure svg.chart');
-    expect(svgs).toHaveLength(4);
+    expect(svgs).toHaveLength(2);
     for (const svg of svgs) {
       expect(svg.getAttribute('role')).toBe('img');
       expect(svg.querySelector('title')?.textContent.trim().length).toBeGreaterThan(20);
       expect(svg.querySelector('desc')?.textContent.trim().length).toBeGreaterThan(40);
     }
-
-    const scenarios = doc.querySelectorAll('#scenarios + p + ol > li');
-    expect(scenarios).toHaveLength(3);
-    for (const li of scenarios) expect(li.textContent).toMatch(/Early sign:/i);
-
-    const cards = doc.querySelectorAll('.decisions .card');
-    expect(cards).toHaveLength(3);
-    expect([...cards].map(c => c.querySelector('h3').textContent.trim())).toEqual([
-      'Chief executive',
-      'Hiring manager',
-      'Team leader',
-    ]);
-    for (const card of cards) expect(card.querySelectorAll('li')).toHaveLength(3);
-
-    const mcpLinks = [...doc.querySelectorAll('main a[href="/mcp/"]')];
-    expect(mcpLinks).toHaveLength(1);
-    expect(doc.querySelector('h2#improve')?.textContent.trim()).toBe('Continual improvement');
+    const svgText = [...svgs].map(s => s.textContent).join(' ');
+    for (const check of ['48.7%', '43.2%', '36.5%', '24.8%', '18.4%', '15.6%', '9.5%', '178.2', '82.0', 'All U.S. postings', '107.1']) {
+      expect(svgText).toContain(check);
+    }
   });
 
-  test('facts.csv schema, six industries, and chart numbers match', () => {
+  test('facts.csv schema, industries, links and the new test series', () => {
     expect(facts.header).toEqual([
       'industry', 'measure', 'definition', 'place', 'year', 'value', 'unit', 'source', 'link', 'date read',
     ]);
     const industries = new Set(facts.rows.map(r => r.industry));
     for (const expected of [
       'Cross_Industry_AI', 'Oil_Gas', 'Power_DC', 'Manufacturing_Shipbuilding',
-      'Construction_Trades', 'Software', 'Finance_ProfServices',
+      'Construction_Trades', 'Software', 'Finance_ProfServices', 'Anthropic_Reports', 'Cross_Industry_Jobs',
     ]) {
       expect(industries.has(expected)).toBe(true);
     }
@@ -169,10 +234,19 @@ describe('2027 work-trends decision-maker draft and dataset', () => {
       for (const col of facts.header) expect(row[col]?.trim()).not.toBe('');
       expect(row.link).toMatch(/^https:\/\//);
     }
-    // Chart values present in rendered SVGs match facts.csv
-    const svgText = [...doc.querySelectorAll('main figure svg.chart')].map(s => s.textContent).join(' ');
-    for (const check of ['48.7%', '43.2%', '36.5%', '24.8%', '18.4%', '15.6%', '9.5%', '87.9%', '178.2', '82.0', '105.2', '149.4']) {
-      expect(svgText).toContain(check);
+    for (const row of facts.rows.filter(r => r.industry === 'Anthropic_Reports')) {
+      expect(row.link).toMatch(/^https:\/\/www\.anthropic\.com\//);
     }
+    const value = m => Number(facts.rows.find(r => r.measure === m)?.value);
+    expect(value('U.S. total job postings index (4 Dec 2026)')).toBe(107.13);
+    expect(value('U.S. total job openings (Oct 2026)')).toBe(7739);
+    // derived changes quoted in the claim table
+    const pct = (a, b) => Math.round((a / b - 1) * 1000) / 10;
+    expect(pct(value('U.S. total job openings (Oct 2026)'), value('U.S. total job openings (2019 average)'))).toBe(8.2);
+    expect(pct(value('U.S. layoffs and discharges (Oct 2026)'), value('U.S. layoffs and discharges (2019 average)'))).toBe(-13.8);
+    expect(pct(value('U.S. total job postings index (4 Dec 2026)'), value('U.S. total job postings index peak (31 Mar 2022)'))).toBe(-33.5);
+    const q3 = value('U.S. nonfarm business labour productivity index (Q3 2026)');
+    const q4 = value('U.S. nonfarm business labour productivity index (Q4 2022)');
+    expect(Math.round(((q3 / q4) ** (1 / 3.75) - 1) * 1000) / 10).toBe(2.8);
   });
 });

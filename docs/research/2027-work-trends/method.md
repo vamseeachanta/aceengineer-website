@@ -1,12 +1,88 @@
-# Method and evidence log: how AI is reshaping work across six industries (2027 and after)
+# Method and evidence log: Anthropic's reports on AI and work, tested against the hiring data (2027 to 2030)
 
-**Date read and verified:** 31 December 2026  
-**Data table:** [facts.csv](facts.csv) (209 verified rows across six industries plus cross-industry baselines)  
+**Date read and verified:** 31 December 2026
+**Data table:** [facts.csv](facts.csv) (250 rows: 41 added in round 3 for Anthropic's figures and the test series)
 **Draft article (hold for review, unlisted and noindex):** `content/blog/where-engineering-and-trade-work-is-going-2027.html`
+**Round 3 brief (owner review, 1 Jan 2027):** make Anthropic's reports on AI and jobs the base, test whether job postings and the other data really moved that way, then predict to 2030.
 
-## 1. Main question, audience and verification rules
+## 1. Anthropic publications read
 
-This second round reframes the draft for chief executives, hiring managers and team leaders who want to see what AI is already changing across industries—and what is driven instead by commodity prices, interest rates, mergers or capital budgets—without detailed engineering.
+Source: anthropic.com, the Economics team page, the Economic Index page and the site map, all fetched on 31 December 2026 (HTTP 200). Dates are the pages' `datePublished` values, checked against each citation block. Every number the article uses was matched to the page text verbatim.
+
+**What they all measure.** Use of Claude, Anthropic's own models: conversations on Claude.ai, business traffic through Anthropic's API, Claude Code sessions, surveys of Claude users and interviews with Anthropic's customers. None is a sample of the whole economy. Where a paper tests the labour market (3 and 11 below), it uses public data (Current Population Survey, BEA, BLS) grouped by an exposure score built from Claude use.
+
+| # | Published | Publication (link) | Data period | Data and method | Used in the article for |
+|---|---|---|---|---|---|
+| 1 | 10 Feb 2025 | [Introducing the Anthropic Economic Index](https://www.anthropic.com/news/the-anthropic-economic-index) | Dec 2024 to Jan 2025 | About 1 million Claude.ai Free and Pro conversations; Clio privacy-preserving classifier maps each to an O*NET task; automation (directive, feedback loop) against augmentation (validation, learning, task iteration) | 57% augmentation; 36% of occupations use AI for a quarter of tasks (facts.csv only) |
+| 2 | 27 Mar 2025 | [Insights from Claude 3.7 Sonnet](https://www.anthropic.com/news/anthropic-economic-index-insights-from-claude-sonnet-3-7) | 11 days after launch, Feb to Mar 2025 | 1 million Claude.ai conversations; same method | Background: augmentation still 57% |
+| 3 | 28 Apr 2025 | [AI's impact on software development](https://www.anthropic.com/research/impact-software-development) | 6 to 13 Apr 2025 | 500,000 coding conversations on Claude.ai and Claude Code | Background: Claude Code 79% automation |
+| 4 | 15 Sep 2025 | [Economic Index report: uneven AI adoption](https://www.anthropic.com/research/anthropic-economic-index-september-2025-report) and summary [AI's role in the US and global economy](https://www.anthropic.com/research/economic-index-geography) | 4 to 11 Aug 2025 (Claude.ai); Aug 2025 (API) | 1 million Claude.ai conversations and 1 million first-party API transcripts; usage by country and US state (Anthropic AI Usage Index) | 77% of API transcripts show automation |
+| 5 | 14 Oct 2025 | [Preparing for AI's economic impact](https://www.anthropic.com/research/economic-policy-responses) | none | Policy ideas by scenario | Not used |
+| 6 | 25 Nov 2025 | [Estimating AI productivity gains](https://www.anthropic.com/research/estimating-productivity-gains) | not stated | 100,000 Claude.ai conversations; Claude estimates task time with and without AI; Hulten aggregation | Background (1.8% a year upper bound, not a prediction) |
+| 7 | 2 Dec 2025 | [How AI is transforming work at Anthropic](https://www.anthropic.com/research/how-ai-is-transforming-work-at-anthropic) | Feb and Aug 2025 | Survey of 132 staff, 53 interviews, 200,000 internal Claude Code transcripts; one firm | Not used |
+| 8 | 15 Jan 2026 | [Economic Index report: economic primitives](https://www.anthropic.com/research/anthropic-economic-index-january-2026-report) and summary [New building blocks](https://www.anthropic.com/research/economic-index-primitives) | 13 to 20 Nov 2025 | 1 million Claude.ai conversations and 1 million API records; adds task education, autonomy, success rates | 52% augmented, 45% automated; 49% of jobs with a quarter of tasks covered (facts.csv) |
+| 9 | 16 Feb 2026 | [India country brief](https://www.anthropic.com/research/india-brief-economic-index) | 13 to 20 Nov 2025 | Claude.ai, India against global | Not used |
+| 10 | 5 Mar 2026 | [Labor market impacts of AI: a new measure and early evidence](https://www.anthropic.com/research/labor-market-impacts) | Usage Aug and Nov 2025; CPS 2016 to early 2026 | "Observed exposure": tasks theoretically sped up by an LLM (Eloundou et al.) that also show work-related Claude use, automated use at full weight and augmentative at half, averaged by task time. Difference-in-differences on CPS unemployment and job starts, top quartile against zero exposure | Programmers 75% coverage; 30% of workers zero; no unemployment effect; job-finding of 22-25-year-olds into exposed jobs -14% (barely significant) |
+| 11 | 24 Mar 2026 | [Economic Index report: learning curves](https://www.anthropic.com/research/economic-index-march-2026-report) | 5 to 12 Feb 2026 | 1 million Claude.ai conversations and 1 million API records (incl. Claude Code); tenure against success | Background: customer service tasks moving to the API |
+| 12 | 31 Mar 2026 | [How Australia uses Claude](https://www.anthropic.com/research/how-australia-uses-claude) | Feb 2026 | Claude.ai country brief | Not used |
+| 13 | 22 Apr 2026 | [What 81,000 people told us about AI economics](https://www.anthropic.com/research/81k-economics) and [Economic Index Survey announcement](https://www.anthropic.com/research/economic-index-survey-announcement) | Dec 2025 | Open interviews with about 80,500 Claude.ai users | Not used |
+| 14 | 16 Jun 2026 | [How Claude Code is used in practice](https://www.anthropic.com/research/claude-code-expertise) | Oct 2025 to Apr 2026 | About 400,000 Claude Code sessions | Not used |
+| 15 | 26 Jun 2026 | [Economic Index report: cadences](https://www.anthropic.com/research/economic-index-june-2026-report) | 10 Apr to 10 Jun 2026 | Hourly samples of chat, Claude Code and API traffic; about 9,700 survey answers linked to usage | Background: early-career workers report most concern |
+| 16 | 14 Jul 2026 | [How Canada uses Claude](https://www.anthropic.com/research/how-canada-uses-claude) | Feb 2026 | Claude.ai country brief | Not used |
+| 17 | 12 Aug 2026 | [How well do job retraining programs work](https://www.anthropic.com/research/reviewing-the-evidence-on-worker-retraining-programs) and [working paper 2026-01](https://www.anthropic.com/research/working-papers/2026-01) | 1973 to now | Meta-analysis of 56 US randomised trials | Not used |
+| 18 | 9 Sep 2026 | [Working paper 2026-02: economic scenarios for transformative AI](https://www.anthropic.com/research/working-papers/2026-02) | 2026 to 2030 | Scenario model plus US adult survey (abstract page only) | Range for 2030: +0.1 point unemployment to one in five cognitive workers unemployed |
+| 19 | 30 Sep 2026 | [Can we predict the jobs robots will do](https://www.anthropic.com/research/what-work-can-robots-do) | O*NET, OEWS 2025, ECEC 2026 | About 19,000 tasks rated by Claude for robot capability (with web evidence) and cost against wages | Robots cost-competitive for 0.3% of tasks; welding robots about five times a welder |
+| 20 | 16 Oct 2026 | [The AI expectations gap](https://www.anthropic.com/research/ai-expectations-gap) and summary [Working at the frontier](https://www.anthropic.com/research/expectations-for-the-future) | 11 to 23 Aug 2026 | Opt-in panel of 10,980 US adults; poll of 1,334 Anthropic staff | Not used |
+| 21 | 16 Oct 2026 | [How employment is changing at Anthropic](https://www.anthropic.com/research/employment-at-anthropic) | early 2025 to Aug 2026 | Anthropic's internal headcount, hiring and agent logs; one firm | Junior share of technical hires 27% to 9% (prediction 2 basis) |
+| 22 | 23 Nov 2026 | [Working with AI](https://www.anthropic.com/research/working-with-ai) | not stated | 66 qualitative interviews at 58 of Anthropic's US enterprise customers, automated coding of transcripts | Two-thirds report hiring less because of AI; very few layoffs; the one quotation |
+| 23 | 15 Dec 2026 | [Economic Index report: undercurrents](https://www.anthropic.com/research/economic-index-december-2026-report) | Productivity to Q2 2026; CPS to Nov 2026; survey Apr to Oct 2026 | Industry labour productivity (63 industries, BEA/CES/CPS) against observed exposure; CPS unemployment and pay by exposure; about 650 repeat survey respondents; National Student Clearinghouse enrolment | No visible effect on unemployment or pay; productivity in exposed industries +20% since late 2022 against 3%; AI adds 0.3-1 point a year; computing enrolment down almost 20%; headcount in exposed industries down since 2023 |
+| 24 | 15 Dec 2026 | [Economic Index data release: December 2026](https://www.anthropic.com/research/economic-index-data-release-december-2026) | Apr 2024 to Oct 2026 (chat); Apr 2026 on (API, Claude Code) | Monthly hourly-sampled series; a fresh baseline, not comparable with earlier reports | Occupations with 25%+ task coverage 4.6% to 10.5%; mechanical engineering crossed 25% |
+
+Also opened but not about labour markets, summaries read, not used: working papers [2026-03](https://www.anthropic.com/research/working-papers/2026-03) (coding agents in the social sciences, with the [post](https://www.anthropic.com/research/coding-agents-social-sciences)), [2026-04](https://www.anthropic.com/research/working-papers/2026-04) (recursive self-improvement), [2026-05](https://www.anthropic.com/research/working-papers/2026-05) and [How researchers use Claude](https://www.anthropic.com/research/how-researchers-use-claude) (science), [Project Swap](https://www.anthropic.com/research/project-swap) (an agent marketplace experiment) and the [Economic Futures](https://www.anthropic.com/economic-futures) programme page.
+
+Reading method: publications 10 and 23 were read in full by the author; the others were read in full by four reader agents, each returning verbatim sentences for every number, which were then matched against the saved page text.
+
+## 2. Limits of the Anthropic evidence
+
+- **Anthropic sells AI.** Its reports describe its own product and its own users and customers.
+- **Coverage.** Claude users are not the workforce: computer and mathematical occupations are about 30% of survey respondents against 4% of US employment (report 15). Enterprise accounts, Amazon Bedrock and Google Vertex traffic are excluded from most samples; early reports cover Free and Pro only.
+- **Classification.** Tasks, occupations, automation and success are labelled by Claude itself; the classifier model changed between releases (3.7 Sonnet, Sonnet 4, 4.5, 4.6), and the December 2026 data release says it is a fresh baseline not comparable with earlier reports. Automation shares for Aug 2025 differ by classifier (49% against 45%).
+- **One-week samples.** Releases 1 to 11 each rest on about a week of traffic; holidays and advertising weeks move the mix (report 11 names both).
+- **Surveys and interviews.** The Economic Index Survey is of Claude users on personal plans and is not representative (report 15). Working with AI interviews 58 customers, not a random sample; its hiring finding is self-reported.
+- **Causality.** Anthropic's own labour papers call the young-worker result barely significant and say productivity gains in exposed industries are likely not all due to AI.
+- **Internal data.** Reports 7 and 21 describe one fast-growing AI company.
+
+## 3. The test (article section b)
+
+For each main claim, the official series that would move if the claim were true. Verdicts: **agrees**, **does not agree**, **cannot be told**. Derived figures are computed from the facts.csv rows and checked in `tests/js/work-trends-2027.test.js`.
+
+| Claim (Anthropic) | Test series (facts.csv) | Result | Verdict |
+|---|---|---|---|
+| AI use centres on computing, office and finance work (1, 4, 8, 23) | Census BTOS by sector, Dec 2026 | Information 48.7%, professional services 43.2%, finance 36.5%; mining and oil and gas 9.5% | Agrees |
+| Most use helps staff rather than replaces them (1, 8) | Census BTOS AI supplement; Q9 headcount | 43.7% help staff, 10.1% do staff tasks; 87.9% no headcount change | Agrees |
+| AI has not raised unemployment (10, 23) | BLS CPS LNS14000000; JOLTS layoffs | 4.0% (Nov 2026) against 3.6% (Nov 2022); layoffs 1,567k (Oct 2026), 13.8% below 2019 average 1,818.3k | Agrees |
+| Overall demand shows little AI effect (23) | Indeed total postings; JOLTS total openings | Postings 107.13 (4 Dec 2026), 33.5% below 161.15 peak (31 Mar 2022), 7.1% above Feb 2020; openings 7,739k, 8.2% above 2019 average 7,153.8k | Agrees; fall began before wide AI use |
+| Hiring into exposed jobs slowed, most for the young (10, 22, 23) | JOLTS information openings; Indeed software; NY Fed recent graduates | Information openings -62% from 2022; software postings 82.0; CS graduates 6.99% unemployed against 4.21% | Agrees on direction; share due to AI cannot be told (interest rates rose in 2022) |
+| Many firms hire less because of AI (22) | Census BTOS new-hire question | 3.1% of AI-using firms report fewer hires because of AI, 2.0% more | Does not agree in scale (customer interviews vs national survey) |
+| Headcount in exposed industries has fallen since 2023 (23) | BLS CES information, computer systems design, total nonfarm | Information 2,739.0k (Nov 2026p), -12.1% from 3,115.0k (Nov 2022); computer systems design 2,351.1k, -5.3% from 2,483.5k (Mar 2023); total +3.2% | Agrees |
+| AI has not yet moved pay (23) | BLS OEWS sector medians, real (CPI-U) | Information +8.4%, finance +6.2%, professional services -3.0% (2020-2025) | Agrees |
+| Productivity rising, partly because of AI (23) | BLS PRS85006093 | 110.219 (Q4 2022) to 122.317 (Q3 2026) = 2.8% a year; 105.103 (Q4 2019) to Q4 2022 = 1.6% a year | Agrees on the rise; AI share cannot be told |
+
+Added to facts.csv for the test (official sources only): Indeed aggregate postings (peak and latest), JOLTS total openings (peak, latest, 2019 average) and layoffs (latest, 2019 average), CPS unemployment (Nov 2022, Nov 2026), BLS nonfarm productivity index (Q4 2019, Q4 2022, Q3 2026), CES payrolls for information, computer systems design and total nonfarm. Series pages: data.bls.gov/timeseries/ plus the series id; the BLS overview pages (bls.gov/jlt, bls.gov/productivity) refused automated access (HTTP 403) and are not cited.
+
+## 4. Predictions to 2030 (article section c, opinion)
+
+| Prediction | Basis | Confidence | Proved wrong if |
+|---|---|---|---|
+| 1. No AI-driven rise in unemployment | Reports 10 and 23 find no gap; layoffs below 2019; 87.9% no headcount change | Likely | Unemployment in information and professional services rises a full point above the national rate (the gap report 10 says it would detect) |
+| 2. Entry-level software, IT and routine office hiring stays below 2019; teams more senior | Software postings 82.0; young-worker job-finding -14%; Anthropic junior technical hires 27% to 9% | Likely | Indeed software postings above 100 for a full quarter |
+| 3. Demand for engineers, electricians and field trades stays above 2020 | Robots cost-competitive for 0.3% of tasks; engineering postings 163-178; data-centre building USD 105.2B a year | Likely | Construction or electrical engineering postings below 100, or Census data-centre construction falls two quarters running |
+| 4. Cuts come through hiring and contracts, not layoffs | Report 22 (contractors cut, roles left unfilled); 2.5% of AI-using firms cut headcount | Even chance (scale) | More than 10% of AI-using firms report cutting headcount (Census BTOS) |
+| 5. Productivity growth above 2% a year, AI adding under a point | 2.8% a year since Q4 2022; report 23's 0.3-1 point range | Even chance | BLS productivity growth averages below 1.5% a year, 2027 to 2029 |
+
+## 5. Verification rules for the official data (round 2, kept)
+
+Round 2 (kept as the checker record for the industry figures) reframed the draft for chief executives, hiring managers and team leaders who want to see what AI is already changing across industries—and what is driven instead by commodity prices, interest rates, mergers or capital budgets—without detailed engineering.
 
 Every number in [facts.csv](facts.csv) was opened directly from the publisher's HTTP 200 response on 31 December 2026. No paywalled pages, scraped job-board feeds, private chats or secondary press summaries were cited. Where a requested publisher returned HTTP 403 (`iea.org`, `oecd.org`, `oxfordenergy.org`), it was left uncited and logged in Section 6.
 
@@ -20,7 +96,7 @@ Every main figure carries at least two independent sources. Constant-dollar U.S.
 
 **Deckhand MCP check:** Checked the read-only Deckhand MCP catalogue; none of its tools cover macro labour series, Census BTOS AI adoption or consumer-price wage deflation (`cost_escalation_factor` covers oilfield machinery/drilling PPIs and `cost_scope_crosscheck` covers subsea CapEx/OpEx).
 
-## 2. Corrections applied to round-1 numbers
+## 6. Corrections applied to round-1 numbers
 
 Re-opening every round-1 link caught one filing discrepancy that cascaded into the five-major sum:
 
@@ -31,7 +107,7 @@ Re-opening every round-1 link caught one filing discrepancy that cascaded into t
 | Five oil majors dividends + buybacks (2019) | USD 67.91B | USD 67.82B | Sum of XOM ($15.25B), CVX ($13.00B), COP ($5.00B), SHEL ($25.92B), BP ($8.65B); exact XBRL sum, second-reader check 31 Dec 2026 |
 | Five oil majors dividends + buybacks (2025) | USD 104.14B | USD 103.94B | Sum of XOM ($37.50B), CVX ($24.83B), COP ($9.01B), SHEL ($22.50B), BP ($10.10B) = 112.5% of USD 92.39B CapEx; exact XBRL sum, second-reader check 31 Dec 2026 |
 
-## 3. Industry-by-industry evidence matrix and confounder separation
+## 7. Industry-by-industry evidence matrix and confounder separation
 
 | Industry | Jobs / postings (2+ sources) | Pay (2+ sources) | AI use / spending (2+ sources) | Published company or authority example | AI cause vs. non-AI causes |
 | --- | --- | --- | --- | --- | --- |
@@ -42,19 +118,19 @@ Re-opening every round-1 link caught one filing discrepancy that cascaded into t
 | **Software** | Information JOLTS openings fell **-62%** from 224.2k (2022) to 84.8k (2026 YTD); Indeed software postings **82.0** (below Feb 2020); computer programmers -48.2% to 92.2k (OEWS); CS recent-grad unemployment **6.99%** vs 4.21% overall (NY Fed); EU27 NACE J vacancy rate -44% to 2.33%. | Information median USD 95,970 (**+8.4% real**, OEWS 2020–25) & software developers USD 135,980; CES Information USD 55.16/hr (+4.1% real since 2022); NACE Class of 2025 CS starting USD 91,517; EU27 NACE J EUR 48.2/hr. | **#1 AI-using sector:** **48.7%** Dec 2026 / 37.6% AI Supp (BTOS NAICS 51; 59.5% supplement vs 16.8% replace); EU27 ICT **62.5%** (2025) / 71.3% (2026, Eurostat); MSFT+GOOGL+META PP&E CapEx USD 277.09B. | **Microsoft FY2026, Alphabet FY2025, Meta FY2025 10-Ks:** combined PP&E CapEx more than doubled to **USD 277.09B**, while Microsoft trimmed 5,000 full-time roles in FY26 (228k to 223k) and Alphabet stayed flat vs 2022 (190.8k). | **AI and post-2022 rate correction cannot be cleanly separated:** the 2022–23 hiring drop began when interest rates rose after pandemic over-hiring; sustained weak junior hiring alongside 48.7%–62.5% AI use and +8.4% real median pay (senior mix shift) is consistent with AI coding tools raising output per senior developer, but official data do not assign exact shares. |
 | **Finance and professional services** | Finance payrolls 6.67M (-1.0% vs 2025, CES); Prof/Tech Services 10.83M (+14.8% vs 2020, flat since 2024); JOLTS Prof & Bus Services -40% from 2022 (back to 2019); bookkeeping clerks -4.9% & customer service -8.4% (OEWS); Indeed Accounting 107.5, Banking 109.5, Legal 126.9; EU27 NACE K 1.60%, M 2.62%. | Finance NAICS 52 median USD 77,030 (**+6.2% real**, OEWS); Prof/Tech NAICS 54 USD 87,530 (-3.0% real); CES Financial Activities USD 49.32/hr (+1.3% real), Prof/Tech USD 55.88/hr (-0.6% real); EU27 NACE K EUR 58.6/hr, M EUR 48.1/hr. | **#2 & #3 U.S. AI-using sectors:** Prof/Tech **43.2%** & Finance **36.5%** Dec 2026 (BTOS; 55%–61% supplement vs 14%–16% replace); EU27 Prof/Tech **40.4%** (2025) / 47.8% (2026, Eurostat); **Bank of England/FCA Oct 2026:** **86%** of surveyed UK financial firms use AI (up from 75% in 2024), **80%** use AI agents for decision support, **2%** broad autonomy. | **JPMorgan Chase FY2025 10-K:** tech/comms/equipment expense rose **+12.2% to USD 11.03B** (+19.3% over two years) with **318,512** staff; **Accenture FY2026 10-K:** revenue **USD 74.2B**, workforce **+4.5% to ~814,000**. | **Mostly task augmentation plus cycle cooling:** BTOS shows 85%–89% of AI-using firms in NAICS 52/54 saw no headcount or new-hire change, though 5.1% of Prof/Tech users trimmed new hires vs 1.9% raising them. Post-2022 deal/consulting slowdown and interest rates overlap with AI in explaining slower junior intake. |
 
-## 4. Statements dropped from round 1 and why
+## 8. Statements dropped from round 1 and why
 
 1. **Round-1 Statement 6 ("Only ~25% of an oil & gas project budget pays for physical work"):** Dropped from the article and from [facts.csv](facts.csv). That claim belonged to a detailed engineering-cost debate (shale well breakdown, Gulf deepwater steel share, Rio Grande LNG EPC ratio, DOE NETL Bare Erected Cost) outside a high-level cross-industry executive brief.
 2. **Round-1 Statement 5 narrow framing ("Oil & gas engineers are offered about half of five years ago"):** Dropped as a standalone section. The core verified pay facts (national real median -15.2%, operator pay +5.3% real, EPC/services dip) are folded briefly into the oil-and-gas industry row without repeating the narrow engineering-pay dispute.
 3. **Round-1 Statement 7 granular hardware/CNC occupation breakdown (mechatronics technicians, CNC programmers, computer hardware engineers):** Dropped as standalone technical callouts so the article stays high level across all six industries.
 
-## 5. Data vs. named-body forecasts vs. opinion
+## 9. Data vs. named-body forecasts vs. opinion
 
 - **Historical data:** Census BTOS (`National.xlsx`, `Sector.xlsx` through period `202625`, `AI_Supplement_Table_2026.xlsx`), Census C30 (through Oct 2026p), BLS OEWS (May 2019–May 2025), BLS CES (through Oct–Nov 2026), BLS JOLTS (through Oct 2026), BLS CPI-U, Eurostat (`isoc_eb_ain2`, `isoc_e_aian`, `jvs_q_nace2`, `lc_lci_lev`, `prc_hicp_aind`), Bank of England/FCA Oct 2026 survey, ILO WP 140 exposure index, EIA 2024 Financial Review, Dallas Fed Q4 2026 survey, NY Fed outcomes by major (latest ACS year), Indeed Hiring Lab (Dec 4, 2026), NACE Summer 2026, GETI 2026, and SEC 10-K/20-F filings.
 - **Forecasts by named bodies:** BLS 2025–2035 Employment Projections (`industry.xlsx`, `occupation.xlsx`), LBNL 2030 U.S. data-centre electricity Reference Case (649 TWh), AWS 2025–2029 welding openings (80,000/yr), DOD/GAO 10-year Navy shipbuilding worker need (174,000), and Dallas Fed Q4 2026 executive plans for 2027.
-- **Opinion / synthesis:** The three 2027–2030 scenarios, their early signs, the "What to decide now" checklist for chief executives, hiring managers and team leaders, and the engineer's view on workflow verification are explicitly labelled opinion—never official forecasts and never advice to buy or sell shares.
+- **Opinion / synthesis:** The five 2030 predictions (Section 4), their proved-wrong-if signs, the "What to decide now" checklist for chief executives, hiring managers and team leaders, and the engineer's view on workflow verification are explicitly labelled opinion—never official forecasts and never advice to buy or sell shares.
 
-## 6. What could not be confirmed
+## 10. What could not be confirmed
 
 1. **Blocked publisher sites (HTTP 403 Forbidden on 31 December 2026):** `iea.org`, `oecd.org` and `oxfordenergy.org` blocked direct retrieval and are **not cited**. Open official statistics from Census BTOS, BLS, Eurostat, Bank of England/FCA, ILO, EIA, DOE/LBNL and GAO provide full multi-source coverage.
 2. **Exact causal split between AI and macro cycles:** Public statistical series show whether AI-using firms changed headcount (BTOS Q9/Q10: 87.9% no change), but cannot decompose total industry hiring shifts into exact shares caused by AI versus interest rates, mergers or commodity cycles.
@@ -64,6 +140,8 @@ Re-opening every round-1 link caught one filing discrepancy that cascaded into t
 
 ## Continual improvement
 
-- Refresh [facts.csv](facts.csv) and the charts when BLS publishes May 2026 OEWS, Census BTOS releases full 2027 panels, and filers publish FY2026 Form 10-K/20-F reports in early 2027.
-- Add direct OECD and IEA figures only if those publishers expose open machine-readable tables or downloadable files that open cleanly without access blocks.
-- Track the three 2027–2030 scenario early signs quarterly (Census BTOS Q9/Q10 headcount/hire shares, BoE/FCA autonomous-agent share, Census C30 data-centre construction SAAR, and Indeed software postings vs Feb 2020 = 100) and record which scenario develops.
+- Re-run the claim table each quarter: Anthropic now publishes Economic Index data monthly (about 45 days after each month), and BLS, Census and Indeed update monthly or biweekly.
+- Track the five proved-wrong-if signs and record which predictions hold.
+- Add usage studies from other AI makers and independent researchers (Federal Reserve, Census, academic payroll studies) so the base is not one company's data.
+- Refresh [facts.csv](facts.csv) when BLS publishes May 2026 OEWS and filers publish FY2026 annual reports.
+- Add OECD and IEA series only if their tables open without access blocks.

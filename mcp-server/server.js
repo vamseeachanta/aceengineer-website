@@ -573,6 +573,13 @@ const CORS_HEADERS = {
 };
 
 function json(status, body, extra = {}) {
+  let encoded = body === null ? '' : JSON.stringify(body);
+  if (body?.result?.tools === TOOL_LIST) {
+    // Keep the discovery reserve without cutting units or guidance. Only shorten
+    // whole schema maxima such as "maximum":1000000 to the same JSON number 1e6.
+    encoded = encoded.replace(/"maximum":([1-9])(0{3,})(?=[,}])/g,
+      (_, digit, zeros) => `"maximum":${digit}e${zeros.length}`);
+  }
   return {
     status,
     headers: {
@@ -581,7 +588,7 @@ function json(status, body, extra = {}) {
       ...CORS_HEADERS,
       ...extra,
     },
-    body: body === null ? '' : JSON.stringify(body),
+    body: encoded,
   };
 }
 

@@ -584,6 +584,15 @@
    }
   },
   {
+   "label": "refused: Brazil 2025 top two pending Peregrino correction (#921)",
+   "arguments": {
+    "region": "Brazil",
+    "year": 2025,
+    "top_n": 2
+   },
+   "refused": "Input refused. region: must be one of \"US Gulf\", \"Norway\", received \"Brazil\". Use one of these values."
+  },
+  {
    "label": "refused: a year outside the table",
    "arguments": {
     "region": "Norway",

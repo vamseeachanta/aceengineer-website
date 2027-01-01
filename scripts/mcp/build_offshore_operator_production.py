@@ -39,8 +39,8 @@ HEADER = ["region", "operator", "row_type", "year", "liquids_kbd", "gas_mmcfd", 
           "boe_rule", "months_covered", "source_url", "source_locator", "access_date", "note_id"]
 VOLUMES = ["LIQUIDS_KBD", "GAS_MMCFD", "GAS_KBOED", "TOTAL_KBOED"]
 
-# Release allowlist. The ANP production pages carry CC BY-ND 3.0. Keep Brazil
-# out of every output pending a decision on reuse of transformed data (#921).
+# Shared with the parity generator. Withhold Brazil until both the ANP reuse
+# terms and Peregrino's historical operator allocation are resolved (#921).
 TERMS = {
     "US Gulf": {
         "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",

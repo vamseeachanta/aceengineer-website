@@ -5,6 +5,7 @@ import datetime as dt
 import io
 import json
 import sys
+from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
@@ -92,3 +93,77 @@ def test_reference_numpy_scalars(source_rows):
                     np.datetime64("2025-01-01"), np.complex64(1), np.nan):
             with pytest.raises(ValueError, match=field):
                 builder.golden_case(source_rows, **{**args, field: bad})
+
+
+@pytest.fixture
+def parity(monkeypatch):
+    monkeypatch.syspath_prepend(str(builder.ROOT / "scripts" / "mcp-parity"))
+    from generate_worldenergydata import offshore_operator_production
+
+    load = Mock(side_effect=AssertionError("invalid request reached load_operated"))
+    engine = SimpleNamespace(production=SimpleNamespace(load_operated=load))
+    monkeypatch.setitem(sys.modules, "worldenergydata.offshore_value_chain", engine)
+    return offshore_operator_production, load
+
+
+@pytest.mark.parametrize("selection", [
+    {"year": 2023, "operator": "Equinor Brasil"},
+    {"year": 2024, "top_n": 2},
+    {"year": 2025, "top_n": 2},  # Withdrawn #921 example.
+    {"year": 2025, "operator": "PRIO Tigris"},
+])
+def test_parity_refuses_brazil_before_loading_the_unfiltered_engine_table(parity, selection):
+    query, load = parity
+    with pytest.raises(ValueError, match="region"):
+        query({"region": "Brazil", **selection})
+    load.assert_not_called()
+
+
+def test_parity_rejects_malformed_requests_before_loading(parity):
+    query, _ = parity
+    args = dict(region="US Gulf", year=2025, operator="Shell Offshore Inc.", top_n=1)
+    for bad in (None, True, 1j, float("nan"), dt.datetime(2025, 1, 1), dt.timedelta(1), "bad", [], {},
+                {"region": "US Gulf"}, {"year": 2025}, {**args, "extra": 1}):
+        with pytest.raises(ValueError):
+            query(bad)
+    for field in args:
+        for bad in (True, False, None, float("nan"), 1j, dt.datetime(2025, 1, 1), dt.timedelta(1), " "):
+            with pytest.raises(ValueError, match=field):
+                query({**args, field: bad})
+    for field, bad in (("operator", "x" * 121), ("year", "2025x"), ("top_n", "2x"),
+                       ("year", 2018), ("year", 2026), ("top_n", 0),
+                       ("top_n", 26), ("top_n", 1.5)):
+        with pytest.raises(ValueError, match=field):
+            query({**args, field: bad})
+
+
+def test_parity_numpy_scalars(parity):
+    np = pytest.importorskip("numpy")
+    query, _ = parity
+    args = dict(region="Norway", year=2025, operator="Equinor Energy AS", top_n=1)
+    for field in args:
+        for bad in (np.bool_(True), np.ma.masked, np.ma.array(1, mask=True), np.timedelta64(1, "D"),
+                    np.datetime64("2025-01-01"), np.complex64(1), np.nan):
+            with pytest.raises(ValueError, match=field):
+                query({**args, field: bad})
+
+
+def test_parity_checks_the_released_selection(parity):
+    pd = pytest.importorskip("pandas")
+    np = pytest.importorskip("numpy")
+    query, load = parity
+    table = pd.read_csv(builder.DATA / "offshore_operator_production.csv").rename(columns=str.upper)
+    load.side_effect = None
+    load.return_value = table
+    args = dict(region="US Gulf", year=np.int32(2025), top_n=np.int32(1))
+    assert query({**args, "operator": " bp exploration & production inc. "})["operators"][0]["rank"] == 2
+    for operator in ("PRIO Tigris", "2x"):
+        with pytest.raises(ValueError, match="operator"):
+            query({**args, "operator": operator})
+    load.return_value = table.drop(columns="GAS_MMCFD")
+    with pytest.raises(ValueError, match="GAS_MMCFD"):
+        query(args)
+    load.return_value = table
+    table.loc[table.YEAR == 2025, "GAS_MMCFD"] = np.nan
+    with pytest.raises(ValueError, match="GAS_MMCFD"):
+        query(args)

@@ -99,7 +99,10 @@ test('the default result printed on the page is what the engine gives for the wo
   }
 });
 
-test('grades are the API minimum strengths in ksi converted to MPa; X65 is the worked case', () => {
+test('grades are assumed nominal whole-ksi strengths converted to MPa; X65 is the worked case', () => {
+  expect(E.GRADES.every(g => g.basis === 'assumed')).toBe(true);
+  expect(page).toContain('Grade strengths are assumed whole-ksi figures, not checked against API 5L or 5CT');
+  expect(fs.readFileSync(path.join(root, 'assets/js/riser-wall-engine.js'), 'utf8')).not.toContain('as API 5L (PSL 2) and API 5CT state them');
   const x65 = E.GRADES.find(g => g.name === 'X65');
   expect([x65.smys, x65.smts]).toEqual([448.16, 530.9]);
   expect(E.GRADES.find(g => g.name === 'P110')).toMatchObject({ smys: 758.42, smts: 861.84 });
@@ -143,7 +146,8 @@ describe('Figure 1 and the installed riser data', () => {
   test('at least eight installed risers are plotted, and the page states how many', () => {
     const installed = rows.filter(r => r.kind === 'installed' && r.plotted === 'yes');
     expect(installed.length).toBeGreaterThanOrEqual(8);
-    expect(page).toContain(`all ${installed.length} installed risers found in open sources`);
+    expect(page).toContain(`above the ${installed.length} installed risers plotted`);
+    expect(page).not.toContain('installed risers found in open sources');
     const svg = page.split('id="figure-1-svg"')[1].split('</svg>')[0];
     const markers = (svg.match(/<g><title>/g) || []).length;
     expect(markers).toBe(rows.filter(r => r.plotted === 'yes').length + 1); // plus the worked case
@@ -153,7 +157,81 @@ describe('Figure 1 and the installed riser data', () => {
   test('the summary range of wall/D is the range of the plotted installed risers', () => {
     const ratios = rows.filter(r => r.kind === 'installed' && r.plotted === 'yes').map(r => r.wall_m / r.od_m);
     expect(page).toContain(`(${Math.min(...ratios).toFixed(3)} to ${Math.max(...ratios).toFixed(3)})`);
-    expect(page).toContain(`ratio, ${(19.05 / 273.05).toFixed(3)}, is above all`);
+    expect(page).toContain(`ratio, ${(19.05 / 273.05).toFixed(3)}, is above the`);
     expect((19.05 / 273.05)).toBeGreaterThan(Math.max(...ratios));
   });
+});
+
+describe('verdict sentence', () => {
+  const x = { ...E.DEFAULTS };
+  const light = E.lightestWall(x);
+
+  test('17.725 mm fails and prints as typed, so it never reads as the passing 17.73 mm', () => {
+    const y = { ...x, wall_mm: 17.725 };
+    const r = E.check(y);
+    expect(r.passes).toBe(false);
+    expect(E.sentence(y, r, light)).toBe('The 17.725 mm wall fails; the highest check is burst at the top, 1.000, '
+      + 'and the lightest wall that passes, to 0.01 mm, is 17.73 mm.');
+    expect(E.wallText(19.05)).toBe('19.05');
+    expect(E.wallText(12.7)).toBe('12.70');
+    expect(E.wallText(17.7251234567)).toBe('17.7251234567');
+  });
+
+  test.each([
+    ['NaN', NaN], ['null', null], ['true', true], ['text', '17.725'], ['Infinity', Infinity],
+    ['Date', new Date(0)], ['object', {}], ['undefined', undefined],
+  ])('a wall of %s is refused', (label, v) => {
+    const y = { ...x, wall_mm: v };
+    expect(() => E.sentence(y, E.check({ ...x }), light)).toThrow(TypeError);
+  });
+
+  test.each([['NaN', NaN], ['true', true], ['text', '17.73'], ['undefined', undefined], ['1 mm', 1]])(
+    'a lightest wall of %s is refused', (label, v) => {
+      expect(() => E.sentence(x, E.check(x), v)).toThrow(TypeError);
+    });
+
+  test('missing inputs or a missing check result are refused', () => {
+    expect(() => E.sentence(null, E.check(x), light)).toThrow(TypeError);
+    expect(() => E.sentence({}, E.check(x), light)).toThrow(TypeError);
+    expect(() => E.sentence(x, {}, light)).toThrow(TypeError);
+    expect(E.sentence(x, E.check(x), null)).toMatch(/no wall up to 40 % of the diameter passes\.$/);
+    expect(E.validate(null)).toEqual(['The inputs must be given.']);
+    expect(E.validate({ ...x, wall_mm: true })).toEqual(['Nominal wall must be a number.']);
+  });
+});
+
+describe('mill under-tolerance is stated, with numbers the engine gives', () => {
+  const x = { ...E.DEFAULTS };
+  const burst = (w, f) => E.check({ ...x, wall_mm: w * f }).burst.utilisation;
+  const first = f => { for (let n = 200; n < 4000; n += 1) if (E.check({ ...x, wall_mm: n / 100 * f }).passes) return n / 100; return null; };
+
+  test('the page says none is deducted, next to the verdict and in Limits', () => {
+    const fixed = page.split('<p class="tnote">Fixed:')[1].split('</p>')[0];
+    expect(fixed).toContain('no mill under-tolerance deducted');
+    const limits = page.split('<h2 id="limits">')[1].split('</ul>')[0];
+    expect(limits).toContain('No mill under-tolerance is deducted');
+    expect(page).toContain('take off the mill under-tolerance, then round the lightest passing wall');
+    expect(fixed).toContain('with 10 % the worked case needs 20.24 mm');
+  });
+
+  test('with 10 % off: 17.78 and 19.05 mm fail, 20.24 mm passes, lightest 19.70 mm', () => {
+    expect(E.fmt(burst(17.78, 0.9), 3)).toBe('1.122');
+    expect(E.fmt(burst(19.05, 0.9), 3)).toBe('1.038');
+    expect(E.fmt(burst(20.24, 0.9), 3)).toBe('0.970');
+    expect(first(0.9)).toBe(19.7);
+    expect(page).toContain('17.78 mm fails burst at 1.122 and 19.05 mm at 1.038; the lightest passing wall is 19.70 mm, and the next candidate, 20.24 mm, passes at 0.970');
+  });
+
+  test('with 12.5 % off: 20.24 mm fails at 1.001 and the lightest is 20.26 mm', () => {
+    expect(E.fmt(burst(20.24, 0.875), 3)).toBe('1.001');
+    expect(first(0.875)).toBe(20.26);
+    expect(page).toContain('20.24 mm fails burst at 1.001 and the lightest passing wall is 20.26 mm');
+  });
+});
+
+test('the paragraph under Figure 1 states no unchecked cause, and cites the checked 2RD wall', () => {
+  expect(page).not.toContain('mainly because');
+  expect(page).toContain('thicker than the installed risers is not established');
+  expect(page).toContain('passes at 15.11 mm (wall/D 0.055)');
+  expect((15.11 / 273.05).toFixed(3)).toBe('0.055');
 });

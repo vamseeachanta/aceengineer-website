@@ -17,8 +17,9 @@
     E.GRADES.forEach(function (g) {
       var o = document.createElement('option');
       o.value = g.name;
-      o.textContent = g.name + ' (' + g.spec + ')';
-      o.title = 'SMYS ' + E.fmt(g.smys, 2) + ' MPa, SMTS ' + E.fmt(g.smts, 2) + ' MPa';
+      o.textContent = g.name + ' (' + g.spec + ', assumed strengths)';
+      o.title = 'Assumed: SMYS ' + E.fmt(g.smys, 2) + ' MPa, SMTS ' + E.fmt(g.smts, 2)
+        + ' MPa, nominal whole-ksi grade strengths; check against the specification';
       grade.appendChild(o);
     });
     var own = document.createElement('option');
@@ -48,6 +49,8 @@
         depth_m: num('rw-depth'), pressure_mpa: num('rw-pressure'), tension_kn: num('rw-tension'),
       };
     }
+
+    function ownValues(x) { return x.grade === 'own'; }
 
     var svg = $('figure-1-svg');
     var you = $('rw-you');
@@ -88,7 +91,7 @@
           + '</td><td>' + E.fmt(c.utilisation, 3) + '</td><td class="t">' + (ok ? 'passes' : 'fails') + '</td></tr>';
       });
       rows.innerHTML = html;
-      $('rw-lightest').textContent = 'SMYS ' + E.fmt(x.smys, 2) + ' and SMTS ' + E.fmt(x.smts, 2) + ' MPa; checked wall ' + E.fmt(r.checked_wall_mm, 2) + ' mm (1.0 mm allowance off); D/t '
+      $('rw-lightest').textContent = (ownValues(x) ? 'Own values: ' : 'Assumed grade values: ') + 'SMYS ' + E.fmt(x.smys, 2) + ' and SMTS ' + E.fmt(x.smts, 2) + ' MPa; checked wall ' + E.fmt(r.checked_wall_mm, 2) + ' mm (1.0 mm allowance off, no mill under-tolerance); D/t '
         + E.fmt(r.d_over_t, 2) + '; burst pressure ' + E.fmt(r.burst.burst_pressure_mpa, 2) + ' MPa; collapse pressure '
         + E.fmt(r.collapse.collapse_pressure_mpa, 2) + ' MPa; yield tension ' + E.fmt(r.combined.yield_tension_kn, 0)
         + ' kN. Lightest passing wall: ' + (lightest === null ? 'none up to 40 % of D' : E.fmt(lightest, 2) + ' mm')

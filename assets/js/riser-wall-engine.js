@@ -15,7 +15,7 @@
  *              utilisation = 1025 x 9.81 x depth / 1e6 / (0.7 p_c), casing empty
  *   combined   sqrt((p / p_b)^2 + (T / T_y)^2) / 0.90, T_y = SMYS pi (D - t) t
  *
- * t is the nominal wall less the 1.0 mm allowance. Pressure and tension are
+ * t is the nominal wall less the 1.0 mm allowance; no mill under-tolerance is deducted. Pressure and tension are
  * taken at the top, the collapse check at the wellhead (water depth).
  * Tests: tests/js/riser-wall-tool.test.js compares this file with live tool replies.
  */
@@ -28,13 +28,15 @@
   var KSI = 6.894757293168; // MPa per ksi
   function mpa(ksi) { return Math.round(ksi * KSI * 100) / 100; }
 
-  // Minimum yield and tensile strengths in ksi, as API 5L (PSL 2) and API 5CT state them, in MPa to 0.01.
+  // Assumed grade strengths: nominal whole-ksi yield and tensile figures of each grade name, in MPa
+  // to 0.01. Not checked against the current API 5L (PSL 2) or API 5CT tables, which may state other
+  // values (API 5L PSL 2 may give X65 as 450 and 535 MPa); check the specification before use.
   var GRADES = [
     ['X52', 52, 66, 'API 5L'], ['X56', 56, 71, 'API 5L'], ['X60', 60, 75, 'API 5L'],
     ['X65', 65, 77, 'API 5L'], ['X70', 70, 82, 'API 5L'], ['X80', 80, 90, 'API 5L'],
     ['L80', 80, 95, 'API 5CT'], ['N80Q', 80, 100, 'API 5CT'], ['C90', 90, 100, 'API 5CT'],
     ['T95', 95, 105, 'API 5CT'], ['P110', 110, 125, 'API 5CT'], ['Q125', 125, 135, 'API 5CT'],
-  ].map(function (g) { return { name: g[0], smys: mpa(g[1]), smts: mpa(g[2]), spec: g[3] }; });
+  ].map(function (g) { return { name: g[0], smys: mpa(g[1]), smts: mpa(g[2]), spec: g[3], basis: 'assumed' }; });
 
   var FIXED = {
     allowance_mm: 1.0, burst_design_factor: 0.75, design_pressure_factor: 0.80,
@@ -46,12 +48,18 @@
   var DEFAULTS = { od_m: 0.27305, wall_mm: 19.05, grade: 'X65', smys: 448.16, smts: 530.9,
     depth_m: 1400, pressure_mpa: 34.5, tension_kn: 2121.27 };
 
+  var LABELS = { od_m: 'Outside diameter', wall_mm: 'Nominal wall', smys: 'SMYS', smts: 'SMTS',
+    depth_m: 'Water depth', pressure_mpa: 'Design pressure', tension_kn: 'Top tension' };
+
   // Tool limits (validity_range of the three tools). Outside them no number is given.
+  // Accepted: an object whose seven inputs are finite numbers (typeof 'number'); booleans, null, text,
+  // Date, NaN and Infinity are refused by name, then each range below is checked.
   function validate(x) {
     var errors = [];
     function num(v) { return typeof v === 'number' && isFinite(v); }
-    ['od_m', 'wall_mm', 'smys', 'smts', 'depth_m', 'pressure_mpa', 'tension_kn'].forEach(function (k) {
-      if (!num(x[k])) errors.push(k + ' must be a number');
+    if (x === null || typeof x !== 'object') return ['The inputs must be given.'];
+    Object.keys(LABELS).forEach(function (k) {
+      if (!num(x[k])) errors.push(LABELS[k] + ' must be a number.');
     });
     if (errors.length) return errors;
     var t = (x.wall_mm - FIXED.allowance_mm) / 1000;
@@ -124,18 +132,33 @@
     return v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
   }
 
+  // The wall as typed: at least 2 decimals, and as many more (up to 10) as the value needs, so that a
+  // failing wall just below the lightest passing one never prints as that wall.
+  function wallText(w) {
+    for (var d = 2; d < 10; d += 1) if (Number(w.toFixed(d)) === w) return fmt(w, d);
+    return fmt(w, 10);
+  }
+
   // One sentence: the verdict, its governing check and the lightest wall that passes.
+  // Accepted: x that validate() accepts, r = check(x), and lightest = null or a wall that validate()
+  // accepts with the other inputs of x. Anything else throws.
   function sentence(x, r, lightest) {
+    var bad = validate(x);
+    if (bad.length) throw new TypeError('sentence: ' + bad.join(' '));
+    if (!r || !r.highest || typeof r.passes !== 'boolean') throw new TypeError('sentence: r must come from check(x).');
+    if (lightest !== null && validate(Object.assign({}, x, { wall_mm: lightest })).length) {
+      throw new TypeError('sentence: lightest must be null or a valid wall.');
+    }
     var h = r.highest;
     var head = r.passes
-      ? 'The ' + fmt(x.wall_mm, 2) + ' mm wall passes all three checks; the highest is '
-      : 'The ' + fmt(x.wall_mm, 2) + ' mm wall fails; the highest check is ';
+      ? 'The ' + wallText(x.wall_mm) + ' mm wall passes all three checks; the highest is '
+      : 'The ' + wallText(x.wall_mm) + ' mm wall fails; the highest check is ';
     var tail = lightest === null
       ? ', and no wall up to 40 % of the diameter passes.'
-      : ', and the lightest wall that passes is ' + fmt(lightest, 2) + ' mm.';
+      : ', and the lightest wall that passes, to 0.01 mm, is ' + fmt(lightest, 2) + ' mm.';
     return head + h.name.toLowerCase() + ' at the ' + h.where + ', ' + fmt(h.utilisation, 3) + tail;
   }
 
   return { GRADES: GRADES, FIXED: FIXED, DEFAULTS: DEFAULTS, validate: validate, check: check,
-    lightestWall: lightestWall, sentence: sentence, fmt: fmt, burstPressure: burstPressure };
+    lightestWall: lightestWall, sentence: sentence, fmt: fmt, wallText: wallText, burstPressure: burstPressure };
 }));

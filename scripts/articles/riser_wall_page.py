@@ -182,19 +182,28 @@ def lightest(x):
     return None
 
 
+def wall_text(w):
+    """The wall as typed, as wallText() of the engine: 2 to 10 decimals, as many as the value needs."""
+    for d in range(2, 10):
+        if float(f"{w:.{d}f}") == w:
+            return f"{w:,.{d}f}"
+    return f"{w:,.10f}"
+
+
 def tool_default():
     x = DEFAULT
     r = tool_check(x)
     light = lightest(x)
     name, where, u = max(r["checks"], key=lambda c: c[2])
     verdict = "passes all three checks; the highest is" if r["passes"] else "fails; the highest check is"
-    sentence = (f"The {x['wall_mm']:,.2f} mm wall {verdict} {name.lower()} at the {where}, {u:,.3f}, and the lightest "
-                f"wall that passes is {light:,.2f} mm.")
+    sentence = (f"The {wall_text(x['wall_mm'])} mm wall {verdict} {name.lower()} at the {where}, {u:,.3f}, and the "
+                f"lightest wall that passes, to 0.01 mm, is {light:,.2f} mm.")
     pick = ' class="pick"'
     rows = "".join(
         f'<tr{pick if c[2] == u else ""}><td>{c[0]}</td><td class="t">{c[1]}</td><td>{c[2]:,.3f}</td>'
         f'<td class="t">{"passes" if c[2] <= 1 + 1e-9 else "fails"}</td></tr>' for c in r["checks"])
-    detail = (f"SMYS {x['smys']:,.2f} and SMTS {x['smts']:,.2f} MPa; checked wall {r['t_mm']:,.2f} mm (1.0 mm allowance off); D/t {r['d_over_t']:,.2f}; burst pressure "
+    detail = (f"Assumed grade values: SMYS {x['smys']:,.2f} and SMTS {x['smts']:,.2f} MPa; checked wall {r['t_mm']:,.2f} mm "
+              f"(1.0 mm allowance off, no mill under-tolerance); D/t {r['d_over_t']:,.2f}; burst pressure "
               f"{r['pb']:,.2f} MPa; collapse pressure {r['pc']:,.2f} MPa; yield tension {r['ty']:,.0f} kN. Lightest "
               f"passing wall: {light:,.2f} mm, with the same tension.")
     return (f'<p id="rw-answer" class="answer" aria-live="polite">{sentence}</p>\n<div class="tbl-scroll"><table>\n'

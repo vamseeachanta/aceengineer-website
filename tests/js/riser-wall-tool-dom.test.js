@@ -23,7 +23,7 @@ function set(id, value) {
 
 test('the worked case shows on load', () => {
   expect($('rw-answer').textContent).toBe('The 19.05 mm wall passes all three checks; the highest is burst at the top, '
-    + '0.922, and the lightest wall that passes is 17.73 mm.');
+    + '0.922, and the lightest wall that passes, to 0.01 mm, is 17.73 mm.');
   expect($('rw-grade').value).toBe('X65');
   // The script writes the same detail line as the generated default.
   const printed = html.split('<p id="rw-lightest" class="tnote">')[1].split('</p>')[0];
@@ -57,4 +57,28 @@ test('outside the tool limits no number is given and the point is hidden', () =>
   expect($('rw-you').style.display).toBe('none');
   $('rw-reset').click();
   expect($('rw-answer').textContent).toMatch(/^The 19\.05 mm wall passes/);
+});
+
+test('a wall just below the lightest passing one prints as typed, not as the passing wall', () => {
+  for (const typed of ['17.725', '17.726']) {
+    set('rw-wall', typed);
+    const text = $('rw-answer').textContent;
+    expect(text).toBe(`The ${typed} mm wall fails; the highest check is burst at the top, 1.000, `
+      + 'and the lightest wall that passes, to 0.01 mm, is 17.73 mm.');
+    expect(text).not.toContain('The 17.73 mm wall fails');
+  }
+  set('rw-wall', '19.05');
+});
+
+test('grades are shown as assumed strengths, own values are named, and errors use the field names', () => {
+  const x65 = [...$('rw-grade').options].find(o => o.value === 'X65');
+  expect(x65.textContent).toBe('X65 (API 5L, assumed strengths)');
+  expect(x65.title).toMatch(/^Assumed: SMYS 448\.16 MPa, SMTS 530\.90 MPa, nominal whole-ksi grade strengths; check against the specification$/);
+  expect($('rw-lightest').textContent).toMatch(/^Assumed grade values: .*no mill under-tolerance/);
+  $('rw-grade').value = 'own';
+  $('rw-grade').dispatchEvent(new window.Event('change', { bubbles: true }));
+  expect($('rw-lightest').textContent).toMatch(/^Own values: SMYS/);
+  set('rw-wall', '');
+  expect($('rw-answer').textContent).toBe('No result: Nominal wall must be a number.');
+  $('rw-reset').click();
 });

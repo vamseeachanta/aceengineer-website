@@ -3,6 +3,7 @@
  * Expected values are the closed forms of digitalmodel tests/technical_safety/test_blowdown_screen.py, not the tool.
  */
 const { server } = require('./mcp-tools/_helpers');
+const { validate } = require('../../mcp-server/validate');
 const tool = require('../../mcp-server/tools/blowdown-fire-screen');
 
 // rho c t = 7850 x 500 x 0.01 = 39,250 J/(m2 K); alpha q = 100,000 W/m2; adiabatic rate 2.5478 K/s.
@@ -11,6 +12,62 @@ const base = changes => ({ ...tool.example, ...changes });
 const call = args => server().call('blowdown_fire_screen', args);
 
 describe('blowdown_fire_screen', () => {
+  test('the input comparison preserves the time-pressure and temperature-strength pairs', () => {
+    const { assumptions } = call(tool.example).structuredContent;
+    expect(assumptions[0]).toContain('p_curve read as (0 s, 10 MPa), (60 s, 2 MPa)');
+    expect(assumptions[0]).toContain('s_curve read as (20 degC, 400 MPa), (820 degC, 0 MPa)');
+  });
+
+  test('long curves compare the ranges of the two columns separately', () => {
+    const { assumptions } = call(base({
+      p_curve: [[0, 10], [15, 8], [30, 6], [45, 4], [60, 2]],
+    })).structuredContent;
+    expect(assumptions[0]).toContain('p_curve read as 0 to 60 s (5 values) and 2 to 10 MPa (5 values)');
+  });
+
+  test.each([
+    ['p_curve', 's'],
+    ['s_curve', 'degC'],
+  ])('%s corrections name the unit of each missing or malformed cell', (field, xUnit) => {
+    const [first, [x]] = tool.example[field];
+    const out = call(base({ [field]: [first, [null, null]] }));
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toContain(`${field}.1.0: must not be null. Give a number in ${xUnit},`);
+    expect(out.content[0].text).toContain(`${field}.1.1: must not be null. Give a number in MPa,`);
+    for (const bad of [false, '2 MPa', '2026-01-01', '1+2i']) {
+      const error = call(base({ [field]: [first, [x, bad]] }));
+      expect(error.isError).toBe(true);
+      expect(error.content[0].text).toContain('Enter a number in MPa.');
+    }
+  });
+
+  test.each(['p_curve', 's_curve'])('%s asks for MPa when the entire second column is absent', field => {
+    const out = call(base({ [field]: tool.example[field].map(([x]) => [x]) }));
+    expect(out.isError).toBe(true);
+    for (const i of [0, 1]) expect(out.content[0].text).toContain(`${field}.${i}.1: field required, not given. Add it as a number in MPa.`);
+  });
+
+  // Direct validation keeps NaN and sparse cells intact. JSON would turn both into null.
+  test.each(['p_curve', 's_curve'])('%s names non-finite and sparse cells before calculation', field => {
+    const [first, [x]] = tool.example[field];
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      const message = validate(tool.inputSchema, base({ [field]: [first, [x, bad]] }));
+      expect(message).toContain(`${field}.1.1: must be a finite number in MPa`);
+    }
+    const sparse = new Array(2);
+    sparse[0] = x;
+    expect(validate(tool.inputSchema, base({ [field]: [first, sparse] }))).toContain(`${field}.1.1: field required`);
+  });
+
+  test('write_report labels both columns in the input table and the comparison', () => {
+    const step = call(tool.example).structuredContent;
+    const { result, assumptions } = server().call('write_report', { results: [step] }).structuredContent;
+    expect(result.markdown).toContain('| p_curve | [[0,10],[60,2]] | s, MPa |');
+    expect(result.markdown).toContain('| s_curve | [[20,400],[820,0]] | degC, MPa |');
+    expect(assumptions[0]).toContain('results.inputs.p_curve read as (0 s, 10 MPa), (60 s, 2 MPa)');
+    expect(assumptions[0]).toContain('results.inputs.s_curve read as (20 degC, 400 MPa), (820 degC, 0 MPa)');
+  });
+
   test('manual start at 180 s: rupture at full pressure at 320 degC, 117.75 s', () => {
     const r = call(base({})).structuredContent.result;
     // Hoop stress 10 x (0.51 - 0.01) / 0.02 = 250 MPa; strength 400 (1 - (T - 20) / 800) = 250 at T = 320 degC.

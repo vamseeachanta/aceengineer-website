@@ -20,10 +20,10 @@ const MAX_DURATION = 86400;
 const THIN_WALL_MIN_RATIO = 20; // od / t; t at most a tenth of the outer radius
 
 const REFERENCES = [
-  'Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), 5.2 (Biot number '
-    + 'below 0.1) and 5.3 (general lumped capacitance)',
-  'Young and Budynas, Roark\'s Formulas for Stress and Strain, 7th ed. (2002), Table 13.1 (thin-walled cylinder, '
-    + 'uniform internal pressure)',
+  'Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), '
+    + 'Chapter 5, Transient Conduction (sections 5.2 and 5.3 assumed)',
+  'Young and Budynas, Roark\'s Formulas for Stress and Strain, 7th ed. (2002), '
+    + 'Chapter 13, pressure vessels and pipes (Table 13.1 assumed)',
   'digitalmodel technical_safety.blowdown_screen.screen_time_to_rupture',
 ];
 
@@ -375,7 +375,7 @@ function compute(args) {
       'Time zero is detection, taken at fire start. Constant wall properties; no heat to the contents.',
     ],
     validity_range: [
-      'Lumped model for a Biot number below 0.1 (Incropera et al. 2007, 5.2).',
+      'The lumped model requires a Biot number below 0.1 (screening assumption).',
       `Thin wall: od_m / wt_m of at least ${THIN_WALL_MIN_RATIO}, where the mean-diameter hoop stress is within 0.28 % `
         + 'below the Lame bore stress; thicker walls are refused.',
       'Longitudinal stress, end loads, local heating, creep and the blowdown hydraulics are not calculated.',

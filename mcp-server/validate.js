@@ -86,7 +86,7 @@ function checkNumber(schema, value, where, errors, ctx) {
   const range = rangeText(schema, unit);
   const next = range ? ` Enter a value ${range}.` : '';
   if (!Number.isFinite(value)) {
-    errors.push(`${where}: must be a finite number${got}.${next}`);
+    errors.push(`${where}: must be a finite number${unit ? ` in ${unit}` : ''}${got}.${next}`);
     return;
   }
   const say = rule => errors.push(`${where}: must be ${rule}${got}.${next}`);
@@ -104,7 +104,7 @@ function checkNumber(schema, value, where, errors, ctx) {
 }
 
 const unitOf = (schema, inherited) => {
-  const own = declaredUnit(schema && schema.description);
+  const own = declaredUnit(schema?.description, schema?.items);
   return own === null ? inherited : own;
 };
 
@@ -128,7 +128,7 @@ function exampleAt(sample, key) {
 function check(schema, value, where, errors, ctx) {
   const unit = unitOf(schema, ctx.unit);
   const here = { ...ctx, unit };
-  const got = ctx.quiet ? '' : `, received ${shown(value, unit)}`;
+  const got = ctx.quiet ? '' : `, received ${shown(value, Array.isArray(unit) ? null : unit)}`;
   if (schema.enum) {
     if (!schema.enum.includes(value)) {
       errors.push(`${where}: must be one of ${schema.enum.map(v => JSON.stringify(v)).join(', ')}${got}. Use one of these values.`);
@@ -178,14 +178,22 @@ function check(schema, value, where, errors, ctx) {
     return;
   }
   if (actual === 'array') {
-    if (schema.minItems !== undefined && value.length < schema.minItems) {
+    // A curve carries its column units through the list of rows to each numeric cell.
+    const columns = Array.isArray(unit) && schema.items?.type === 'number' ? unit : null;
+    if (columns) {
+      columns.forEach((column, i) => {
+        if (!Object.hasOwn(value, i)) errors.push(`${where}.${i}: field required, not given. Add it as ${accepted(schema.items, column)}.`);
+      });
+    } else if (schema.minItems !== undefined && value.length < schema.minItems) {
       errors.push(`${where}: must have at least ${schema.minItems} items${ctx.quiet ? '' : `, received ${value.length}`}. Add items.`);
     }
     if (schema.maxItems !== undefined && value.length > schema.maxItems) {
       errors.push(`${where}: must have at most ${schema.maxItems} items${ctx.quiet ? '' : `, received ${value.length}`}. Split the list over several calls or shorten it.`);
       return; // do not walk an oversized list
     }
-    if (schema.items) value.forEach((item, i) => check(schema.items, item, `${where}.${i}`, errors, { ...here, example: exampleAt(ctx.example, i) }));
+    if (schema.items) value.forEach((item, i) => check(schema.items, item, `${where}.${i}`, errors, {
+      ...here, unit: columns ? columns[i] : unit, example: exampleAt(ctx.example, i),
+    }));
     return;
   }
   if (actual === 'object') {

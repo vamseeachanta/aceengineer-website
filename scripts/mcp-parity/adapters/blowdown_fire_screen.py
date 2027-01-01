@@ -17,15 +17,19 @@ _WALL = {
 }
 
 
-def _float(value):
-    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else value
+def _curve(name, rows):
+    """Convert rows of two finite real scalars. RuptureInputs checks shape, order and range."""
+    from digitalmodel.common.validate import finite
 
-
-def _curve(rows):
-    return tuple((_float(x), _float(y)) for x, y in rows)
+    return tuple(
+        tuple(finite(f"{name}.{i}.{j}", value) for j, value in enumerate(row))
+        for i, row in enumerate(rows)
+    )
 
 
 def blowdown_fire_screen(a):
+    """Map finite real scalars and paired curves to the engine, including NumPy numeric scalars."""
+    from digitalmodel.common.validate import finite
     from digitalmodel.foam_system.sizing import Citation
     from digitalmodel.technical_safety.blowdown_screen import (
         RuptureInputs,
@@ -38,24 +42,24 @@ def blowdown_fire_screen(a):
     user = Citation("user input", "as supplied", "blowdown_fire_screen argument")
 
     wall = WallThermalInputs(
-        **{field: _float(a[key]) for key, field in _WALL.items()}, property_citation=user
+        **{field: finite(key, a[key]) for key, field in _WALL.items()}, property_citation=user
     )
     rupture = RuptureInputs(
-        initial_pressure_mpa=_float(a["p0_mpa"]),
-        depressuring_curve=_curve(a["p_curve"]),
+        initial_pressure_mpa=finite("p0_mpa", a["p0_mpa"]),
+        depressuring_curve=_curve("p_curve", a["p_curve"]),
         pressure_citation=user,
-        strength_curve=_curve(a["s_curve"]),
+        strength_curve=_curve("s_curve", a["s_curve"]),
         strength_citation=user,
     )
     flux = CitedValue(
-        value=_float(a["q_kw_m2"]), unit="kW/m2", citation=user
+        value=finite("q_kw_m2", a["q_kw_m2"]), unit="kW/m2", citation=user
     )
     r = screen_time_to_rupture(
         wall,
         rupture,
         flux,
-        start_delay_s=_float(a["delay_s"]),
-        duration_s=_float(a["fire_s"]),
+        start_delay_s=finite("delay_s", a["delay_s"]),
+        duration_s=finite("fire_s", a["fire_s"]),
     )
     return {
         "status": r.status,

@@ -2060,8 +2060,8 @@
         }
       ],
       "method_references": [
-        "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), 5.2 (Biot number below 0.1) and 5.3 (general lumped capacitance)",
-        "Young and Budynas, Roark's Formulas for Stress and Strain, 7th ed. (2002), Table 13.1 (thin-walled cylinder, uniform internal pressure)",
+        "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), Chapter 5, Transient Conduction (sections 5.2 and 5.3 assumed)",
+        "Young and Budynas, Roark's Formulas for Stress and Strain, 7th ed. (2002), Chapter 13, pressure vessels and pipes (Table 13.1 assumed)",
         "digitalmodel technical_safety.blowdown_screen.screen_time_to_rupture"
       ],
       "edition_basis": null,

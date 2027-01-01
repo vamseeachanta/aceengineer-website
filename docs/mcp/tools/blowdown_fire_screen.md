@@ -1,6 +1,35 @@
 # `blowdown_fire_screen`
 
-`blowdown_fire_screen` heats one wall section of a vessel or pipe in a fire and finds when it ruptures while the vessel blows down. The wall is one lumped temperature per unit area, rho c t dT/dt = alpha q - eps sigma (T^4 - Ts^4) - h (T - Ts), integrated by RK4 in steps of at most 1 s, shortened to the wall's thermal time constant (Incropera et al., 6th ed., 2007, 5.3). The gauge pressure `p0_mpa` holds until blowdown starts `delay_s` after detection, then follows `p_curve` (time after blowdown start, MPa). Rupture is the first time the thin-wall hoop stress p (D_o - t) / (2 t) (Roark, 7th ed., Table 13.1) reaches the strength of `s_curve` (wall temperature, MPa). The run stops at rupture, at the end of the fire `fire_s`, or at the instant the wall temperature reaches the end of `s_curve`, beyond which the rupture time is not established; `stop_time_s` and `at_stop` are both that instant. The thin-wall stress needs `od_m` of at least 20 wall thicknesses: there it is at most 0.28 % below the Lamé bore stress, and thicker walls are refused. The incident flux `q_kw_m2`, the wall properties (`wt_m`, `od_m`, `rho_kg_m3`, `cp_j_kg_k`, `k_w_m_k`, absorptivity `alpha`, emissivity `eps`, convection `h_w_m2_k`, start and sink temperatures `wall_c` and `sink_c`) and both curves are the user's; the tool bundles none of them. The result holds for a Biot number below 0.1 and for a wall not wetted by liquid; heat to the contents, creep, longitudinal and local stresses and the blowdown hydraulics are not calculated. It is a port of digitalmodel `technical_safety.blowdown_screen.screen_time_to_rupture`. The edition-keyed flux choice of `fire_heat_load` and the need-and-delay screen `screen_blowdown_need` are not ported.
+In the example below, the wall reaches its rupture strength at **117.75 s**, before blowdown starts at 180 s. Starting blowdown at detection moves the predicted rupture to 274.75 s. This screen applies to a dry, thin wall with a Biot number below 0.1.
+
+## Inputs
+
+Supply finite numbers in the stated units. The server also reads plain numeric text. Both curves need complete pairs with strictly increasing first columns and non-negative second columns.
+
+| Field | First column | Second column | Points |
+|---|---|---|---|
+| `p_curve` | Time since blowdown began (s) | Gauge pressure (MPa) | 1 to 50 |
+| `s_curve` | Wall temperature (°C) | Rupture strength (MPa) | 2 to 50 |
+
+The first pressure pair must be `[0, p0_mpa]`. The comparison shows the unit of each cell for up to four pairs. Longer curves give the range and count for each column. A missing pressure or strength requires a value in MPa.
+
+- Incident flux `q_kw_m2`, wall thickness `wt_m`, outside diameter `od_m`, density `rho_kg_m3`, specific heat `cp_j_kg_k`, conductivity `k_w_m_k` and initial gauge pressure `p0_mpa` must be positive.
+- Absorptivity `alpha` must be greater than zero and at most one. Emissivity `eps` ranges from zero to one. Convection coefficient `h_w_m2_k` and blowdown delay `delay_s` must be non-negative.
+- Initial wall and sink temperatures `wall_c` and `sink_c` must exceed −273.15 °C. Fire duration `fire_s` must be positive and at most 86,400 s. The screen allows up to 200,000 integration steps.
+
+## Method and limits
+
+The tool ports digitalmodel `technical_safety.blowdown_screen.screen_time_to_rupture`. It integrates the wall energy balance per unit area, ρ c t dT/dt = α q − ε σ (T⁴ − Tₛ⁴) − h (T − Tₛ), with absolute temperatures in kelvin. Fourth-order Runge–Kutta steps last at most one second and shorten for thermal losses and curve knots. Pressure holds until blowdown starts, follows the supplied curve and then holds at its last value.
+
+Rupture occurs when the mean-diameter hoop stress p (Dₒ − t) / (2 t) first reaches the strength at the wall temperature. The screen refuses Dₒ/t below 20. At 20, the outer and inner radii are 10 and 9 wall thicknesses. Lamé bore stress divided by mean-diameter stress is 2(10² + 9²)/19² = 362/361. The screen therefore understates bore stress by at most 1/362, about 0.28%, over the accepted range.
+
+The run ends at rupture or the end of the fire. If the temperature would leave the strength curve first, `stop_time_s` and `at_stop` describe the same boundary instant. For example, the 600 °C cap with immediate blowdown gives (600 − 20) × 39,250 / 100,000 = 227.65 s. If the initial temperature is already outside the curve, the stop time is zero and `at_stop` is null. Neither case establishes a rupture time.
+
+The user supplies the flux, material properties, curves and start delay. The model omits heat flow to the contents, creep, longitudinal and local stresses, and blowdown hydraulics. It does not select a flux or water credit from `fire_heat_load` or decide whether blowdown is needed with `screen_blowdown_need`.
+
+The publishers list transient conduction in Incropera et al., 6th ed., chapter 5, and pressure vessels in Roark, 7th ed., chapter 13. The precise references to sections 5.2 and 5.3 and Table 13.1 are assumed. The example uses a closed-form check.
+
+## Worked example
 
 Prompt:
 
@@ -70,3 +99,7 @@ Result:
 Warning: Heat taken by the contents is not modelled: the result applies to a wall section not wetted by liquid.
 
 With no losses the wall heats at 100,000 / 39,250 = 2.5478 K/s. At 10 MPa the hoop stress is 10 x 0.50 / 0.02 = 250 MPa, which equals the strength 400 (1 - (T - 20) / 800) at 320 °C, reached after 300 x 39,250 / 100,000 = 117.75 s, before blowdown starts at 180 s. All inputs of this example are synthetic.
+
+## Continual improvement
+
+Compare the screen against a published fire-exposure test with measured temperature, pressure and rupture time.

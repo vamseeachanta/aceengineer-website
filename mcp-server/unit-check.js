@@ -59,12 +59,17 @@ function rangeWarning(check, args) {
 const PLAIN_UNITS = new Set(['dimensionless', '-', 'count']);
 const MAX_LISTED = 4;
 
-/** The unit in the first square brackets of a description: '' for a plain number, null where none is declared. */
-function declaredUnit(description) {
+/** First bracketed unit ('' for a plain number, null if absent). Fixed-width numeric rows can declare one per column. */
+function declaredUnit(description, row) {
   const found = /\[([^\]]+)\]/.exec(description || '');
   if (!found) return null;
-  const unit = found[1].split(',')[0].replace(/^%/, 'percent');
-  return PLAIN_UNITS.has(unit) ? '' : unit;
+  const units = found[1].split(',').map(part => {
+    const unit = part.trim().replace(/^%/, 'percent');
+    return PLAIN_UNITS.has(unit) ? '' : unit;
+  });
+  if (units.length > 1 && row?.type === 'array' && row.items?.type === 'number'
+    && row.minItems === units.length && row.maxItems === units.length) return units;
+  return units[0];
 }
 
 /** Adds the numbers in value to seen, keyed by their path in the schema. The items of a list share one entry. */
@@ -77,7 +82,7 @@ function collect(schema, value, path, unit, seen) {
     for (const item of value) collect(schema.items, item, path, declaredUnit(schema.items.description) ?? unit, seen);
   } else if (value && typeof value === 'object') {
     for (const [key, sub] of Object.entries(schema.properties || {})) {
-      if (key in value) collect(sub, value[key], path ? `${path}.${key}` : key, declaredUnit(sub.description), seen);
+      if (key in value) collect(sub, value[key], path ? `${path}.${key}` : key, declaredUnit(sub.description, sub.items), seen);
     }
     // A map of names to numbers (additionalProperties a schema): its entries share one entry, as list items do.
     const entry = schema.additionalProperties;
@@ -90,10 +95,23 @@ function collect(schema, value, path, unit, seen) {
 }
 
 function listed({ unit, values }) {
+  // collect and write_report both visit numeric cells in row order.
+  if (Array.isArray(unit)) {
+    const width = unit.length;
+    if (values.length > MAX_LISTED * width) {
+      const columns = unit.map((u, i) => listed({ unit: u, values: values.filter((_, j) => j % width === i) }));
+      return columns.join(' and ');
+    }
+    const rows = [];
+    for (let i = 0; i < values.length; i += width) {
+      rows.push(`(${unit.map((u, j) => listed({ unit: u, values: [values[i + j]] })).join(', ')})`);
+    }
+    return rows.join(', ');
+  }
   const suffix = unit ? ` ${unit}` : '';
-  if (values.length <= MAX_LISTED) return `read as ${values.map(plain).join(', ')}${suffix}`;
+  if (values.length <= MAX_LISTED) return `${values.map(plain).join(', ')}${suffix}`;
   const [low, high] = values.reduce(([a, b], v) => [Math.min(a, v), Math.max(b, v)], [Infinity, -Infinity]);
-  return `read as ${plain(low)} to ${plain(high)}${suffix} (${values.length} values)`;
+  return `${plain(low)} to ${plain(high)}${suffix} (${values.length} values)`;
 }
 
 /** Every number given, with its declared unit, so that a reader can compare it with the source. */
@@ -101,7 +119,7 @@ function valuesAsRead(tool, args) {
   if (tool.comparison) return [tool.comparison(args)];
   const seen = new Map();
   collect(tool.inputSchema, args, '', null, seen);
-  return seen.size ? [`Compare these values with the source: ${[...seen].map(([path, found]) => `${path} ${listed(found)}`).join('; ')}. ${UNDETECTED}`] : [];
+  return seen.size ? [`Compare these values with the source: ${[...seen].map(([path, found]) => `${path} read as ${listed(found)}`).join('; ')}. ${UNDETECTED}`] : [];
 }
 
 // --- Both readings of a value that may be in another unit ---
@@ -285,6 +303,6 @@ const WATER_DENSITY = {
 };
 
 module.exports = {
-  CHECK_UNITS, WITHHELD_WARNING, unitWarnings, applyUnitCheck, inDoubtPasses, withhold, refusalAdvice, declaredUnit, short, resultFor, passesWith, MPA_PER_KSI, pressureInKsi,
+  CHECK_UNITS, WITHHELD_WARNING, unitWarnings, applyUnitCheck, inDoubtPasses, withhold, refusalAdvice, declaredUnit, listed, short, resultFor, passesWith, MPA_PER_KSI, pressureInKsi,
   PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, SMTS_MPA, STEEL_MODULUS_MPA, WATER_DEPTH, WATER_DENSITY, otherReading, readAs, kilometreNote, internalPressure, externalPressure,
 };

@@ -7,7 +7,7 @@
 // itself and calls no other server; the recomputation runs inside this one call.
 const { RefusedInput } = require('./common');
 const { sha256Of, resultDigest } = require('../digest');
-const { declaredUnit, WITHHELD_WARNING } = require('../unit-check');
+const { declaredUnit, listed, WITHHELD_WARNING } = require('../unit-check');
 
 const NAME = 'write_report';
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
@@ -232,7 +232,8 @@ function blocks(args, steps, summary) {
   h2('Inputs');
   const inputRows = steps.flatMap(({ tool, envelope }, i) => Object.entries(envelope.inputs).map(([key, value]) => {
     const prop = (tool.inputSchema.properties || {})[key];
-    return [String(i + 1), key, shownValue(value), (prop && declaredUnit(prop.description)) || ''];
+    const unit = declaredUnit(prop?.description, prop?.items);
+    return [String(i + 1), key, shownValue(value), Array.isArray(unit) ? unit.join(', ') : unit || ''];
   }));
   if (inputRows.length) table(['Step', 'Input', 'Value', 'Unit'], inputRows);
   else p('No inputs.');
@@ -343,10 +344,12 @@ function comparison(args) {
     const props = (tool && tool.inputSchema.properties) || {};
     walk(given, 'results', path => {
       const key = path.startsWith('results.inputs.') ? path.split('.')[2] : null;
-      return (key && props[key] && declaredUnit(props[key].description)) || '';
+      const prop = key && props[key];
+      return declaredUnit(prop?.description, prop?.items) || '';
     });
   }
   const parts = [...seen].map(([path, { unit, values }]) => {
+    if (Array.isArray(unit)) return `${path} read as ${listed({ unit, values })}`;
     const shown = values.length <= 4 ? values.map(v => String(Number(v.toPrecision(7)))).join(', ')
       : `${Math.min(...values)} to ${Math.max(...values)}`;
     return `${path} read as ${shown}${unit ? ` ${unit}` : ''}`;

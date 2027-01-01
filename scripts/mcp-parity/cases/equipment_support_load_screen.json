@@ -256,7 +256,7 @@
    }
   },
   {
-   "label": "A992 at 65 ksi, 300 kN chiller on 6 m beams",
+   "label": "A913 Grade 65, 300 kN chiller on 6 m beams",
    "arguments": {
     "equipment_weight_kn": 300,
     "footprint_length_m": 3,

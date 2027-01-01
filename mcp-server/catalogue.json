@@ -7072,7 +7072,7 @@
         }
       ],
       "method_references": [
-        "BLS, How to compute your firm's incidence rate for safety management, 2025-03-10 revision, \"How to compute incidence rates\", https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
+        "BLS, How To Compute Your Firm's Incidence Rate for Safety Management, Last Modified Date March 10, 2025, formula and the ABC Company example, https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
         "Cal/OSHA, Brief Guide to Recordkeeping Requirements, p. 5, \"Calculating Injury and Illness Incidence Rates\", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf"
       ],
       "edition_basis": null,
@@ -7083,8 +7083,8 @@
         "worldenergydata.hse.peer_quartiles.peer_quartiles"
       ],
       "checked_against": {
-        "check_kind": "hand calculation only",
-        "comparator": "Closed form of the BLS formula: 3 x 200,000 / 412,000 = 1.4563, 3 x 200,000 / 1,200,000 = 0.5 and 0 x 200,000 / 100,000 = 0, the golden cases of the issue checked against the worldenergydata engine; quartiles of the rates 0 to 9 at ranks 2.25, 4.5 and 6.75 (worldenergydata hand case). Parity with worldenergydata hse.incidence_rate and hse.peer_quartiles."
+        "check_kind": "published example",
+        "comparator": "BLS worked example (ABC Company, page last modified March 10, 2025, read 1 Jan 2027): (7 x 200,000) / 400,000 = 3.5 for all cases and (3 x 200,000) / 400,000 = 1.5 for the cases with days away, restriction or transfer; the tool gives 3.5 and 1.5 exactly (mcp-tool-safety-incidence-rate.test.js). Closed form of the BLS formula: 3 x 200,000 / 412,000 = 1.4563, 3 x 200,000 / 1,200,000 = 0.5 and 0 x 200,000 / 100,000 = 0, the golden cases of the issue checked against the worldenergydata engine; quartiles of the rates 0 to 9 at ranks 2.25, 4.5 and 6.75 (worldenergydata hand case). Parity with worldenergydata hse.incidence_rate and hse.peer_quartiles."
       },
       "known_limits": [
         "The user classifies the cases; the tool cannot check that they are recordable or that the hours match.",

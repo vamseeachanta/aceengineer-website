@@ -28,6 +28,8 @@ The [Oak Ridge report](https://info.ornl.gov/sites/publications/Files/Pub126720.
 
 The first applicable condition governs. At the 80 % depth limit or with failure pressure below MAOP the screen returns `replace`. Otherwise it returns `repair` if the capped pressure is below MAOP and `accept` if it meets MAOP. Verdicts treat differences within 1e-9 relative as equality. A suspected unit error in strength or MAOP changes a passing verdict to `CHECK_UNITS`. The report then withholds the verdict, margin and both pressure comparisons until the units are confirmed.
 
+The report plots the checked defect against its limits and omits the length sensitivity curve. Failure pressure can drop abruptly just above L = √(20Dt). A line between samples on opposite sides can overstate the pressure. Calculate each length separately.
+
 ## Worked example
 
 **Prompt**
@@ -67,6 +69,8 @@ The first applicable condition governs. At the 80 % depth limit or with failure 
 ```
 
 Here 2t/D = 1/17, z ≈ 7.294132 and M ≈ 2.614442. With a = 0.3 the failure pressure is 1.1 × (358.5/17) × 0.7/(1 − 0.3/M) ≈ 18.342718 MPa. Dividing by 1.39 gives 13.196200 MPa, below the design cap of 15.171392 MPa.
+
+For this pipe, √(20Dt) ≈ 248.381612 mm. At both 250 mm and 310 mm, the long-flaw equation gives a failure pressure of 1.1 × (358.5/17) × 0.55 ≈ 12.758382 MPa. The screening pressure is 9.178692 MPa, so the screen calls for repair at MAOP 10 MPa.
 
 | Change to this example | Capped screening pressure | Decision |
 |---|---|---|

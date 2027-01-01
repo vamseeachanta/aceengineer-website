@@ -157,8 +157,19 @@ describe('pipe_corrosion_b31g report', () => {
     const items = Object.fromEntries([...document.querySelectorAll('.summary dl > div')]
       .map(div => [div.querySelector('dt').textContent, div.querySelector('dd').textContent]));
     const limits = document.querySelector('figure svg').textContent;
-    return { items, limits, verdict: document.querySelector('.verdict').textContent, text: document.querySelector('main').textContent };
+    return { document, items, limits, verdict: document.querySelector('.verdict').textContent, text: document.querySelector('main').textContent };
   };
+
+  test('the report never draws a line across the B31G length transition', () => {
+    // The old sweep joined 248 and 255.75 mm across √(20Dt) ≈ 248.382 mm.
+    const { document, limits, items } = summary({ length_mm: 310, maop_mpa: 10 });
+    expect(document.querySelectorAll('.figures figure').length).toBe(1);
+    expect(document.querySelector('.plot-note').textContent).toMatch(/No sensitivity plot.*z = 20/);
+    expect(limits).toMatch(/Failure pressure\s+12\.76 MPa/);
+    expect(limits).toMatch(/Safe pressure\s+9\.179 MPa/);
+    expect(items.Result).toContain('screen repair');
+    expect(document.querySelector('.cases').textContent).toContain('Failure pressure');
+  });
 
   test('the example: a pass on the safe pressure, with the factor 1.39 stated and no claim of no factor', () => {
     const { items, verdict, text } = summary({});

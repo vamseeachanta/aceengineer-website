@@ -67,7 +67,10 @@ module.exports = {
         governs: r => r.governing_condition === 'safe pressure',
       },
     ],
-    sweep: { input: 'length_mm', span: [0.5, 1.5], y: 'failure_pressure_mpa' },
+    sweep: {
+      none: 'Failure pressure can drop abruptly as the defect length crosses the short-to-long flaw boundary (z = 20). Check each length separately.',
+      y: 'failure_pressure_mpa', // The appendix still compares failure pressures for recorded cases.
+    },
   }),
   primary: 'failure_pressure_mpa',
   answer: (i, r, n) => {

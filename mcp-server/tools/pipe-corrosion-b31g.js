@@ -16,7 +16,7 @@ const SOURCE_URL = 'https://www.osti.gov/servlets/purl/1855701';
 const ORNL_URL = 'https://info.ornl.gov/sites/publications/Files/Pub126720.pdf';
 const MAX_DEPTH_PCT = 80; // ORNL/TM-2019/1192, section 2.1.1: the criterion covers depths up to 80 % of the wall
 const MIN_SAFETY_FACTOR = 1.39; // ORNL sections 3.5 and 3.6. The exact reciprocal of 0.72 falls short.
-const LONG_FLAW_Z = 20; // z = L^2 / (D t) above 20: long flaw, reduction 1 - d/t (ORNL section 2.2.1)
+const LONG_FLAW_Z = 20; // z = L^2 / (D t) above 20: long flaw, reduction 1 - d/t (ORNL section 2.4.1)
 const FLOW_FACTOR = 1.1; // original criterion: flow stress = 1.1 x SMYS (ORNL section 2.2.1)
 
 const inputSchema = {

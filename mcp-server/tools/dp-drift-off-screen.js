@@ -8,16 +8,16 @@
 //   time to limit        r_watch - x0 = v0 t + a t^2 / 2  ->  t = (-v0 + sqrt(v0^2 + 2 a (r_watch - x0))) / a
 //   lead-time margin     t - t_eds - t_now
 //   disconnect offset    x0 + v0 t_d + a t_d^2 / 2 at t_d = t - t_eds
-// Status station_held when f_net <= 0; escalate when x0 >= r_watch or the margin or the EDS window is at or below
-// 0 s; otherwise drift_off. The watch-circle radius (riser envelope scan) and the environmental force (mooring
-// force model) of the full drift_off_screen are about 1,270 lines of engine; the caller supplies both here.
-// The engine returns infinite times when the station is held; JSON carries no infinity, so the tool returns null.
+// The engine solves for +r_watch. Reject any earlier contact with -r_watch before using that root.
+// Evaluate the EDS offset at loss of position, and the margin and status at the supplied elapsed time.
 
 const { validate } = require('../validate');
+const { atLeast } = require('../limits');
 const { RefusedInput } = require('./common');
 
-const SCOPE = 'a lower bound on the time to limit: hull drag, riser restoring force and thruster ramp-down are left '
-  + 'out; the watch-circle radius and the environmental force are inputs, not computed';
+const SCOPE = 'The screen omits hull drag, riser restoring force and thruster ramp-down. Time is a lower bound only if '
+  + 'motion stays toward the positive limit and actual acceleration never exceeds the model value. '
+  + 'Restoring force can assist motion from a negative offset.';
 
 const inputSchema = {
   type: 'object',
@@ -36,22 +36,29 @@ const inputSchema = {
   },
 };
 
-// The engine declares station_held whenever f_net <= 0, whatever the offset and speed at loss of position. That
-// shortcut does not hold for a vessel already at or beyond the watch circle, or one already drifting outward: refuse
-// those inputs rather than report a held station (review of #954).
+// Both crossCheck and compute take only the finite SI numbers declared above. The station-held
+// shortcut requires rest strictly inside the circle. Positive drift must reach +r_watch first.
 function crossCheck(a) {
-  const thrust = a.surviving_thrust_n === undefined ? 0.0 : a.surviving_thrust_n;
-  const eta = a.thrust_efficiency_frac === undefined ? 0.0 : a.thrust_efficiency_frac;
-  if (!(a.f_env_n - eta * thrust <= 0.0)) return null;
-  const x0 = a.x0_m === undefined ? 0.0 : a.x0_m;
-  const v0 = a.v0_mps === undefined ? 0.0 : a.v0_mps;
-  if (x0 >= a.r_watch_m) {
-    return 'x0_m: the vessel is at or beyond the watch circle while the credited thrust holds station; the '
-      + 'station-held shortcut does not cover this state (treat it as an escalation)';
+  const invalid = validate(inputSchema, a);
+  if (invalid) return invalid;
+  const { x0_m: x0 = 0, v0_mps: v0 = 0, r_watch_m: radius } = a;
+  const fNet = a.f_env_n - (a.thrust_efficiency_frac ?? 0) * (a.surviving_thrust_n ?? 0);
+  if (fNet <= 0) {
+    if (Math.abs(x0) >= radius) {
+      return 'x0_m: the vessel is at or beyond the watch circle. Escalate this case. Station held requires a start inside the circle.';
+    }
+    if (v0 !== 0) {
+      return 'v0_mps: station held requires zero initial velocity. Use a model that covers coasting in either direction.';
+    }
+    return null;
   }
-  if (v0 > 0.0) {
-    return 'v0_mps: the vessel is already drifting outward while the credited thrust holds station; the constant-'
-      + 'acceleration screen does not model the coasting drift, so it cannot state the time to limit';
+  if (x0 < 0 && x0 <= -radius) {
+    return 'x0_m: the vessel starts at or beyond the negative watch-circle limit. Escalate this case.';
+  }
+  // For v0 < 0 the vessel travels v0²/(2a) toward -radius before reversing. A touch counts.
+  if (x0 < radius && v0 < 0 && atLeast(v0 ** 2, 2 * (fNet / a.m_eff_kg) * (radius + x0))) {
+    return 'v0_mps: the trajectory can reach the negative watch-circle limit before reversing. '
+      + 'Escalate for a two-sided analysis. This screen solves only for the positive limit.';
   }
   return null;
 }
@@ -59,7 +66,7 @@ function crossCheck(a) {
 // Direct calls take bounded, finite JSON numbers only; text is refused. tools/call first reads a text that is
 // exactly a plain number as that number (coerce.js). No default stands in for a required input.
 function compute(a) {
-  const invalid = validate(inputSchema, a) || crossCheck(a);
+  const invalid = crossCheck(a);
   if (invalid) throw new RefusedInput(invalid);
 
   const rWatch = a.r_watch_m;
@@ -86,8 +93,8 @@ function compute(a) {
   if (fNet <= 0.0) {
     // The engine returns math.inf for both times; null here.
     result = out('station_held', null, rWatch, null);
-    warnings.push('station held: the credited thrust balances the environmental force, so the vessel does not drift '
-      + 'off; time to limit and lead-time margin are null (infinite in the engine)');
+    warnings.push('With station held, time to limit and lead-time margin are null. '
+      + 'The EDS start offset is unavailable. The reported offset is the watch-circle radius.');
   } else {
     const remaining = rWatch - x0;
     if (remaining <= 0.0) {
@@ -96,16 +103,16 @@ function compute(a) {
       const acc = fNet / mEff;
       const tLimit = (-v0 + Math.sqrt(v0 ** 2 + 2.0 * acc * remaining)) / acc;
       const tDisc = tLimit - tEds;
-      const margin = tLimit - tEds - tNow;
-      if (tDisc <= 0.0 || margin <= 0.0) {
-        result = out('escalate', tLimit, x0, margin);
-      } else {
-        result = out('drift_off', tLimit, x0 + v0 * tDisc + 0.5 * acc * tDisc ** 2, margin);
-      }
+      const margin = tDisc - tNow;
+      // Elapsed time changes the margin, never the location at the original deadline.
+      const offset = tDisc > 0 ? x0 + v0 * tDisc + 0.5 * acc * tDisc ** 2 : x0;
+      result = out(margin <= 0 ? 'escalate' : 'drift_off', tLimit, offset, margin);
     }
     if (result.status === 'escalate') {
-      warnings.push('escalate: the vessel is at or beyond the watch circle, or an EDS started now does not finish '
-        + 'before it reaches the limit; disconnect now');
+      warnings.push('Escalate. An EDS started now cannot finish before the watch-circle limit.'
+        + (result.time_to_limit_s <= tEds
+          ? ' The EDS start offset is unavailable. The reported offset is the initial offset.'
+          : ' The reported EDS start offset is the threshold at the original deadline.'));
     }
   }
   if (!Object.values(result).every(v => v === null || typeof v === 'string' || Number.isFinite(v))) {
@@ -116,20 +123,20 @@ function compute(a) {
     result,
     method: 'Constant-acceleration drift from the offset at loss of position to the watch circle (digitalmodel '
       + 'drilling_riser.drift_off.drift_off_kinematics): f_net = f_env - eta T, a = f_net / m_eff, '
-      + 'r_watch - x0 = v0 t + a t^2 / 2, lead-time margin = t - t_eds - t_now, and the offset at t - t_eds where the '
-      + 'EDS must start.',
+      + 'r_watch - x0 = v0 t + a t^2 / 2 with t measured from loss of position. The margin is t - t_eds - t_now. '
+      + 'The EDS start offset is evaluated at t - t_eds when that time is positive and finite.',
     references: [
       'digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)',
     ],
     assumptions: [
       'The watch-circle radius is the offset limit of the riser (from the user\'s own riser envelope analysis).',
       'The environmental force is the steady wind, wave-drift and current force on the vessel in the drift direction.',
-      'The effective mass includes added mass in the drift direction; a lower mass gives a shorter time.',
+      'The effective mass includes added mass in the drift direction.',
+      'Station held assumes the available thrust can be regulated to balance the environmental force.',
     ],
     validity_range: [
-      'Constant force and mass along the drift: hull drag, riser restoring force and thruster ramp-down are not '
-        + 'modelled, so the time to limit is a lower bound.',
-      'One drift direction; the offset, the speed and the limit are measured along it.',
+      SCOPE,
+      'Constant force and mass along one axis. The screen refuses trajectories that reach the negative limit first.',
     ],
     warnings,
   };
@@ -172,17 +179,18 @@ module.exports = {
         + 'independent check. No published worked example is pinned.',
     },
     known_limits: [
-      'Lower bound on time: hull drag, riser restoring force and thruster ramp-down are left out.',
-      'The watch-circle radius and the environmental force are inputs; the riser envelope and force model are not in this tool.',
-      'Constant force and mass along one drift direction.',
+      SCOPE,
+      'The user supplies the watch-circle radius and environmental force.',
+      'Constant force and mass along one axis. The screen refuses trajectories that reach the negative limit first.',
+      'Station held requires zero initial velocity strictly inside the watch circle.',
     ],
   },
   catalog: {
     label: { text: 'DP drift-off', intro: 'find the time to the watch circle and the EDS margin after a DP vessel loses position' },
     page: {
-      summary: 'Time for a drilling vessel to drift from its offset at loss of position to the watch circle, the '
-        + 'lead-time margin over the emergency disconnect sequence and the offset at which the EDS must start. '
-        + 'Constant-acceleration screen.',
+      summary: 'Time from loss of position to the positive watch-circle limit, the remaining margin over the '
+        + 'emergency disconnect sequence and the EDS start offset when a start window exists. '
+        + 'This screen refuses earlier contact with the negative limit.',
       basis: 'constant-acceleration kinematics, as implemented by digitalmodel drilling_riser.drift_off',
       example: 'A drilling vessel of 10000000 kg effective mass loses position under a 36520 N environmental force. '
         + 'The watch circle is 113.2 m and the EDS takes 45 s. How long until it reaches the limit, and what margin is left?',

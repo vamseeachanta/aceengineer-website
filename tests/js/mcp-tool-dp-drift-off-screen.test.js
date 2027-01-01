@@ -4,9 +4,14 @@
  */
 const { server, toolNamed } = require('./mcp-tools/_helpers');
 const { calculate } = require('../../mcp-server/server');
+const { answer } = require('../../scripts/mcp/report-answer');
+const { labels } = require('../../scripts/mcp/report-tools/dp_drift_off_screen');
 
 // Constructed benchmark W2006: 113.2 m limit, 36,520 N on 1.0e7 kg, EDS 45 s, from rest.
 const BASE = { r_watch_m: 113.2, f_env_n: 36520, m_eff_kg: 1.0e7, t_eds_s: 45 };
+const SIGNED = { r_watch_m: 20, f_env_n: 100000, m_eff_kg: 50000000, t_eds_s: 60 };
+const TIMED = { ...SIGNED, f_env_n: 200000 }; // x(t) = 0.002 t² reaches 20 m at 100 s.
+const BALANCE = { surviving_thrust_n: 200000, thrust_efficiency_frac: 0.5 };
 
 describe('dp_drift_off_screen', () => {
   const tool = toolNamed('dp_drift_off_screen');
@@ -44,7 +49,7 @@ describe('dp_drift_off_screen', () => {
     }).structuredContent.result;
     expect([over.status, over.time_to_limit_s, over.point_of_disconnect_m, over.lead_time_margin_s])
       .toEqual(['escalate', 0, 25, -70]);
-    // a = 2e-3 m/s2, 4 m left from 16 m at 0.1 m/s: t = (-0.1 + sqrt(0.026)) / 0.002 = 30.990 s < 60 s.
+    // a = 2e-3 m/s2, 4 m left from 16 m at 0.1 m/s: t = (-0.1 + sqrt(0.026)) / 0.002 = 30.622577 s < 60 s.
     const late = server().call('dp_drift_off_screen', {
       r_watch_m: 20, f_env_n: 1.0e5, m_eff_kg: 5.0e7, t_eds_s: 60, x0_m: 16, v0_mps: 0.1,
     }).structuredContent.result;
@@ -52,6 +57,61 @@ describe('dp_drift_off_screen', () => {
     expect(late.time_to_limit_s).toBeCloseTo((-0.1 + Math.sqrt(0.026)) / 0.002, 9);
     expect(late.lead_time_margin_s).toBeCloseTo(late.time_to_limit_s - 60, 9);
     expect(late.point_of_disconnect_m).toBe(16);
+  });
+
+  test.each([
+    // x = -19 - 0.1t + 0.001t² first hits -20 at (0.1 - sqrt(0.006)) / 0.002 = 11.270167 s.
+    ['crossing before reversal', { x0_m: -19, v0_mps: -0.1 }, 'v0_mps'],
+    ['touch at reversal', { x0_m: -17.5, v0_mps: -0.1 }, 'v0_mps'],
+    ['negative boundary', { x0_m: -20 }, 'x0_m'],
+    ['negative overrun', { x0_m: -25 }, 'x0_m'],
+    ['coasting to the negative boundary in 10 s', { ...BALANCE, x0_m: -19, v0_mps: -0.1 }, 'v0_mps'],
+    ['negative boundary with balanced thrust', { ...BALANCE, x0_m: -20 }, 'x0_m'],
+    ['negative speed with excess thrust', { ...BALANCE, thrust_efficiency_frac: 1, v0_mps: -1 }, 'v0_mps'],
+  ])('refuses an unsupported trajectory by name: %s', (_, extra, field) => {
+    const args = { ...SIGNED, ...extra };
+    const reply = server().call(tool.name, args);
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toContain(field);
+    expect(() => tool.compute(args)).toThrow(field);
+  });
+
+  test('allows a reversal inside the circle and explains why the time need not be conservative', () => {
+    // The minimum is -17 - 0.1² / (2 × 0.002) = -19.5 m, so the positive root governs.
+    const env = tool.compute({ ...SIGNED, x0_m: -17, v0_mps: -0.1 });
+    expect(env.result.time_to_limit_s).toBeCloseTo((0.1 + Math.sqrt(0.158)) / 0.002, 9);
+    const fromRest = tool.compute({ ...SIGNED, x0_m: -15 });
+    expect(fromRest.result.time_to_limit_s).toBeCloseTo(Math.sqrt(35000), 9);
+    for (const lines of [fromRest.warnings, fromRest.validity_range, tool.evidence.known_limits]) {
+      expect(lines.join(' ')).toMatch(/lower bound only if/i);
+      expect(lines.join(' ')).toMatch(/restoring force can (assist|accelerate)/i);
+    }
+  });
+
+  test.each([[30, '70 s remain'], [100, 'at the limit now'], [110, '10 s ago']])(
+    'reports time from loss and time relative to now at %i s', (t_now_s, relative) => {
+      const env = server().call(tool.name, { ...TIMED, t_now_s }).structuredContent;
+      expect(answer(env)).toContain('100 s after loss of position');
+      expect(answer(env)).toContain(relative);
+      expect(labels.time_to_limit_s[0]).toMatch(/from loss/i);
+    },
+  );
+
+  test.each([40, 50, 110])('keeps the EDS start offset at and after the deadline (%i s elapsed)', t_now_s => {
+    const env = server().call(tool.name, { ...TIMED, t_now_s }).structuredContent;
+    // The deadline is 100 - 60 = 40 s. x(40) = 0.002 × 40² = 3.2 m, even when x(50) = 5 m.
+    expect(env.result).toMatchObject({ status: 'escalate', lead_time_margin_s: 40 - t_now_s, point_of_disconnect_m: 3.2 });
+    expect(answer(env)).toContain('EDS start offset');
+    expect(answer(env)).toContain('3.2 m');
+  });
+
+  test('the report distinguishes engine fallback offsets from an EDS start offset', () => {
+    for (const extra of [{ ...BALANCE }, { x0_m: 20 }, { x0_m: 16, v0_mps: 0.1 }]) {
+      const env = server().call(tool.name, { ...SIGNED, ...extra }).structuredContent;
+      expect(answer(env)).toMatch(/EDS start offset is unavailable/);
+      expect(env.warnings.join(' ')).toMatch(/EDS start offset is unavailable/);
+    }
+    expect(labels.point_of_disconnect_m[0]).not.toMatch(/must start/);
   });
 
   test.each([
@@ -91,12 +151,25 @@ describe('dp_drift_off_screen', () => {
     expect(() => tool.compute(args)).toThrow(field);
   });
 
-  test('direct calls refuse nonnumeric values in every input', () => {
-    for (const value of [true, null, NaN, Infinity, 'about 100', [1]]) {
-      for (const field of Object.keys(BASE).concat(['x0_m', 'v0_mps'])) {
-        expect(calculate({ name: tool.name, arguments: { ...BASE, [field]: value } }, {}).state).toBe('invalid_input');
-        expect(() => tool.compute({ ...BASE, [field]: value })).toThrow(field);
+  test('the screen and saved reports reject invalid scalars by name in every field', () => {
+    const env = server().call(tool.name, BASE).structuredContent;
+    for (const value of [true, false, null, NaN, Infinity, '', '1+2j', '2026-12-31', '01:30', 'about 100',
+      new Date(0), [1], { mask: true }, { real: 1, imag: 2 }]) {
+      for (const field of Object.keys(tool.inputSchema.properties)) {
+        const inputs = { ...BASE, [field]: value };
+        expect(calculate({ name: tool.name, arguments: inputs }, {}).state).toBe('invalid_input');
+        expect(tool.crossCheck(inputs)).toContain(field);
+        expect(() => tool.compute(inputs)).toThrow(field);
+        expect(() => answer({ ...env, inputs })).toThrow(field);
       }
+      for (const field of Object.keys(env.result)) {
+        expect(() => answer({ ...env, result: { ...env.result, [field]: value } })).toThrow(field);
+      }
+    }
+    for (const field of tool.inputSchema.required) {
+      const { [field]: omitted, ...inputs } = BASE;
+      expect(() => tool.compute(inputs)).toThrow(field);
+      expect(() => answer({ ...env, inputs })).toThrow(field);
     }
   });
 });

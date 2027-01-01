@@ -24,7 +24,7 @@
   "point_of_disconnect_m": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+   "basis": "Offset from the same engine trajectory at loss of position (t_now_s = 0), before elapsed time can replace the threshold with the initial offset."
   },
   "lead_time_margin_s": {
    "rel": 1e-09,
@@ -91,7 +91,7 @@
    }
   },
   {
-   "label": "escalate: 4 m left at 0.1 m/s, limit reached in 30.990 s, inside the 60 s EDS",
+   "label": "escalate: 4 m left at 0.1 m/s, limit reached in 30.622577 s, inside the 60 s EDS",
    "arguments": {
     "r_watch_m": 20,
     "f_env_n": 100000,
@@ -130,7 +130,7 @@
    }
   },
   {
-   "label": "made up: drifting back toward the centre at the loss of position",
+   "label": "made up: negative initial velocity, reversing inside the watch circle",
    "arguments": {
     "r_watch_m": 150,
     "f_env_n": 2000000.0,
@@ -145,6 +145,23 @@
     "point_of_disconnect_m": 56.74272606583447,
     "lead_time_margin_s": 98.90872872099865,
     "status": "drift_off"
+   }
+  },
+  {
+   "label": "escalate: 50 s elapsed, the 40 s EDS start deadline passed at 3.2 m",
+   "arguments": {
+    "r_watch_m": 20,
+    "f_env_n": 200000,
+    "m_eff_kg": 50000000,
+    "t_eds_s": 60,
+    "t_now_s": 50
+   },
+   "expected": {
+    "f_net_n": 200000.0,
+    "time_to_limit_s": 100.0,
+    "point_of_disconnect_m": 3.2,
+    "lead_time_margin_s": -10.0,
+    "status": "escalate"
    }
   }
  ]

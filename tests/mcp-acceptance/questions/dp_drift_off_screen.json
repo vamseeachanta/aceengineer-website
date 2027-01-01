@@ -29,7 +29,7 @@
       }
     ],
     "warning": [
-      "a lower bound on the time to limit"
+      "a lower bound only if motion stays toward the positive limit"
     ]
   }
 ]

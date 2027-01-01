@@ -1,5 +1,9 @@
 'use strict';
 
+const { validate } = require('../../../mcp-server/validate');
+const { RefusedInput } = require('../../../mcp-server/tools/common');
+const { crossCheck } = require('../../../mcp-server/tools/dp-drift-off-screen');
+
 // Report entries for dp_drift_off_screen (format in README.md).
 module.exports = {
   labels: {
@@ -10,11 +14,11 @@ module.exports = {
     surviving_thrust_n: ['Surviving thrust', 'T', 'N'],
     thrust_efficiency_frac: ['Thrust credit', 'η', '—'],
     x0_m: ['Offset at loss of position', 'x0', 'm'],
-    v0_mps: ['Drift speed at loss of position', 'v0', 'm/s'],
-    t_now_s: ['Time elapsed', 't_now', 's'],
+    v0_mps: ['Signed velocity at loss of position', 'v0', 'm/s'],
+    t_now_s: ['Time elapsed since loss of position', 't_now', 's'],
     f_net_n: ['Net drift force', 'F_net', 'N'],
-    time_to_limit_s: ['Time to the watch circle', 't_limit', 's'],
-    point_of_disconnect_m: ['Offset at which the EDS must start', 'x_EDS', 'm'],
+    time_to_limit_s: ['Time from loss of position to the watch circle', 't_limit', 's'],
+    point_of_disconnect_m: ['Reported offset (see summary)', 'x', 'm'],
     lead_time_margin_s: ['Lead-time margin', 't_margin', 's'],
   },
   plot: ({ q }) => ({
@@ -23,8 +27,30 @@ module.exports = {
     limit: { none: 'No code limit is an input: the watch-circle radius and the EDS time come from the user.' },
     sweep: { input: 'f_env_n', span: [0.5, 2], y: 'time_to_limit_s' },
   }),
-  answer: (i, r, n) => (r.status === 'station_held'
-    ? 'The credited thrust holds station: the vessel does not drift off.'
-    : `The vessel reaches the watch circle in ${n(r.time_to_limit_s)} s; the lead-time margin over the EDS is `
-      + `${n(r.lead_time_margin_s)} s (status ${r.status}).`),
+  // Saved screen inputs and result, plus the shared number formatter. Only station held has null times.
+  answer(i, r, n) {
+    const held = r?.status === 'station_held';
+    const fields = {
+      status: { enum: ['station_held', 'drift_off', 'escalate'] },
+      f_net_n: { type: 'number' },
+      time_to_limit_s: held ? { type: 'null' } : { type: 'number', minimum: 0 },
+      lead_time_margin_s: { type: held ? 'null' : 'number' },
+      point_of_disconnect_m: { type: 'number' },
+    };
+    const invalid = crossCheck(i) || validate({ type: 'object', required: Object.keys(fields), properties: fields }, r);
+    if (invalid) throw new RefusedInput(invalid);
+    if (held) {
+      return 'The credited thrust holds station. The EDS start offset is unavailable. The reported offset is the watch-circle radius.';
+    }
+    const limit = r.time_to_limit_s;
+    const left = limit - (i.t_now_s ?? 0);
+    const relative = left > 0 ? `${n(left)} s remain` : left < 0 ? `${n(-left)} s ago` : 'at the limit now';
+    const crossing = limit === 0
+      ? 'The vessel was already at or beyond the watch circle at loss of position.'
+      : `The watch-circle crossing is ${n(limit)} s after loss of position (${relative}).`;
+    const offset = limit > i.t_eds_s
+      ? `The EDS start offset at the deadline is ${n(r.point_of_disconnect_m)} m.`
+      : 'The EDS start offset is unavailable. The reported offset is the initial offset.';
+    return `${crossing} The EDS margin is ${n(r.lead_time_margin_s)} s (status ${r.status}). ${offset}`;
+  },
 };

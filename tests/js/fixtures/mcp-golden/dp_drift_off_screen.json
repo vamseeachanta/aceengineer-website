@@ -19,7 +19,7 @@
      "status": "drift_off"
     },
     "warnings": [
-     "a lower bound on the time to limit: hull drag, riser restoring force and thruster ramp-down are left out; the watch-circle radius and the environmental force are inputs, not computed"
+     "The screen omits hull drag, riser restoring force and thruster ramp-down. Time is a lower bound only if motion stays toward the positive limit and actual acceleration never exceeds the model value. Restoring force can assist motion from a negative offset."
     ],
     "references": [
      "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"
@@ -45,8 +45,8 @@
      "status": "station_held"
     },
     "warnings": [
-     "a lower bound on the time to limit: hull drag, riser restoring force and thruster ramp-down are left out; the watch-circle radius and the environmental force are inputs, not computed",
-     "station held: the credited thrust balances the environmental force, so the vessel does not drift off; time to limit and lead-time margin are null (infinite in the engine)"
+     "The screen omits hull drag, riser restoring force and thruster ramp-down. Time is a lower bound only if motion stays toward the positive limit and actual acceleration never exceeds the model value. Restoring force can assist motion from a negative offset.",
+     "With station held, time to limit and lead-time margin are null. The EDS start offset is unavailable. The reported offset is the watch-circle radius."
     ],
     "references": [
      "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"
@@ -72,8 +72,8 @@
      "status": "escalate"
     },
     "warnings": [
-     "a lower bound on the time to limit: hull drag, riser restoring force and thruster ramp-down are left out; the watch-circle radius and the environmental force are inputs, not computed",
-     "escalate: the vessel is at or beyond the watch circle, or an EDS started now does not finish before it reaches the limit; disconnect now"
+     "The screen omits hull drag, riser restoring force and thruster ramp-down. Time is a lower bound only if motion stays toward the positive limit and actual acceleration never exceeds the model value. Restoring force can assist motion from a negative offset.",
+     "Escalate. An EDS started now cannot finish before the watch-circle limit. The EDS start offset is unavailable. The reported offset is the initial offset."
     ],
     "references": [
      "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"
@@ -81,7 +81,7 @@
    }
   },
   {
-   "label": "escalate: 4 m left at 0.1 m/s, limit reached in 30.990 s, inside the 60 s EDS",
+   "label": "escalate: 4 m left at 0.1 m/s, limit reached in 30.622577 s, inside the 60 s EDS",
    "arguments": {
     "r_watch_m": 20,
     "f_env_n": 100000,
@@ -99,8 +99,8 @@
      "status": "escalate"
     },
     "warnings": [
-     "a lower bound on the time to limit: hull drag, riser restoring force and thruster ramp-down are left out; the watch-circle radius and the environmental force are inputs, not computed",
-     "escalate: the vessel is at or beyond the watch circle, or an EDS started now does not finish before it reaches the limit; disconnect now"
+     "The screen omits hull drag, riser restoring force and thruster ramp-down. Time is a lower bound only if motion stays toward the positive limit and actual acceleration never exceeds the model value. Restoring force can assist motion from a negative offset.",
+     "Escalate. An EDS started now cannot finish before the watch-circle limit. The EDS start offset is unavailable. The reported offset is the initial offset."
     ],
     "references": [
      "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"

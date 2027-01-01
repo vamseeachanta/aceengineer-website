@@ -2991,9 +2991,10 @@
         "comparator": "Hand check of the constructed W2006 case (digitalmodel #9655): a = 36,520 / 1.0e7 = 0.003652 m/s2; t = sqrt(2 x 113.2 / 0.003652) = 248.98 s; margin 248.98 - 45 = 203.98 s; disconnect offset 0.5 x 0.003652 x 203.98^2 = 75.98 m. The golden cases were generated from digitalmodel, so they are not an independent check. No published worked example is pinned."
       },
       "known_limits": [
-        "Lower bound on time: hull drag, riser restoring force and thruster ramp-down are left out.",
-        "The watch-circle radius and the environmental force are inputs; the riser envelope and force model are not in this tool.",
-        "Constant force and mass along one drift direction."
+        "The screen omits hull drag, riser restoring force and thruster ramp-down. Time is a lower bound only if motion stays toward the positive limit and actual acceleration never exceeds the model value. Restoring force can assist motion from a negative offset.",
+        "The user supplies the watch-circle radius and environmental force.",
+        "Constant force and mass along one axis. The screen refuses trajectories that reach the negative limit first.",
+        "Station held requires zero initial velocity strictly inside the watch circle."
       ]
     },
     {

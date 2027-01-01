@@ -19,6 +19,15 @@ describe('production_profile', () => {
     expect(out.assumptions.join(' ')).toMatch(/rate falls by 100(\.0+)? % in the first year/);
   });
 
+  test('exponential shut-in fits exactly 73050 recoverable barrels but not one barrel less', () => {
+    const volume = (1000 - 800) * Y;
+    const args = { ...exponential, nominal_decline_di_per_year: 1, economic_limit_bopd: 800, recoverable_bbl: volume };
+    const reply = call(tool.name, args);
+    expect(reply.isError).not.toBe(true);
+    expect(reply.structuredContent.result).toMatchObject({ total_oil_bbl: volume, eur_bbl: volume, share_of_recoverable: 1 });
+    expect(call(tool.name, { ...args, recoverable_bbl: volume - 1 }).isError).toBe(true);
+  });
+
   test('a one-year request need not be the last full year within recoverable volume', () => {
     const out = run(exponential);
     expect(out.result.eur_bbl).toBe(3652500);

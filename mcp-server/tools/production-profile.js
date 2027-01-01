@@ -52,7 +52,13 @@ function arpsCumulative(qi, decline, b, days, limit) {
   if (qi === 0) return 0;
   let x = logDecline(days, decline, b);
   if (x === 0) return qi * days;
-  if (limit) x = Math.min(x, Math.log(qi / limit));
+  if (limit) {
+    const atLimit = Math.log(qi / limit);
+    // At exponential shut-in the final rate is known. Reconstructing it via
+    // log and expm1 can push the volume just above an exact recoverable limit.
+    if (b === 0 && x >= atLimit) return (qi - limit) / decline;
+    x = Math.min(x, atLimit);
+  }
   const integral = b === 1 ? x : -Math.expm1(-(1 - b) * x) / (1 - b);
   return qi * (integral / decline);
 }

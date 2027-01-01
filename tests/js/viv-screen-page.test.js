@@ -35,6 +35,24 @@ const press = p => document.querySelector(`[data-preset="${p}"]`).click();
 
 beforeEach(load);
 
+test.each(['r-contents', 's-contents'])('%s requires a positive contents density', id => {
+  if (id === 's-contents') span();
+  set(id, '0');
+  expect(answer()).toMatch(/Contents density.*greater than 0/);
+  expect($('viv-table').rows).toHaveLength(0);
+  expect($('viv-chart').children).toHaveLength(0);
+});
+
+test('the span assumptions are visible alongside a clear result', () => {
+  span();
+  set('s-speed', '0.092');
+  expect(answer()).toMatch(/^Clear/);
+  const fields = $('span-fields').cloneNode(true);
+  fields.querySelector('details').remove();
+  expect(fields.textContent).toContain('γf = 1.0');
+  expect(fields.textContent).toContain('L/Ds < 140');
+});
+
 test('the worked riser gives the static answer of the page', () => {
   const served = html.match(/<p id="viv-answer"[^>]*>([^<]*)<\/p>/)[1];
   expect(answer()).toBe(served);

@@ -206,6 +206,27 @@ describe('VIV screening article, tool questions and limits', () => {
     expect(text).toMatch(/weight and buoyancy factors\s*,\s*f_wt\s+and\s+f_bt\s*,\s*default to 1\.05 and 0\.96 and can be set by the user/);
   });
 
+  test('Table 8 explains the unchecked span approximation and frequency factor', () => {
+    const limits = html.split('id="limits"')[1].split('</table>')[0]
+      .replace(/<[^>]+>/g, '').replace(/&lt;/g, '<');
+    expect(limits).toMatch(/does not check.*L\/Ds < 140/);
+    expect(limits).toContain('§6.7.1');
+    expect(limits).toContain('γf = 1.0');
+    expect(limits).toMatch(/very well defined spans only/i);
+    expect(limits).toContain('Table 2-3');
+    expect(html).not.toContain('lists every limit');
+  });
+
+  test('Table 8 shows how dividing the wet frequency by γf lowers both onset speeds', () => {
+    const limits = html.split('id="limits"')[1].split('</table>')[0].replace(/<[^>]+>/g, '');
+    const fn = 0.42709444736336416, Ds = 0.2731;
+    const reduced = fn / 1.2;
+    expect(limits).toContain(`34 / 0.2731 = ${(34 / Ds).toFixed(1)}`);
+    expect(limits).toContain('γf = 1.2');
+    expect(limits).toContain(`${(reduced * Ds / 1.1).toFixed(3)} m/s`);
+    expect(limits).toContain(`${(3 * reduced * Ds / 1.3).toFixed(3)} m/s`);
+  });
+
   test('call count, reading time and engine agreement at 11.5 MPa', () => {
     expect(text).toMatch(/lists the six calls/);
     expect(text).not.toMatch(/five calls/);

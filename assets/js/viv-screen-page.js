@@ -35,13 +35,11 @@
   var UNIT = { 'r-od': 'm', 'r-wall': 'm', 'r-length': 'm', 'r-tension': 'kN', 'r-e': 'MPa', 'r-steel': 'kg/m³',
     'r-contents': 'kg/m³', 'r-nu': 'm²/s', 'r-life': 'years', 's-od': 'm', 's-wall': 'm', 's-length': 'm',
     's-speed': 'm/s', 's-e': 'MPa', 's-steel': 'kg/m³', 's-contents': 'kg/m³', 's-gap': 'm' };
-  function num(id, lo, hi, label, opts) {
+  // id and label identify a form control. Its bounds come from the engine.
+  function num(id, bounds, label) {
     var el = $(id);
-    var spec = { label: label, unit: UNIT[id] || '' };
-    spec[opts && opts.openLow ? 'minExclusive' : 'min'] = lo;
-    spec[opts && opts.openHigh ? 'maxExclusive' : 'max'] = hi;
     if (!el) throw new Error(label + ' is missing from the page. Reload the page.');
-    return reading(el.value, spec);
+    return reading(el.value, Object.assign({ label: label, unit: UNIT[id] || '' }, bounds));
   }
 
   // One speed, or one "depth speed" pair per line (or separated by ;), depths from the top down.
@@ -49,8 +47,8 @@
     var parts = String(text === undefined || text === null ? '' : text).trim().split(/[\n;]+/)
       .map(function (s) { return s.trim(); }).filter(Boolean);
     if (!parts.length) throw new Error('Current: give at least one speed.');
-    var depth = { label: 'Current: depth', unit: 'm', min: 0, max: 10000 };
-    var speed = { label: 'Current: speed', unit: 'm/s', min: 0, max: 3 };
+    var depth = Object.assign({ label: 'Current: depth', unit: 'm' }, V.ranges.depth);
+    var speed = Object.assign({ label: 'Current: speed', unit: 'm/s' }, V.ranges.speed);
     var pts = parts.map(function (line) {
       var xs = line.split(/\s+/);
       if (parts.length === 1 && xs.length === 1) return [0, reading(xs[0], speed)];
@@ -164,17 +162,24 @@
   var WORD = { clear: 'Clear', closer: 'Needs a closer look', act: 'Act' };
 
   function riser() {
-    var D = num('r-od', 0.02, 2.1, 'Outside diameter');
+    var bounds = V.ranges.riser;
+    var D = num('r-od', bounds.od_m, 'Outside diameter');
     var a = {
-      od_m: D, wall_m: num('r-wall', 0, D / 2, 'Wall thickness', { openLow: true, openHigh: true }),
-      length_m: num('r-length', 1, 10000, 'Length between pins'), tension_kn: num('r-tension', 0, 100000, 'Effective tension'),
+      od_m: D,
+      wall_m: num('r-wall', Object.assign({ maxExclusive: D / 2 }, bounds.wall_m), 'Wall thickness'),
+      length_m: num('r-length', bounds.length_m, 'Length between pins'),
+      tension_kn: num('r-tension', bounds.tension_kn, 'Effective tension'),
       profile: profile($('r-current').value),
-      youngs_modulus_mpa: num('r-e', 100000, 300000, "Young's modulus"), steel_kg_m3: num('r-steel', 1000, 9000, 'Steel density'),
-      contents_kg_m3: num('r-contents', 0, 2000, 'Contents density'), ca: num('r-ca', 0, 3, 'Added mass coefficient'),
-      damping: num('r-damping', 0.0005, 0.2, 'Damping'), nu_m2_s: num('r-nu', 6e-7, 2e-6, 'Kinematic viscosity'),
-      exposure: num('r-exposure', 0, 1, 'Share of the year with this current', { openLow: true }),
-      design_life_years: num('r-life', 0, 200, 'Design life', { openLow: true }), dff: num('r-dff', 0, 100, 'Design fatigue factor', { openLow: true }),
-      power_in: num('r-powerin', 0, 1, 'Power-in fraction', { openLow: true, openHigh: true }),
+      youngs_modulus_mpa: num('r-e', bounds.youngs_modulus_mpa, "Young's modulus"),
+      steel_kg_m3: num('r-steel', bounds.steel_kg_m3, 'Steel density'),
+      contents_kg_m3: num('r-contents', bounds.contents_kg_m3, 'Contents density'),
+      ca: num('r-ca', bounds.ca, 'Added mass coefficient'),
+      damping: num('r-damping', bounds.damping, 'Damping'),
+      nu_m2_s: num('r-nu', bounds.nu_m2_s, 'Kinematic viscosity'),
+      exposure: num('r-exposure', bounds.exposure, 'Share of the year with this current'),
+      design_life_years: num('r-life', bounds.design_life_years, 'Design life'),
+      dff: num('r-dff', bounds.dff, 'Design fatigue factor'),
+      power_in: num('r-powerin', bounds.power_in, 'Power-in fraction'),
     };
     var r = V.riserScreen(a), s = r.shown;
     // Use the same precision in the answer, chart and table, even just below the band edge.
@@ -235,15 +240,22 @@
   }
 
   function span() {
-    var D = num('s-od', 0.02, 2.1, 'Outside diameter');
+    var bounds = V.ranges.span;
+    var D = num('s-od', bounds.od_m, 'Outside diameter');
     var a = {
-      od_m: D, wall_m: num('s-wall', 0, D / 2, 'Wall thickness', { openLow: true, openHigh: true }),
-      length_m: num('s-length', 1, 300, 'Span length'), speed_m_s: num('s-speed', 0, 3, 'Current speed at the pipe'),
-      youngs_modulus_mpa: num('s-e', 100000, 300000, "Young's modulus"), steel_kg_m3: num('s-steel', 1000, 9000, 'Steel density'),
-      contents_kg_m3: num('s-contents', 0, 2000, 'Contents density'), gap_m: num('s-gap', 0, 50, 'Gap to the seabed'),
-      structural_damping: num('s-zs', 0, 0.2, 'Structural damping'), hydro_damping: num('s-zh', 0, 0.2, 'Hydrodynamic damping'),
-      gamma_on_il: num('s-gil', 0.5, 3, 'In-line onset factor'), gamma_on_cf: num('s-gcf', 0.5, 3, 'Cross-flow onset factor'),
-      gamma_k: num('s-gk', 0.5, 3, 'Safety factor on Ks'),
+      od_m: D,
+      wall_m: num('s-wall', Object.assign({ maxExclusive: D / 2 }, bounds.wall_m), 'Wall thickness'),
+      length_m: num('s-length', bounds.length_m, 'Span length'),
+      speed_m_s: num('s-speed', bounds.speed_m_s, 'Current speed at the pipe'),
+      youngs_modulus_mpa: num('s-e', bounds.youngs_modulus_mpa, "Young's modulus"),
+      steel_kg_m3: num('s-steel', bounds.steel_kg_m3, 'Steel density'),
+      contents_kg_m3: num('s-contents', bounds.contents_kg_m3, 'Contents density'),
+      gap_m: num('s-gap', bounds.gap_m, 'Gap to the seabed'),
+      structural_damping: num('s-zs', bounds.structural_damping, 'Structural damping'),
+      hydro_damping: num('s-zh', bounds.hydro_damping, 'Hydrodynamic damping'),
+      gamma_on_il: num('s-gil', bounds.gamma_on_il, 'In-line onset factor'),
+      gamma_on_cf: num('s-gcf', bounds.gamma_on_cf, 'Cross-flow onset factor'),
+      gamma_k: num('s-gk', bounds.gamma_k, 'Safety factor on Ks'),
     };
     var r = V.spanScreen(a), u = a.speed_m_s;
     var d = speedDigits(u, [r.onsetSpeedIL, r.onsetSpeedCF]);

@@ -16,11 +16,43 @@
   'use strict';
 
   var C = typeof module !== 'undefined' && module.exports ? require('./calculator-inputs.js') : root.CalcInputs;
-  var PIPE_FIELDS = ['length_m', 'od_m', 'wall_m', 'youngs_modulus_mpa', 'steel_kg_m3', 'contents_kg_m3'];
-  var RISER_FIELDS = PIPE_FIELDS.concat(['tension_kn', 'ca', 'damping', 'nu_m2_s', 'exposure',
-    'design_life_years', 'dff', 'power_in']);
-  var SPAN_FIELDS = PIPE_FIELDS.concat(['speed_m_s', 'gap_m', 'structural_damping', 'hydro_damping',
-    'gamma_on_il', 'gamma_on_cf', 'gamma_k']);
+  // Shared CalcInputs ranges for the form and direct calls. The upper wall
+  // limit depends on the validated outside diameter of each case.
+  var SPEED = { min: 0, max: 3 };
+  var DEPTH = { min: 0, max: 10000 };
+  var PIPE_FIELDS = {
+    od_m: { min: 0.02, max: 2.1 },
+    wall_m: { minExclusive: 0 },
+    youngs_modulus_mpa: { min: 100000, max: 300000 },
+    steel_kg_m3: { min: 1000, max: 9000 },
+    contents_kg_m3: { minExclusive: 0, max: 2000 },
+  };
+  var RISER_FIELDS = Object.assign({}, PIPE_FIELDS, {
+    length_m: { min: 1, max: 10000 },
+    tension_kn: { min: 0, max: 100000 },
+    ca: { min: 0, max: 3 },
+    damping: { min: 0.0005, max: 0.2 },
+    nu_m2_s: { min: 6e-7, max: 2e-6 },
+    exposure: { minExclusive: 0, max: 1 },
+    design_life_years: { minExclusive: 0, max: 200 },
+    dff: { minExclusive: 0, max: 100 },
+    power_in: { minExclusive: 0, maxExclusive: 1 },
+  });
+  var SPAN_FIELDS = Object.assign({}, PIPE_FIELDS, {
+    length_m: { min: 1, max: 300 },
+    speed_m_s: SPEED,
+    gap_m: { min: 0, max: 50 },
+    structural_damping: { min: 0, max: 0.2 },
+    hydro_damping: { min: 0, max: 0.2 },
+    gamma_on_il: { min: 0.5, max: 3 },
+    gamma_on_cf: { min: 0.5, max: 3 },
+    gamma_k: { min: 0.5, max: 3 },
+  });
+  [RISER_FIELDS, SPAN_FIELDS].forEach(function (fields) {
+    Object.values(fields).forEach(Object.freeze);
+    Object.freeze(fields);
+  });
+  var ranges = Object.freeze({ riser: RISER_FIELDS, span: SPAN_FIELDS, depth: Object.freeze(DEPTH), speed: SPEED });
 
   var RHO_W = 1025.0;
   var LIMIT_REL_TOL = 1e-9;
@@ -107,17 +139,24 @@
    * a: { length_m, od_m, wall_m, tension_kn, profile: [[depth_m, speed_m_s], ...],
    *      youngs_modulus_mpa, steel_kg_m3, contents_kg_m3, ca, damping, nu_m2_s,
    *      exposure, design_life_years, dff, power_in }
-   * Every field is required. Scalars must be finite JS numbers. The profile must be a
-   * nonempty array of pairs of finite numbers. The form also checks ranges and depth order.
+   * Required finite JS numbers in RISER_FIELDS, with a bore strictly between 0 and OD. Profile is a
+   * nonempty array of finite [depth, speed] pairs in DEPTH and SPEED, with strictly
+   * increasing depths and at least one positive speed.
    * Returns the tool's verdict fields, the tool inputs it implies (toolArgs) and the page answer.
    */
   function riserScreen(a) {
     // CalcInputs.check accepts decimal text on the page. Direct calls require numbers.
-    RISER_FIELDS.forEach(function (key) {
-      if (!a || typeof a[key] !== 'number' || C.check(a[key], { label: key }).error) {
-        throw new TypeError(key + ' must be a finite number.');
-      }
+    Object.keys(RISER_FIELDS).forEach(function (key) {
+      if (!a || !Number.isFinite(a[key])) throw new TypeError(key + ' must be a finite number.');
+      var spec = Object.assign({ label: key }, RISER_FIELDS[key]);
+      if (key === 'wall_m') spec.maxExclusive = a.od_m / 2;
+      var result = C.check(a[key], spec);
+      if (result.error) throw new RangeError(result.error);
     });
+    // A positive wall can still round away in floating-point subtraction.
+    if (C.check(a.od_m - 2 * a.wall_m, { label: 'bore', maxExclusive: a.od_m }).error) {
+      throw new RangeError('wall_m is too small to distinguish the bore from the outside diameter.');
+    }
     if (!Array.isArray(a.profile) || !a.profile.length) {
       throw new TypeError('profile must contain at least one depth and speed pair.');
     }
@@ -128,14 +167,19 @@
           !Number.isFinite(station[0]) || !Number.isFinite(station[1])) {
         throw new TypeError('profile[' + j + '] must be a pair of finite numbers (depth, speed).');
       }
+      var depth = C.check(station[0], Object.assign({ label: 'profile[' + j + '] depth' }, DEPTH));
+      var speed = C.check(station[1], Object.assign({ label: 'profile[' + j + '] speed' }, SPEED));
+      if (depth.error || speed.error) throw new RangeError(depth.error || speed.error);
+      if (j && station[0] <= a.profile[j - 1][0]) throw new RangeError('profile depths must increase strictly.');
     }
+    var speeds = a.profile.map(function (p) { return p[1]; });
+    var low = Math.min.apply(null, speeds), high = Math.max.apply(null, speeds);
+    if (high === 0) throw new RangeError('profile must include a positive speed.');
     var mass = riserMass(a.od_m, a.wall_m, a.steel_kg_m3, a.contents_kg_m3, a.ca);
     var D = a.od_m;
     var E = a.youngs_modulus_mpa * 1e6;
     var I = Math.PI / 64.0 * (Math.pow(D, 4) - Math.pow(mass.bore, 4));
     var beam = { L: a.length_m, E: E, EI: E * I, m: mass.mass, T: a.tension_kn * 1e3 };
-    var speeds = a.profile.map(function (p) { return p[1]; });
-    var low = Math.min.apply(null, speeds), high = Math.max.apply(null, speeds);
     var reynolds = high * D / a.nu_m2_s;
     var ks = Math.pow(Math.PI, 2) * mass.massRatio * a.damping;
     var longPath = a.length_m / D > 100;
@@ -168,12 +212,11 @@
     var rate = null, dominant = null, stressRange = null;
     if (longPath && !reasons.length) {
       var step = a.length_m / (PROFILE_SAMPLES - 1);
-      var pts = a.profile.slice().sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; });
-      var xp = pts.map(function (p) { return p[0]; }), fp = pts.map(function (p) { return p[1]; });
+      var xp = a.profile.map(function (p) { return p[0]; });
       var z = [], u = [];
       for (var i = 0; i < PROFILE_SAMPLES; i += 1) z.push(i * step);
       z[PROFILE_SAMPLES - 1] = a.length_m;
-      for (i = 0; i < PROFILE_SAMPLES; i += 1) u.push(interp(z[i], xp, fp));
+      for (i = 0; i < PROFILE_SAMPLES; i += 1) u.push(interp(z[i], xp, speeds));
       rows.forEach(function (r) {
         var scale = r.f * D;
         var w = u.map(function (s) { var v = s / scale; return v >= CF_RESPONSE_VR[0] && v <= CF_RESPONSE_VR[1] ? 1.0 : 0.0; });
@@ -231,14 +274,21 @@
   /**
    * a: { length_m, od_m, wall_m, speed_m_s, youngs_modulus_mpa, steel_kg_m3, contents_kg_m3, gap_m,
    *      structural_damping, hydro_damping, gamma_on_il, gamma_on_cf, gamma_k }
-   * Every field must be a finite JS number. The form also checks ranges.
+   * Required finite JS numbers in SPAN_FIELDS, with a bore strictly between 0 and OD.
+   * Speed, gap and either damping contribution may be zero.
    */
   function spanScreen(a) {
-    SPAN_FIELDS.forEach(function (key) {
-      if (!a || typeof a[key] !== 'number' || C.check(a[key], { label: key }).error) {
-        throw new TypeError(key + ' must be a finite number.');
-      }
+    Object.keys(SPAN_FIELDS).forEach(function (key) {
+      if (!a || !Number.isFinite(a[key])) throw new TypeError(key + ' must be a finite number.');
+      var spec = Object.assign({ label: key }, SPAN_FIELDS[key]);
+      if (key === 'wall_m') spec.maxExclusive = a.od_m / 2;
+      var result = C.check(a[key], spec);
+      if (result.error) throw new RangeError(result.error);
     });
+    // A positive wall can still round away in floating-point subtraction.
+    if (C.check(a.od_m - 2 * a.wall_m, { label: 'bore', maxExclusive: a.od_m }).error) {
+      throw new RangeError('wall_m is too small to distinguish the bore from the outside diameter.');
+    }
     var D = a.od_m, d = D - 2 * a.wall_m;
     var EI = a.youngs_modulus_mpa * 1e6 * Math.PI / 64.0 * (Math.pow(D, 4) - Math.pow(d, 4));
     var eOverD = a.gap_m / D;
@@ -260,7 +310,7 @@
       onsetSpeedCF: onsetCF, ilOnset: il, cfOnset: cf, nearIL: near, answer: answer, ei: EI };
   }
 
-  var api = { riserScreen: riserScreen, spanScreen: spanScreen, riserMass: riserMass, naturalFrequency: naturalFrequency };
+  var api = { ranges: ranges, riserScreen: riserScreen, spanScreen: spanScreen, riserMass: riserMass, naturalFrequency: naturalFrequency };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.VivScreen = api;
 })(typeof window !== 'undefined' ? window : this);

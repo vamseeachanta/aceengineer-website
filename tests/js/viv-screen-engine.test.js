@@ -10,13 +10,25 @@ const rec = require('./fixtures/viv-screen-comparisons.json');
 
 const close = (a, b) => expect(Math.abs(a - b)).toBeLessThanOrEqual(1e-9 * Math.abs(b));
 
-describe('direct calls reject incomplete or non-numeric cases before giving a verdict', () => {
+describe('direct calls reject invalid cases before giving a verdict', () => {
   const riser = { ...rec.riser_defaults, ...rec.risers[0].inputs };
   const span = { ...rec.span_defaults, length_m: 34, od_m: 0.2731, wall_m: 0.0127, speed_m_s: 0.1 };
   const invalid = [NaN, Infinity, -Infinity, null, undefined, false, true, '', '1', '0,025', '1+2i',
     new Date(0), new Int32Array([1]), { valueOf: () => 1 }, { value: 1, masked: true }];
 
   describe.each([['riser', V.riserScreen, riser], ['span', V.spanScreen, span]])('%s', (_, screen, inputs) => {
+    test.each(['length_m', 'od_m', 'wall_m', 'youngs_modulus_mpa', 'steel_kg_m3', 'contents_kg_m3'])(
+      '%s must be positive', key => {
+        for (const value of [0, -1]) expect(() => screen({ ...inputs, [key]: value })).toThrow(key);
+      });
+    test('wall must leave a positive bore', () => {
+      for (const wall_m of [inputs.od_m / 2, inputs.od_m]) {
+        expect(() => screen({ ...inputs, wall_m })).toThrow('wall_m');
+      }
+    });
+    test('refuses a wall too thin to distinguish the bore from the outside diameter', () => {
+      expect(() => screen({ ...inputs, wall_m: Number.MIN_VALUE })).toThrow('wall_m');
+    });
     test('an empty object cannot give a verdict', () => {
       expect(() => screen({})).toThrow(/finite number/);
     });
@@ -27,6 +39,39 @@ describe('direct calls reject incomplete or non-numeric cases before giving a ve
         expect(() => screen({ ...inputs, [key]: value })).toThrow(key);
       }
     });
+  });
+
+  test('span current can be zero but cannot be negative', () => {
+    expect(V.spanScreen({ ...span, speed_m_s: 0 }).answer).toBe('clear');
+    expect(V.spanScreen({ ...span, speed_m_s: 1 }).answer).toBe('act');
+    expect(() => V.spanScreen({ ...span, speed_m_s: -1 })).toThrow('speed_m_s');
+  });
+
+  test('riser checks the speed at every station and permits a zero alongside a current', () => {
+    expect(V.riserScreen({ ...riser, profile: [[0, 0], [1500, 1]] }).shown.vrLow).toBe(0);
+    for (const profile of [[[0, -1]], [[0, 1], [100, -0.1]], [[0, 0]], [[0, 1], [100, 3.1]]]) {
+      expect(() => V.riserScreen({ ...riser, profile })).toThrow(/profile/);
+    }
+  });
+
+  test('riser depths are in range and increase strictly', () => {
+    for (const profile of [[[-1, 1]], [[0, 1], [0, 2]], [[100, 1], [0, 2]], [[10001, 1]]]) {
+      expect(() => V.riserScreen({ ...riser, profile })).toThrow(/profile/);
+    }
+  });
+
+  test.each([
+    ['tension_kn', -1], ['ca', -1], ['nu_m2_s', 0], ['damping', -1], ['exposure', 0],
+    ['exposure', 1.1], ['design_life_years', 0], ['dff', 0], ['power_in', 0], ['power_in', 1],
+  ])('riser refuses %s = %s', (key, value) => {
+    expect(() => V.riserScreen({ ...riser, [key]: value })).toThrow(key);
+  });
+
+  test.each([
+    ['gap_m', -1], ['structural_damping', -1], ['hydro_damping', -1], ['gamma_k', 0],
+    ['gamma_on_il', 0], ['gamma_on_cf', 0], ['speed_m_s', 3.1], ['length_m', 301],
+  ])('span refuses %s = %s', (key, value) => {
+    expect(() => V.spanScreen({ ...span, [key]: value })).toThrow(key);
   });
 
   test.each(['depth', 'speed'])('checks every profile %s, including a fully missing column', column => {

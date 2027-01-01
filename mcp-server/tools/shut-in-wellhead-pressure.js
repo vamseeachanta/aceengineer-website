@@ -9,6 +9,9 @@ const { RefusedInput } = require('./common');
 const RANKINE_OFFSET = 459.67;
 const R_PSIA_FT3 = 10.732;
 const AIR_MW = 28.96;
+// Step iteration: stop when the pressure changes by at most this fraction of the step's starting pressure.
+const STEP_REL_TOL = 1e-12;
+const STEP_MAX_ITER = 100;
 
 // gas_column.CRITICAL_PROPERTIES: Tc degR, Pc psia, M lb/lbmol. GPSA Engineering Data Book physical constants table,
 // older edition (edition not established), as given in digitalmodel issue 7827.
@@ -38,7 +41,7 @@ const inputSchema = {
       properties: Object.fromEntries(NAMES.map(n => [n, {
         type: 'number', minimum: 0, maximum: 100, description: '[-]',
       }])),
-      description: 'Mole fraction or percent by component, normalised to 1; C7+ is refused',
+      description: 'Mole fraction or % per component, normalised; C7+ is refused',
     },
     p_bh_psia: { type: 'number', minimum: 14.7, maximum: 30000, description: 'Bottom-hole pressure [psia]' },
     t_bh_f: { type: 'number', minimum: -40, maximum: 600, description: 'Bottom-hole temperature [degF]' },
@@ -117,13 +120,17 @@ function compute(a) {
     return zHallYarborough(tF + RANKINE_OFFSET, p, pc.tpc, pc.ppc);
   };
   const gradient = (p, tF, z) => (p * pc.mw) / (z * R_PSIA_FT3 * (tF + RANKINE_OFFSET)) / 144;
-  // gas_column.pressure_profile: bottom up, linear temperature, average-T average-Z step, test before assign.
+  // gas_column.pressure_profile: bottom up, linear temperature, average-T average-Z step. Two departures from the
+  // engine (review round 2 of the website PR; digitalmodel main keeps both): the step iteration stops when the
+  // change is under STEP_REL_TOL of the pressure and keeps the new value, where the engine stops at an absolute
+  // 0.1 psi and keeps the old one, an error that grows with the number of steps (102 psi low at 10 ft steps in
+  // the example); and a positive depth takes at least one step, where round(TVD/step) = 0 skipped the column.
   let z1 = zf(pBh, tBh);
   const zBottom = z1;
   const gBottom = gradient(pBh, tBh, z1);
   let p1 = pBh;
   let t1 = tBh;
-  const n = Math.round(tvd / step);
+  const n = tvd > 0 ? Math.max(1, Math.round(tvd / step)) : 0;
   if (n > 0) {
     const dz = tvd / n;
     for (let i = 1; i <= n; i += 1) {
@@ -132,16 +139,21 @@ function compute(a) {
       let p2 = 0.8 * p1;
       let z2;
       let converged = false;
-      for (let k = 0; k < 10; k += 1) {
+      for (let k = 0; k < STEP_MAX_ITER; k += 1) {
         z2 = zf(p2, t2);
         const pNew = p1 * Math.exp((-0.01875 * pc.gamma * dz) / (tAvg * 0.5 * (z1 + z2)));
-        if (Math.abs(pNew - p2) < 0.1) {
+        const change = Math.abs(pNew - p2);
+        p2 = pNew;
+        if (change <= STEP_REL_TOL * p1) {
           converged = true;
           break;
         }
-        p2 = pNew;
       }
-      if (!converged) z2 = zf(p2, t2);
+      if (!converged) {
+        throw new RefusedInput(`The column step at ${(i * dz).toFixed(1)} ft from the bottom did not converge in `
+          + `${STEP_MAX_ITER} iterations`);
+      }
+      z2 = zf(p2, t2);
       p1 = p2;
       t1 = t2;
       z1 = z2;
@@ -173,8 +185,9 @@ function compute(a) {
     method: 'Kay mixing Tpc = sum(y Tc), Ppc = sum(y Pc), M = sum(y M), gamma_g = M/28.96, with the Wichert-Aziz correction '
       + 'eps = 120 (A^0.9 - A^1.6) + 15 (B^0.5 - B^4), A = y_CO2 + y_H2S, B = y_H2S, T\'pc = Tpc - eps, '
       + 'P\'pc = Ppc T\'pc / (Tpc + B (1 - B) eps). Hall-Yarborough Z = a Ppr / Y. Gradient rho/144 with '
-      + 'rho = p M / (Z 10.732 T_R). Static column bottom up in n = round(TVD/step) steps, temperature linear: '
-      + 'p2 = p1 exp(-0.01875 gamma_g dz / (T_avg Z_avg)), iterated from 0.8 p1 until the change is under 0.1 psi.',
+      + 'rho = p M / (Z 10.732 T_R). Static column bottom up in n = max(1, round(TVD/step)) steps (0 at zero depth), '
+      + 'temperature linear: p2 = p1 exp(-0.01875 gamma_g dz / (T_avg Z_avg)), iterated from 0.8 p1 until the change is '
+      + 'at most 1e-12 p1, keeping the last value; refused if 100 iterations do not get there.',
     references: [
       'Hall and Yarborough, Oil & Gas Journal, 18 June 1973 (not confirmed against the publication)',
       'Wichert and Aziz, Hydrocarbon Processing, May 1972 (not confirmed against the publication)',
@@ -215,7 +228,7 @@ module.exports = {
   name: 'shut_in_wellhead_pressure',
   title: 'Shut-in wellhead pressure of a real-gas column (Hall-Yarborough)',
   listTitle: 'Shut-in wellhead pressure',
-  description: 'Shut-in wellhead pressure from bottom-hole pressure and gas composition, Hall-Yarborough Z static column.',
+  description: 'Shut-in wellhead pressure of a static gas column, Hall-Yarborough Z.',
   inputSchema,
   crossCheck,
   compute,
@@ -227,15 +240,21 @@ module.exports = {
     checked_against: {
       check_kind: 'independent code',
       comparator: 'The three golden cases of digitalmodel issue 7827, from a re-implementation of the legacy workbook macros with '
-        + 'synthetic inputs: Tpc\', Ppc\', gamma_g and the bottom Z agree to 1e-6 relative and the wellhead pressure to 1e-5 '
-        + '(case 1: 8049.4283 against 8049.4289 psia). Parity with digitalmodel well.gas_column (a21ee9dc): 7 cases, 77 values, '
-        + 'largest relative difference 7.6e-16. The workbook and the engine share the method, so neither checks it against '
-        + 'Hall and Yarborough (1973) or the Standing-Katz chart.',
+        + 'synthetic inputs: Tpc\', Ppc\', gamma_g and the bottom Z agree to 1e-6 relative and the wellhead pressure to 2e-5 '
+        + '(case 1: 8049.4867 against 8049.4289 psia; the workbook stops each step at 0.1 psi). A fourth-order Runge-Kutta '
+        + 'integration of the same ODE gives 8049.4861 psia (7.3e-8). Parity with digitalmodel well.gas_column (a21ee9dc): '
+        + '7 cases, 77 values; the pseudo-criticals and bottom values agree to 7.6e-16, the wellhead pressure, top Z and '
+        + 'top gradient drift by design (digitalmodel#9731). The workbook and the engine share the method, so neither checks '
+        + 'it against Hall and Yarborough (1973) or the Standing-Katz chart.',
     },
     known_limits: [
       'Hall and Yarborough, Wichert and Aziz and Kay are not confirmed against the publications; the critical properties come from an older GPSA table.',
       'Dry static column with linear temperature: liquid, condensate drop-out and flow are not covered; C7+ is refused.',
       'Outside 1.2 <= Tpr <= 3 and Ppr <= 30 the Z fit is not established (warned).',
+      'The coefficient 0.01875 is the rounded g M_air / R of the method; 28.96 / (10.732 x 144) = 0.0187397 gives about 1 psi '
+        + '(1.3e-4) more at the wellhead in the example.',
+      'Average-temperature, average-Z steps: at 5000 ft steps the wellhead pressure moves up to 4.1e-4 from the integrated '
+        + 'column (example cases); at 100 ft steps under 2e-7.',
     ],
   },
   catalog: {

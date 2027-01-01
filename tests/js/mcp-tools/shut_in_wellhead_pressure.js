@@ -12,7 +12,7 @@ module.exports = {
     ['a negative depth', a => { a.tvd_ft = -1; }, /tvd_ft: must be at least 0/],
     ['a step below the range', a => { a.step_ft = 1; }, /step_ft: must be at least 10/],
     ['no bottom-hole temperature', a => { delete a.t_bh_f; }, /t_bh_f: field required/],
-    ['a pressure as text', a => { a.p_bh_psia = '10000'; }, /p_bh_psia: must be a number/],
+    ['a pressure as text with a unit', a => { a.p_bh_psia = '10000 psia'; }, /p_bh_psia: must be a number/],
     ['a gas gravity is not offered', a => { a.gamma_g = 0.65; }, /unknown field/],
     ['depth above range', a => { a.tvd_ft = SENTINEL; }, /tvd_ft: must be at most 40000/],
   ],

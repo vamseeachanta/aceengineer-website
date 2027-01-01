@@ -67,6 +67,31 @@
    }
   },
   {
+   "label": "PISA Bothkennar clay, 8 m monopile, 32 m, 20,000 kN m head moment alone (invented)",
+   "arguments": {
+    "embedded_length_m": 32,
+    "diameter_m": 8,
+    "ei_kn_m2": 3000000000,
+    "head_shear_kn": 0,
+    "head_moment_kn_m": 20000,
+    "soil_method": "pisa_bothkennar_clay_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 12,
+      "su_kpa": 80,
+      "g0_kpa": 50000
+     },
+     {
+      "top_m": 12,
+      "bottom_m": 32,
+      "su_kpa": 120,
+      "g0_kpa": 50000
+     }
+    ]
+   }
+  },
+  {
    "label": "PISA Dunkirk sand in two layers, 8 m monopile, 32 m, 2,000 kN (digitalmodel test_lateral_pile_pisa_7317 sand case)",
    "arguments": {
     "embedded_length_m": 32,

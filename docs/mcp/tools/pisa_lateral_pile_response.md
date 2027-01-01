@@ -2,7 +2,7 @@
 
 `pisa_lateral_pile_response` solves a monopile under a horizontal force and a moment at the mudline on the PISA distributed lateral load (p-y) springs. It returns the head displacement, peak bending moment and its depth, iteration count and equilibrium residuals. It ports digitalmodel `geotechnical.lateral_pile_cases.run_lateral_pile_case` with `soil.pisa_components = "distributed_load"`.
 
-The free-head, free-toe Euler beam uses the same central differences on 121 equally spaced nodes as `lateral_pile_response`. Secant stiffness iteration uses relaxation 0.5. The displacement increment must be at most 1e-8 m. The nodal residual and absolute force imbalance must each be at most 1e-5 kN. The absolute moment imbalance must be at most 1e-5 kN × L (kN m), where L is the embedded length in metres.
+The free-head, free-toe Euler beam uses the same central differences on 121 equally spaced nodes as `lateral_pile_response`. Secant stiffness iteration uses relaxation 0.5. The displacement increment must be at most 1e-8 m. On the returned grid the largest absolute nodal residual and absolute force imbalance must each be at most 1e-5 kN. The absolute moment imbalance must be at most 1e-5 kN × L (kN m), where L is the embedded length in metres.
 
 Each spring is the PISA four-parameter conic in normalised form, interpolated from the origin and 1,024 fractions `(i/1024)^4` of its ultimate displacement. The closely spaced points near zero resolve the initial stiffness. Cowden and Bothkennar clay normalise by su D and su D/G0. The General Dunkirk Sand Model normalises by σ'v D and σ'v D/G0, with σ'v integrated layer by layer.
 
@@ -16,7 +16,7 @@ The tool refuses a profile if any layer along the embedded pile has no spring no
 
 A layer can contain several nodes and still receive the wrong thickness. On the same pile, nine springs cover 9 × 32/120 = 2.40 m, while a layer from 0.30 m to 2.90 m is 2.60 m thick.
 
-The tool checks the 121-node result on 241 nodes (half spacing). If a soil interface lies above the toe, it also checks on 481 nodes (quarter spacing). On each finer grid a spring covers the interval between adjacent midpoints, clipped at the mudline and toe. Each soil contributes resistance in proportion to its share of that interval. To allow for round-off, the force tolerance on each check grid is the larger of 1e-5 kN and `1e-6 × (|H| + |M|/L)`.
+The tool checks the 121-node result on 241 nodes (half spacing). If a soil interface lies above the toe, it also checks on 481 nodes (quarter spacing). On each finer grid a spring covers the interval between adjacent midpoints, clipped at the mudline and toe. Each soil contributes resistance in proportion to its share of that interval. To allow for round-off, the force tolerance on each check grid is the larger of 1e-5 kN and `1e-6 × (|H| + |M|/L)`. On each finer grid the moment limit equals that grid’s force tolerance times L.
 
 Every solve must converge. On each check, the original head displacement and peak moment must each lie within 1% of the check values, and the peak depth within one node spacing (L/120). The tool returns only the 121-node digitalmodel result. If a difference exceeds a limit, the tool refuses the result and identifies the failing grid. Use a finer mesh that resolves the interfaces in a separate analysis.
 
@@ -30,7 +30,7 @@ For example, take an 8 m pile embedded 48 m in Cowden clay with EI 3,000,000,000
 
 The peak moments on 121, 241 and 481 nodes are 70.859137, 71.345907 and 72.009366 kN m. Each successive change is below 1%, but the original peak is 1.597% below the 481-node value. The tool refuses this profile. An independent solution of the continuous beam equations, split at the two interfaces, gives 72.011 kN m.
 
-For the worked example below the two check grids give 1.182090 and 1.182098 mm and peaks of 9,171.237 and 9,171.548 kN m. All four parity cases pass. The largest head displacement change is 0.251% for two-layer Dunkirk sand on 481 nodes.
+For the worked example below the two check grids give 1.182090 and 1.182098 mm and peaks of 9,171.237 and 9,171.548 kN m. All five parity cases pass. In the Bothkennar case with a 20,000 kN m moment and no shear, the peak is 20,000 kN m at the mudline on all three grids. The largest head displacement change is 0.251% for two-layer Dunkirk sand on 481 nodes.
 
 The 1% limit is a screening assumption. It bounds the change relative to each check grid and does not prove convergence. In uniform Dunkirk sand the displacement error can reach about 1.6 times the mesh change. Both examples below pass, even though the second displacement is about 1.6% high. They use D 5 m, L 20 m, 100 kN shear, γ' 10 kN/m³, relative density 0.9 and G0 60,000 kPa.
 

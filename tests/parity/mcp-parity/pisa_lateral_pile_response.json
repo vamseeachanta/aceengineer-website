@@ -2,10 +2,10 @@
  "tool": "pisa_lateral_pile_response",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "c9bdeb43d9eb7d1d143f1f2bd88250f2986ce61a",
+  "commit": "c32c6eb67d78e061c2dd23cbaf37a29e45b83d02",
   "commit_is_origin_main": true,
-  "generated": "2026-12-29",
-  "python": "3.12.14"
+  "generated": "2026-12-31",
+  "python": "3.12.15"
  },
  "ported_from": [
   "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
@@ -79,6 +79,40 @@
     "residual_kn": 4.4522906961219633e-07,
     "force_balance_kn": -6.3674231114418944e-06,
     "moment_balance_kn_m": -3.0516284538428806e-05
+   }
+  },
+  {
+   "label": "PISA Bothkennar clay, 8 m monopile, 32 m, 20,000 kN m head moment alone (invented)",
+   "arguments": {
+    "embedded_length_m": 32,
+    "diameter_m": 8,
+    "ei_kn_m2": 3000000000,
+    "head_shear_kn": 0,
+    "head_moment_kn_m": 20000,
+    "soil_method": "pisa_bothkennar_clay_py",
+    "layers": [
+     {
+      "top_m": 0,
+      "bottom_m": 12,
+      "su_kpa": 80,
+      "g0_kpa": 50000
+     },
+     {
+      "top_m": 12,
+      "bottom_m": 32,
+      "su_kpa": 120,
+      "g0_kpa": 50000
+     }
+    ]
+   },
+   "expected": {
+    "head_displacement_m": -0.0005381025773832236,
+    "max_moment_kn_m": 20000.0,
+    "max_moment_depth_m": 0.0,
+    "iterations": 33,
+    "residual_kn": 8.84645851328969e-06,
+    "force_balance_kn": 2.269925497788705e-06,
+    "moment_balance_kn_m": -1.3765384210273623e-07
    }
   },
   {

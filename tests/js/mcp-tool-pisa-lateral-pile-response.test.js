@@ -1,7 +1,7 @@
 /**
  * pisa_lateral_pile_response: tests specific to this tool. Shared checks run in mcp-server.test.js.
  *
- * Expected values are independent of the tool: digitalmodel run_lateral_pile_case at main c9bdeb43d9eb with
+ * Expected values are independent of the tool: digitalmodel run_lateral_pile_case at main c32c6eb67d78 with
  * distributed load only, and a separate solution of the unsampled Cowden conic on the same beam grid.
  */
 const fs = require('node:fs');
@@ -72,9 +72,10 @@ describe('pisa_lateral_pile_response', () => {
     expect(result.max_moment_kn_m).toBeCloseTo(9169.605, 1);
   });
 
-  test('the applied Bothkennar moment governs at the mudline', () => {
-    const reply = ok({ ...tool.example, soil_method: 'pisa_bothkennar_clay_py', head_shear_kn: 0, head_moment_kn_m: 20000 });
+  test.each([20000, -20000])('the Bothkennar head moment of %i kN m governs in the result and report', head_moment_kn_m => {
+    const reply = ok({ ...tool.example, soil_method: 'pisa_bothkennar_clay_py', head_shear_kn: 0, head_moment_kn_m });
     expect(reply.result).toMatchObject({ max_moment_kn_m: 20000, max_moment_depth_m: 0 });
+    expect(renderReport(JSON.stringify(reply))).toContain('peak bending moment 2 × 10⁴ kN m at 0 m');
     expect(reply.warnings.join(' ')).not.toMatch(/excludes the applied/);
   });
 
@@ -87,12 +88,14 @@ describe('pisa_lateral_pile_response', () => {
   });
 
   test('the method and worked example distinguish force and moment tolerances', () => {
-    const { method, result } = ok(tool.example);
+    const reply = ok(tool.example);
+    const { method, result } = reply;
     const page = fs.readFileSync(path.join(__dirname, '../../docs/mcp/tools/pisa_lateral_pile_response.md'), 'utf8');
     const tolerance = NUMERICS.force_tolerance_kn;
-    for (const text of [method.description, page]) {
+    for (const text of [method.description, page, renderReport(JSON.stringify(reply))]) {
       expect(text).toContain(`nodal residual and absolute force imbalance must each be at most ${tolerance.toExponential()} kN`);
       expect(text).toContain(`absolute moment imbalance must be at most ${tolerance.toExponential()} kN × L`);
+      expect(text).toContain('On each finer grid the moment limit equals that grid’s force tolerance times L.');
     }
     expect(Math.abs(result.moment_balance_kn_m)).toBeGreaterThan(tolerance);
     expect(Math.abs(result.moment_balance_kn_m)).toBeLessThanOrEqual(tolerance * tool.example.embedded_length_m);

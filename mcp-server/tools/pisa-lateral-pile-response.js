@@ -11,7 +11,7 @@ const { below, exceeds } = require('../limits');
 const { validate } = require('../validate');
 const { NUMERICS, solve, resistanceAt } = require('../lateral-pile-beam');
 
-const DIGITALMODEL_REVISION = 'c9bdeb43d9eb';
+const DIGITALMODEL_REVISION = 'c32c6eb67d78';
 
 // Screening assumptions for the mesh check, separate from the equilibrium tolerances: the largest change in head
 // displacement and peak moment relative to each finer grid, and the check solve's force tolerance per kN of load.
@@ -279,11 +279,12 @@ function compute(args) {
     method: 'Free-head, free-toe Euler beam on the PISA distributed lateral load springs only, discretised by central '
       + `differences on ${n} equally spaced nodes. Secant stiffness iteration uses relaxation ${NUMERICS.relaxation}. `
       + `The displacement increment must be at most ${NUMERICS.displacement_tolerance_m} m. `
-      + `The nodal residual and absolute force imbalance must each be at most ${NUMERICS.force_tolerance_kn.toExponential()} kN. `
+      + `On the returned grid the largest absolute nodal residual and absolute force imbalance must each be at most ${NUMERICS.force_tolerance_kn.toExponential()} kN. `
       + `The absolute moment imbalance must be at most ${NUMERICS.force_tolerance_kn.toExponential()} kN × L (kN m), where L is the embedded length in metres. `
       + `The mesh check repeats the solve on ${2 * n - 1} nodes and, for a soil interface above the toe, also on ${4 * (n - 1) + 1} nodes. `
       + "Each check weights the soils' resistances by their shares of each spring interval and uses a "
       + `force tolerance of ${CHECK_FORCE_SCALE.toExponential()} times (|H| + |M|/L) (at least the tolerance above). `
+      + 'On each finer grid the moment limit equals that grid’s force tolerance times L. '
       + `On every check, the original head displacement and peak moment must each lie within ${100 * MESH_TOLERANCE}% of the check values, and the peak depth within one node spacing (L/${n - 1}). `
       + 'Each spring follows the PISA four-parameter conic, -n (p/p_u - v/v_u)² + (1 - n) (p/p_u - v k/p_u) (p/p_u - 1) = 0, '
       + "in normalised form; Cowden and Bothkennar clay normalise p by su D and v by su D/G0 (k, n linear in z/D, p_u exponential "

@@ -24,13 +24,8 @@ const EVIDENCE_PENDING = [
   'cad_feature_feasibility_check',
   'code_values_needed',
   'deckhand_status',
-  'fatigue_margin_screen',
   'find_tool',
   'lateral_pile_response',
-  'pile_axial_load_displacement',
-  'production_profile',
-  'static_dynamic_joint_rotation',
-  'suction_caisson_installation',
   'tool_details',
   'write_report',
 ];

@@ -343,6 +343,16 @@ test('host screen review changes distinguish rig-day weights from days', () => {
   ]);
 });
 
+test('a disputed buried pipe verdict prints the dimensionless SG implied by submerged weight', () => {
+  const main = report('buried_pipe_cover_screen', {
+    pipe_submerged_weight_n_per_m: 1772.4, pipe_specific_gravity: 1.89, required_download_n_per_m: 8850,
+  });
+  const rows = [...main.querySelectorAll('.pair tbody tr')].map(row => [...row.cells].map(cell => cell.textContent));
+  // 1 + 1772.4 / (1025 × 9.80665 × π × 0.25²), printed to four significant figures.
+  expect(rows).toContainEqual(['Pipe specific gravity implied by submerged weight', 'SGimplied', '1.898', '—']);
+  expect(rows).toContainEqual(['Assumed DNV-RP-F109 Sec. 3.3 flotation check', '—', 'not established', '—']);
+});
+
 test.each([
   ['wave_number', 'wave number', '3 entries'],
   ['tool_details', 'tool details', '1 entry'],

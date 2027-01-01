@@ -27,9 +27,9 @@ The engine reports sand mobilisation at 0.005H to 0.010H. The upper endpoint **0
 
 The clay screen requires 1 < H/D < 8 and warns for s_ur outside 2 to 20 kN/m2 or gamma' outside 5.5 to 8.5 kN/m3. When the user supplies clay strength and the model does not apply, download is not established. The screen reports the reason and withholds the available load and margin. A friction angle and a shear strength together are refused. Uplift in jetted or intact clay, rock and layered covers is not established. The values are characteristic: the F110 Sec. 8.3 factor gamma_UR is not applied, and the download check gives no credit for additional shear resistance.
 
-**Vertical stability.** For flotation in water the screen uses DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1), gamma_W / s_g <= 1.00 with gamma_W = 1.1. For flotation in liquefied backfill, it compares pipe SG divided by saturated soil SG with both the Sec. 3.3 minimum of 1.00 and the requested ratio. Sinking passes only when pipe SG is lower than soil SG. Otherwise sinking is `not established` because the screen does not calculate bearing capacity or sinking depth.
+**Vertical stability.** The clause details attributed to DNV-RP-F109 (October 2010) are assumed pending verification. For flotation in water the screen uses Sec. 3.2, Eq. (3.1), gamma_W / s_g <= 1.00 with gamma_W = 1.1. For flotation in liquefied backfill, it compares pipe SG divided by saturated soil SG with both the Sec. 3.3 minimum of 1.00 and the requested ratio. Sinking passes only when pipe SG is lower than soil SG. Otherwise sinking is `not established` because the screen does not calculate bearing capacity or sinking depth. At an interface within 1e-12 m of the springline the upper layer supplies the layer name.
 
-**Pipe and contents.** Run the screen with maximum contents density for sinking and minimum contents density for flotation. For each case, SG must be at least 1 and the expected submerged weight is (SG − 1) × 1025 × 9.80665 × πD²/4. The tolerance is the larger of 1% of this weight and 0.005 × 1025 × 9.80665 × πD²/4 to allow for SG rounded to two decimals. The example uses the geometry of digitalmodel #7717. At SG 2.2 and D = 0.5 m the weight is 2368.4 N/m.
+**Pipe and contents.** Run the screen with maximum contents density for sinking and minimum contents density for flotation. For each case, SG must be at least 1 and the expected submerged weight is (SG − 1) × 1025 × 9.80665 × πD²/4. The tolerance is the larger of 1% of this weight and 0.005 × 1025 × 9.80665 × πD²/4 to allow for SG rounded to two decimals. Each water, soil flotation and sinking verdict is also worked with the SG implied by the weight; a verdict that differs between the two SG values is not established, with the implied SG and the reason. For example, 1772.4 N/m with SG 1.89 implies SG 1.898023, above the saturated sand SG 1.895361, so sinking is not established; 196 N/m with SG 1.101 implies SG 1.099307, utilisation 1.000630, so water flotation is not established. The example uses the geometry of digitalmodel #7717. At SG 2.2 and D = 0.5 m the weight is 2368.4 N/m.
 
 Prompt:
 
@@ -81,7 +81,7 @@ Result:
     "ratio": 1.160729006611115,
     "f109_minimum_ratio": 1,
     "f109_status": "pass",
-    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3 (assumed)",
     "required_ratio": 1,
     "status": "pass"
   },
@@ -89,11 +89,11 @@ Result:
     "safety_factor": 1.1,
     "utilisation": 0.5,
     "status": "pass",
-    "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1) (assumed)"
   },
   "sinking": {
     "status": "not established",
-    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3",
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.3 (assumed)",
     "reason": "sinking in liquefied backfill needs a bearing check of the liquefied layer, which this screen does not make",
     "soil_specific_gravity": 1.8953605772489126
   },

@@ -8,7 +8,8 @@
 // (scripts/mcp/build-deckhand-status.js). Makes no network call and calculates nothing.
 
 const path = require('path');
-const { editionBasisFor } = require('./common');
+const { editionBasisFor, RefusedInput } = require('./common');
+const { validate } = require('../validate');
 const picture = require('../deckhand-picture');
 
 const SNAPSHOT_FILE = path.join(__dirname, '..', 'data', 'deckhand_status.json');
@@ -36,7 +37,13 @@ const inputSchema = {
   },
 };
 
-function crossCheck({ domain }) {
+// Both direct calls and MCP calls take a JSON object with no fields or just
+// a live domain of 2–40 lowercase letters or underscores.
+function crossCheck(args) {
+  if (Object.prototype.toString.call(args) !== '[object Object]') return 'arguments must be a JSON object';
+  const invalid = validate(inputSchema, args);
+  if (invalid) return invalid;
+  const { domain } = args;
   if (domain === undefined) return null;
   const domains = [...new Set(releaseTools().map(domainOf))].sort();
   return domains.includes(domain) ? null : `domain: no live tool in ${domain}; call without domain to see the domain of each live tool`;
@@ -59,7 +66,10 @@ function entered(rows, dateOf, days, at) {
   }).length;
 }
 
-function compute({ domain }) {
+function compute(args) {
+  const invalid = crossCheck(args);
+  if (invalid) throw new RefusedInput(invalid);
+  const { domain } = args;
   const snap = snapshot();
   const tools = releaseTools();
   const pic = picture.loadPicture(tools);
@@ -78,13 +88,13 @@ function compute({ domain }) {
         engine_module: engineModule(tool),
         method_reference: tool.name === self ? 'Release picture of the registry and public GitHub state' : methodReference(tool),
         edition_basis: tool.editionBasis ? editionBasisFor(tool, tool.example) : null,
-        parity: row.total === null ? null : { pass: row.total, total_cases: row.total },
+        parity: row.total === null ? null : { pass: null, total_cases: row.total },
         live_since: row.since === null ? picture.NOT_RECORDED : row.since,
       };
     });
   // A pull request that was open at the snapshot may since have merged: a tool of this release is live, not in proof
   // (the builder applies the same rule at build time). Applied before the counts, on all release tools, not the domain.
-  const released = new Set(releaseTools().map(tool => tool.name));
+  const released = new Set(tools.map(tool => tool.name));
   const inProof = snap.in_proof.filter(([tool]) => !released.has(tool))
     .map(([tool, pull_request, opened]) => ({ tool, pull_request, opened }));
   const inBuild = snap.in_build.map(([issue, engine_repo, opened, goal]) => ({ issue, engine_repo: engine_repo || 'not stated', opened, goal }));
@@ -117,17 +127,17 @@ function compute({ domain }) {
       allowance: 'not counted yet',
       repos_read: snap.repos,
     },
-    method: 'Release picture: the live tools of this registry with the parity fixtures and the recorded go-live dates, '
-      + 'and a snapshot of public GitHub state for the other stages. Nothing is calculated.',
-    references: ['scripts/mcp/deckhand-picture.js (live picture, made by the build)',
-      'scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)', 'scripts/mcp-parity/cases/ (parity cases per tool)'],
+    method: 'Each live registry entry is paired with its parity fixture count and recorded go-live date. '
+      + 'The other stages use a snapshot of public GitHub state.',
+    references: ['scripts/mcp/deckhand-picture.js (registry and parity fixture counts)',
+      'scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)'],
     assumptions: [
       'Live means a tool of this release; counts.live.now is the number of tools this server serves. live_since is the UTC date '
         + 'the first-parent commit of main added its file at its current path (renames are not followed, so a tool moved '
         + 'from an older file shows the move date), as recorded up to live_utc; "date not recorded" for a tool whose date '
         + 'is not recorded yet.',
-      'Parity pass equals the case count: the parity suite runs on every pull request and a failing case blocks it. '
-        + 'A tool with no case in the parity fixture sets (digitalmodel, worldenergydata, assethold) has parity null.',
+      'parity.total_cases counts fixture cases, including cases with known differences (known_drift). '
+        + 'parity.pass is null because this status has no comparison results. Without a fixture count, parity is null.',
       'In proof: an open pull request here that adds a tool file, unless the tool is live in this release; one entry per tool and pull request, so a tool in two pull requests counts twice in counts.in_proof. In build: an open mcp-candidate issue in a public repo. '
         + 'Promised: an open mcp-candidate issue of digitalmodel programme #7286 that no Deckhand tool issue names yet.',
       'entered_last_7_days and entered_last_30_days count rows of the stage dated in that window before live_utc (live) '
@@ -147,7 +157,7 @@ module.exports = {
   name: 'deckhand_status',
   listTitle: 'Deckhand status',
   title: 'Deckhand status: live, in proof, in build and promised tools',
-  description: 'What Deckhand does today: live tools: method, edition, parity, date; tools in proof, in build and promised. Release snapshot, not live state.',
+  description: 'What Deckhand does today: live tools, dates and parity fixture counts. Work in proof, in build and promised. Release snapshot, not live state.',
   inputSchema,
   crossCheck,
   compute,

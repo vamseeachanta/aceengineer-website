@@ -43,7 +43,7 @@
        "method_reference": "Elastic energy of a linear spring, as implemented by digitalmodel snapback_recoil_energy",
        "edition_basis": null,
        "parity": {
-        "pass": 7,
+        "pass": null,
         "total_cases": 7
        },
        "live_since": "2026-12-19"
@@ -84,9 +84,8 @@
     },
     "warnings": [],
     "references": [
-     "scripts/mcp/deckhand-picture.js (live picture, made by the build)",
-     "scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)",
-     "scripts/mcp-parity/cases/ (parity cases per tool)"
+     "scripts/mcp/deckhand-picture.js (registry and parity fixture counts)",
+     "scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)"
     ]
    }
   },
@@ -131,7 +130,7 @@
        "method_reference": "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed",
        "edition_basis": null,
        "parity": {
-        "pass": 7,
+        "pass": null,
         "total_cases": 7
        },
        "live_since": "2027-01-01"
@@ -172,9 +171,8 @@
     },
     "warnings": [],
     "references": [
-     "scripts/mcp/deckhand-picture.js (live picture, made by the build)",
-     "scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)",
-     "scripts/mcp-parity/cases/ (parity cases per tool)"
+     "scripts/mcp/deckhand-picture.js (registry and parity fixture counts)",
+     "scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)"
     ]
    }
   },

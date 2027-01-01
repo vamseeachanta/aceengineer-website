@@ -45,13 +45,39 @@ describe('deckhand_status', () => {
     expect(catalog.loadTools().map(t => t.name)).toEqual(TOOLS.map(t => t.name));
   });
 
-  test('lists every tool of this release as live, with its method reference, edition basis, parity count and date', () => {
+  test('lists every tool of this release with its method, edition, fixture coverage and date', () => {
     const { result } = envelope();
     expect(result.live.map(t => t.tool)).toEqual(TOOLS.map(t => t.name));
     expect(result).toEqual(expectedStatus());
     const burst = result.live.find(t => t.tool === 'pipe_burst');
     expect(burst.engine_module).toBe('digitalmodel.subsea');
     expect(burst.live_since).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  test.each([
+    ['specialized', 'cad_feature_feasibility_check'],
+    ['economics', 'energy_tech_screen'],
+    ['process_piping', 'line_sizing'],
+    ['well', 'soft_string_torque_drag'],
+    ['geotechnical', 'spudcan_stiff_over_soft_zheng_2016'],
+  ])('%s reports fixture coverage without inferring passes for %s', (domain, name) => {
+    const { result, assumptions } = call('deckhand_status', { domain }).structuredContent;
+    const row = result.live.find(r => r.tool === name);
+    const { cases } = require(`../parity/mcp-parity/${name}.json`);
+    expect(row.parity).toEqual({ pass: null, total_cases: cases.length });
+    expect(assumptions.join(' ')).toMatch(/known_drift/);
+  });
+
+  test('direct status calls and release expectations refuse invalid filters and argument objects', () => {
+    const bad = [true, false, NaN, null, 1, new Int32Array([1]), new Date(), { masked: true },
+      { re: 1, im: 2 }, '1 day', '2027-01-01', 'tug ', 'astrology', '', []];
+    for (const run of [tool.compute, expectedStatus]) {
+      for (const value of bad) {
+        expect(() => run({ domain: value })).toThrow();
+        expect(() => run(value)).toThrow();
+      }
+      expect(() => run({ extra: 'tug' })).toThrow();
+    }
   });
 
   test('says the date of the picture first, and counts live tools from the registry', () => {
@@ -84,10 +110,10 @@ describe('deckhand_status', () => {
     const reply = envelope();
     expect(reply.result.counts.live).toEqual({ now: 6, dated: 5, entered_last_7_days: 2, entered_last_30_days: 3 });
     expect(reply.result.live.find(r => r.tool === 'pipe_collapse').live_since).toBe('date not recorded');
-    // Without a built file the server makes the same picture in memory, so parity is still established.
+    // Without a built file a checkout still reports fixture coverage.
     const totals = parityTotals();
     expect(reply.result.live.find(r => r.tool === 'pipe_burst').parity)
-      .toEqual({ pass: totals.pipe_burst, total_cases: totals.pipe_burst });
+      .toEqual({ pass: null, total_cases: totals.pipe_burst });
     expect(reply.warnings.join(' ')).not.toMatch(/not in the built picture/);
     expect(reply.warnings.join(' ')).toMatch(/\bpipe_collapse\b[^:]*: date not recorded, so not counted/);
   });
@@ -184,7 +210,7 @@ describe('deckhand_status', () => {
     const total = totals.buried_pipe_cover_screen;
     maker.writePicture(file, { totals: { ...totals, buried_pipe_cover_screen: total + 1 } });
     const row = envelope().result.live.find(r => r.tool === 'buried_pipe_cover_screen');
-    expect(row.parity).toEqual({ pass: total, total_cases: total });
+    expect(row.parity).toEqual({ pass: null, total_cases: total });
   });
 
   test('the deployed server without fixtures uses built parity and the committed dates', () => {

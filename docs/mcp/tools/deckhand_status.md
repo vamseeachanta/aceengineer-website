@@ -1,8 +1,10 @@
 # `deckhand_status`
 
-`deckhand_status` lists the live tools in this release and the work in proof, in build and promised. It makes no network calls. The optional `domain` filter applies only to live tools. The call allowance reads "not counted yet" until the per-user counter (#544) exists.
+`deckhand_status` lists the live tools in this release and the work in proof, in build and promised. It makes no network calls. Pass `{}` for all live tools or supply only `domain`, a live engine name of 2 to 40 lowercase letters or underscores. This filter applies only to live tools. The call allowance reads "not counted yet" until the per-user counter (#544) exists.
 
-Each live row gives the engine domain, method reference, edition basis, parity cases and go-live date. `live_utc` is the cutoff for recording go-live dates. The other stages use `snapshot_utc` from the public GitHub snapshot in `mcp-server/data/deckhand_status.json`.
+Each live row gives the engine domain, method reference, edition basis, fixture coverage and go-live date. `live_utc` is the cutoff for recording go-live dates. The other stages use `snapshot_utc` from the public GitHub snapshot in `mcp-server/data/deckhand_status.json`.
+
+`parity.total_cases` counts committed cases in `tests/parity/`. The parity suite allows declared differences (`known_drift`), so even a successful run can include cases outside tolerance. Status reads only the case counts and leaves `parity.pass` at `null`. If no fixture count is available, the whole `parity` field is `null`.
 
 - **In proof** counts one entry per tool and open pull request that adds its file. A tool in two pull requests counts twice. Tools already live in this release drop out of proof.
 - **In build** lists open candidate issues labelled `mcp-candidate` in the public repositories.
@@ -12,7 +14,7 @@ The 7-day and 30-day counts include rows still in the stage whose date at midnig
 
 ## Refresh and check the data
 
-`npm run build` writes one row per registered tool and checks the rows against the registry, parity fixtures and `mcp-server/data/deckhand_live_dates.json`. A checkout reads current fixtures on each call. The deployed function uses the checked build for parity. Both read the committed go-live dates.
+`npm run build` writes one row per registered tool and checks the rows against the registry, parity fixtures and `mcp-server/data/deckhand_live_dates.json`. A checkout reads current fixtures on each call. The deployed function reads fixture counts from the checked build. Both read the committed go-live dates.
 
 `node scripts/mcp/build-deckhand-status.js --dates` fills missing dates from full Git history and refreshes an existing build file. A tool's date is the UTC day of the first commit on main's first-parent history that added the file at its current path. Run the script without flags to refresh the public GitHub snapshot with `gh` as well.
 
@@ -72,7 +74,7 @@ Result:
       "method_reference": "Elastic energy of a linear spring, as implemented by digitalmodel snapback_recoil_energy",
       "edition_basis": null,
       "parity": {
-        "pass": 7,
+        "pass": null,
         "total_cases": 7
       },
       "live_since": "2026-12-19"

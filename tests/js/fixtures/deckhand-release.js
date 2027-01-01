@@ -7,6 +7,7 @@ const path = require('node:path');
 const { loadToolDir } = require('../../parity/fixture');
 const { loadTools, domainOf, engineModule } = require('../../../mcp-server/catalog');
 const { editionBasisFor } = require('../../../mcp-server/tools/common');
+const { crossCheck } = require('../../../mcp-server/tools/deckhand-status');
 const { readDates } = require('../../../mcp-server/deckhand-picture');
 const snapshot = require('../../../mcp-server/data/deckhand_status.json');
 
@@ -39,7 +40,11 @@ function releaseLists({ domain } = {}) {
   };
 }
 
-function expectedStatus({ domain } = {}) {
+// Accept the same optional live domain as the server. Derive the rows independently.
+function expectedStatus(args = {}) {
+  const invalid = crossCheck(args);
+  if (invalid) throw new TypeError(invalid);
+  const { domain } = args;
   const { live: selected, in_proof: proof } = releaseLists({ domain });
   const { dates, dates_utc } = readDates();
   const totals = parityTotals();
@@ -50,7 +55,7 @@ function expectedStatus({ domain } = {}) {
       method_reference: t.name === 'deckhand_status' ? 'Release picture of the registry and public GitHub state'
         : t.compute({ ...t.example }).references?.[0] ?? 'not stated',
       edition_basis: t.editionBasis ? editionBasisFor(t, t.example) : null,
-      parity: total === undefined ? null : { pass: total, total_cases: total },
+      parity: total === undefined ? null : { pass: null, total_cases: total },
       live_since: dates[t.name],
     };
   });

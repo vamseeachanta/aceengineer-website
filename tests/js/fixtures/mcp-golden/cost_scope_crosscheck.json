@@ -1,6 +1,6 @@
 {
  "tool": "cost_scope_crosscheck",
- "review_basis": "Python worldenergydata.cost.scope_crosscheck at 412125b85d2afec99ee2def7134b7e22bdd2e8d2 with the website award inputs and rounding at display, as in scripts/mcp-parity/generate_worldenergydata.py. The two-line lower bound is 150 x 1.162588 / 55.6 million USD per km. The second case is the invented scope of tests/fixtures/mcp/cost_scope_crosscheck.json in worldenergydata without its name and invented flag, with the cost scope lifting. Hand check of the first case: index growth to 2026 is 0.5 x 336.447 / 269.5417 + 0.5 x 400.1825 / 313.95 = 1.26144 from 2020, 0.5 x 336.447 / 323.2409 + 0.5 x 400.1825 / 403.2808 = 1.01659 from 2024 and 0.5 x 336.447 / 328.7357 + 0.5 x 400.1825 / 399.9158 = 1.01206 from 2025. High = 24.39 x 1.26144 = 30.767 and low = 10.42 x 1.01659 = 10.593 USD million per tree. The quote is 80 x 1.01206 / 4 = 20.241 USD million per tree, inside the range. The warnings and the choice of fields shown are tool checks.",
+ "review_basis": "Python worldenergydata.cost.scope_crosscheck at 942a0d741ad85c8913fe3f39bdba62bcd98c003a with the website award inputs and rounding at display, as in scripts/mcp-parity/generate_worldenergydata.py. The two-line lower bound is 150 x 1.162588 / 55.6 million USD per km. The second case is the invented scope of tests/fixtures/mcp/cost_scope_crosscheck.json in worldenergydata without its name and invented flag, with the cost scope lifting. Hand check of the first case: index growth to 2026 is 0.5 x 336.447 / 269.5417 + 0.5 x 400.1825 / 313.95 = 1.26144 from 2020, 0.5 x 336.447 / 323.2409 + 0.5 x 400.1825 / 403.2808 = 1.01659 from 2024 and 0.5 x 336.447 / 328.7357 + 0.5 x 400.1825 / 399.9158 = 1.01206 from 2025. High = 24.39 x 1.26144 = 30.767 and low = 10.42 x 1.01659 = 10.593 USD million per tree. The quote is 80 x 1.01206 / 4 = 20.241 USD million per tree, inside the range. The warnings and the choice of fields shown are tool checks.",
  "cases": [
   {
    "label": "trees only: 4 trees quoted in 2025 money",
@@ -46,12 +46,12 @@
         "low": 10.5928,
         "n_rows": 5,
         "n_sources": 5,
-        "open_ended_rows": 0,
+        "open_ended_rows": 1,
         "p10": null,
         "p50": null,
         "p90": null,
-        "percentile_basis": "not computed: 1 point value(s), 5 needed; ranges and one-sided bounds are never collapsed to a midpoint",
-        "point_rows": 1,
+        "percentile_basis": "not computed: 0 point value(s), 5 needed; ranges and one-sided bounds are never collapsed to a midpoint",
+        "point_rows": 0,
         "unit": "USD_MM_2026/tree",
         "money_year": 2026,
         "source_years": [
@@ -219,12 +219,12 @@
          "source_url": "https://www.offshore-technology.com/projects/jackstmalodeepwaterp/",
          "restated_usd_2026": {
           "high": null,
-          "low": null,
-          "value": 24.8219
+          "low": 24.8176,
+          "value": null
          },
          "published": {
-          "value": 19.17,
-          "low": null,
+          "value": null,
+          "low": 19.166666666666668,
           "high": null,
           "currency": "USD",
           "unit": "mm_each"
@@ -238,10 +238,10 @@
          "source_year": 2010,
          "retrieved": "2026-07-15",
          "source_context": "Jack/St. Malo (initial phase)",
-         "value_kind": "point",
+         "value_kind": "lower_bound",
          "scope_note": "12 subsea trees rated 15,000 psi + manifolds + engineering and project management",
-         "derivation": "RATE_VALUE = 230 / 12 (USD MM award / tree count)",
-         "notes": ""
+         "derivation": "RATE_LOW = 230 / 12 (USD MM / tree)",
+         "notes": "The award for 12 trees exceeds USD 230 million. The announcement gives no upper bound. https://ae.marketscreener.com/quote/stock/CAMERON-INTERNATIONAL-COR-11973/news/CAMERON-INTL-Cameron-Receives-Award-for-Subsea-Systems-from-Chevron-13301472/"
         }
        ],
        "selection": {
@@ -269,12 +269,12 @@
       }
      ],
      "source": {
-      "worldenergydata_commit": "412125b85d2afec99ee2def7134b7e22bdd2e8d2",
+      "worldenergydata_commit": "942a0d741ad85c8913fe3f39bdba62bcd98c003a",
       "tables": [
        {
         "table": "unit_rates",
         "addresses": [
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/unit_rates.csv"
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/curated/unit_rates.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -282,10 +282,10 @@
        {
         "table": "sanctioned_register",
         "addresses": [
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/americas-2016-2026.csv",
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/europe-2016-2026.csv"
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/americas-2016-2026.csv",
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/europe-2016-2026.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -293,7 +293,7 @@
        {
         "table": "field_opex",
         "addresses": [
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/field_opex_observations.csv"
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/curated/field_opex_observations.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use'). FIELD_OPEX.md 'Terms of use': not yet checked for the candidate sources."
@@ -479,12 +479,12 @@
          "source_url": "https://worldoil.com/news/2023/5/22/subsea7-confirms-major-contract-award-offshore-turkey-worth-over-750-million-with-slb-saipem/",
          "restated_usd_2026": {
           "high": null,
-          "low": 9.2816,
+          "low": 21.0684,
           "value": null
          },
          "published": {
           "value": null,
-          "low": 8.93,
+          "low": 20.27027027027027,
           "high": null,
           "currency": "USD",
           "unit": "mm_per_km"
@@ -500,8 +500,8 @@
          "source_context": "Sakarya Phase 2",
          "value_kind": "lower_bound",
          "scope_note": "37 km infield flowlines + 47 km control umbilicals + associated subsea equipment, 2,000 m WD",
-         "derivation": "RATE_LOW = 750 / (37 + 47) (USD MM 'over $750 million' / km flowline + umbilical)",
-         "notes": "Award is 'over' USD 750 million, so only a lower bound per km is known."
+         "derivation": "RATE_LOW = 750 / 37 (USD MM / km of infield flowlines)",
+         "notes": "The award exceeds USD 750 million. It includes 47 km of umbilicals, excluded from the flowline length. https://www.subsea7.com/en/media/company-news/2023/Subsea7_confirms_major_contract_offshore_Turkiye.html"
         },
         {
          "id": "inst-qatargas-mcdermott-2023",
@@ -785,12 +785,12 @@
         "low": 10.5928,
         "n_rows": 5,
         "n_sources": 5,
-        "open_ended_rows": 0,
+        "open_ended_rows": 1,
         "p10": null,
         "p50": null,
         "p90": null,
-        "percentile_basis": "not computed: 1 point value(s), 5 needed; ranges and one-sided bounds are never collapsed to a midpoint",
-        "point_rows": 1,
+        "percentile_basis": "not computed: 0 point value(s), 5 needed; ranges and one-sided bounds are never collapsed to a midpoint",
+        "point_rows": 0,
         "unit": "USD_MM_2026/tree",
         "money_year": 2026,
         "source_years": [
@@ -958,12 +958,12 @@
          "source_url": "https://www.offshore-technology.com/projects/jackstmalodeepwaterp/",
          "restated_usd_2026": {
           "high": null,
-          "low": null,
-          "value": 24.8219
+          "low": 24.8176,
+          "value": null
          },
          "published": {
-          "value": 19.17,
-          "low": null,
+          "value": null,
+          "low": 19.166666666666668,
           "high": null,
           "currency": "USD",
           "unit": "mm_each"
@@ -977,10 +977,10 @@
          "source_year": 2010,
          "retrieved": "2026-07-15",
          "source_context": "Jack/St. Malo (initial phase)",
-         "value_kind": "point",
+         "value_kind": "lower_bound",
          "scope_note": "12 subsea trees rated 15,000 psi + manifolds + engineering and project management",
-         "derivation": "RATE_VALUE = 230 / 12 (USD MM award / tree count)",
-         "notes": ""
+         "derivation": "RATE_LOW = 230 / 12 (USD MM / tree)",
+         "notes": "The award for 12 trees exceeds USD 230 million. The announcement gives no upper bound. https://ae.marketscreener.com/quote/stock/CAMERON-INTERNATIONAL-COR-11973/news/CAMERON-INTL-Cameron-Receives-Award-for-Subsea-Systems-from-Chevron-13301472/"
         }
        ],
        "selection": {
@@ -2653,11 +2653,13 @@
         "point_rows": 6,
         "money_year": null,
         "source_years": [
-         2017,
+         2016,
          2018,
-         2022
+         2019,
+         2025,
+         2026
         ],
-        "rows_without_source_year": 3
+        "rows_without_source_year": 1
        },
        "position": {
         "percentile_position": "p10-p50",
@@ -2672,13 +2674,13 @@
        "source_rows": [
         {
          "id": "Sole gas project (upstream)",
-         "source_url": "https://www.asx.com.au/asxpdf/20170829/pdf/43lv1dbyw5zghh.pdf",
+         "source_url": "https://www.ogj.com/drilling-production/production-operations/field-start-ups/article/17278719/cooper-energy-completes-offshore-phase-of-sole-field-development",
          "value": 67.0,
          "region": "Australia - Gippsland",
          "confidence": "high",
-         "source_title": "Cooper Energy ASX announcement: Finance package secures Sole FID and funds gas capex (29 Aug 2017)",
-         "page_reference": "Page 1, Sole FID and offshore development cost paragraphs",
-         "source_year": 2017,
+         "source_title": "Oil & Gas Journal, offshore phase of Sole field development",
+         "page_reference": "Offshore works",
+         "source_year": 2019,
          "fid_year": 2017,
          "retrieved": "2026-11-12",
          "money_year": null
@@ -2711,39 +2713,39 @@
         },
         {
          "id": "Begonia (Block 17/06 tie-back to Pazflor)",
-         "source_url": "https://echanges.dila.gouv.fr/OPENDATA/AMF/BWR/2022/07/FCBWR143782_20220728.pdf",
+         "source_url": "https://anpg.co.ao/wp-content/uploads/2025/06/0.ANPG_Newsletter_Primeiro_Oleo_Edicao_39_web.pdf",
          "value": 15.0,
          "region": "West Africa",
          "confidence": "high",
-         "source_title": "TotalEnergies press release, 28 Jul 2022: Angola: TotalEnergies is Rolling out its Multi-Energy Strategy by Launching Three Projects in Oil, Gas and Solar Energy (AMF regulatory filing copy)",
-         "page_reference": "see quoted_text",
-         "source_year": 2022,
+         "source_title": "ANPG, Primeiro Óleo newsletter, edition 39",
+         "page_reference": "p. 2",
+         "source_year": 2025,
          "fid_year": 2022,
          "retrieved": "2026-11-12",
          "money_year": null
         },
         {
          "id": "Aseng Gas Monetization Project (Block I)",
-         "source_url": "https://energychamber.org/equatorial-guinea-boosts-lng-production-with-chevron-aseng-agreement/",
+         "source_url": "https://www.subsea7.com/en/media/company-news/2026/Subsea7_awarded_contract_offshore_Equatorial_Guinea.html",
          "value": 20.0,
          "region": "West Africa",
          "confidence": "medium",
-         "source_title": "African Energy Chamber - Equatorial Guinea Boosts LNG Production with Chevron Aseng Agreement (28 Sep 2025)",
-         "page_reference": "see quoted_text",
-         "source_year": null,
+         "source_title": "Subsea7, installation award offshore Equatorial Guinea",
+         "page_reference": "Contract scope",
+         "source_year": 2026,
          "fid_year": 2026,
          "retrieved": "2026-11-12",
          "money_year": null
         },
         {
          "id": "Atoll Phase One",
-         "source_url": "https://worldoil.com/news/2018/2/12/bp-begins-production-from-egypt-s-atoll-gas-field-ahead-of-schedule",
+         "source_url": "https://www.subsea7.com/content/dam/subsea7-corporate2018/Company_News/2016/SUBC%20Atoll%20F.pdf",
          "value": 105.0,
          "region": "Mediterranean",
          "confidence": "medium",
-         "source_title": "BP begins production from Egypt's Atoll gas field ahead of schedule (World Oil, 12 Feb 2018, quoting bp release)",
-         "page_reference": "see quoted_text",
-         "source_year": null,
+         "source_title": "Subsea7, Atoll installation award",
+         "page_reference": "p. 1",
+         "source_year": 2016,
          "fid_year": 2016,
          "retrieved": "2026-11-12",
          "money_year": null
@@ -2952,12 +2954,12 @@
       }
      ],
      "source": {
-      "worldenergydata_commit": "412125b85d2afec99ee2def7134b7e22bdd2e8d2",
+      "worldenergydata_commit": "942a0d741ad85c8913fe3f39bdba62bcd98c003a",
       "tables": [
        {
         "table": "unit_rates",
         "addresses": [
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/unit_rates.csv"
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/curated/unit_rates.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -2965,10 +2967,10 @@
        {
         "table": "sanctioned_register",
         "addresses": [
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/americas-2016-2026.csv",
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/europe-2016-2026.csv"
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/americas-2016-2026.csv",
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/europe-2016-2026.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -2976,7 +2978,7 @@
        {
         "table": "field_opex",
         "addresses": [
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/field_opex_observations.csv"
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/curated/field_opex_observations.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use'). FIELD_OPEX.md 'Terms of use': not yet checked for the candidate sources."
@@ -3084,12 +3086,12 @@
      ],
      "quantity_checks": [],
      "source": {
-      "worldenergydata_commit": "412125b85d2afec99ee2def7134b7e22bdd2e8d2",
+      "worldenergydata_commit": "942a0d741ad85c8913fe3f39bdba62bcd98c003a",
       "tables": [
        {
         "table": "unit_rates",
         "addresses": [
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/unit_rates.csv"
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/curated/unit_rates.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -3097,10 +3099,10 @@
        {
         "table": "sanctioned_register",
         "addresses": [
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/americas-2016-2026.csv",
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/staging/europe-2016-2026.csv"
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/africa-middle-east-2016-2026.csv",
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/americas-2016-2026.csv",
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/asia-pacific-caspian-2016-2026.csv",
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/staging/europe-2016-2026.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use')."
@@ -3108,7 +3110,7 @@
        {
         "table": "field_opex",
         "addresses": [
-         "https://github.com/vamseeachanta/worldenergydata/blob/412125b85d2afec99ee2def7134b7e22bdd2e8d2/data/modules/cost/curated/field_opex_observations.csv"
+         "https://github.com/vamseeachanta/worldenergydata/blob/942a0d741ad85c8913fe3f39bdba62bcd98c003a/data/modules/cost/curated/field_opex_observations.csv"
         ],
         "licence": null,
         "licence_note": "Facts with citation from public company and regulator disclosures; each row carries its source address (SOURCE_URL). No third-party table is copied. Reuse terms of the cited sources are not recorded in the repository. The repository's MIT licence covers its code; it does not extend to source data (data/modules/cost/curated/ABEX.md, 'Terms of use'). FIELD_OPEX.md 'Terms of use': not yet checked for the candidate sources."

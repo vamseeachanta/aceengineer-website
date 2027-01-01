@@ -15,7 +15,7 @@ module.exports = {
     skirt_resistance_kn: ['Skirt side resistance', 'ΔH', 'kN'],
     eccentricity_ratio_b: ['Eccentricity ratio along B', 'e_B / B', '—'],
     eccentricity_ratio_l: ['Eccentricity ratio along L', 'e_L / L', '—'],
-    bearing_utilisation_factored: ['Factored bearing utilisation', 'γ_b V / V_ult', '—'],
+    bearing_utilisation_factored: ['Factored bearing utilisation', 'γ_b V / V_ult(V, γ_s H, M)', '—'],
     sliding_utilisation_factored: ['Factored sliding utilisation', 'γ_s H / H_ult', '—'],
     factored_pass_fail: ['Status with the caller factors', '—', '—'],
     resistance_factor_source: ['Source of the factors', '—', '—'],

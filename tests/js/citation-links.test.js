@@ -18,7 +18,7 @@ const pending = {
   'blog/typhoon-tension-leg-platform-hurricane-rita/hurricane-season.html': '11 12 14 12 12 3 3 3 5 5 2',
   'blog/typhoon-tension-leg-platform-hurricane-rita/production-data.html': '8 6 2 8 8 1 1 6 8 9 8 9 9 9 8 2 8 9 2 2 4 1 2 4 6 8 9 8 9 6 6 1 6 6 6 4 6 5 6 6 6 1 4 5 6 6 7 6 6 6 6 6 6 6 8 7 8 7',
   // #502
-  'blog/gulf-of-america-well-completions-public-data.html': '5 1 2 4 4 4 6 6 5 5 5 5 5 5 5 5 5 1 4 6 5 6 5 6 3 1',
+  'blog/gulf-of-america-well-completions-public-data.html': '5 1 6 2 3 6 4 4 4 6 6 5 5 5 5 5 5 5 5 5 1 4 1 6 4 6 5 6 5 6 3 1 2',
   'blog/mars-tension-leg-platform-hurricane-katrina.html': '3 12 3 3 3 3 3 13 14 3 3 3 3 3',
   'blog/tank-sloshing-cfd-verification-ai-training-exercise.html': '1 2 4 4 5 1 4 2 4 3 6 4 5 2 5 4 6 5 4 4 4 7 3 4 5 5 5 4 7 4 5 5 4 2 3 3 8 9 9 4 4',
   // #857 #814 #486 #281
@@ -29,9 +29,17 @@ const pending = {
   [dampingPage]: 'the table',
 };
 
+// Groups whose bare numbers after the first are section locators, not sources.
+// Match the exact bracket text. Elsewhere [16, 17] cites sources 16 and 17.
+const numericLocators = {
+  'blog/api-6a-flanges-pressure-tension-bending.html': ['2, 1', '3, 1', '3, 2', '3, 7', '7, 12'],
+};
+
 function inspect(html, page) {
   const ids = new Set();
   const citations = [];
+  // Links in a citation's locator text, such as "Appendix C, p. 103".
+  const locatorLinks = [];
   let text = '';
   let links = [];
 
@@ -47,19 +55,42 @@ function inspect(html, page) {
     if (page === dampingPage) {
       for (const match of text.matchAll(/\bthe table\b/g)) record(match[0], match.index);
     }
-    // Citations with a locator or several sources, wherever the links fall:
-    // [<a>1</a>, p. 3], <a>[3, p. 3]</a>, <a>[2, p. 181</a>; <a>6, p. 29]</a>.
-    // Each ";" part opens with its source number; the text after ", " is a
-    // locator, even when it is a bare number: [<a>2</a>, 1] is source 2, section 1.
+    // Citations with a locator, several sources or a range, wherever the links
+    // fall: [<a>1</a>, p. 3], <a>[3, p. 3]</a>, <a>[2, p. 181</a>; <a>6, p. 29]</a>,
+    // [<a>16</a>, <a>17</a>], [<a>28</a> to <a>33</a>; <a>71</a>].
+    // Each ";" part is a list of source numbers or ranges ("28 to 33" names two
+    // sources), split at ", ", and ends at the first item that is not one:
+    // "34, Chapter 2, p. 54" is source 34 and its locator. A bare number after the
+    // first is a source, so [16, 17] with 17 unlinked fails, unless the page lists
+    // that exact group in numericLocators: there [<a>2</a>, 1] is source 2, section 1.
     // A comma with no space is a thousands separator: [1,770 m] is no citation.
     for (const group of text.matchAll(/\[([^[\]]*)\]/g)) {
       const body = group[1];
-      if (/^\d+$/.test(body) || !/^\s*\d+\s*(;|,\s)/.test(body)) continue;
+      if (/^\d+$/.test(body) || !/^\s*\d+(\s*(to|–)\s*\d+)?\s*(;|,\s|$)/.test(body)) continue;
+      const locator = numericLocators[page]?.includes(body.trim());
+      const starts = [];
       let offset = group.index + 1;
       for (const part of body.split(';')) {
-        const number = part.match(/^(\s*)(\d+)(?=\s*(;|,\s|$))/);
-        if (number) record(number[2], offset + number[1].length);
+        let at = offset;
+        for (const [i, item] of part.split(/,(?=\s)/).entries()) {
+          const source = item.match(/^(\s*)(\d+)(?:(\s*(?:to|–)\s*)(\d+))?\s*$/);
+          if (!source || (i > 0 && locator)) break;
+          const start = at + source[1].length;
+          starts.push(start);
+          record(source[2], start);
+          if (source[4]) {
+            starts.push(start + source[2].length + source[3].length);
+            record(source[4], starts.at(-1));
+          }
+          at += item.length + 1;
+        }
         offset += part.length + 1;
+      }
+      for (const l of links) {
+        if (l.start > group.index && l.end <= group.index + group[0].length
+            && !starts.some(start => l.start <= start && l.end > start)) {
+          locatorLinks.push({ text: text.slice(l.start, l.end).trim(), href: l.href });
+        }
       }
     }
     text = '';
@@ -94,7 +125,7 @@ function inspect(html, page) {
 
   for (const node of parseDocument(html).children) visit(node);
   flush();
-  return { ids, citations };
+  return { ids, citations, locatorLinks };
 }
 
 test('citation parser reads locator and compound formats', () => {
@@ -107,8 +138,21 @@ test('citation parser reads locator and compound formats', () => {
     .toEqual([{ label: '2', href: '#r2' }, { label: '3', href: undefined }]);
   expect(found('<svg><text><a href="#r3">[3, p. 3]</a>; times [3, p. 3]</text></svg>'))
     .toEqual([{ label: '3', href: '#r3' }, { label: '3', href: undefined }]);
-  expect(found('<p>Section [<a href="#r2">2</a>, 1] and <a href="#r4">[4, 3.2.1.1]</a></p>'))
-    .toEqual([{ label: '2', href: '#r2' }, { label: '4', href: '#r4' }]);
+  expect(found('<p>Section <a href="#r4">[4, 3.2.1.1]</a></p>')).toEqual([{ label: '4', href: '#r4' }]);
+  expect(found('<p>[<a href="#r28">28</a> to <a href="#r33">33</a>; <a href="#r71">71</a>]</p>'))
+    .toEqual([{ label: '28', href: '#r28' }, { label: '33', href: '#r33' }, { label: '71', href: '#r71' }]);
+  expect(found('<p>[<a href="#r16">16</a>, 17] and [1 to 4]</p>'))
+    .toEqual([{ label: '16', href: '#r16' }, { label: '17', href: undefined },
+      { label: '1', href: undefined }, { label: '4', href: undefined }]);
+  expect(found('<p>[<a href="#r34">34</a>, Chapter 2, Phase 1, p. 54, and Appendix C, p. 103]</p>'))
+    .toEqual([{ label: '34', href: '#r34' }]);
+  expect(found('<p>[606 to 617 m], [1 - (1 - 0.4771) / 2.072] and [3, 7 and 8 i)]</p>'))
+    .toEqual([{ label: '3', href: undefined }]);
+  expect(inspect('<p>[<a href="#r34">34</a>, p. 54, and <a href="#prompt">Appendix C</a>, p. 103]</p>', 'x.html')
+    .locatorLinks).toEqual([{ text: 'Appendix C', href: '#prompt' }]);
+  const api = html => inspect(html, 'blog/api-6a-flanges-pressure-tension-bending.html').citations;
+  expect(api('<p>[<a href="#r2">2</a>, 1] and [<a href="#r2">2</a>, 3]</p>'))
+    .toEqual([{ label: '2', href: '#r2' }, { label: '2', href: '#r2' }, { label: '3', href: undefined }]);
   expect(found('<p>[see note], [a, b], [], [1,770 m] and [4,907 to 5,238 m]</p>')).toEqual([]);
 });
 
@@ -143,6 +187,18 @@ test('citation links resolve to a target on the built page or its companion', ()
       if (url.origin !== SITE_ORIGIN || !pages.get(file)?.ids.has(id)) {
         faults.push(page + ' [' + label + '] missing target ' + href);
       }
+    }
+  }
+  expect(faults).toEqual([]);
+});
+
+// A locator names a part of the cited source. A link to this page's own
+// sections, as "Appendix C" once pointed to the article's prompt, misleads.
+test('citation locators do not link to sections of the citing page', () => {
+  const faults = [];
+  for (const [page, { locatorLinks }] of pages) {
+    for (const { text, href } of locatorLinks) {
+      if (href?.startsWith('#')) faults.push(page + ' locator "' + text + '" links to ' + href);
     }
   }
   expect(faults).toEqual([]);

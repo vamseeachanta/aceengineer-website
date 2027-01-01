@@ -142,6 +142,24 @@ module.exports = {
   example: EXAMPLE,
   // https://www.dnv.com/energy/standards-guidelines/dnv-rp-e303-geotechnical-design-and-installation-of-suction-anchors-in-clay/
   editionBasis: require('./common').EDITION_NOT_ESTABLISHED,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The engine\'s hand-worked 5 m caisson (the digitalmodel #7318 test case), '
+        + 'which is the tool example, with digitalmodel parity at adc01c81 (5 cases, tolerance 1e-9 relative) on the same equations. '
+        + 'Hand check: Q = (995 + 35.446875) pi = 3,237.244 kN, required (3,237.244 - 500) / 19.244 = 142.237 kPa, '
+        + 'allowable 9 x 2/3 x 30 + 495 / 6.125625 = 25,820/99 = 260.808 kPa.',
+    },
+    known_limits: [
+      'No published installation case or field record is compared; the example caisson and soil are invented.',
+      'The DNV-RP-E303 (2005) Appendix A equation and clause attribution is assumed from digitalmodel and has not been read against DNV.',
+      'Plain skirt only: inside ring stiffeners add bearing and change the inside shear, and are not modelled here '
+        + '(digitalmodel stiffened_caisson_installation covers them and is not ported), so the result does not apply to a stiffened skirt.',
+      'One penetration depth with depth-averaged strengths: the underpressure profile over the whole penetration, layered or sandy soil, '
+        + 'set-up after a stop, cavitation and skirt buckling are not checked.',
+      'alpha and both Nc factors come from the user; no value is built in.',
+    ],
+  },
   catalog: {
     label: { text: 'suction caisson installation', intro: 'check the underpressure to install a suction anchor in clay' },
     page: {

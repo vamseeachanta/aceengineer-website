@@ -28,7 +28,6 @@ const EVIDENCE_PENDING = [
   'decline_and_eur',
   'fatigue_margin_screen',
   'find_tool',
-  'landing_string_screen',
   'lateral_pile_response',
   'pile_axial_load_displacement',
   'production_profile',

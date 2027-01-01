@@ -7586,6 +7586,139 @@
       "known_limits": null
     },
     {
+      "name": "surface_pressure_masp",
+      "title": "Static maximum anticipated surface pressure of a vertical well",
+      "domain": "well",
+      "purpose": "Static MASP (psi): shut-in with influx at bit, partial and full evacuation, mudline differential, shoe limit. Vertical well. No well-control approval.",
+      "inputs": [
+        {
+          "name": "water_depth_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "air_gap_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "total_depth_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "shoe_depth_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "mud_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "shoe_fg_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "influx_height_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "influx_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "seawater_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "overbalance_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "fg_offset_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "hc_fraction",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "applied_psi",
+          "type": "number",
+          "unit": "psi",
+          "required": true,
+          "description": "[psi]"
+        },
+        {
+          "name": "hole_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "pipe_od_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        }
+      ],
+      "method_references": [
+        "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.drilling.masp.masp_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked by hand: P_bh = 0.052 x 13.5 x 20000 = 14040 psi; shut-in = 0.052 x ((14 - 3) x 1000 - 0.5 x 20000) = 52 psi; partial = 14040 - 0.052 x 20000 x (0.33 x 3 + 0.67 x 14) = 3255.20 psi; full = 14040 - 0.052 x 3 x 20000 = 10920 psi, the governing case; shoe = 0.052 x 15000 x (15 - 14) = 780 psi. Parity with digitalmodel well.drilling.masp. No published worked example is pinned, and no standard clause is confirmed."
+      },
+      "known_limits": [
+        "Static model of a vertical well: gas expansion and migration, temperature and circulation are not included.",
+        "One influx at the bit with the height the user gives; the kick height is not derived (use casing_kick_tolerance for that).",
+        "The hydrocarbon fraction for partial evacuation is the user's; 0.33 in the legacy workbook is not a code value.",
+        "The shoe-limited pressure is a separate capacity and is not compared with MASP.",
+        "The rounded factor 0.052 psi/ft per ppg is used."
+      ]
+    },
+    {
       "name": "thermal_growth",
       "title": "Free thermal growth (linear expansion)",
       "domain": "subsea",

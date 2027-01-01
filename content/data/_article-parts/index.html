@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pump station flow rates | Article parts sample</title>
+  <meta name="description" content="A test page for shared article figures and links. All stations, records and flow rates are fictional sample data.">
+  <link rel="canonical" href="{{ canonicalUrl }}">
+  <link rel="stylesheet" href="/assets/css/styles.min.css">
+</head>
+<body class="theme-page">
+<main id="main" class="ap-sample">
+  <header>
+    <img src="/assets/img/logo.svg" width="150" height="27" alt="AceEngineer">
+    <strong>Sample data</strong>
+  </header>
+  <h1 id="capacity">Pump station flow rates</h1>
+  <p>East Basin delivered a median <strong>48 L/s</strong> in the sample trial. Operators can compare that flow with two other stations. All names, dates and values are made up for testing.</p>
+
+  <script type="application/json" data-article-part="range">
+  {
+    "title":"Flow ranges and medians",
+    "unit":"L/s",
+    "rows":[
+      {"label":"North Bank","low":18,"median":32,"high":42,"source":"Sample log A","year":2023},
+      {"label":"East Basin","low":32,"median":48,"high":64,"source":"Sample log B","year":2024},
+      {"label":"West Pier","low":46,"median":58,"high":78,"source":"Sample log C","year":2025}
+    ]
+  }
+  </script>
+
+  <div id="trial">
+    <script type="application/json" data-article-part="timeline">
+    {
+      "title":"East Basin trial",
+      "rows":[
+        {"date":"May 2022","text":"Crews surveyed the intake channel."},
+        {"date":"Oct 2023","text":"The new pump entered service."},
+        {"date":"Jun 2024","text":"Operators recorded the first full flow trial."}
+      ]
+    }
+    </script>
+  </div>
+
+  <script type="application/json" data-article-part="bubble">
+  {
+    "title":"Median flow by trial year",
+    "unit":"L/s",
+    "rows":[
+      {"label":"Mill Run","group":"River","year":2016,"size":24},
+      {"label":"North Bank","group":"River","year":2023,"size":32},
+      {"label":"Lower Pool","group":"Basin","year":2019,"size":12},
+      {"label":"East Basin","group":"Basin","year":2024,"size":48,"worked":true},
+      {"label":"Old Wharf","group":"Harbour","year":2021,"size":38},
+      {"label":"West Pier","group":"Harbour","year":2025,"size":58}
+    ]
+  }
+  </script>
+
+  <script type="application/json" data-article-part="history">
+  {
+    "title":"East Basin annual flow",
+    "unit":"L/s",
+    "values":{
+      "2006":24,"2007":32,"2008":28,"2009":30,"2010":36,
+      "2011":32,"2012":null,"2013":38,"2014":34,"2015":42,
+      "2016":40,"2017":44,"2018":38,"2019":42,"2020":36,
+      "2021":40,"2022":null,"2023":44,"2024":48,"2025":52
+    }
+  }
+  </script>
+  <p>Missing readings leave gaps. <a href="#appendix-a">Appendix A</a> explains both averages.</p>
+
+  <div id="layout">
+    <script type="application/json" data-article-part="schematic">
+    {
+      "title":"Water path through the station",
+      "path":"M14 48V110H78V48 M14 72Q22 66 30 72T46 72T62 72T78 72 M14 79Q22 73 30 79T46 79T62 79T78 79 M46 96V58H138 M41 90l5-6 5 6 M92 54l7 4-7 4 M160 36a22 22 0 1 0 0 44a22 22 0 1 0 0-44 M144 43l35 15-35 15Z M150 78l-6 10h32l-6-10 M182 58H273V87 M210 54l7 4-7 4 M241 48V110H305V48 M241 72Q249 66 257 72T273 72T289 72T305 72 M241 79Q249 73 257 79T273 79T289 79T305 79 M269 86l4 7 4-7 M46 30V44 M160 94V109 M273 30V44",
+      "rows":[
+        {"x":46,"y":22,"text":"Intake tank supplies water."},
+        {"x":160,"y":118,"text":"Pump raises the pressure."},
+        {"x":273,"y":22,"text":"Outlet tank receives water."}
+      ]
+    }
+    </script>
+  </div>
+
+  <script type="application/json" data-article-part="series">
+  {
+    "title":"Pump station series",
+    "rows":[
+      {"label":"Station layout","href":"#layout"},
+      {"label":"Flow rates","current":true},
+      {"label":"Trial dates","href":"#trial"}
+    ]
+  }
+  </script>
+
+  <details class="ap-appendix">
+    <script type="application/json" data-article-part="appendix">
+      {"letter":"A","title":"Flow averages"}
+    </script>
+    <p>Each window uses the sum of the recorded annual flows divided by the number of years with readings. The moving average uses the current year and the two preceding years. It requires all three readings.</p>
+  </details>
+
+  <h2>Continual improvement</h2>
+  <p>Retest the figures with assistive technology as browsers change.</p>
+</main>
+</body>
+</html>

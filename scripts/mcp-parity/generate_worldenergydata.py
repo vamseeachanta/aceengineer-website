@@ -52,7 +52,7 @@ def cost_escalation_factor(a):
 def cost_scope_crosscheck(a):
     from worldenergydata.cost import scope_crosscheck as xc, scope_crosscheck_mcp as engine
 
-    from build_cost_crosscheck_snapshot import AWARD_BASIS, award_reference
+    from build_cost_crosscheck_snapshot import AWARD_BASIS, award_reference, quantity_sources
 
     # The upstream formatter rounds intermediate rates before comparison and scaling.
     # Defer only that formatter. The engine still computes all positions, percentiles,
@@ -62,6 +62,12 @@ def cost_scope_crosscheck(a):
     with patch.object(xc, "_round", lambda value: value):
         r = engine._canonical(xc.cross_check(dict(a), reference=reference))
     engine._assert_public_escalation(r)
+
+    # Apply the same field citations as the snapshot, leaving CAPEX sources intact.
+    sources = {row.project: quantity_sources(row) for row in reference.register}
+    for check in r["quantity_checks"]:
+        for row in check.get("source_rows", []):
+            row.update(sources[row["id"]].get(check["register_column"], {}))
 
     for e in r["elements"] + r["quantity_checks"]:
         if e.get("element") in AWARD_BASIS:
@@ -250,6 +256,16 @@ def metocean_weibull_hs(a):
     }
 
 
+def safety_incidence_rate(a):
+    from worldenergydata.hse.incidence_rate import incidence_rate
+    from worldenergydata.hse.peer_quartiles import peer_quartiles
+
+    out = {"rate_per_200000_hours": incidence_rate(a["incident_count"], a["hours_worked"])}
+    if "peer_rates" in a:
+        out["peer_quartiles"] = peer_quartiles(a["peer_rates"])  # None below 10 rates; the tool's schema refuses those
+    return out
+
+
 ADAPTERS = {
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
@@ -257,6 +273,7 @@ ADAPTERS = {
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
     "carbon_breakeven_price": carbon_breakeven_price,
+    "safety_incidence_rate": safety_incidence_rate,
 }
 
 

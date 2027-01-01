@@ -2568,6 +2568,96 @@
       ]
     },
     {
+      "name": "cement_volumes",
+      "title": "Primary cementing slurry, spacer and displacement volumes for one casing string",
+      "domain": "well",
+      "purpose": "Cement slurry, spacer and displacement (bbl) for one casing string in one hole size, with annular excess; top of cement from a slurry volume. Geometry only.",
+      "inputs": [
+        {
+          "name": "hole_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "casing_od_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "casing_id_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "shoe_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "MD [ft]"
+        },
+        {
+          "name": "collar_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "MD [ft]"
+        },
+        {
+          "name": "excess",
+          "type": "number",
+          "unit": "fraction",
+          "required": true,
+          "description": "annular [fraction]"
+        },
+        {
+          "name": "toc_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "MD [ft]"
+        },
+        {
+          "name": "spacer_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "slurry_bbl",
+          "type": "number",
+          "unit": "bbl",
+          "required": false,
+          "description": "optional [bbl]"
+        }
+      ],
+      "method_references": [
+        "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.drilling.cementing.PrimaryCementing"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked by hand: annular capacity (12.25² - 9.625²) × 3π / 9702 = 0.0557811 bbl/ft; nominal slurry 0.0557811 × 2000 = 111.562 bbl, excess 22.312 bbl; bore capacity 8.681² × 3π / 9702 = 0.0732065 bbl/ft, shoe track × 80 ft = 5.857 bbl; total 139.731 bbl; spacer 0.0669373 × 500 = 33.469 bbl; displacement 0.0732065 × 9920 = 726.208 bbl. Parity with digitalmodel well.drilling.cementing. No published worked example is pinned."
+      },
+      "known_limits": [
+        "One hole size and one casing string: no tapered string, liner lap or multi-section annulus.",
+        "Annular excess is the user's; no washout or caliper value is built in.",
+        "Displacement ends at the float collar and excludes surface lines and compressibility.",
+        "Placement pressures and fracture margin are not calculated here."
+      ]
+    },
+    {
       "name": "code_values_needed",
       "title": "Values needed from your own edition of a code",
       "domain": "deckhand",
@@ -2900,6 +2990,118 @@
         "Single points of failure such as the shared parallel bus are named from the topology, not modelled.",
         "2N assumes dual-corded loads splitting equally; single-corded loads need a transfer switch that is not checked.",
         "Derating factors come from the caller; Uptime Tier and NEC values are not held, and the result is not a tier certification."
+      ]
+    },
+    {
+      "name": "damaged_ship_roll_screen",
+      "title": "Damaged ship roll",
+      "domain": "naval_architecture",
+      "purpose": "Linear roll bound of a damaged ship with floodwater in a regular wave, GM only.",
+      "inputs": [
+        {
+          "name": "displacement_t",
+          "type": "number",
+          "unit": "t",
+          "required": true,
+          "description": "[t]"
+        },
+        {
+          "name": "damping_ratio",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "effective_radius_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "effective_inertia_kg_m2",
+          "type": "number",
+          "unit": "kg m2",
+          "required": false,
+          "description": "[kg m2]"
+        },
+        {
+          "name": "wave_height_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "wave_period_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "[s]"
+        },
+        {
+          "name": "heading_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "0 following, 180 head [deg]"
+        },
+        {
+          "name": "speed_m_s",
+          "type": "number",
+          "unit": "m/s",
+          "required": true,
+          "description": "[m/s]"
+        },
+        {
+          "name": "floodwater",
+          "type": "object",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "damaged_gm_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "linear_limit_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": true,
+          "description": "[deg]"
+        },
+        {
+          "name": "limit_angle_deg",
+          "type": "number",
+          "unit": "deg",
+          "required": false,
+          "description": "[deg]"
+        }
+      ],
+      "method_references": [
+        "USNA EN400 Principles of Ship Performance (Summer 2020), §4.8.3.1, printed pages 4-29 to 4-30: free-surface moment of a rectangular surface",
+        "J. Mar. Sci. Eng. 14 (2026) 1829, eq. 19: beam-wave roll moment (excitation only; effective wave slope taken as 1, assumed)",
+        "Water 9 (2017) 646, eq. 1: first sloshing mode of a rectangular tank",
+        "digitalmodel naval_architecture.damaged_ship_roll.damaged_ship_roll (digitalmodel #9478, #9484, #9504)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.naval_architecture.damaged_ship_roll.damaged_ship_roll"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Closed-form resonance of digitalmodel#9478 (H = 1.2 - 0.4i, Z/C = 0.2i, roll 0.05 rad; band 0.9-1.1 x GM minimum 0.01 / sqrt(0.05) rad; span bound 6.364 deg refused at a 5 deg limit). DTMB 5415 damaged model of Begovic et al. (STAB 2015, Table 3), as in the engine test with gz_curve=None: displacement 0.083 t, GM 0.0272478527 m, radius 0.136 m, gives a natural period 1.652792 s against the measured 1.518 s, 8.880 % above. No published damaged-roll amplitude is pinned."
+      },
+      "known_limits": [
+        "GM-only branch; no GZ curve, lost-buoyancy result or damping components, so no time integration.",
+        "The GM-only bound refuses most cases near roll resonance; the engine with a GZ table integrates them.",
+        "Floodwater inertia share is not established; the measured damaged period lies between the two inertia bounds."
       ]
     },
     {
@@ -6817,6 +7019,55 @@
         "The cross-flow amplitude A/D = exp(-0.15 Ks) (1 - ((Vr - 6) / 2)^2) over Vr 4 to 8 is the digitalmodel curve; its 4 to 8 interval is not a verified standard limit.",
         "The long-riser path counts the damage of the dominant mode only: multi-mode sharing of length and time is not modelled, and the verdict moves with the power-in cut-off (the fourth golden case passes at 0.3, escalates at 0.20 and fails at 0.05).",
         "One tension along the whole length, with the axial-load correction for pinned ends only; other boundaries must take zero tension."
+      ]
+    },
+    {
+      "name": "safety_incidence_rate",
+      "title": "Safety incidence rate (cases per 200,000 hours)",
+      "domain": "hse",
+      "purpose": "Cases per 200,000 employee-hours (BLS, TRIR/LTIR basis) with optional peer quartiles. No verdict.",
+      "inputs": [
+        {
+          "name": "incident_count",
+          "type": "integer",
+          "unit": "count",
+          "required": true,
+          "description": "Cases the user chose to count (for example recordables) [count]"
+        },
+        {
+          "name": "hours_worked",
+          "type": "number",
+          "unit": "h",
+          "required": true,
+          "description": "Actual employee-hours of the same people and period, no paid leave [h]"
+        },
+        {
+          "name": "peer_rates",
+          "type": "array",
+          "unit": "cases/200000 h",
+          "required": false,
+          "description": "Rates of a peer group, at least 10, for quartiles [cases/200000 h]"
+        }
+      ],
+      "method_references": [
+        "BLS, How to compute your firm's incidence rate for safety management, 2025-03-10 revision, \"How to compute incidence rates\", https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
+        "Cal/OSHA, Brief Guide to Recordkeeping Requirements, p. 5, \"Calculating Injury and Illness Incidence Rates\", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.hse.incidence_rate.incidence_rate",
+        "worldenergydata.hse.peer_quartiles.peer_quartiles"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Closed form of the BLS formula: 3 x 200,000 / 412,000 = 1.4563, 3 x 200,000 / 1,200,000 = 0.5 and 0 x 200,000 / 100,000 = 0, the golden cases of the issue checked against the worldenergydata engine; quartiles of the rates 0 to 9 at ranks 2.25, 4.5 and 6.75 (worldenergydata hand case). Parity with worldenergydata hse.incidence_rate and hse.peer_quartiles."
+      },
+      "known_limits": [
+        "The user classifies the cases; the tool cannot check that they are recordable or that the hours match.",
+        "No acceptance threshold or compliance verdict is given.",
+        "Rates of small groups are noisy: one case in fewer than 200,000 h moves the rate by more than 1."
       ]
     },
     {

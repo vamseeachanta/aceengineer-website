@@ -116,6 +116,9 @@ describe('damaged_ship_roll_screen', () => {
     expect(head.result.floodwater_share).toBeNull();
     expect(answer(head)).not.toMatch(/%/);
     expect(answer(head)).toMatch(/no floodwater share is stated/);
+    // The limit chart plots roll_amplitude_deg, the bound, so each row must name it as a bound.
+    const plot = require('../../scripts/mcp/report-tools/damaged_ship_roll_screen.js').plot({ q: () => '' });
+    expect(plot.limit.rows.map(row => row.name)).toEqual(['Roll amplitude bound', 'Roll amplitude bound']);
   });
 
   test('cites JMSE 1829 eq. 19 for the wave moment only and states its assumptions', () => {

@@ -33,9 +33,9 @@ module.exports = {
       + 'damage stability rules',
     limit: {
       rows: [
-        { name: 'Roll amplitude', value: (i, r) => r.roll_amplitude_deg, limitName: 'Verified linear limit',
+        { name: 'Roll amplitude bound', value: (i, r) => r.roll_amplitude_deg, limitName: 'Verified linear limit',
           limit: (i, r) => r.linear_limit_deg, unit: '°' },
-        { name: 'Roll amplitude', value: (i, r) => r.roll_amplitude_deg, limitName: 'Range end or downflooding angle',
+        { name: 'Roll amplitude bound', value: (i, r) => r.roll_amplitude_deg, limitName: 'Range end or downflooding angle',
           limit: (i, r) => (r.range_end_deg === null ? undefined : r.range_end_deg), unit: '°' },
       ],
     },

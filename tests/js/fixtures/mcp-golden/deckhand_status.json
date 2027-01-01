@@ -252,7 +252,7 @@
      "domain": "well",
      "counts": {
       "live": {
-       "now": 4,
+       "now": 5,
        "entered_last_7_days": 1,
        "entered_last_30_days": 1
       },
@@ -299,6 +299,15 @@
        "domain": "well",
        "engine_module": "digitalmodel.well",
        "method_reference": "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "surface_pressure_masp",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed",
        "edition_basis": null,
        "parity": null,
        "live_since": null
@@ -430,7 +439,7 @@
      ]
     },
     "warnings": [
-     "shut_in_wellhead_pressure, soft_string_torque_drag, well_path: newer than the snapshot, so live_since and parity are not established here."
+     "shut_in_wellhead_pressure, soft_string_torque_drag, surface_pressure_masp, well_path: newer than the snapshot, so live_since and parity are not established here."
     ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",

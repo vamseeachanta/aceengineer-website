@@ -6078,8 +6078,16 @@
       "digitalmodel_source": [
         "digitalmodel.power.datacenter.critical_power_capacity.power_path_availability"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel power.datacenter.critical_power_capacity.power_path_availability at ac1e2864 (9 parity cases, equal on every parity value), and a hand check of the tool example: three 600 kW units at q = 0.02 carrying 1000 kW lose the load with two or more out, LOLP = 3 x 0.02^2 x 0.98 + 0.02^3 = 0.001176 + 0.000008 = 0.001184, availability 0.998816, 0.001184 x 8760 = 10.372 h/yr, N = 2 and 3 installed meets N+1, the LOLP pinned in the digitalmodel MCP contract table."
+      },
+      "known_limits": [
+        "No published capacity-outage table example is compared: the check is of the arithmetic, not of a textbook case (digitalmodel#8057).",
+        "Independent two-state units only: common-cause failure, derated states, repair crews, switching and transfer are not modelled, so the result can be off in either direction; shared failures tend to raise the loss-of-load probability above it.",
+        "Forced outage rates are the caller's: no failure data are held, and IEEE 493 values are not established here.",
+        "Loss-of-load hours are LOLP x 8760 h for a constant load; load duration, outage frequency and outage duration are not returned."
+      ]
     },
     {
       "name": "production_profile",

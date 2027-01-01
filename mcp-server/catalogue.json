@@ -5197,7 +5197,7 @@
       "name": "offshore_operator_production",
       "title": "Offshore output, rank and share of operators (US Gulf, Brazil, Norway)",
       "domain": "offshore_value_chain",
-      "purpose": "Liquids, gas and total output of each listed offshore operator in the US Gulf (BSEE), Brazil (ANP) or Norway (Sodir) for one year from 2019 to 2025, with rank and share of the published region total. Operated, gross volumes by the regulator's operator entity.",
+      "purpose": "Liquids, gas and total output of each listed offshore operator in the US Gulf (BSEE), Brazil (ANP) or Norway (Sodir) for one year from 2019 to 2025, with rank and share of the calculated region total. Operated volumes are allocated before equity division. Norway assigns net saleable output to the year-end operator.",
       "inputs": [
         {
           "name": "region",
@@ -5249,8 +5249,10 @@
         "comparator": "scripts/mcp/build_offshore_operator_production.py, which reads the worldenergydata table with Python csv and ranks it (issue 921 golden rows): Brazil 2025 rank 1 liquids 3,347.831 kb/d, gas 5,284.5 MMcf/d, total 4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d; rank 2 79.570 kboe/d."
       },
       "known_limits": [
-        "Operated, gross volumes by the regulator's operator entity; not parent company, not equity share.",
-        "Brazil operators are matched per field from the ANP well file; a mid-year operator change may be misattributed.",
+        "Full production by operator before equity division, without grouping by parent company.",
+        "US Gulf totals use the worldenergydata assumption of 6 Mcf per boe for BSEE oil and gas volumes.",
+        "Norway assigns each field’s net saleable production for the full year to its 31 December operator, even after a transfer.",
+        "Brazil uses monthly well operators in 2019–2023. Field matching in 2024–2025 can misattribute production after a transfer.",
         "The boe rules differ by region, so regions are never added together.",
         "ANP and Sodir reuse terms are not recorded in worldenergydata and are to be confirmed before release."
       ]

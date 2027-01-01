@@ -110,7 +110,7 @@ def main() -> None:
         "csv": "offshore_operator_production.csv",
         "csv_sha256": hashlib.sha256(cut.encode("utf-8")).hexdigest(),
         "rows": len(rows),
-        "basis": "operated: all output of the fields each operator runs, gross, by the entity the regulator names",
+        "basis": "operated: full volumes by operator before equity division, without grouping by parent company",
         "access_date": sorted({r["ACCESS_DATE"] for r in rows}),
         "regions": TERMS,
         "notes": notes,
@@ -128,7 +128,7 @@ def main() -> None:
         "tool": "offshore_operator_production",
         "review_basis": "Expected values are not the tool's: scripts/mcp/build_offshore_operator_production.py reads "
                         f"worldenergydata {SOURCE} at {commit[:12]} with Python's csv module, ranks the operator rows "
-                        "of a region and year by TOTAL_KBOED and divides by the published region_total row. Issue "
+                        "of a region and year by TOTAL_KBOED and divides by the calculated region_total row. Issue "
                         "#921 golden rows: Brazil 2025 rank 1 liquids 3,347.831 kb/d, gas 5,284.5 MMcf/d, total "
                         "4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d; rank 2 79.570 kboe/d.",
         "cases": [{"label": label, "arguments": a,

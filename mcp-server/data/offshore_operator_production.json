@@ -7,7 +7,7 @@
   "csv": "offshore_operator_production.csv",
   "csv_sha256": "4712850faa901518e18744eca90bf5a7f1005af1278d5ac08e6af37229b93a21",
   "rows": 323,
-  "basis": "operated: all output of the fields each operator runs, gross, by the entity the regulator names",
+  "basis": "operated: full volumes by operator before equity division, without grouping by parent company",
   "access_date": [
     "2026-12-18"
   ],

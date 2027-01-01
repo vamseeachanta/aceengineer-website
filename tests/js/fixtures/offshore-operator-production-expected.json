@@ -1,6 +1,6 @@
 {
  "tool": "offshore_operator_production",
- "review_basis": "Expected values are not the tool's: scripts/mcp/build_offshore_operator_production.py reads worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86 with Python's csv module, ranks the operator rows of a region and year by TOTAL_KBOED and divides by the published region_total row. Issue #921 golden rows: Brazil 2025 rank 1 liquids 3,347.831 kb/d, gas 5,284.5 MMcf/d, total 4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d; rank 2 79.570 kboe/d.",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_offshore_operator_production.py reads worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv at 2d9a2c7ffd86 with Python's csv module, ranks the operator rows of a region and year by TOTAL_KBOED and divides by the calculated region_total row. Issue #921 golden rows: Brazil 2025 rank 1 liquids 3,347.831 kb/d, gas 5,284.5 MMcf/d, total 4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d; rank 2 79.570 kboe/d.",
  "cases": [
   {
    "label": "Brazil 2025, top 2 (issue #921: rank 1 total 4,289.046 kboe/d, 92.2 %; rank 2 79.570 kboe/d)",

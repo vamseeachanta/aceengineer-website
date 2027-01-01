@@ -1,6 +1,20 @@
 # `offshore_operator_production`
 
-`offshore_operator_production` returns the liquids, gas and total output of each offshore operator that the regulator lists for one region and year, with its rank and its share of the published region total. Regions: `US Gulf` (BSEE rank files, federal OCS waters), `Brazil` (ANP offshore production files) and `Norway` (Sodir FactPages), 2019 to 2025. Supply `region` and `year`; `operator` (the name as the regulator lists it, case ignored) and `top_n` are optional. Each operator carries liquids (kb/d), gas (MMcf/d), gas as oil equivalent (kboe/d), total (kboe/d), rank, share of the region total, months covered and the source file and locator; the answer also gives all other operators together and the published region total. The table is a cut of the worldenergydata table `data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv` (loaded by `worldenergydata.offshore_value_chain.production.load_operated`), pinned by sha256. Volumes are operated and gross, by the entity the regulator names: not grouped by parent company and not equity share. The boe rules differ by region (BSEE 6 Mcf = 1 boe; ANP and Sodir 1,000 m3 gas = 1 m3 oe), so regions are never added together. A year outside the table and an operator that is not listed are refused; the refusal lists near matches and returns no numbers. ANP and Sodir reuse terms are not recorded in worldenergydata and are to be confirmed before release.
+The tool ranks listed offshore operators by total production and gives each operator’s share of the calculated region total. Volumes are assigned to the named operator before equity division. Parent companies are kept separate from their subsidiaries.
+
+Supply one `region` and an integer `year` from 2019 through 2025. Optionally supply a listed `operator` name (up to 120 characters, ignoring case and surrounding spaces) and an integer `top_n` from 1 through 25. Filtering preserves the original rank. An unknown name returns suggestions without production figures.
+
+## How to read the figures
+
+- **US Gulf** covers federal OCS waters. BSEE publishes oil and gas volumes. For both operator and regional totals, worldenergydata assumes 6 Mcf of gas per boe. The calculated boe totals, ranks and shares depend on that assumption. BSEE’s own conversion varies by year.
+- **Norway** uses Sodir’s net saleable volumes. The table assigns each field’s full year of production to the operator on 31 December, including production before a takeover. This measures full-field production before equity division.
+- **Brazil** uses the operator of each well in each month from ANP records for 2019–2023. For 2024–2025 the table matches annual field production to the December 2023 well file, using the ANP register for missing fields. A transfer can cause misattribution.
+
+Brazil and Norway use 1,000 m³ of gas per m³ of oil equivalent. The tool keeps regions separate. Each operator row includes liquids (kb/d), gas (MMcf/d), gas equivalent and total (kboe/d), rank, share, months covered, file, locator and source note. Shares use the region total even when the listed operators and remaining operators sum to a different amount.
+
+The SHA-256-pinned table comes from `worldenergydata.offshore_value_chain.production.load_operated`. The release checks for reuse of the ANP and Norwegian data remain open.
+
+## Example
 
 Prompt:
 
@@ -22,7 +36,7 @@ Result:
 {
   "region": "Brazil",
   "year": 2025,
-  "basis": "operated: all output of the fields each operator runs, gross, by the entity the regulator names",
+  "basis": "operated: full volumes by operator before equity division, without grouping by parent company",
   "boe_rule": "1 thousand m3 = 6.28981 boe",
   "operators": [
     {
@@ -35,7 +49,8 @@ Result:
       "total_kboed": 4289.046,
       "months_covered": 12,
       "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
-      "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)"
+      "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)",
+      "note": "Yearly sum of ANP offshore (MAR) field-level file (m3 oil+condensate, thousand m3 gas). The file has no operator column: operator per field taken from the Dec 2023 per-well file (same field), or the ANP field register (current operator at 2026-12-18) for fields absent there; a field that changed operator during 2024-2025 would be misattributed (comparison Dec 2023 vs register showed no such change except renames and field ALBACORA, <0.1 percent). 1 m3 oil = 6.28981 bbl; 1000 m3 gas = 1 m3 oe."
     },
     {
       "operator": "PRIO Tigris",
@@ -47,7 +62,8 @@ Result:
       "total_kboed": 79.57,
       "months_covered": 12,
       "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
-      "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)"
+      "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)",
+      "note": "Yearly sum of ANP offshore (MAR) field-level file (m3 oil+condensate, thousand m3 gas). The file has no operator column: operator per field taken from the Dec 2023 per-well file (same field), or the ANP field register (current operator at 2026-12-18) for fields absent there; a field that changed operator during 2024-2025 would be misattributed (comparison Dec 2023 vs register showed no such change except renames and field ALBACORA, <0.1 percent). 1 m3 oil = 6.28981 bbl; 1000 m3 gas = 1 m3 oe."
     }
   ],
   "n_operators_listed": 10,
@@ -58,7 +74,8 @@ Result:
     "total_kboed": 26.099,
     "months_covered": 12,
     "source_url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/arquivos-fase-de-desenvolvimento-e-producao/arquivos-producao-de-petroleo-e-gas-natural-nacional/pm/producao-mar-2025.csv",
-    "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)"
+    "source_locator": "Yearly offshore (MAR) field file, summed by field; operator per field from ANP per-well file of Dec 2023 (extracao-campo.csv register for fields absent there)",
+    "note": "Sum of all operators not listed (6). Listed + all other = 1.0000 (liquids) of the TOTAL row. Yearly sum of ANP offshore (MAR) field-level file (m3 oil+condensate, thousand m3 gas). The file has no operator column: operator per field taken from the Dec 2023 per-well file (same field), or the ANP field register (current operator at 2026-12-18) for fields absent there; a field that changed operator during 2024-2025 would be misattributed (comparison Dec 2023 vs register showed no such change except renames and field ALBACORA, <0.1 percent). 1 m3 oil = 6.28981 bbl; 1000 m3 gas = 1 m3 oe."
   },
   "region_total": {
     "liquids_kbd": 3680.624,
@@ -80,6 +97,10 @@ Result:
 }
 ```
 
-Warning: Brazil operators are matched per field from the ANP well file and register, so a field that changed operator in the year may be counted to the wrong operator.
+Warning: Brazil operators are matched per field using the December 2023 ANP well file and, for missing fields, the ANP register. A transfer can assign production to the wrong operator.
 
 Warning: Reuse terms for Brazil: ANP open data; licence not recorded in worldenergydata (to confirm before release).
+
+## Continual improvement
+
+Recheck conversion assumptions and operator transfers whenever the source table is refreshed.

@@ -6,11 +6,12 @@
 // worldenergydata.offshore_value_chain.production.load_operated): every row and value unchanged, the long notes moved
 // to the sidecar offshore_operator_production.json. scripts/mcp/build_offshore_operator_production.py makes the cut.
 // worldenergydata has no rank or share function, so this tool ranks the operator rows itself and divides by the
-// published region total row. Nothing is downloaded at run time, and a missing or altered table raises.
+// calculated region total row. Nothing is downloaded at run time, and a missing or altered table raises.
 
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { validate } = require('../validate');
 const { RefusedInput } = require('./common');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -109,7 +110,11 @@ const pick = (r, extra = {}) => ({
   source_locator: r.source_locator,
 });
 
+// One listed region and covered integer year, optionally a listed name and an integer limit (1–25).
+// The server validates first. Direct calls must pass the same schema before filtering or slicing.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid);
   const { description, rows } = loadTable();
   const { region, year } = args;
   const inRegion = rows.filter(r => r.region === region);
@@ -123,6 +128,7 @@ function compute(args) {
     .sort((a, b) => b.total_kboed - a.total_kboed || a.operator.localeCompare(b.operator))
     .map((r, i) => pick(r, {
       operator: r.operator,
+      note: description.notes[r.note_id],
       rank: i + 1,
       share_of_region_pct: Math.round((1000 * r.total_kboed) / total.total_kboed) / 10,
     }));
@@ -140,15 +146,27 @@ function compute(args) {
   }
   if (args.top_n !== undefined) operators = operators.slice(0, args.top_n);
   const terms = description.regions[region];
+  const basis = region === 'Norway'
+    ? 'operated: net saleable production before equity division. Each field’s full year is assigned to its operator '
+      + `on 31 December ${year}, without grouping by parent company.`
+    : description.basis;
+  const conversion = region === 'US Gulf'
+    ? 'BSEE publishes oil and gas volumes. To calculate operator and region totals, worldenergydata assumes 6 Mcf per boe.'
+    : `worldenergydata converts gas using the table’s rule for ${region} (${total.boe_rule}).`;
+  const assumptions = [basis, conversion];
   const warnings = [];
   const listed = sel.filter(r => r.row_type !== 'region_total').reduce((s, r) => s + r.total_kboed, 0);
   if (Math.abs(listed - total.total_kboed) > 0.0005) {
     warnings.push(`The listed operators plus all other operators give ${Math.round(listed * 1000) / 1000} kboe/d; the `
-      + `published region total is ${total.total_kboed} kboe/d. Shares use the published total.`);
+      + `calculated region total is ${total.total_kboed} kboe/d. Shares use the region total.`);
   }
-  if (region === 'Brazil') {
-    warnings.push('Brazil operators are matched per field from the ANP well file and register, so a field that changed '
-      + 'operator in the year may be counted to the wrong operator.');
+  if (region === 'Norway') {
+    warnings.push('After a transfer, the 31 December operator receives credit for production before the takeover.');
+  } else if (region === 'Brazil' && year <= 2023) {
+    assumptions.push('ANP monthly records identify the operator of each well in each month.');
+  } else if (region === 'Brazil') {
+    warnings.push('Brazil operators are matched per field using the December 2023 ANP well file and, for missing '
+      + 'fields, the ANP register. A transfer can assign production to the wrong operator.');
   }
   if (/to confirm/.test(terms.terms)) warnings.push(`Reuse terms for ${region}: ${terms.terms}.`);
   const source = {
@@ -163,28 +181,23 @@ function compute(args) {
     result: {
       region,
       year,
-      basis: description.basis,
+      basis,
       boe_rule: total.boe_rule,
       operators,
       n_operators_listed: ranked.length,
-      all_other_operators: other ? pick(other) : null,
+      all_other_operators: other ? pick(other, { note: description.notes[other.note_id] }) : null,
       region_total: pick(total),
       region_total_note: description.notes[total.note_id],
       source,
     },
-    method: 'Rows are read from the pinned table without change. The operator rows of the region and year are ranked by '
-      + 'total_kboed (liquids plus gas in boe by the regulator\'s rule); share_of_region_pct is total_kboed divided by the '
-      + 'published region total row, in percent to one decimal.',
+    method: `${conversion} The tool ranks listed operators by total_kboed (liquids plus gas in boe) from the pinned `
+      + 'table. Each share is the operator total divided by the calculated region total, in percent to one decimal.',
     references: [
       `${terms.publisher}: ${total.source_url} (${total.source_locator}; retrieved ${total.access_date})`,
       `Operator rows: ${sel.find(r => r.row_type === 'operator').source_url} (retrieved ${total.access_date})`,
       `Table: worldenergydata ${description.derived_from}, loaded by worldenergydata.offshore_value_chain.production.load_operated`,
     ],
-    assumptions: [
-      'Operated volumes, gross: all output of the fields an operator runs, by the entity the regulator names; not grouped '
-        + 'by parent company and not equity share.',
-      `boe rule for ${region}: ${total.boe_rule}. Oil, gas and total are given together.`,
-    ],
+    assumptions,
     validity_range: [
       `${covered}, retrieved ${total.access_date}. Years outside the table are refused.`,
       'Only the operators the table lists are ranked; the rest are in all_other_operators. One region per call.',
@@ -201,8 +214,8 @@ module.exports = {
   name: 'offshore_operator_production',
   title: 'Offshore output, rank and share of operators (US Gulf, Brazil, Norway)',
   description: 'Liquids, gas and total output of each listed offshore operator in the US Gulf (BSEE), Brazil (ANP) or '
-    + 'Norway (Sodir) for one year from 2019 to 2025, with rank and share of the published region total. Operated, '
-    + 'gross volumes by the regulator\'s operator entity.',
+    + 'Norway (Sodir) for one year from 2019 to 2025, with rank and share of the calculated region total. Operated '
+    + 'volumes are allocated before equity division. Norway assigns net saleable output to the year-end operator.',
   inputSchema,
   crossCheck,
   compute,
@@ -219,8 +232,10 @@ module.exports = {
         + 'total 4,289.046 kboe/d, 92.2 % of 4,654.191 kboe/d; rank 2 79.570 kboe/d.',
     },
     known_limits: [
-      'Operated, gross volumes by the regulator\'s operator entity; not parent company, not equity share.',
-      'Brazil operators are matched per field from the ANP well file; a mid-year operator change may be misattributed.',
+      'Full production by operator before equity division, without grouping by parent company.',
+      'US Gulf totals use the worldenergydata assumption of 6 Mcf per boe for BSEE oil and gas volumes.',
+      'Norway assigns each field’s net saleable production for the full year to its 31 December operator, even after a transfer.',
+      'Brazil uses monthly well operators in 2019–2023. Field matching in 2024–2025 can misattribute production after a transfer.',
       'The boe rules differ by region, so regions are never added together.',
       'ANP and Sodir reuse terms are not recorded in worldenergydata and are to be confirmed before release.',
     ],

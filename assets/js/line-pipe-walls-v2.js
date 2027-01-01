@@ -170,6 +170,14 @@
     })
     .then(start)
     .catch(() => {
-      byId('status').textContent = 'The interactive table could not load. See the worked results in Table 3 or download the JSON.';
+      // The earlier article template has numbered captions but no table ids.
+      const table = [...document.querySelectorAll('table')].find(t => t.caption?.textContent.startsWith('Table 3.'));
+      const link = element('a', 'Table 3');
+      if (table) {
+        table.id ||= 'table3';
+        link.href = '#' + table.id;
+      }
+      byId('status').replaceChildren('The interactive table could not load. See the worked results in ',
+        link, ' or download the JSON.');
     });
 })();

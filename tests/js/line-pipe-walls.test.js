@@ -169,6 +169,51 @@ test('round 3: theme class, the t2 collapse aside, the basis entry and unchecked
   expect(doc.querySelector('#refs').closest('section').textContent).toMatch(/DNV-OS-F101.*October 2013.*D401.*D402.*D501.*Table 5-3/s);
 });
 
+test('article citations link to their numbered reference, including pairs and pinpoint citations', () => {
+  const doc = new JSDOM(read(slug)).window.document;
+  const article = doc.querySelector('article');
+  article.querySelectorAll('pre, code').forEach(el => el.remove());
+  const entries = [...article.querySelectorAll('ol.refs > li')];
+  expect(entries).toHaveLength(16);
+
+  // [13, 14] has two destinations. [13, PDF page 37] has just one.
+  const citations = [...article.textContent.matchAll(/\[(\d+)(?:, ([^\]]+))?\]/g)];
+  expect(citations.filter(([, , detail]) => !detail)).toHaveLength(14);
+  const labels = citations.flatMap(([label, n, detail]) => /^\d+$/.test(detail) ? [n, detail] : [label]);
+  const links = [...article.querySelectorAll('a[href^="#ref"]')];
+  expect(links.map(a => a.textContent)).toEqual(labels);
+  for (const a of links) {
+    const n = Number(a.textContent.match(/\d+/)[0]);
+    expect(a.hash).toBe(`#ref${n}`);
+  }
+  entries.forEach((entry, i) => expect(entry.id).toBe(`ref${i + 1}`));
+});
+
+test('article cross-references lead to the named section, table or figure', () => {
+  const doc = new JSDOM(read(slug)).window.document;
+  const article = doc.querySelector('article');
+  const links = [...article.querySelectorAll('a[href^="#"]')];
+  for (const a of links) expect(doc.getElementById(a.hash.slice(1))).not.toBeNull();
+
+  // Exclude publishers' tables in the bibliography and DNV Table 5-3 in the text.
+  article.querySelector('ol.refs').remove();
+  const label = /\b(?:Table|Figure) \d+\b(?!-)/g;
+  const numbered = links.filter(a => /^(Table|Figure) \d+$/.test(a.textContent));
+  expect(numbered.map(a => a.textContent)).toEqual(article.textContent.match(label));
+  for (const a of numbered) {
+    const target = doc.getElementById(a.hash.slice(1));
+    expect(target.querySelector('caption, figcaption').textContent.startsWith(a.textContent + '.')).toBe(true);
+  }
+
+  for (const [text, id] of [
+    ['Limits', 'limits'], ['External pressure on the empty pipe', 's5'], ['Developer detail', 'appendix'],
+    ['collapse fold', 'collapse'], ['Continual improvement', 's11'], ['Reproduce it with Deckhand', 'reproduce'],
+    ['inputs above', 's7-1'], ['service map', 'lp-map'],
+  ]) {
+    expect(links.filter(a => a.textContent === text).map(a => a.hash)).toContain('#' + id);
+  }
+});
+
 test('round 4: edition label and the API 5L table citation', () => {
   const html = read(slug);
   const doc = new JSDOM(html).window.document;

@@ -70,6 +70,27 @@ test('the static block is what the script renders now', () => {
   expect(block).toBe(staticGen.staticBlock(block));
 });
 
+test('regenerating the worked example links plain citations and caption references', () => {
+  const { block } = staticGen.current(fs.readFileSync(path.join(root, 'content', slug), 'utf8'));
+  const plain = block.replace(/<a href="#[^"]+">([^<]+)<\/a>/g, '$1');
+  const doc = new JSDOM(staticGen.staticBlock(plain)).window.document;
+  const links = selector => [...doc.querySelectorAll(selector + ' a')].map(a => [a.textContent, a.hash]);
+  expect(links('#lp-record-basis')).toEqual([['[12]', '#ref12'], ['13', '#ref13'], ['14', '#ref14']]);
+  expect(links('figcaption')).toContainEqual(['Table 1', '#table1']);
+});
+
+test('following a link opens a collapsed section, including a nested calculation', async () => {
+  const { window } = await page();
+  const doc = window.document;
+  for (const id of ['s5', 'appendix', 'python-checks']) {
+    const target = doc.getElementById(id);
+    expect(target.closest('details').open).toBe(false);
+    doc.querySelector(`article a[href="#${id}"]`).click();
+    expect(target.closest('details').open).toBe(true);
+  }
+  window.close();
+});
+
 test('a listed size answers with the lightest passing listed wall', async () => {
   const { $, type, choose, requested, window } = await page();
   await choose('grade', 'X65');

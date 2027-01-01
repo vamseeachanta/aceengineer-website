@@ -314,6 +314,24 @@
     const $ = id => doc.getElementById('lp-' + id);
     const form = $('form');
     if (!form || !win.LinePipeTable || !win.CalcInputs || !service || !map) return;
+    // A summary is already visible when closed, so native fragment navigation
+    // can leave its contents hidden. Keep the browser's scrolling and history.
+    const article = form.closest('article');
+    function reveal(hash) {
+      let target = doc.getElementById(hash.slice(1));
+      if (!article.contains(target)) return;
+      while (target !== article) {
+        if (target.tagName === 'DETAILS') target.open = true;
+        target = target.parentElement;
+      }
+    }
+    article.addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#"]');
+      if (link) reveal(link.hash);
+    });
+    win.addEventListener('hashchange', () => reveal(win.location.hash));
+    reveal(win.location.hash);
+
     const fields = { size: $('size'), od: $('od'), grade: $('grade'), pressure: $('pressure'), depth: $('depth') };
     const options = ['density', 'ca', 'safety', 'arrestors', 'tension', 'moment', 'weight', 'rating', 'annulus'];
     for (const key of options) fields[key] = $(key);

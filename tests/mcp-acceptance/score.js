@@ -20,9 +20,9 @@ const units = {
   'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?![²³/])/,
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
-  // Credit standalone psia at a sentence boundary, before prose or before the next line's value.
-  // A word boundary alone also matches the start of compound units such as psia (per ft) and psia ft3.
-  psia: /^psia(?=\s*$|[),;:!?]|\.(?:\s|$)|\s+\(?(?:and|at|for|with|in\s+(?:a|the|this)|absolute|z)\b|\r?\n\s*\d)/i,
+  // Check for prose, punctuation or the next result only after the qualifier and closing parentheses.
+  // A denominator or power can still follow either one, as in (8049 psia)/ft.
+  psia: /^psia(?:\s+(?:absolute|\(absolute\)))?(?:\s*\))*(?=\s*$|[,;:!?]|\.(?:\s|$)|\s+\(?(?:and|at|for|with|in\s+(?:a|the|this)|z)\b|\r?\n\s*\d)/i,
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,

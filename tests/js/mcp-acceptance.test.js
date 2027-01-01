@@ -59,6 +59,22 @@ test.each([
   expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated });
 });
 
+test.each([
+  ['(8,049.49 psia)/ft', false],
+  ['(8,049.49 psia) per 1,000 ft', false],
+  ['(8,049.49 psia)²', false],
+  ['8,049.49 psia (absolute)/ft', false],
+  ['8,049.49 psia absolute per ft', false],
+  ['(8,049.49 psia (absolute))²', false],
+  ['(8049.49 psia)', true],
+  ['8049.49 psia in this well', true],
+  ['8049.49 psia (absolute)', true],
+  ['8049.49 psia absolute', true],
+])('check the whole pressure expression in %s', (pressure, unitStated) => {
+  const row = transcript('shut_in_wellhead_pressure-1', `Wellhead pressure = ${pressure}. Bottom Z = 1.388.`);
+  expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated });
+});
+
 test('unique questions exercise the full catalog and include ten or more traps', () => {
   // The count comes from the files: one or more questions per tool, at least the 43 written before them.
   expect(questions.length).toBeGreaterThanOrEqual(LEGACY_IDS.length);

@@ -5485,7 +5485,7 @@
       "name": "pile_axial_load_displacement",
       "title": "Pile axial load-displacement (t-z, Q-z)",
       "domain": "geotechnical",
-      "purpose": "Static axial compression. 2GEO §8.4 t-z, Q-z (clay, tip). Legacy linear sand t-z. From mudline.",
+      "purpose": "Pile settlement in static axial compression. Clay t-z, tip Q-z (API RP 2GEO §8.4 assumed, not checked). Legacy linear sand t-z. Layers from mudline.",
       "inputs": [
         {
           "name": "ea_kn",
@@ -5537,7 +5537,7 @@
         }
       ],
       "method_references": [
-        "Assumed (edition not established): API RP 2GEO (2011) Sec. 8.4 (clay t-z and tip Q-z only, as cited by digitalmodel)",
+        "API RP 2GEO Sec. 8.4, assumed, not checked (clay t-z and tip Q-z only, as cited by digitalmodel)",
         "digitalmodel pile_load_transfer.tz_curve (legacy linear sand t-z to 2.54 mm, then constant)",
         "digitalmodel geotechnical.pile_load_displacement (load-transfer marching; closed-form linear-spring comparator in its tests)"
       ],

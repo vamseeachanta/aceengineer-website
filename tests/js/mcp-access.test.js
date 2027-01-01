@@ -6,6 +6,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 const { createHandler, TOOLS } = require('../../mcp-server/server');
 const access = require('../../mcp-server/access');
+const { CLIENTS } = require('../../mcp-server/client-class');
 const golden = require('./fixtures/mcp-golden');
 
 const SCRIPT = path.join(__dirname, '..', '..', 'scripts', 'mcp-keys.mjs');
@@ -203,7 +204,7 @@ describe('optional API key', () => {
 
 describe('usage log', () => {
   const ALLOWED = {
-    mcp_tool_call: ['duration_ms', 'event', 'ip_hash', 'key_id', 'ok', 'status', 'tier', 'tool'],
+    mcp_tool_call: ['client', 'duration_ms', 'event', 'ip_hash', 'key_id', 'ok', 'status', 'tier', 'tool'],
     mcp_rate_limited: ['event', 'ip_hash', 'key_id', 'tier'],
     mcp_auth_failed: ['event', 'ip_hash', 'reason'],
   };
@@ -254,10 +255,12 @@ describe('usage log', () => {
       });
       post(PING, { headers: bearer('wrong-key-value-123') });
       expect(lines.length).toBe(golden.cases.length + 1);
-      // The tool field holds a listed tool name. An argument value such as "lease" may be part of one, so the rest is searched.
-      const text = lines.map(({ tool, ...rest }) => JSON.stringify(rest)).join('\n');
+      // The tool and client fields hold a listed name. An argument value such as "lease" or "other" may be
+      // one, so those fields are checked against their lists and the rest is searched.
+      const text = lines.map(({ tool, client, ...rest }) => JSON.stringify(rest)).join('\n');
       for (const line of lines) {
         if ('tool' in line) expect(TOOLS.map(t => t.name)).toContain(line.tool);
+        if ('client' in line) expect(CLIENTS).toContain(line.client);
         for (const key of Object.keys(line)) expect(ALLOWED[line.event]).toContain(key);
       }
       for (const value of leaves(golden.cases.map(c => c.arguments))) {

@@ -93,7 +93,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   `_meta` under `com.aceengineer/tier`. An unknown key, or another scheme, gets HTTP 401
   with a JSON-RPC error (code -32001). With `MCP_API_KEYS` unset the header is ignored.
 - Usage log, one JSON line per tool call through `console.log`: `event`, `tool`, `tier`,
-  `key_id` (keyed calls only), `ok`, `status`, `duration_ms` and `ip_hash`. `ip_hash` is
+  `key_id` (keyed calls only), `client`, `ok`, `status`, `duration_ms` and `ip_hash`. `client` is one of
+  `ci`, `desk`, `claude`, `codex`, `gemini` and `other` (`client-class.js`): the `X-Ace-Client` header when it
+  holds a listed value, else the assistant named by the product at the start of the User-Agent, else `other`.
+  A header over 32 characters, or a User-Agent over 512, is not read. Our live checks send `X-Ace-Client: ci`. `ip_hash` is
   the first 12 hex characters of HMAC-SHA256 over the UTC date and the IPv4 address or
   IPv6 /64, keyed with `MCP_LOG_SALT` (a random per-instance salt if unset). Rate-limit
   and key refusals log `mcp_rate_limited` and `mcp_auth_failed` lines with the same

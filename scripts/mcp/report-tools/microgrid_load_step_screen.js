@@ -1,9 +1,9 @@
 'use strict';
 
 const { validate } = require('../../../mcp-server/validate');
-const { below } = require('../../../mcp-server/limits');
+const { same } = require('../../../mcp-server/limits');
 const { RefusedInput } = require('../../../mcp-server/tools/common');
-const { governorCapacity, inputSchema, crossCheck } = require('../../../mcp-server/tools/microgrid-load-step-screen');
+const { compute, governorCapacity, inputSchema, crossCheck } = require('../../../mcp-server/tools/microgrid-load-step-screen');
 
 // Report entries for microgrid_load_step_screen (format in README.md).
 module.exports = {
@@ -48,7 +48,8 @@ module.exports = {
   }),
   // i follows the screen's input schema and cross-check. r supplies finite
   // measurements, boolean or unresolved verdicts and nonnegative shedding
-  // (a lower bound if the total is unknown). n is the report's number formatter.
+  // (a lower bound if the total is unknown), each equal within 1e-9 relative
+  // to a fresh compute(i). n is the report's number formatter.
   answer(i, r, n) {
     const invalid = validate(inputSchema, i) || crossCheck(i);
     if (invalid) throw new RefusedInput(invalid);
@@ -78,15 +79,20 @@ module.exports = {
     };
     const problem = validate({ type: 'object', properties, required }, r);
     if (problem) throw new RefusedInput(problem);
-    // Older replies checked only the gross step against reserve. Refuse the
-    // report as a whole so its tables cannot repeat an incompatible decision.
-    const { beyondReserve, peakCapacity } = governorCapacity(i, r.damping_ratio);
-    const shed = r.load_shed_required_mw ?? r.load_shed_lower_bound_mw;
-    const insufficient = i.nadir_limit_hz !== undefined && below(shed, i.step_load_mw - peakCapacity);
-    if (beyondReserve && (r.nadir_within_limit !== null || insufficient)) {
-      throw new RefusedInput('The saved nadir verdict or load shed conflicts with spinning reserve. '
+    // A saved reply is reported only if it is what the screen returns now for
+    // the same inputs. Older replies judged reserve or nadir by earlier rules;
+    // refuse them as a whole so no table repeats an obsolete decision.
+    const fresh = compute(i).result;
+    const stale = [...new Set([...Object.keys(fresh), 'load_shed_lower_bound_mw'])].filter((k) => {
+      const saved = r[k] ?? null;
+      const now = fresh[k] ?? null;
+      return typeof saved === 'number' && typeof now === 'number' ? !same(saved, now) : saved !== now;
+    });
+    if (stale.length) {
+      throw new RefusedInput(`The saved ${stale.join(', ')} differ from a fresh calculation with these inputs. `
         + 'Recalculate the load step and save a new reply.');
     }
+    const { beyondReserve } = governorCapacity(i, fresh.damping_ratio);
     return `Initial RoCoF is ${n(r.rocof_hz_per_s)} Hz/s and the steady-state frequency ${n(r.steady_state_frequency_hz)} Hz; `
       + (beyondReserve ? 'the linear nadir is invalid above the reserve'
         : r.frequency_nadir_hz === null ? 'the nadir is not established without a governor time constant'

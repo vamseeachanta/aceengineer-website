@@ -203,25 +203,71 @@ describe('microgrid_load_step_screen', () => {
   const saved = require('./fixtures/microgrid-load-step-saved-before-739.json');
 
   test('the saved nadir pass and zero shed require recalculation before reporting', () => {
-    expect(() => answer(saved.inputs, saved.result, String)).toThrow(/reserve.*recalculate/i);
+    expect(() => answer(saved.inputs, saved.result, String)).toThrow(/recalculate/i);
     const fresh = out(saved.inputs);
     expect(fresh.result.nadir_within_limit).toBeNull();
     expect(renderReport(JSON.stringify(fresh))).toContain('load shed required 0.542 MW');
   });
 
   test('the complete report refuses the obsolete reply even with a valid digest', () => {
-    expect(() => renderReport(JSON.stringify(saved))).toThrow(/reserve.*recalculate/i);
+    expect(() => renderReport(JSON.stringify(saved))).toThrow(/recalculate/i);
   });
 
   test('withholding the verdict alone cannot make an insufficient saved shed safe', () => {
     // Retaining 9.5 MW demands 9.5 * (1 + exp(-pi / sqrt(3))) > 11 MW.
     const partial = { ...saved.result, nadir_within_limit: null, load_shed_required_mw: 0.5 };
-    expect(() => answer(saved.inputs, partial, String)).toThrow(/reserve.*recalculate/i);
+    expect(() => answer(saved.inputs, partial, String)).toThrow(/recalculate/i);
   });
 
   test('a saved nadir verdict remains invalid even when shedding covers the peak', () => {
     const partial = { ...saved.result, load_shed_required_mw: 1 };
-    expect(() => answer(saved.inputs, partial, String)).toThrow(/reserve.*recalculate/i);
+    expect(() => answer(saved.inputs, partial, String)).toThrow(/recalculate/i);
+  });
+
+  // Unmodified result of the screen before #730 (5eabad77^). Load relief keeps
+  // governor demand within reserve, but the saved 0.5 MW shed ignores the nadir.
+  const BEFORE_730 = {
+    inputs: {
+      inertia_constant_h_s: 5, droop_pct: 5, system_mva: 100, step_load_mw: 11, spinning_reserve_mw: 10.5,
+      governor_time_constant_s: 0.05, load_damping_pu: 2, nadir_limit_hz: 59.8,
+    },
+    result: {
+      per_unit_step: 0.11, nominal_frequency_hz: 60, rocof_hz_per_s: -0.6599999999999999, rocof_within_limit: null,
+      steady_state_deviation_hz: -0.3, steady_state_frequency_hz: 59.7, frequency_nadir_deviation_hz: -0.3,
+      frequency_nadir_hz: 59.7, time_to_nadir_s: null, damping_ratio: 1.5226322901177063,
+      natural_frequency_rad_s: 6.6332495807108, settling_time_s: 1.5825875412677224, settling_band_pct: 2,
+      nadir_within_limit: null, load_shed_required_mw: 0.5,
+    },
+  };
+
+  test('a saved shed that leaves frequency below the nadir limit is refused', () => {
+    const { inputs, result } = BEFORE_730;
+    expect(() => answer(inputs, result, String)).toThrow(/load_shed_required_mw.*recalculate/i);
+    // Shedding 0.5 MW leaves 10.5 MW: 60 - 0.105 / 22 * 60 = 59.713636 Hz, below 59.8 Hz.
+    expect(ok({ ...inputs, step_load_mw: 10.5 }).steady_state_frequency_hz).toBeCloseTo(59.713636, 6);
+    // Permissible step 100 x 0.2 x (2 + 1 / 0.05) / 60 = 7.333333 MW, so shed 11 / 3 MW.
+    const fresh = out(inputs);
+    expect(fresh.result.load_shed_required_mw).toBeCloseTo(11 - 22 / 3, 9);
+    expect(fresh.result.nadir_within_limit).toBe(false);
+    expect(renderReport(JSON.stringify(fresh))).toContain('load shed required 3.667 MW');
+  });
+
+  test('the fresh reply is accepted and a stale verdict or measurement is refused', () => {
+    const { result } = out(BEFORE_730.inputs);
+    expect(() => answer(BEFORE_730.inputs, result, String)).not.toThrow();
+    expect(() => answer(BEFORE_730.inputs, { ...result, nadir_within_limit: null }, String))
+      .toThrow(/nadir_within_limit.*recalculate/i);
+    expect(() => answer(BEFORE_730.inputs, { ...result, frequency_nadir_hz: 59.8 }, String))
+      .toThrow(/frequency_nadir_hz.*recalculate/i);
+    // Over-shedding is not the screen's answer either; the report repeats only the screen.
+    expect(() => answer(BEFORE_730.inputs, { ...result, load_shed_required_mw: 4 }, String))
+      .toThrow(/load_shed_required_mw.*recalculate/i);
+    for (const value of [NaN, null, true, '3.666666666666562', Infinity]) {
+      expect(() => answer(BEFORE_730.inputs, { ...result, load_shed_required_mw: value }, String))
+        .toThrow(/load_shed_(required|lower_bound)_mw/);
+    }
+    const { load_shed_required_mw: _, ...missing } = result;
+    expect(() => answer(BEFORE_730.inputs, missing, String)).toThrow(/load_shed_required_mw/);
   });
 
   test('a nadir limit at half the linear nadir deviation sheds half the step (deviation linear in the step)', () => {

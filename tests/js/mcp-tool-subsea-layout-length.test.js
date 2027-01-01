@@ -53,12 +53,26 @@ describe('subsea_layout_length', () => {
     expect(farther.warnings.join(' ')).not.toMatch(/longer than the one-manifold layout/);
   });
 
-  test('more manifolds than wells: one per well, with a warning', () => {
+  test('more manifolds than wells: the count is capped at the well count, with a warning', () => {
     const wells = [{ id: 'A', x_km: 0, y_km: 0 }, { id: 'B', x_km: 3, y_km: 4 }];
     const out = run({ wells, n_manifolds: 5, host: { x_km: 0, y_km: 0 } });
     expect(out.result.n_manifolds).toBe(2);
     expect(out.result.total_length_km).toBe(5);
     expect(out.warnings.join(' ')).toMatch(/n_manifolds 5 is more than the 2 wells/);
+  });
+
+  test('coincident wells share a manifold under the cap and leave one unused (docs example)', () => {
+    const wells = [{ id: 'A', x_km: 0, y_km: 0 }, { id: 'B', x_km: 0, y_km: 0 }, { id: 'C', x_km: 5, y_km: 0 }];
+    const out = run({ wells, n_manifolds: 4, host: { x_km: 6, y_km: 0 } });
+    expect(out.result.n_manifolds).toBe(3);
+    expect(out.result.assignment.map(a => a.manifold_id)).toEqual(['mf-1', 'mf-1', 'mf-2']);
+    expect(out.result.manifolds.map(m => [m.x_km, m.y_km])).toEqual([[0, 0], [5, 0], [5, 0]]);
+    // Flowlines 6 (mf-1) + 1 (mf-2) + 1 (empty mf-3) km; jumpers are zero. One manifold: 2x + (5 - x) + (6 - x) = 11 km.
+    expect(out.result.total_length_km).toBe(8);
+    expect(out.result.simple_layout_length_km).toBe(11);
+    expect(out.result.reduction_vs_simple_fraction).toBe(0.272727);
+    expect(out.warnings.join(' ')).toMatch(/n_manifolds 4 is more than the 3 wells/);
+    expect(out.warnings.join(' ')).toMatch(/At least one manifold has no well/);
   });
 
   test('refuses a duplicate or blank well id by name', () => {

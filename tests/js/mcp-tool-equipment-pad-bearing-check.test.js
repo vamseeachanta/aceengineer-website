@@ -280,6 +280,25 @@ describe('equipment_pad_bearing_check', () => {
     expect(out.warnings.join(' ')).toMatch(/outside the pad/);
   });
 
+  test('the published triangular equation holds only for L / 6 < e < L / 2; beyond the edge there is no pressure', () => {
+    // Wind, reduced D: P = 0.6 x 100 = 60 kN, M = 0.6 x 80 x 2 = 96 kN m, e = 1.6 m >= L / 2 = 1 m.
+    // The triangular equation would give 2 x 60 / (3 x 2 x (1 - 1.6)) = -33.33 kPa over 3 x (1 - 1.6) = -1.8 m.
+    const out = ok({
+      equipment_weight_kn: 100, pad_length_m: 2, pad_width_m: 2, soil_class: 5, lateral_load: 'wind',
+      lateral_force_kn: 80, force_height_m: 2,
+    });
+    const r = out.result;
+    expect(r.bearing_eccentricity_m).toBeCloseTo(1.6, 12);
+    expect(r.bearing_contact_length_m).toBe(0);
+    expect(r.bearing_q_max_kpa).toBeNull();
+    expect(r.failed_checks).toContain('bearing');
+    const refs = out.method.references.join(' ');
+    expect(refs).toContain('2 P / (3 B (L / 2 - e)) for L / 6 < e < L / 2');
+    expect(refs).toContain('no compressive bearing equilibrium for e >= L / 2');
+    expect(refs).not.toMatch(/else 2 P/);
+    expect(out.method.description).toMatch(/for L \/ 6 < e < L \/ 2; at e >= L \/ 2 no compressive bearing equilibrium exists/);
+  });
+
   test('without a soil class the sliding check is not established and the verdict is null', () => {
     const out = ok({
       equipment_weight_kn: 120, pad_length_m: 2.5, pad_width_m: 2, soil_allowable_bearing_kpa: 100,
@@ -287,5 +306,59 @@ describe('equipment_pad_bearing_check', () => {
     });
     expect(out.result.not_established).toEqual(['sliding']);
     expect(out.result.within_limits).toBeNull();
+  });
+});
+
+// The printable report (scripts/mcp-report.js) must keep the tool's own failed checks.
+describe('equipment_pad_bearing_check printable report', () => {
+  const { createHandler } = require('../../mcp-server/server');
+  const { renderReport } = require('../../scripts/mcp-report');
+  const COMMIT = '0123456789abcdef0123456789abcdef01234567';
+  const saved = args => {
+    const body = JSON.stringify({
+      jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'equipment_pad_bearing_check', arguments: args },
+    });
+    const env = { VERCEL_GIT_COMMIT_SHA: COMMIT };
+    return JSON.parse(createHandler({ env })({ method: 'POST', headers: { 'content-type': 'application/json' }, body }).body)
+      .result.structuredContent;
+  };
+  const text = e => renderReport(JSON.stringify(e), { local: { commit: COMMIT, sourceDigest: null } })
+    .match(/<main>([\s\S]+?)<\/main>/)[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+  test('a negative resisting moment is not charted as a pass and the notice names the failed checks', () => {
+    // Wind: reduced D = 0.6 x 120 = 72 kN. M_R = 72 x 2 / 2 - 0.6 x 100 x 1.3 = -6 kN m; M_OT = 0.6 x 20 x 1 = 12 kN m.
+    // Sliding 0.35 x 72 = 25.2 kN against H = 12 kN passes. e under D = 130 / 120 = 1.083 m >= L / 2: no bearing.
+    const e = saved({
+      equipment_weight_kn: 100, pad_weight_kn: 20, pad_length_m: 2, pad_width_m: 2, soil_class: 3,
+      lateral_load: 'wind', lateral_force_kn: 20, force_height_m: 1, eccentricity_m: 1.3,
+    });
+    expect(e.result.overturning_resisting_moment_knm).toBeCloseTo(-6, 9);
+    expect(e.result.failed_checks).toEqual(['bearing', 'overturning']);
+    const t = text(e);
+    expect(t).not.toMatch(/ratio -/i);
+    expect(t).not.toMatch(/Sliding demand does not meet/);
+    expect(t).toMatch(/overturning ratio M_R\/M_OT none \(resisting moment -6 kN m, not positive\)/);
+    expect(t).toMatch(/Sliding demand 12 kN against sliding resistance 25\.2 kN Ratio 0\.4762, within limit/);
+    expect(t).toMatch(/Fails Bearing \(resultant outside the pad\) and overturning \(resisting moment -6 kN m, not positive\) fail\./);
+  });
+
+  test('a failed check is charted as failing, a passing one as within limit', () => {
+    // Class 4 example: sliding 0.25 x 0.46 x 272 = 31.28 kN against 42 kN fails; bearing and overturning pass.
+    const e = saved({ ...CASE, soil_class: 4 });
+    expect(e.result.failed_checks).toEqual(['sliding']);
+    const t = text(e);
+    expect(t).toMatch(/Governs Sliding \(ratio R_s\/H 0\.7448\) fails\./);
+    expect(t).toMatch(/Sliding demand does not meet the sliding resistance/);
+    expect(t).toMatch(/Sliding demand 42 kN against sliding resistance 31\.28 kN Ratio 1\.343, exceeds limit/);
+    expect(t).not.toMatch(/Overturning moment does not meet/);
+    expect(t).not.toMatch(/\bthe the\b/);
+  });
+
+  test('a withheld verdict charts no row as within limit', () => {
+    // An allowable of 1000.01 kPa is above the 1000 kPa unit-check bound, so the example's pass is withheld.
+    const e = saved({ ...CASE, soil_allowable_bearing_kpa: 1000.01 });
+    const t = text(e);
+    expect(t).toMatch(/verdict withheld/);
+    expect(t).not.toMatch(/within limit/);
   });
 });

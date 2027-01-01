@@ -37,9 +37,11 @@ function entryFor(tool) {
 function limitRows(entry, e) {
   if (entry.limit.none) return { none: entry.limit.none };
   const spec = Array.isArray(entry.limit) ? { rows: entry.limit } : entry.limit;
+  // Optional sentence naming every failed check, for a failure whose row is not charted.
+  const failed = e.pass === false ? spec.failed?.(e.inputs, e.result) || undefined : undefined;
   const rows = spec.rows.map(row => ({ ...row, value: row.value(e.inputs, e.result), limit: row.limit(e.inputs, e.result) }))
     .filter(row => Number.isFinite(row.value) && Number.isFinite(row.limit) && row.limit !== 0);
-  if (!rows.length) return { none: spec.absent || 'The result holds no limit to compare.' };
+  if (!rows.length) return { none: spec.absent || 'The result holds no limit to compare.', failed };
   for (const row of rows) {
     row.ratio = row.value / row.limit;
     row.use = row.minimum ? row.limit / row.value : row.ratio; // above 1 means the limit is not met
@@ -53,7 +55,7 @@ function limitRows(entry, e) {
   }
   // Sizing can be governed by a different check than the largest current ratio.
   const governing = rows.find(row => row.governs?.(e.result)) || rows.reduce((a, b) => (b.use > a.use ? b : a));
-  return { rows, governing };
+  return { rows, governing, failed };
 }
 
 // ---------------------------------------------------------------- sensitivity
@@ -383,6 +385,7 @@ function margin(limits, e) {
   if (!limits.rows) return `Not applicable. ${limits.none}`;
   if (e.pass === null) return 'Not stated while the verdict is withheld; check the input units first.';
   const g = limits.governing;
+  if (e.pass === false && g.status !== 'fail') return 'Not stated: the failed check has no ratio to chart.';
   const diff = g.value - g.limit;
   if (g.strict && g.status === 'fail' && atMost(g.value, g.limit)) {
     return `${g.name} is at the limit and must be below ${g.limit}.`;

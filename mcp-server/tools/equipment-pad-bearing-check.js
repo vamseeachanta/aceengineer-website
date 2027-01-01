@@ -13,7 +13,7 @@ const REFERENCES = [
   'ASCE 7-16 2.4.1 (5) and (7): D + 0.6 W and 0.6 D + 0.6 W',
   'IBC 2021 Table 1806.2: presumptive vertical bearing, friction coefficient and cohesion by class of material; '
     + '1806.3.2: class 5 sliding resistance not more than one-half the dead load',
-  'Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6, else 2 P / (3 B (L / 2 - e))',
+  'Rigid rectangular pad by statics: q = P / (B L) (1 +/- 6 e / L) for e <= L / 6; q_max = 2 P / (3 B (L / 2 - e)) for L / 6 < e < L / 2; no compressive bearing equilibrium for e >= L / 2',
 ];
 
 // 1 psf = 0.45359237 kg x 9.80665 m/s^2 / 0.3048^2 m^2, in kPa (digitalmodel PSF_TO_KPA).
@@ -254,7 +254,8 @@ function compute(a) {
     },
     method: 'Rigid rectangular pad on soil. Dead load D is the equipment plus the pad. Bearing takes the largest peak '
       + 'pressure of D alone and of both lateral combinations (seismic: ASCE 7-16 2.4.5 (8) and (10), increased and reduced D; '
-      + 'wind: 2.4.1 (5) and (7)), by statics: trapezoidal for e <= L / 6, triangular over 3 (L / 2 - e) otherwise; '
+      + 'wind: 2.4.1 (5) and (7)), by statics: trapezoidal for e <= L / 6, triangular over 3 (L / 2 - e) for L / 6 < e < L / 2; at e >= L / 2 '
+      + 'no compressive bearing equilibrium exists, so no pressure is given and bearing fails; '
       + 'overturning about the toe and friction use reduced D. For class 5, take the lower resistance of both '
       + 'lateral combinations. In each, cap cohesion times contact area at half the factored dead load '
       + '(IBC 2021 Table 1806.2 and 1806.3.2). No one-third increase applies (1806.1). '

@@ -43,25 +43,57 @@ module.exports = {
     soil_friction_coefficient: ['Presumptive friction coefficient', 'mu', '—'],
     soil_cohesion_kpa: ['Presumptive cohesion', 'c', 'kPa'],
   },
-  plot: ({ q }) => ({
-    checked: i => `Bearing, overturning and sliding of a ${q(i, 'pad_length_m')} by ${q(i, 'pad_width_m')} equipment pad`,
-    still: 'passive lateral bearing, pad flexure and punching, and anchor design to ASCE 7-16 13.4.2',
-    limit: [
-      { name: 'Peak bearing pressure', value: (i, r) => r.bearing_q_max_kpa, limitName: 'the allowable bearing pressure',
-        limit: (i, r) => r.bearing_allowable_kpa, unit: 'kPa' },
-      { name: 'Overturning moment', value: (i, r) => r.overturning_moment_knm, limitName: 'the resisting moment',
-        limit: (i, r) => r.overturning_resisting_moment_knm, unit: 'kN m' },
-      { name: 'Sliding demand', value: (i, r) => r.sliding_demand_kn, limitName: 'the sliding resistance',
-        limit: (i, r) => r.sliding_resistance_kn, unit: 'kN' },
-    ],
-    sweep: { input: 'lateral_force_kn', span: [0.2, 1.8], y: 'bearing_q_max_kpa' },
-  }),
+  plot: ({ n, q }) => {
+    // Each row carries the tool's own verdict, so a failed check is never charted as within limit.
+    // A withheld or open overall verdict (within_limits null) leaves every row that did not fail withheld.
+    const verdict = check => r => (r.failed_checks.includes(check) ? 'FAIL'
+      : r.within_limits === null ? null : 'PASS');
+    const governs = check => r => r.failed_checks.includes(check);
+    // Every failed check by name, including one that has no ratio to chart.
+    const why = {
+      bearing: r => (r.bearing_q_max_kpa == null ? 'resultant outside the pad' : `bearing ratio ${n(r.bearing_utilisation)}`),
+      overturning: r => (r.overturning_resisting_moment_knm <= 0
+        ? `resisting moment ${n(r.overturning_resisting_moment_knm)} kN m, not positive`
+        : `ratio M_R/M_OT ${n(r.overturning_ratio)}`),
+      sliding: r => `ratio R_s/H ${n(r.sliding_ratio)}`,
+    };
+    const failed = (i, r) => {
+      if (!r.failed_checks.length) return null;
+      const parts = r.failed_checks.map(c => `${c} (${why[c](r)})`);
+      const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)} fail` : `${parts[0]} fails`;
+      return list[0].toUpperCase() + list.slice(1);
+    };
+    return {
+      checked: i => `Bearing, overturning and sliding of a ${q(i, 'pad_length_m')} by ${q(i, 'pad_width_m')} equipment pad`,
+      still: 'passive lateral bearing, pad flexure and punching, and anchor design to ASCE 7-16 13.4.2',
+      governs: (i, r) => {
+        const text = failed(i, r);
+        return text && `${text}.`;
+      },
+      limit: {
+        rows: [
+          { name: 'Peak bearing pressure', value: (i, r) => r.bearing_q_max_kpa, limitName: 'allowable bearing pressure',
+            limit: (i, r) => r.bearing_allowable_kpa, unit: 'kPa', verdict: verdict('bearing'), governs: governs('bearing') },
+          // A resisting moment of zero or less has no demand-to-resistance ratio, so the row is left out.
+          { name: 'Overturning moment', value: (i, r) => r.overturning_moment_knm, limitName: 'resisting moment',
+            limit: (i, r) => (r.overturning_resisting_moment_knm > 0 ? r.overturning_resisting_moment_knm : null),
+            unit: 'kN m', verdict: verdict('overturning'), governs: governs('overturning') },
+          { name: 'Sliding demand', value: (i, r) => r.sliding_demand_kn, limitName: 'sliding resistance',
+            limit: (i, r) => r.sliding_resistance_kn, unit: 'kN', verdict: verdict('sliding'), governs: governs('sliding') },
+        ],
+        failed,
+      },
+      sweep: { input: 'lateral_force_kn', span: [0.2, 1.8], y: 'bearing_q_max_kpa' },
+    };
+  },
   answer: (i, r, n) => {
     const none = r.sliding_demand_kn === 0 && r.overturning_moment_knm === 0;
     const ratio = v => (none ? 'none (no lateral demand)' : v == null ? 'not established' : n(v));
     return `Peak bearing is ${r.bearing_q_max_kpa == null ? 'not established (resultant outside the pad)' : `${n(r.bearing_q_max_kpa)} kPa`} `
       + `against ${n(r.bearing_allowable_kpa)} kPa (bearing ratio ${r.bearing_utilisation == null ? 'none' : n(r.bearing_utilisation)}); `
-      + `overturning ratio M_R/M_OT ${ratio(r.overturning_ratio)}, sliding ratio R_s/H ${ratio(r.sliding_ratio)}.`;
+      + `overturning ratio M_R/M_OT ${r.overturning_resisting_moment_knm <= 0 && !none
+        ? `none (resisting moment ${n(r.overturning_resisting_moment_knm)} kN m, not positive)` : ratio(r.overturning_ratio)}, `
+      + `sliding ratio R_s/H ${ratio(r.sliding_ratio)}.`;
   },
   primary: 'bearing_q_max_kpa',
 };

@@ -111,15 +111,42 @@ describe('casing_seat_selection', () => {
     expect(r.casing_sections[0].zero_volume_kick_intensity_ppg).toBe(0);
   });
 
-  test('a window only exactly met at an interior knot is refused, not answered with crowding seats', () => {
-    // At 5,000 ft pore 9.3 + 0.3 + 0.5 = 10.1 = FG. By hand the seats are 5000 + 5000 x (15/29)^n ft and never pass
-    // 5,000 ft. The interval 5000 x (15/29)^n x 14/29 is first under 1 ft at n = 12 (ln 2414 / ln(29/15) = 11.8), so
-    // the refusal comes at the 13th seat, 5000 + 5000 x (15/29)^13 = 5000.95 ft.
+  test('reports distinguish casing TVD from cement measured depth', () => {
+    const labels = require('../../scripts/mcp/report-labels');
+    expect(labels.shoe_tvd_ft).toEqual(['Shoe or upper boundary, TVD', 'D_shoe', 'ft']);
+    expect(labels.shoe_ft).toEqual(['Shoe depth', 'MD_shoe', 'ft']);
+  });
+
+  test('identifies the limiting knot before seats converge on it', () => {
+    // At 5,000 ft pore 9.3 + 0.3 + 0.5 = 10.1 = FG. The offsets 5000 x (15/29)^n stay positive.
     const out = call({ depths_ft: [0, 5000, 10000], pore_ppg: [8.6, 9.3, 10.8], fracture_ppg: [11, 10.1, 13],
       td_ft: 10000, trip_margin_ppg: 0.3, kick_margin_ppg: 0.5 });
     expect(out.isError).toBe(true);
-    // Exact: 5000 + 5000 x (15/29)^12 = 5001.8335 ft, then 5000 + 5000 x (15/29)^13 = 5000.9484 ft.
-    expect(out.content[0].text).toMatch(/next seat above 5001\.833\d* ft is at 5000\.948\d* ft, less than 1 ft higher/);
+    expect(out.content[0].text).toMatch(/at 5000 ft.*pore EMW rises/);
+  });
+
+  test('refuses a pinch even when rounding would skip it before a short section', () => {
+    // FG rises 5 ppg in 50 ft. From TD the excess is 0.2 ppg, so the first offset is 2 ft.
+    // Each later offset scales by 0.0005 / 5 = 0.0001, never reaching zero.
+    const out = call({ depths_ft: [0, 20000, 20050, 40000], pore_ppg: [9.2, 9.3, 9.3005, 9.5],
+      fracture_ppg: [11, 10.1, 15.1, 16], td_ft: 40000, trip_margin_ppg: 0.3, kick_margin_ppg: 0.5 });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toMatch(/at 20000 ft.*pore EMW rises/);
+  });
+
+  test('checks the profile top even for a pore rise smaller than the FG tolerance', () => {
+    const out = call({ ...EQUAL, depths_ft: [0, 10000], pore_ppg: [9.3, 9.300000001],
+      fracture_ppg: [10.1, 12], td_ft: 10000 });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toMatch(/at 0 ft.*pore EMW rises/);
+  });
+
+  test('allows flat pore at equality and ignores a rise starting at or beyond TD', () => {
+    const profile = { ...EQUAL, depths_ft: [0, 5000, 10000], pore_ppg: [9.3, 9.3, 10],
+      fracture_ppg: [10.1, 10.1, 12] };
+    for (const td_ft of [4000, 5000]) {
+      expect(call({ ...profile, td_ft }).structuredContent.result.seat_depths_ft).toEqual([]);
+    }
   });
 
   test('a sharp pore step with a wide window is refused by the 1 ft limit without claiming the window closes', () => {
@@ -134,10 +161,12 @@ describe('casing_seat_selection', () => {
 
   test('method text and known limits state the 1 ft limit without claiming the window closes', () => {
     const out = call(WELL).structuredContent;
-    expect(out.method.description).toMatch(/shorter than 1 ft is refused/);
     expect(out.method.description).not.toMatch(/window closes/);
     const tool = require('../../mcp-server/tools/casing-seat-selection');
-    expect(tool.evidence.known_limits.join(' ')).toMatch(/shorter than 1 ft.*not in all/);
+    for (const description of [out.method.description, tool.evidence.known_limits.join(' ')]) {
+      expect(description).toMatch(/shorter than 1 ft is refused/);
+      expect(description).toMatch(/shallower than TD.*pore EMW rises/);
+    }
   });
 
   test('the bottom-window refusal prints the requirement without float noise', () => {

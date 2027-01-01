@@ -10,17 +10,26 @@
 | `trip_margin_ppg` | ppg | Mud weight above pore pressure at each section bottom |
 | `kick_margin_ppg` | ppg | Fracture EMW required above the mud weight at the shoe |
 
-Every input is required and none has a default.
+All six inputs are required. Give three equal-length lists of 2 to 50 knots and three scalars. The server accepts finite numbers, plain numeric text and lists encoded as JSON text. Depths range from 0 to 40,000 ft TVD. Both EMWs must be positive and at most 30 ppg. Each margin ranges from 0 to 10 ppg.
 
-From each section bottom, starting at TD:
+## How the tool selects seats
 
-- MW = pore(bottom) + trip margin, and the required fracture EMW is MW + kick margin;
-- the shoe is the shallowest depth below which the fracture EMW is at least the requirement all the way to the bottom, found on the exact linear segments, so a fracture trough lower in the section sets the shoe below it. A fracture EMW within 1e-9 (relative) of the requirement counts as meeting it, so a value exactly equal to MW + kick margin is not lost to binary rounding (9.3 + 0.5 + 0.3 gives 10.100000000000001 in floats);
-- a seat section shorter than 1 ft is refused, naming the section bottom and the next seat. The 1 ft limit is a screening choice of this tool, not a standard. It is there for a window only exactly met at a depth: with pore 8.6, 9.3 and 10.8 ppg and fracture 11, 10.1 and 13 ppg at 0, 5,000 and 10,000 ft, TD 10,000 ft, trip 0.3 and kick 0.5 ppg, FG = 9.3 + 0.3 + 0.5 = 10.1 ppg at 5,000 ft, and the exact seats are 5000 + 5000 x (15/29)^n ft (n = 1, 2, ...), converging on 5,000 ft without passing it; the 13th, 5,000.95 ft, is refused. Without the limit the tolerance above would let the walk jump that depth after dozens of seats. The limit catches this in ordinary profiles, not in all: where the section before the pinch is still over 1 ft long, the tolerance can jump it. The limit also refuses profiles whose window stays open, where pore or fracture EMW changes sharply within a few feet or `td_ft` is just below a seat depth (for example a pore step from 9 to 12 ppg between 10,000 and 10,001 ft, with fracture 2 ppg above pore throughout);
-- the next section starts at that shoe, until the profile top holds the requirement (criterion `profile_top`, which is not a seat: shallower strings are set by other criteria);
-- for each seat, shoe margin = 0.052 D_shoe (FG_shoe - MW) psi and zero-volume kick intensity KI_0 = D_shoe (FG_shoe - MW) / D_bottom ppg.
+1. Start at TD. Set MW = pore(bottom) + trip margin and required fracture EMW = MW + kick margin.
+2. Walk up the linear segments to the shallowest shoe that holds this requirement all the way to the bottom. A fracture trough can set the shoe below the trough. Fracture EMW within 1e-9 relative of the requirement counts as meeting it, so binary rounding alone cannot lose an exact match.
+3. Check each knot shallower than TD as the walk reaches it, including the profile top. If fracture EMW matches pore EMW plus both margins within the same tolerance and pore EMW rises immediately below the knot, the tool refuses the profile and names the depth. At exact equality the mud needed just below the knot would exceed the strength at the knot.
+4. Repeat from the shoe until the profile top holds the requirement. The final section has criterion `profile_top`. Other criteria determine shallower strings.
 
-A bottom where the fracture EMW cannot hold MW + kick margin, and a pore peak higher in a section that loses the trip margin, are refused by name. The kick volume of a seat needs a hole and pipe size and an influx: `casing_kick_tolerance` gives it for one section from the shoe depth, bottom depth, fracture EMW at the shoe and MW here, with pore EMW at the bottom = MW minus `trip_margin_ppg`. Riser margin, deviation, gas expansion, temperature, casing strength and other setting-depth criteria are excluded. The tool ports digitalmodel `well.drilling.casing_seats.select_casing_seats`. One difference: digitalmodel d151e0f7 compares the fracture EMW with the requirement as raw floats, so where they are exactly equal it can set a seat that is not needed or refuse a valid profile; this tool uses the tolerance above, as `casing_kick_tolerance` does, with the 1 ft section limit. Where a window is only exactly met at an interior depth, digitalmodel refuses it as no upward progress, and this tool refuses it by the 1 ft limit in ordinary profiles but not in all (see above). On the five parity cases the two agree to 1e-9 relative; no standard clause or edition is established for the method, so the reply carries no `edition_basis`.
+For example, take pore EMW of 8.6, 9.3 and 10.8 ppg and fracture EMW of 11, 10.1 and 13 ppg at 0, 5,000 and 10,000 ft. With TD 10,000 ft, trip margin 0.3 and kick margin 0.5 ppg, the requirement at 5,000 ft is 9.3 + 0.3 + 0.5 = 10.1 ppg. Below that knot pore EMW rises by 1.5 ppg while fracture EMW rises by 2.9 ppg. The successive offsets from 5,000 ft would be 5000 × (15/29)^n ft for each positive integer n. They stay positive. The tool refuses the profile at the 5,000 ft knot.
+
+Separately, the tool refuses a seat section shorter than 1 ft and names the bottom and proposed shoe. This screening choice can reject an open window if pore or fracture EMW changes sharply or TD is just below a seat. The final section to the profile top is exempt. The tool also refuses a bottom that cannot hold MW plus the kick margin and a higher pore peak that loses the trip margin.
+
+## Using the results
+
+Each section reports its upper boundary as `shoe_tvd_ft`. For each seat, the static shoe margin is 0.052 D_shoe (FG_shoe − MW) psi and zero-volume kick intensity KI_0 is D_shoe (FG_shoe − MW) / D_bottom ppg.
+
+For kick volume, give `casing_kick_tolerance` the shoe and bottom depths, fracture EMW at the shoe, MW and bottom pore EMW (MW minus `trip_margin_ppg`), plus hole size, pipe size and influx data. The selection excludes riser margin, deviation, gas expansion, temperature, casing strength and other setting-depth criteria.
+
+The tool ports digitalmodel `well.drilling.casing_seats.select_casing_seats`. Revision d151e0f7 compares raw floats, which can add an unnecessary seat or refuse a valid profile at equality. It refuses the 5,000 ft example above. This tool checks the knot directly and applies the separate 1 ft limit. The five parity cases agree within the fixture tolerances. No standard clause or edition is established for the method, so the reply carries no `edition_basis`.
 
 Prompt:
 
@@ -97,3 +106,7 @@ Result:
   ]
 }
 ```
+
+## Continual improvement
+
+Compare future engine revisions on sharp gradient changes and exact equality at knots, including the profile top.

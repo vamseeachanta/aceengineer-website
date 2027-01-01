@@ -5,16 +5,13 @@
 // the zero-volume kick intensity of digitalmodel kick_tolerance; those two need no hole size or influx, so a seat can
 // then be checked for volume with casing_kick_tolerance.
 const { RefusedInput } = require('./common');
-const { atMost, below, exceeds } = require('../limits');
+const { atMost, below, exceeds, same } = require('../limits');
 
 const PPG_TO_PSI_PER_FT = 0.052; // digitalmodel casing_seats.PPG_TO_PSI_PER_FT
 const MAX_SECTIONS = 100; // digitalmodel select_casing_seats max_sections default, a computational limit
 const MAX_KNOTS = 50;
-// Shortest fracture_gradient section this tool returns, a screening choice of this tool (no standard sets it). Where the
-// window is only exactly met at a depth, the seats converge on it geometrically and never pass it; with the 1e-9
-// tolerance the walk would jump that depth after dozens of seats. 1 ft refuses them first in ordinary profiles, not in
-// all: where a section before the pinch is still over 1 ft long, the tolerance can jump it. 1 ft also refuses an open
-// window where pore or fracture EMW changes sharply within a few feet, or td_ft is just below a seat depth.
+// Independent screening choice for fracture_gradient sections. Even with an open window, a sharp EMW
+// change or TD just below a seat can produce a section shorter than this.
 const MIN_SECTION_FT = 1;
 // Depths and gradients in refusal text, without binary noise (12.600000000000001 -> 12.6).
 const shown = x => Number(x.toPrecision(12));
@@ -69,7 +66,8 @@ function at(depths, values, depth) {
 // Unlike digitalmodel d151e0f7, which compares raw floats, FG within rounding of the requirement holds it (limits.js), and
 // the crossing is clamped to the deeper end of its segment. Inputs: knots already checked by the schema and crossCheck
 // (finite numbers, depths strictly increasing), bottom inside the profile, required a finite sum of those inputs.
-function shallowestShoe(depths, fracture, bottom, required) {
+function shallowestShoe(a, bottom, required) {
+  const { depths_ft: depths, pore_ppg: pore, fracture_ppg: fracture, trip_margin_ppg: trip, kick_margin_ppg: kick } = a;
   let deeper = bottom;
   let deeperFg = at(depths, fracture, bottom);
   if (below(deeperFg, required)) {
@@ -79,6 +77,12 @@ function shallowestShoe(depths, fracture, bottom, required) {
   for (let k = depths.length - 1; k >= 0; k -= 1) {
     const depth = depths[k];
     if (depth >= bottom) continue;
+    // A section reaching this knot would need more mud just below it than the knot can hold.
+    // Compare the input slope directly, before the FG tolerance can let the walk skip the knot.
+    if (same(fracture[k], pore[k] + trip + kick) && pore[k + 1] > pore[k]) {
+      throw new RefusedInput(`The fracture EMW at ${shown(depth)} ft matches pore EMW plus both margins `
+        + 'within tolerance, but pore EMW rises immediately below it. Check pore_ppg, fracture_ppg and both margins.');
+    }
     const fg = at(depths, fracture, depth);
     if (below(fg, required)) return Math.min(deeper, depth + (required - fg) * (deeper - depth) / (deeperFg - fg));
     deeper = depth;
@@ -87,6 +91,8 @@ function shallowestShoe(depths, fracture, bottom, required) {
   return depths[0];
 }
 
+// The server applies inputSchema and crossCheck first. All six inputs are required: three equal-length
+// lists of 2–50 finite knots (increasing TVD, fracture >= pore), TD in (top, last] and two finite margins.
 function compute(a) {
   const { depths_ft: depths, pore_ppg: pore, fracture_ppg: fracture, td_ft: td,
     trip_margin_ppg: trip, kick_margin_ppg: kick } = a;
@@ -99,13 +105,12 @@ function compute(a) {
     }
     const mud = at(depths, pore, bottom) + trip;
     const required = mud + kick;
-    const shoe = shallowestShoe(depths, fracture, bottom, required);
+    const shoe = shallowestShoe(a, bottom, required);
     if (bottom - shoe <= 1e-8) throw new RefusedInput(`The selection cannot move up from ${shown(bottom)} ft: check fracture_ppg there.`);
     const criterion = shoe === depths[0] ? 'profile_top' : 'fracture_gradient';
     if (criterion === 'fracture_gradient' && bottom - shoe < MIN_SECTION_FT) {
       throw new RefusedInput(`The next seat above ${shown(bottom)} ft is at ${shown(shoe)} ft, less than ${MIN_SECTION_FT} ft `
-        + 'higher. This tool refuses sections under 1 ft (a screening choice, not a standard). This happens where the fracture '
-        + 'EMW only just meets MW + kick margin at a depth (the seats then converge on it), and also where pore or fracture EMW '
+        + 'higher. This tool refuses seat sections under 1 ft (a screening choice). This can happen where pore or fracture EMW '
         + 'changes sharply within a few feet or td_ft is just below a seat depth. Check pore_ppg, fracture_ppg and td_ft there.');
     }
     const peak = depths.some(d => shoe <= d && d <= bottom && exceeds(at(depths, pore, d) + trip, mud))
@@ -149,9 +154,11 @@ function compute(a) {
     method: 'Bottom-up selection on a piecewise-linear pore and fracture EMW profile (no extrapolation). From each section bottom: '
       + 'MW = pore(bottom) + trip margin; required FG = MW + kick margin; the shoe is the shallowest depth below which FG >= '
       + 'required FG down to the bottom, found on the exact linear segments; FG within 1e-9 (relative) of the requirement holds '
-      + 'it. A seat section shorter than 1 ft is refused (a screening choice of this tool, not a standard). Repeat from each shoe until the profile top holds the requirement (criterion profile_top, not a seat). A pore peak '
-      + 'above the bottom that loses the trip margin is refused. For each seat: shoe margin = 0.052 D_shoe (FG_shoe - MW) psi and zero-volume kick intensity KI_0 = D_shoe (FG_shoe - MW) '
-      + '/ D_bottom ppg.',
+      + 'it. At any knot shallower than TD, including the profile top, the tool refuses a profile if FG equals pore EMW plus '
+      + 'both margins within that tolerance and pore EMW rises immediately below the knot. A seat section shorter than 1 ft is refused '
+      + '(a screening choice). Repeat from each shoe until the profile top holds the requirement (criterion profile_top, not a seat). '
+      + 'A pore peak above the bottom that loses the trip margin is refused. For each seat, shoe margin = 0.052 D_shoe (FG_shoe - MW) '
+      + 'psi and zero-volume kick intensity KI_0 = D_shoe (FG_shoe - MW) / D_bottom ppg.',
     references: [
       'Bottom-up casing seats and static kick tolerance as implemented by digitalmodel well.drilling.casing_seats (issue 3842, '
         + 'screening basis of 19 Dec 2026). No standard or clause is cited: none is established for this method in digitalmodel',
@@ -209,9 +216,10 @@ module.exports = {
       'Vertical well, static fluids; no riser margin, deviation, gas expansion or temperature.',
       'The kick volume of each seat is not computed here; casing_kick_tolerance does that for one section.',
       'The rounded factor 0.052 psi/ft per ppg is used.',
-      'A seat section shorter than 1 ft is refused (a screening choice). It stops seats converging on a depth where the '
-        + 'fracture EMW only just meets MW + kick margin in ordinary profiles, not in all; it also refuses a sharp step in pore '
-        + 'or fracture EMW within a few feet, or td_ft just below a seat depth, where the window stays open.',
+      'At a knot shallower than TD, including the profile top, the tool refuses equality of FG and pore EMW plus both '
+        + 'margins (within 1e-9 relative) if pore EMW rises immediately below the knot.',
+      'A seat section shorter than 1 ft is refused (a screening choice). A sharp change in pore or fracture EMW or a TD '
+        + 'just below a seat can produce such a section even with an open window.',
     ],
   },
   catalog: {

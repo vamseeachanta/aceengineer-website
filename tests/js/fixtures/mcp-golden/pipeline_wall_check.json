@@ -1,6 +1,6 @@
 {
  "tool": "pipeline_wall_check",
- "review_basis": "Hand calculation by scripts/mcp/build-pipeline-wall-check-golden.js (issue #583), not the workflow. Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-ST-F101 Sec. 5 as in pipe_pressure_containment_dnv). Propagating buckle and specific gravity walls use closed forms for p_w / (0.80 p_p) and 1 / SG just below 1 - 1e-9. Collapse wall: separate bisection on API RP 1111 Equations (9) and (10). Criteria and references are copied from the step tools. Collapse governs only for thick walls: 0.6 p_c falls below 0.80 p_p near D/t 4.5 here, so the collapse case is a thick-walled Grade A pipe within the tool limits, not a typical line.",
+ "review_basis": "Hand calculation by scripts/mcp/build-pipeline-wall-check-golden.js (issue #583), not the workflow. Burst wall: t = p_b D / (2 f_cb 2/sqrt(3) + p_b) with p_b = p_d 1.1 x 1.15 x k (DNV-OS-F101, October 2013, Section 5 factors assumed as in pipe_pressure_containment_dnv). Propagating buckle and specific gravity walls use closed forms for p_w / (0.80 p_p) and 1 / SG just below 1 - 1e-9. Collapse wall by separate bisection. API RP 1111 (2009) equations (9), (10), (18), the 0.80 rule and the DNV-RP-F109 weight clauses are assumed. For Grade A DSAW, 0.6 p_c = 0.80 p_p at the thick-wall crossover D/t ≈ 7.2517 (34.182 MPa). The example D/t of 4.5 lies on the collapse side.",
  "cases": [
   {
    "label": "X65 12.75 in x 0.5 in, 10 MPa in 1500 m: propagating buckle governs",
@@ -28,7 +28,7 @@
       {
        "check": "burst",
        "tool": "pipe_pressure_containment_dnv",
-       "criterion": "design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop",
+       "criterion": "design pressure ≤ MAOP (DNV-OS-F101, October 2013, Section 5 factors assumed). Utilisation = design_pressure_to_maop",
        "utilisation": 0.3549728876113595,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.004625149670158687,
@@ -37,7 +37,7 @@
       {
        "check": "collapse",
        "tool": "pipe_collapse",
-       "criterion": "water pressure ≤ f_o p_c (API RP 1111 Equation (9), no ovality); utilisation = water pressure / allowable",
+       "criterion": "water pressure ≤ f_o p_c (API RP 1111, 2009, equations (9) and (10) assumed, no ovality). Utilisation = water pressure / allowable",
        "utilisation": 0.9962450040897549,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.012678729645654927,
@@ -46,7 +46,7 @@
       {
        "check": "propagating_buckle",
        "tool": "propagating_buckle",
-       "criterion": "water pressure < 0.80 p_p (API RP 1111 4.3.2.3). At or above this limit, assess buckle arrestors or a thicker wall. Utilisation = external_to_arrestor_limit_ratio",
+       "criterion": "water pressure < 0.80 p_p (API RP 1111, 2009, 4.3.2.3, equation (18) and factor assumed). At or above this limit, assess buckle arrestors or a thicker wall. Utilisation = external_to_arrestor_limit_ratio",
        "utilisation": 4.163381850835386,
        "pass_fail": "FAIL",
        "required_wall_thickness_m": 0.0230094545211111,
@@ -55,7 +55,7 @@
       {
        "check": "specific_gravity",
        "tool": "submerged_pipe_weight",
-       "criterion": "specific gravity > 1, so the pipe sinks with minimum contents; utilisation = 1 / specific gravity. On-bottom stability is not assessed",
+       "criterion": "specific gravity > 1, so the pipe sinks with minimum contents. Utilisation = 1 / specific gravity. Weight basis assumed from DNV-RP-F109 clauses 1.5 and 2.3. On-bottom stability is not assessed",
        "utilisation": 0.5607784077365694,
        "pass_fail": "PASS",
        "specific_gravity": 1.7832355636448805,
@@ -66,11 +66,10 @@
     },
     "warnings": [],
     "references": [
-     "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop",
-     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure",
-     "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
-     "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit",
-     "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+     "DNV-OS-F101 (October 2013) Section 5 pressure containment factors assumed for burst.",
+     "API RP 1111 (2009) equations (9) and (10) and collapse factors assumed for external pressure.",
+     "API RP 1111 (2009) Section 4.3.2.3, equation (18) and arrestor factor 0.80 assumed for propagating buckle.",
+     "DNV-RP-F109 (October 2010, amended November 2011) clauses 1.5 and 2.3 assumed for submerged weight."
     ]
    }
   },
@@ -100,7 +99,7 @@
       {
        "check": "burst",
        "tool": "pipe_pressure_containment_dnv",
-       "criterion": "design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop",
+       "criterion": "design pressure ≤ MAOP (DNV-OS-F101, October 2013, Section 5 factors assumed). Utilisation = design_pressure_to_maop",
        "utilisation": 1.2424051066397583,
        "pass_fail": "FAIL",
        "required_wall_thickness_m": 0.01562996511470121,
@@ -109,7 +108,7 @@
       {
        "check": "collapse",
        "tool": "pipe_collapse",
-       "criterion": "water pressure ≤ f_o p_c (API RP 1111 Equation (9), no ovality); utilisation = water pressure / allowable",
+       "criterion": "water pressure ≤ f_o p_c (API RP 1111, 2009, equations (9) and (10) assumed, no ovality). Utilisation = water pressure / allowable",
        "utilisation": 0.013283266721196733,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.0027790748698660684,
@@ -118,7 +117,7 @@
       {
        "check": "propagating_buckle",
        "tool": "propagating_buckle",
-       "criterion": "water pressure < 0.80 p_p (API RP 1111 4.3.2.3). At or above this limit, assess buckle arrestors or a thicker wall. Utilisation = external_to_arrestor_limit_ratio",
+       "criterion": "water pressure < 0.80 p_p (API RP 1111, 2009, 4.3.2.3, equation (18) and factor assumed). At or above this limit, assess buckle arrestors or a thicker wall. Utilisation = external_to_arrestor_limit_ratio",
        "utilisation": 0.05551175801113849,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.003807420085878208,
@@ -127,7 +126,7 @@
       {
        "check": "specific_gravity",
        "tool": "submerged_pipe_weight",
-       "criterion": "specific gravity > 1, so the pipe sinks with minimum contents; utilisation = 1 / specific gravity. On-bottom stability is not assessed",
+       "criterion": "specific gravity > 1, so the pipe sinks with minimum contents. Utilisation = 1 / specific gravity. Weight basis assumed from DNV-RP-F109 clauses 1.5 and 2.3. On-bottom stability is not assessed",
        "utilisation": 0.5607784077365694,
        "pass_fail": "PASS",
        "specific_gravity": 1.7832355636448805,
@@ -138,11 +137,10 @@
     },
     "warnings": [],
     "references": [
-     "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop",
-     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure",
-     "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
-     "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit",
-     "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+     "DNV-OS-F101 (October 2013) Section 5 pressure containment factors assumed for burst.",
+     "API RP 1111 (2009) equations (9) and (10) and collapse factors assumed for external pressure.",
+     "API RP 1111 (2009) Section 4.3.2.3, equation (18) and arrestor factor 0.80 assumed for propagating buckle.",
+     "DNV-RP-F109 (October 2010, amended November 2011) clauses 1.5 and 2.3 assumed for submerged weight."
     ]
    }
   },
@@ -172,7 +170,7 @@
       {
        "check": "burst",
        "tool": "pipe_pressure_containment_dnv",
-       "criterion": "design pressure ≤ MAOP (DNV-ST-F101 pressure containment); utilisation = design_pressure_to_maop",
+       "criterion": "design pressure ≤ MAOP (DNV-OS-F101, October 2013, Section 5 factors assumed). Utilisation = design_pressure_to_maop",
        "utilisation": 0.010989544716213518,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.001,
@@ -181,7 +179,7 @@
       {
        "check": "collapse",
        "tool": "pipe_collapse",
-       "criterion": "water pressure ≤ f_o p_c (API RP 1111 Equation (9), no ovality); utilisation = water pressure / allowable",
+       "criterion": "water pressure ≤ f_o p_c (API RP 1111, 2009, equations (9) and (10) assumed, no ovality). Utilisation = water pressure / allowable",
        "utilisation": 0.7294695698283057,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.018536452491028955,
@@ -190,7 +188,7 @@
       {
        "check": "propagating_buckle",
        "tool": "propagating_buckle",
-       "criterion": "water pressure < 0.80 p_p (API RP 1111 4.3.2.3). At or above this limit, assess buckle arrestors or a thicker wall. Utilisation = external_to_arrestor_limit_ratio",
+       "criterion": "water pressure < 0.80 p_p (API RP 1111, 2009, 4.3.2.3, equation (18) and factor assumed). At or above this limit, assess buckle arrestors or a thicker wall. Utilisation = external_to_arrestor_limit_ratio",
        "utilisation": 0.3743787018364317,
        "pass_fail": "PASS",
        "required_wall_thickness_m": 0.016867343499104133,
@@ -199,7 +197,7 @@
       {
        "check": "specific_gravity",
        "tool": "submerged_pipe_weight",
-       "criterion": "specific gravity > 1, so the pipe sinks with minimum contents; utilisation = 1 / specific gravity. On-bottom stability is not assessed",
+       "criterion": "specific gravity > 1, so the pipe sinks with minimum contents. Utilisation = 1 / specific gravity. Weight basis assumed from DNV-RP-F109 clauses 1.5 and 2.3. On-bottom stability is not assessed",
        "utilisation": 0.1787021093413689,
        "pass_fail": "PASS",
        "specific_gravity": 5.595904847937369,
@@ -213,11 +211,10 @@
      "propagating_buckle: The propagation formula is extrapolated. Propagation pressure reaches or exceeds the unfactored collapse pressure for steel (E = 207000 MPa, ν = 0.3)."
     ],
     "references": [
-     "DNV-OS-F101 (October 2013) Section 5, pressure containment, the edition checked (the later DNV-ST-F101 was not checked), as implemented by digitalmodel dnv_burst_resistance and dnv_maop",
-     "API RP 1111 Equation (10) as implemented by digitalmodel api_collapse_pressure",
-     "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
-     "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit",
-     "DNV-RP-F109 clauses 1.5 and 2.3 (submerged weight, as implemented by digitalmodel submerged_weight_per_meter)"
+     "DNV-OS-F101 (October 2013) Section 5 pressure containment factors assumed for burst.",
+     "API RP 1111 (2009) equations (9) and (10) and collapse factors assumed for external pressure.",
+     "API RP 1111 (2009) Section 4.3.2.3, equation (18) and arrestor factor 0.80 assumed for propagating buckle.",
+     "DNV-RP-F109 (October 2010, amended November 2011) clauses 1.5 and 2.3 assumed for submerged weight."
     ]
    }
   },

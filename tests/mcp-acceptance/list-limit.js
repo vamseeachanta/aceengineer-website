@@ -10,6 +10,7 @@
 const BASE_COMMIT = 'ebba42f';
 const BASE_LIMIT = 48000;
 const PER_ADDED_TOOL = 1300;
+const RESERVE = 1000;
 // Tool names at ebba42f, in that tools/list order (from mcp-server/catalog.js at that commit).
 const BASE_TOOLS = Object.freeze([
   'sn_fatigue_life', 'weather_window', 'cathodic_protection_anode_design', 'decline_and_eur', 'bsee_production_lookup',
@@ -39,4 +40,4 @@ function listLimit(names = currentToolNames()) {
 /** 49300 -> "49,300" */
 const formatCount = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
-module.exports = { BASE_COMMIT, BASE_LIMIT, PER_ADDED_TOOL, BASE_TOOLS, addedTools, listLimit, formatCount, currentToolNames };
+module.exports = { BASE_COMMIT, BASE_LIMIT, PER_ADDED_TOOL, RESERVE, BASE_TOOLS, addedTools, listLimit, formatCount, currentToolNames };

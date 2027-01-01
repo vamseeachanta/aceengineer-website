@@ -320,6 +320,22 @@ module.exports = {
   portedFrom: ['digitalmodel.power.datacenter.critical_power_capacity.critical_power_capacity_screen'],
   source: 'mcp-server/tools/critical-power-capacity-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The capacity arithmetic of the golden review basis, written by hand in the tool test '
+        + 'and worked again in this batch for the tool example (1350 kW on four 500 kW UPS modules, N+1, 0.95 ambient derating): '
+        + '4 x 500 x 0.95 = 1900 kW usable, utilisation 1350 / 1900 = 0.71053; one module lost leaves 1425 kW against 1350 kW, no '
+        + 'shortfall; block redundant with a 400 kW reserve limits three equal shares to 1200 kW for one transfer and 600 kW for two. '
+        + 'The tool equals digitalmodel power.datacenter.critical_power_capacity in parity. No published tier or capacity worked example is pinned.',
+    },
+    known_limits: [
+      'Capacity view only: switchgear, transfer switches, cables, controls, transfer time and ride-through are not checked, so a topology that passes here can still fail at those parts.',
+      'Single points of failure such as the shared parallel bus are named from the topology, not modelled.',
+      '2N assumes dual-corded loads splitting equally; single-corded loads need a transfer switch that is not checked.',
+      'Derating factors come from the caller; Uptime Tier and NEC values are not held, and the result is not a tier certification.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'data-center critical power capacity and redundancy', intro: 'check usable kW and the worst single failure of N+1, 2N or block-redundant power' },

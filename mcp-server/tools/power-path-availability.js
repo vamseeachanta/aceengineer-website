@@ -158,7 +158,11 @@ function compute(a) {
   if (a.n_plus_k !== undefined) result.meets_n_plus_k = nReq !== null && serviceable.length >= nReq + a.n_plus_k;
   if (serviceable.length < a.unit_ratings_kw.length) warnings.push('Units with outage probability 1 cannot supply load or reserve.');
   if (lolp > 0 && result.availability === 1) warnings.push('Availability rounds to 1 despite nonzero loss probability.');
-  if (nReq === null) warnings.push('installed capacity does not carry the load with every unit running');
+  if (nReq === null) {
+    warnings.push(result.installed_kw < load - TOL
+      ? 'installed capacity does not carry the load with every unit running'
+      : 'The serviceable units together cannot carry the load.');
+  }
   return {
     result,
     method: 'Capacity-outage probability table built by adding one independent two-state unit at a time: each unit is in '
@@ -209,6 +213,22 @@ module.exports = {
   source: 'mcp-server/tools/power-path-availability.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel power.datacenter.critical_power_capacity.power_path_availability at ac1e2864 (9 parity cases, equal on every parity value), '
+        + 'and a hand check of the tool example: three 600 kW units at q = 0.02 carrying 1000 kW lose the load with two or more out, '
+        + 'LOLP = 3 x 0.02^2 x 0.98 + 0.02^3 = 0.001176 + 0.000008 = 0.001184, availability 0.998816, 0.001184 x 8760 = 10.372 h/yr, '
+        + 'N = 2 and 3 installed meets N+1, the LOLP pinned in the digitalmodel MCP contract table.',
+    },
+    known_limits: [
+      'No published capacity-outage table example is compared: the check is of the arithmetic, not of a textbook case (digitalmodel#8057).',
+      'Independent two-state units only: common-cause failure, derated states, repair crews, switching and transfer are not modelled, '
+        + 'so the result can be off in either direction; shared failures tend to raise the loss-of-load probability above it.',
+      'Forced outage rates are the caller\'s: no failure data are held, and IEEE 493 values are not established here.',
+      'Loss-of-load hours are LOLP x 8760 h for a constant load; load duration, outage frequency and outage duration are not returned.',
+    ],
+  },
   catalog: {
     label: { text: 'power path availability and loss-of-load probability', intro: 'find the chance that paralleled UPS modules or generators cannot carry the load' },
     page: {

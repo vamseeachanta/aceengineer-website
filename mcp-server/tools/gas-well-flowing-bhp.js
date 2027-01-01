@@ -108,8 +108,9 @@ function pressures(a, csHead = a.whp_psia) {
   };
   const residual = pWf => {
     const [z, s] = terms(pWf);
-    const es = ex(s);
-    return pWf * pWf - (es * pHf * pHf + (6.67e-4 * (es - 1) * f * qM * qM * z * z * tAvg * tAvg) / (pw(d, 5) * cosT));
+    // Near horizontal, exp(s) can round to 1 while expm1(s) / cosT remains finite (digitalmodel #8753).
+    return pWf * pWf - (ex(s) * pHf * pHf
+      + (6.67e-4 * Math.expm1(s) * f * qM * qM * z * z * tAvg * tAvg) / (pw(d, 5) * cosT));
   };
   const pwfAtz = bisect(residual, pHf, hi);
   const [zAvg, s] = terms(pwfAtz);
@@ -190,7 +191,8 @@ function compute(a) {
     method: 'Standing pseudo-criticals Ppc = 677 + 15 sg - 37.5 sg^2, Tpc = 168 + 325 sg - 12.5 sg^2; Brill-Beggs z (A term '
       + 'ending in -0.101); fully rough Moody f = [1/(1.74 - 2 log10(2 e/d))]^2. Average T-z: s = 0.0375 sg L cos(theta)/(T z), '
       + 'p_wf^2 = e^s p_hf^2 + 6.67e-4 (e^s - 1) f q_M^2 z^2 T^2/(d^5 cos(theta)) at the mean temperature and mean pressure, '
-      + 'q_M in Mscf/d. Cullender-Smith: I = (p/(zT))/(0.001 cos(theta) (p/(zT))^2 + 0.6666 f q^2/d^5), two steps with a '
+      + 'q_M in Mscf/d. The friction term uses expm1(s) for e^s - 1 to retain precision near horizontal. '
+      + 'Cullender-Smith: I = (p/(zT))/(0.001 cos(theta) (p/(zT))^2 + 0.6666 f q^2/d^5), two steps with a '
       + 'mid-depth node, (p_lo - p_up)(I_lo + I_up) = 18.75 sg L. Each implicit pressure by bisection on [p_upper, 10 p_hf + 5000]. '
       + `Each method is repeated over ${n} equal depth sections to check for pressure differences above 1%.`,
     references: [
@@ -238,6 +240,22 @@ module.exports = {
   source: 'mcp-server/tools/gas-well-flowing-bhp.js',
   links: {},
   example: EXAMPLE,
+  evidence: {
+    checked_against: {
+      check_kind: 'independent code',
+      comparator: 'digitalmodel production_engineering.gas_well_bhp.gas_bhp_average_tz and gas_bhp_cullender_smith at eb2c8303 (5 parity cases), '
+        + 'and the digitalmodel #7836 golden cases, which are the legacy workbook formulas with synthetic inputs. Case 1 (the tool example): '
+        + 'Ppc 670.90625 psia, Tpc 373.96875 degR, f 0.018028, z_avg 0.888923, average T-z p_wf 1261.620214 psia, Cullender-Smith p_wf 1261.200936 psia '
+        + '(golden fixture gas_well_flowing_bhp.json).',
+    },
+    known_limits: [
+      'No field measurement or textbook example is compared: the check is against the workbook formulas, and the four method references are not confirmed against the sources.',
+      'Single-phase dry gas: liquid loading, condensate, non-Darcy and kinetic-energy terms are not modelled; liquid in the tubing raises the real bottom-hole pressure above the result.',
+      'Fully rough friction factor, independent of the Reynolds number: where the flow is not fully rough the friction loss, and so the flowing bottom-hole pressure, is understated.',
+      'Standing pseudo-criticals from gas gravity with no correction for CO2, H2S or N2; Brill-Beggs z needs a reduced temperature above 0.92.',
+      'Constant tubing diameter and a linear temperature from wellhead to bottom.',
+    ],
+  },
   catalog: {
     label: { text: 'gas well flowing bottom-hole pressure', intro: 'get the flowing bottom-hole pressure of a dry-gas well' },
     page: {

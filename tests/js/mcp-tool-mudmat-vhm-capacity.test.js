@@ -146,7 +146,8 @@ describe('mudmat_vhm_capacity', () => {
     expect(method.description).not.toMatch(/\(Brinch Hansen 1970\)/);
     expect(method.description).not.toMatch(/as implemented by digitalmodel mudmat_bearing_capacity, attributed there to Brinch Hansen 1970/);
     expect(method.description).toMatch(/sq = 1 \+ \(B'\/L'\) tan φ and sγ = 1 - 0\.4 B'\/L' are Vesic's 1973 forms, Brinch Hansen 1970 writes sq = 1 \+ \(B'\/L'\) sin φ/);
-    expect(method.description).toMatch(/the other factors are attributed there to Brinch Hansen 1970, not checked against the bulletin/);
+    expect(method.description).toMatch(/digitalmodel marks the source of sc as assumed/);
+    expect(method.description).toMatch(/Nc, Nq and Nγ are attributed there to Brinch Hansen 1970, not checked against the bulletin/);
     const drained = ok({ width_b_m: 2, length_l_m: 3, embedment_depth_m: 2.4, submerged_unit_weight_kn_m3: 8,
       friction_angle_deg: 32, vertical_load_kn: 1000 });
     rel(1000 / drained.result.bearing_utilisation, 5428.945152586545, 1e-9);
@@ -169,7 +170,7 @@ describe('mudmat_vhm_capacity', () => {
 // finite JSON number inside its schema range, skirt_side_resistance true or false, resistance_factors.source a text, and
 // nothing else. JSON carries no NaN, NumPy, masked, timedelta, datetime or complex value, so each arrives as null, a
 // boolean or a text; the server's schema check (mcp-server/validate.js) refuses all of them, naming the field.
-const WRONG_TYPES = [true, false, null, '', '12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
+const WRONG_TYPES = [true, false, null, '', 'about 12', '2026-12-26', '12:00:00', 'P1D', '1+2j', '1e3 kN', 'NaN', [], [12], {}];
 describe('mudmat_vhm_capacity refuses every value outside its input domain', () => {
   const tool = TOOLS.find(t => t.name === 'mudmat_vhm_capacity');
   const factors = { bearing: 2, sliding: 1.5, source: 'caller' };

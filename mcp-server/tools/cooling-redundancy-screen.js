@@ -28,12 +28,12 @@ const subsystemSchema = {
     unit_capacity_kw: positive(100000, '[kW]', 'Cooling capacity of one unit [kW]'),
     configuration: {
       enum: [...CONFIGURATIONS, 'k_of_n'],
-      title: '2N = two trains. k_of_n uses n_units, k_units', description: 'N, N+1, N+2, 2N (two trains of N), or k_of_n with n_units and k_units',
+      title: '2N = two trains', description: 'N, N+1, N+2, 2N (two trains of N), or k_of_n with n_units and k_units',
     },
     n_units: { type: 'integer', minimum: 1, maximum: MAX_UNITS, title: 'Installed, k_of_n [-]', description: 'Units installed, k_of_n only [-]' },
     k_units: { type: 'integer', minimum: 1, maximum: MAX_UNITS, title: 'Required, k_of_n, default N [-]', description: 'Units that carry the load, k_of_n only; default N [-]' },
-    mtbf_h: positive(1e7, 'MTBF [h]', 'Unit mean time between failures, from your reliability source [h]'),
-    mttr_h: positive(1e5, 'MTTR [h]', 'Unit mean time to restore [h]'),
+    mtbf_h: positive(1e7, '[h]', 'Unit mean time between failures, from your reliability source [h]'),
+    mttr_h: positive(1e5, '[h]', 'Unit mean time to restore [h]'),
   },
 };
 
@@ -43,10 +43,11 @@ const inputSchema = {
   required: ['it_load_kw', 'subsystems'],
   properties: {
     it_load_kw: positive(1e6, '[kW]', 'Cooling load the plant shall carry [kW]'),
-    subsystems: { type: 'array', minItems: 1, maxItems: 8, items: subsystemSchema, title: 'Series. Availability not established without MTBF and MTTR', description: 'Subsystems in series in the cooling path; without MTBF and MTTR availability is not established' },
+    subsystems: { type: 'array', minItems: 1, maxItems: 8, items: subsystemSchema, title: 'Series. Availability not established without MTBF/MTTR', description: 'Subsystems in series in the cooling path; without MTBF and MTTR availability is not established' },
     header: { enum: ['single', 'looped'], title: 'Default single', description: 'Distribution header, default single' },
-    header_mtbf_h: positive(1e7, 'MTBF [h]', 'Header mean time between failures [h]'),
-    header_mttr_h: positive(1e5, 'MTTR [h]', 'Header mean time to restore [h]'),
+    header_basis: { enum: ['per_path'], title: 'Looped MTBF/MTTR must be per path', description: 'Required for looped header MTBF and MTTR. Whole-loop data are unsupported.' },
+    header_mtbf_h: positive(1e7, '[h]', 'Header mean time between failures, per path if looped [h]'),
+    header_mttr_h: positive(1e5, '[h]', 'Header mean time to restore, per path if looped [h]'),
   },
 };
 
@@ -86,6 +87,11 @@ function crossCheck(a) {
   }
   if ((a.header_mtbf_h === undefined) !== (a.header_mttr_h === undefined)) {
     return 'header_mtbf_h: give both header_mtbf_h and header_mttr_h, or neither';
+  }
+  if (a.header === 'looped' && a.header_mtbf_h !== undefined) {
+    if (a.header_basis !== 'per_path') return 'Set header_basis to per_path for one path only. Whole-header data would count redundancy twice.';
+  } else if (a.header_basis !== undefined) {
+    return 'header_basis applies only to a looped header with MTBF and MTTR';
   }
   return null;
 }
@@ -181,7 +187,7 @@ function compute(a) {
     const aH = unitAvailability(a.header_mtbf_h, a.header_mttr_h);
     const qH = a.header_mttr_h / (a.header_mtbf_h + a.header_mttr_h);
     headerA = header === 'single' ? aH : aH * (2 - aH);
-    if (header === 'looped') warnings.push('looped header modelled as two independent paths (screening assumption)');
+    if (header === 'looped') warnings.push('A looped header assumes two independent paths. MTBF and MTTR apply per path. Whole-header data would count redundancy twice.');
     if (plantA !== null) {
       plantDowntime += plantA * (header === 'single' ? qH : qH ** 2) * HOURS_PER_YEAR;
       plantA *= headerA;
@@ -192,7 +198,7 @@ function compute(a) {
   const maintainable = subsystems.every(r => r.concurrently_maintainable) && header === 'looped';
   if (header === 'looped') warnings.push('looped header assumed to have isolation valves for each segment; valves not checked');
   warnings.push('common-cause failures, controls, power supply and shared repair crews are not '
-    + 'modelled. Omitted effects can reduce availability. The direction of error depends on the failure model.');
+    + 'modelled. Omitted effects can reduce availability. The direction of error depends on the failure model, so actual availability can be higher or lower than this estimate.');
 
   return {
     result: {
@@ -241,6 +247,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'cooling_redundancy_screen',
   listTitle: 'Cooling redundancy',
+  listDescription: 'Availability and maintainability.',
   title: 'Data-center cooling redundancy and availability screen',
   description: 'Cooling plant availability and maintainability for N, N+1, N+2, 2N and k-of-n units, from your MTBF and MTTR.',
   inputSchema,
@@ -249,6 +256,20 @@ module.exports = {
   portedFrom: ['digitalmodel.thermal.cooling_redundancy.cooling_redundancy_screen'],
   source: 'mcp-server/tools/cooling-redundancy-screen.js',
   links: {},
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The first golden reference case (the tool example: 2 MW on 1 MW chillers, N+1, MTBF 990 h, MTTR 10 h), worked again in this batch: '
+        + 'A = 990 / 1000 = 0.99, 2 of 3 up = 0.99^3 + 3 x 0.99^2 x 0.01 = 0.999702, downtime (1 - 0.999702) x 8760 = 2.610 h/yr and '
+        + '3 x 0.99^2 x 0.01 x 2 / 990 x 8760 = 0.520 failures/yr, the tool values. The other golden values are digitalmodel '
+        + 'thermal.cooling_redundancy.cooling_redundancy_screen (review basis of the golden case). No published worked example is pinned.',
+    },
+    known_limits: [
+      'Units fail and are repaired independently, each with its own repair crew: common-cause failures and shared repair resources are not modelled, so availability is high where they matter.',
+      'MTBF and MTTR come from the user: no failure-rate data (IEEE 493 or other) are held, and availability is not established without them.',
+      'A looped header is taken as two independent paths, and header availability is not established without its own MTBF and MTTR.',
+    ],
+  },
   example: EXAMPLE,
   catalog: {
     label: { text: 'data-center cooling redundancy and availability', intro: 'compare N, N+1 and 2N cooling plant availability' },

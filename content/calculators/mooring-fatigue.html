@@ -199,7 +199,7 @@ rootPath: "../"
                     <div class="form-group">
                         <label for="safetyFactor">Safety Factor on Damage (-)</label>
                         <input type="number" class="form-control" id="safetyFactor" value="1.0" step="any">
-                        <p class="help-block">Default 1.0. DNVGL-OS-E301 (2018) Ch.2 Sec.2 [6.4.2] applies a factor of 5 to 8 to a line not regularly inspected ashore (5 where the adjacent line has at most 0.8 of its damage); API RP 2SK (2005) 7.5 uses 3 with its own curves. Enter that factor here.</p>
+                        <p class="help-block">Default 1.0 gives unfactored life. Use the project factor for the DNV stress-range curve. Changing the factor to 3 does not perform an API RP 2SK check.</p>
                     </div>
 
                     <button type="button" class="btn btn-primary btn-lg btn-block" onclick="calculateMooringFatigue()">Calculate Fatigue Life</button>
@@ -251,7 +251,7 @@ rootPath: "../"
                     <strong>Standard Reference:</strong> DNV-OS-E301 "Position Mooring". T-N fatigue curve N = a_D &middot; S<sup>-m</sup>. Studless chain: m = 3.0, a_D = 6.0e10. Studlink chain: m = 3.0, a_D = 1.2e11. (S in MPa.)
                 </div>
 
-                <p class="reference-note"><strong>Corrected 19 December 2026.</strong> The safety factor help text said DNV-OS-E301 applies a design fatigue factor of "typically 3-10". It now states the source: DNVGL-OS-E301 (2018) Ch.2 Sec.2 [6.4.2] applies 5 to 8 to a line not regularly inspected ashore, and API RP 2SK (2005) 7.5 uses 3 with its own curves. No calculated value changes; the default factor stays 1.0, so results with the default are lives before any factor.</p>
+                <p class="reference-note"><strong>Corrected 19 December 2026.</strong> The safety factor help text said DNV-OS-E301 applies a design fatigue factor of "typically 3-10". The clause references and DNV factor conditions in this note are assumed pending verification against the cited editions. For a line without regular inspection ashore, the assumed range is 5 to 8 under DNVGL-OS-E301 (2018) Ch.2 Sec.2 [6.4.2], with 5 when adjacent-line damage is at most 0.8 times the line’s damage. The factor of 3 associated with API RP 2SK (2005) 7.5 requires a different fatigue curve.</p>
             </div>
         </div>
 
@@ -302,7 +302,7 @@ rootPath: "../"
             <ul>
                 <li>Single representative tension range only — real analysis uses a rainflow histogram + Miner summation.</li>
                 <li>No mean-load (mean tension) correction or thickness/size effect.</li>
-                <li>The default safety factor is 1.0. DNVGL-OS-E301 (2018) Ch.2 Sec.2 [6.4.2] applies 5 to 8 to a line not regularly inspected ashore, and API RP 2SK (2005) 7.5 uses 3 with its own curves; enter the applicable factor.</li>
+                <li>The default safety factor is 1.0. The calculator always uses the DNV stress-range curve. An API RP 2SK assessment requires a separate calculation with the API curve.</li>
                 <li>Corrosion, out-of-plane bending (OPB), and proof-load effects are not modelled.</li>
             </ul>
         </div>

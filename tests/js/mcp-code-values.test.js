@@ -141,6 +141,23 @@ describe('one changed value against a hand calculation', () => {
     expect(difference(result, 'required_total_net_anode_mass_kg').difference).toBe(0);
   });
 
+  test('the second slope and intercept must change together to meet at the knee', () => {
+    const args = { ...toolNamed(SN).example, stress_histogram: [{ stress_range_mpa: 30, cycles: 2e6 }] };
+    const changes = { m2: 6, log10_a2: 16.71 };
+    for (const [field, value] of Object.entries(changes)) {
+      expect(refusal(SN, withValues(SN, args, { [field]: value }))).toMatch(/do not meet at slope_change_cycles/);
+    }
+
+    const { result } = envelope(SN, withValues(SN, args, changes));
+    expect(result.with_supplied_values.fatigue_life_years).toBeCloseTo(10 ** 16.71 / 30 ** 6 / 2e6, 4);
+    expect(result.changed_values).toMatchObject([
+      { field: 'm2', results_if_only_this_changes: null },
+      { field: 'log10_a2', results_if_only_this_changes: null },
+    ]);
+    expect(difference(result, 'fatigue_life_years').main_cause).toBe('several values together');
+    expect(difference(result, 'miner_damage_over_design_life').main_cause).toBe('several values together');
+  });
+
   test('a mean-only change above the final coating factor has no valid sensitivity', () => {
     const args = { ...toolNamed(ANODE).example, surface_area_m2: 30, anode_net_mass_kg: 40,
       anode_length_m: 1.4, anode_equivalent_radius_m: 0.06,

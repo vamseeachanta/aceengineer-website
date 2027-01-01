@@ -12,6 +12,7 @@ module.exports = {
     mtbf_h: ['Unit mean time between failures', 'MTBF', 'h'],
     mttr_h: ['Unit mean time to restore', 'MTTR', 'h'],
     header: ['Distribution header', 'header', '—'],
+    header_basis: ['Header reliability basis', 'basis', '—'],
     header_mtbf_h: ['Header mean time between failures', 'MTBF_h', 'h'],
     header_mttr_h: ['Header mean time to restore', 'MTTR_h', 'h'],
     header_availability: ['Header availability', 'A_h', '—'],

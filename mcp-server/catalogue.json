@@ -2909,9 +2909,9 @@
     },
     {
       "name": "eia_weekly_series",
-      "title": "EIA weekly series: US crude and product stocks, refinery runs, gas storage",
+      "title": "EIA weekly US petroleum and gas storage series",
       "domain": "economics",
-      "purpose": "One EIA weekly series between two dates as published: US petroleum stocks, refinery runs, supply (from 1982) or gas storage (from 2010). Pinned snapshot, no forecast.",
+      "purpose": "One EIA weekly series as published: US petroleum stocks, refinery runs, supply or gas storage. Pinned snapshot, no forecast.",
       "inputs": [
         {
           "name": "feed",
@@ -2922,7 +2922,7 @@
             "petroleum_weekly",
             "gas_storage_weekly"
           ],
-          "description": "petroleum_weekly or gas_storage_weekly"
+          "description": "EIA feed"
         },
         {
           "name": "series",
@@ -2962,21 +2962,21 @@
             "NW2_EPG0_SWO_R34_BCF",
             "NW2_EPG0_SWO_R35_BCF"
           ],
-          "description": "EIA series id. Petroleum: stocks [thousand bbl], rates [thousand bbl/d], WPULEUS3 [%]. Gas: working gas by region [Bcf]. The result gives name and unit"
+          "description": "EIA series id; the result gives its name and unit"
         },
         {
           "name": "start_date",
           "type": "string",
           "unit": null,
           "required": true,
-          "description": "First day, YYYY-MM-DD, inclusive"
+          "description": "First day, inclusive"
         },
         {
           "name": "end_date",
           "type": "string",
           "unit": null,
           "required": true,
-          "description": "Last day, YYYY-MM-DD, inclusive; at most 530 weeks after start"
+          "description": "Last day, inclusive, at most 530 weeks on"
         }
       ],
       "method_references": [

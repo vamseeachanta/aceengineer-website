@@ -112,7 +112,7 @@ const dateField = (side, extra = '') => ({
   type: 'string',
   maxLength: 10,
   pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
-  description: `${side} day, YYYY-MM-DD, inclusive${extra}`,
+  description: `${side} day, inclusive${extra}`,
 });
 
 const inputSchema = {
@@ -123,16 +123,15 @@ const inputSchema = {
     feed: {
       type: 'string',
       enum: Object.keys(SERIES),
-      description: 'petroleum_weekly or gas_storage_weekly',
+      description: 'EIA feed',
     },
     series: {
       type: 'string',
       enum: Object.values(SERIES).flatMap(Object.keys),
-      description: 'EIA series id. Petroleum: stocks [thousand bbl], rates [thousand bbl/d], WPULEUS3 [%]. '
-        + 'Gas: working gas by region [Bcf]. The result gives name and unit',
+      description: 'EIA series id; the result gives its name and unit',
     },
     start_date: dateField('First'),
-    end_date: dateField('Last', `; at most ${MAX_WEEKS} weeks after start`),
+    end_date: dateField('Last', `, at most ${MAX_WEEKS} weeks on`),
   },
 };
 
@@ -221,9 +220,9 @@ function compute(args) {
 
 module.exports = {
   name: 'eia_weekly_series',
-  title: 'EIA weekly series: US crude and product stocks, refinery runs, gas storage',
-  description: 'One EIA weekly series between two dates as published: US petroleum stocks, refinery runs, supply '
-    + '(from 1982) or gas storage (from 2010). Pinned snapshot, no forecast.',
+  title: 'EIA weekly US petroleum and gas storage series',
+  description: 'One EIA weekly series as published: US petroleum stocks, refinery runs, supply '
+    + 'or gas storage. Pinned snapshot, no forecast.',
   inputSchema,
   crossCheck: () => null,
   compute,

@@ -85,6 +85,12 @@ const DEFINITION_CHANGES = {
   },
 };
 
+// EIA confirms a change to commercial crude reporting, but does not attribute this total-stock outlier to it.
+const TOTAL_STOCK_WEEK = '2016-09-30';
+const TOTAL_STOCK_WARNING = `WTTSTUS1 for the week ending ${TOTAL_STOCK_WEEK} may use a different basis from adjacent weeks. `
+  + 'The assumed cause is a change in how EIA counted crude oil lease stocks. Avoid interpreting either weekly '
+  + 'difference as a stock draw or build alone.';
+
 // The inventory definition of each period of the returned weeks, oldest first.
 function definitionPeriods(series, name, rows) {
   const change = DEFINITION_CHANGES[series];
@@ -130,6 +136,9 @@ function loadSnapshot() {
         table[id].set(day, value);
       });
     }
+    for (const [id, weeks] of Object.entries(table)) {
+      if (!weeks.size) throw new Error(`${entry.csv} column ${id} has no values`);
+    }
     values[feed] = table;
   }
   cached = { values, sidecar };
@@ -170,7 +179,8 @@ const inputSchema = {
   },
 };
 
-// The engine's weekly_series: same checks, in the same order, and the same week stepping.
+// The server validates the four strings against inputSchema. Check feed membership before parsing
+// calendar dates here. The engine parses dates first. Both use the same bounds and week stepping.
 function compute(args) {
   const { values, sidecar } = loadSnapshot();
   const { feed, series } = args;
@@ -209,6 +219,8 @@ function compute(args) {
     warnings.push(`The range ends at the last week on file (${lastOnFile}), released ${entry.released_at.slice(0, 10)} and `
       + `retrieved ${entry.retrieved_at_utc.slice(0, 10)}. EIA publishes a new week each week and may revise recent weeks.`);
   }
+  const includesStockBreak = series === 'WTTSTUS1' && args.start_date <= TOTAL_STOCK_WEEK && TOTAL_STOCK_WEEK <= args.end_date;
+  if (includesStockBreak) warnings.push(TOTAL_STOCK_WARNING);
   const definitions = definitionPeriods(series, name, rows);
   const change = DEFINITION_CHANGES[series];
   if (definitions.length > 1) warnings.push(change.crossing);
@@ -249,12 +261,14 @@ function compute(args) {
       `U.S. Energy Information Administration, bulk file ${entry.source_url}, series ${series} (${name}), released ${entry.released_at}`,
       `worldenergydata.eia.weekly_series (engine), ${ENGINE_URL}`,
       ...(change ? [change.reference] : []),
+      ...(includesStockBreak ? ['EIA, change in commercial crude oil inventories, https://www.eia.gov/TODAYinenergy/detail.php?id=28292'] : []),
     ],
     assumptions: [
       'Values are as EIA published them on the release date, in EIA\'s unit; no unit conversion, smoothing or seasonal adjustment.',
       'A week with no published value is reported as missing, never interpolated.',
-      'inventory_definitions gives what each period of the returned weeks measures. It is EIA\'s series name, except '
-        + 'for WPRSTUS1 weeks before 2015-01-02, which include propylene held at terminals.',
+      'inventory_definitions labels WPRSTUS1 before and from 2015-01-02 separately. For other series the EIA name '
+        + 'is used throughout. A consistent definition is assumed where the history has not been checked. See warnings '
+        + 'for possible breaks in comparability.',
     ],
     validity_range: [
       `${series} covers ${span} in the snapshot retrieved ${entry.retrieved_at_utc.slice(0, 10)}. Dates outside it are refused; nothing is forecast.`,
@@ -291,6 +305,7 @@ module.exports = {
       'The snapshot ends at the last week retrieved; it goes stale until the weekly extract is refreshed.',
       'WPRSTUS1 changes definition at the week ending 2015-01-02 (propylene at terminals removed from that week on); '
         + 'earlier weeks are kept as published and labelled, and a range across the change is warned.',
+      TOTAL_STOCK_WARNING,
       `Only the ${Object.values(SERIES).flatMap(Object.keys).length} listed series; a range is at most ${MAX_WEEKS} weeks.`,
     ],
   },

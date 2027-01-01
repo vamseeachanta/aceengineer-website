@@ -105,6 +105,56 @@ describe('eia_weekly_series', () => {
     expect([...values.petroleum_weekly.WPRSTUS1.keys()].filter(d => d < cut)).toHaveLength(880);
   });
 
+  test('total stocks retain the published values and flag the possible break in comparability', () => {
+    const out = call({ ...crude('2016-09-23', '2016-10-07'), series: 'WTTSTUS1' }).structuredContent;
+    expect(out.result.weeks.map(w => w.value)).toEqual([2052596, 2010784, 2036318]);
+    expect(out.warnings).toEqual([expect.stringMatching(/WTTSTUS1.*2016-09-30.*assumed.*lease stocks/i)]);
+    expect(out.method.references.join(' ')).toContain('id=28292');
+    const { evidence } = require('../../mcp-server/tools/eia-weekly-series');
+    expect(evidence.known_limits.join(' ')).toMatch(/WTTSTUS1.*2016-09-30/);
+  });
+
+  test('the total stock warning includes either endpoint and the single week only for the affected series', () => {
+    for (const [start, end] of [['2016-09-23', '2016-09-30'], ['2016-09-30', '2016-10-07'], ['2016-09-30', '2016-09-30']]) {
+      const args = { ...crude(start, end), series: 'WTTSTUS1' };
+      expect(call(args).structuredContent.warnings.join(' ')).toMatch(/2016-09-30/);
+    }
+    for (const [start, end] of [['2016-09-23', '2016-09-29'], ['2016-10-01', '2016-10-07']]) {
+      expect(call({ ...crude(start, end), series: 'WTTSTUS1' }).structuredContent.warnings).toEqual([]);
+    }
+    expect(call(crude('2016-09-23', '2016-10-07')).structuredContent.warnings).toEqual([]);
+  });
+
+  test('the definition is explicitly assumed for series without a verified history', () => {
+    const out = call(crude('2016-09-23', '2016-10-07')).structuredContent;
+    expect(out.assumptions.join(' ')).toMatch(/inventory_definitions.*assumed/i);
+  });
+
+  test('the loader rejects a completely empty series even with a matching CSV digest', () => {
+    const fs = require('node:fs');
+    const crypto = require('node:crypto');
+    const folder = '../../mcp-server/data/';
+    const meta = JSON.parse(fs.readFileSync(require.resolve(folder + 'eia_weekly_series.json'), 'utf8'));
+    const entry = meta.feeds.petroleum_weekly;
+    const csv = fs.readFileSync(require.resolve(folder + entry.csv), 'utf8')
+      .replace(/\r\n/g, '\n').replace(/^(\d{4}-\d{2}-\d{2}),[^,]*/gm, '$1,');
+    entry.csv_sha256 = crypto.createHash('sha256').update(csv).digest('hex');
+    jest.isolateModules(() => {
+      const { loadSnapshot } = require('../../mcp-server/tools/eia-weekly-series');
+      const read = fs.readFileSync;
+      const spy = jest.spyOn(fs, 'readFileSync').mockImplementation((file, ...args) => {
+        if (file.endsWith(entry.csv)) return csv;
+        if (file.endsWith('eia_weekly_series.json')) return JSON.stringify(meta);
+        return read(file, ...args);
+      });
+      try {
+        expect(loadSnapshot).toThrow(/WCESTUS1.*no values/);
+      } finally {
+        spy.mockRestore();
+      }
+    });
+  });
+
   test('a series without a change of definition gives its EIA name as the one definition', () => {
     const r = result(crude('2026-11-20', '2026-12-11'));
     expect(r.inventory_definitions).toEqual([{ first_week_ending: '2026-11-20', last_week_ending: '2026-12-11', definition: r.series_name }]);

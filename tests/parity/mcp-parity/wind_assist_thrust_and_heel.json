@@ -1,0 +1,638 @@
+{
+ "tool": "wind_assist_thrust_and_heel",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "b5d22a693a313e7abc049e3b16c936944b71a418",
+  "commit_is_origin_main": true,
+  "generated": "2027-01-01",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.wind_propulsion.thrust_heel.thrust_and_heel_screen"
+ ],
+ "outputs": {
+  "rig_type": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "labels, verdicts and echoed inputs: equal"
+  },
+  "setting_name": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "labels, verdicts and echoed inputs: equal"
+  },
+  "same_setting": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "labels, verdicts and echoed inputs: equal"
+  },
+  "table_source": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "labels, verdicts and echoed inputs: equal"
+  },
+  "total_area_m2": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "aws_mps": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "awa_deg": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "rows[].setting": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "labels, verdicts and echoed inputs: equal"
+  },
+  "rows[].cl": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "rows[].cd": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "rows[].thrust_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "rows[].side_force_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "rows[].heel_moment_nm": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "rows[].drive_power_w": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "rows[].heel_deg": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "best_thrust.setting": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "labels, verdicts and echoed inputs: equal"
+  },
+  "best_thrust.cl": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "best_thrust.cd": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "best_thrust.thrust_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "best_thrust.side_force_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "best_thrust.heel_moment_nm": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "best_thrust.drive_power_w": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "best_thrust.heel_deg": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "worst_heel.setting": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "labels, verdicts and echoed inputs: equal"
+  },
+  "worst_heel.cl": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "worst_heel.cd": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "worst_heel.thrust_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "worst_heel.side_force_n": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "worst_heel.heel_moment_nm": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "worst_heel.drive_power_w": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  },
+  "worst_heel.heel_deg": {
+   "rel": 1e-09,
+   "abs": 1e-06,
+   "basis": "closed-form arithmetic in the same order; sin, cos, atan2, hypot and pow of V8 and libm may differ in the last bit, so abs 1e-6 N, N m, W or deg covers values that cancel to near zero"
+  }
+ },
+ "cases": [
+  {
+   "label": "two rotors in a 10 m/s beam apparent wind (the tool example)",
+   "arguments": {
+    "rig_type": "rotor_sail",
+    "area_m2": 250,
+    "count": 2,
+    "heel_lever_m": 15,
+    "table": [
+     {
+      "setting": 1,
+      "cl": 2,
+      "cd": 0.5
+     },
+     {
+      "setting": 2,
+      "cl": 8,
+      "cd": 2
+     },
+     {
+      "setting": 3,
+      "cl": 7,
+      "cd": 6
+     }
+    ],
+    "table_source": "hand-calculation table (made up)",
+    "table_locator": "tool example",
+    "ship_speed_mps": 0,
+    "wind_reference": "apparent",
+    "wind_speed_mps": 10,
+    "wind_angle_deg": 90
+   },
+   "expected": {
+    "rig_type": "rotor_sail",
+    "setting_name": "spin_ratio",
+    "total_area_m2": 500.0,
+    "aws_mps": 10.0,
+    "awa_deg": 90.0,
+    "rows[0].setting": 1.0,
+    "rows[0].cl": 2.0,
+    "rows[0].cd": 0.5,
+    "rows[0].thrust_n": 61250.00000000001,
+    "rows[0].side_force_n": 15312.500000000005,
+    "rows[0].heel_moment_nm": 229687.5000000001,
+    "rows[1].setting": 2.0,
+    "rows[1].cl": 8.0,
+    "rows[1].cd": 2.0,
+    "rows[1].thrust_n": 245000.00000000003,
+    "rows[1].side_force_n": 61250.00000000002,
+    "rows[1].heel_moment_nm": 918750.0000000003,
+    "rows[2].setting": 3.0,
+    "rows[2].cl": 7.0,
+    "rows[2].cd": 6.0,
+    "rows[2].thrust_n": 214375.00000000003,
+    "rows[2].side_force_n": 183750.00000000003,
+    "rows[2].heel_moment_nm": 2756250.0000000005,
+    "best_thrust.setting": 2.0,
+    "best_thrust.cl": 8.0,
+    "best_thrust.cd": 2.0,
+    "best_thrust.thrust_n": 245000.00000000003,
+    "best_thrust.side_force_n": 61250.00000000002,
+    "best_thrust.heel_moment_nm": 918750.0000000003,
+    "worst_heel.setting": 3.0,
+    "worst_heel.cl": 7.0,
+    "worst_heel.cd": 6.0,
+    "worst_heel.thrust_n": 214375.00000000003,
+    "worst_heel.side_force_n": 183750.00000000003,
+    "worst_heel.heel_moment_nm": 2756250.0000000005,
+    "same_setting": false,
+    "table_source": "hand-calculation table (made up), tool example [to verify]"
+   }
+  },
+  {
+   "label": "rotor with CP, true wind at 10 m raised to 35 m, ship 6 m/s, wind 120 deg, heel with displacement and GM",
+   "arguments": {
+    "rig_type": "rotor_sail",
+    "area_m2": 250,
+    "count": 2,
+    "heel_lever_m": 15,
+    "table": [
+     {
+      "setting": 0.5,
+      "cl": 1.1,
+      "cd": 0.3,
+      "cp": 0.02
+     },
+     {
+      "setting": 1.5,
+      "cl": 5.3,
+      "cd": 1.1,
+      "cp": 0.09
+     },
+     {
+      "setting": 2.5,
+      "cl": 9.1,
+      "cd": 2.9,
+      "cp": 0.31
+     },
+     {
+      "setting": 3.3,
+      "cl": 10.7,
+      "cd": 4.3,
+      "cp": 0.7
+     }
+    ],
+    "table_source": "made-up table",
+    "table_locator": "parity case",
+    "ship_speed_mps": 6,
+    "wind_reference": "true_10m",
+    "wind_speed_mps": 11,
+    "wind_angle_deg": 120,
+    "z_ref_m": 35,
+    "displacement_t": 60000,
+    "gm_m": 2.2
+   },
+   "expected": {
+    "rig_type": "rotor_sail",
+    "setting_name": "spin_ratio",
+    "total_area_m2": 500.0,
+    "aws_mps": 10.953738648041222,
+    "awa_deg": 91.68149835892619,
+    "rows[0].setting": 0.5,
+    "rows[0].cl": 1.1,
+    "rows[0].cd": 0.3,
+    "rows[0].thrust_n": 40725.805942134175,
+    "rows[0].side_force_n": 9832.763504749159,
+    "rows[0].heel_moment_nm": 147491.45257123737,
+    "rows[0].drive_power_w": 8049.950630462518,
+    "rows[0].heel_deg": 0.006528221468819581,
+    "rows[1].setting": 1.5,
+    "rows[1].cl": 5.3,
+    "rows[1].cd": 1.1,
+    "rows[1].thrust_n": 195851.85748873165,
+    "rows[1].side_force_n": 34687.705331726036,
+    "rows[1].heel_moment_nm": 520315.5799758905,
+    "rows[1].drive_power_w": 36224.77783708133,
+    "rows[1].heel_deg": 0.02303004929885593,
+    "rows[2].setting": 2.5,
+    "rows[2].cl": 9.1,
+    "rows[2].cd": 2.9,
+    "rows[2].thrust_n": 337364.3826447963,
+    "rows[2].side_force_n": 96703.33666542506,
+    "rows[2].heel_moment_nm": 1450550.049981376,
+    "rows[2].drive_power_w": 124774.23477216903,
+    "rows[2].heel_deg": 0.06420381502847453,
+    "rows[3].setting": 3.3,
+    "rows[3].cl": 10.7,
+    "rows[3].cd": 4.3,
+    "rows[3].thrust_n": 397640.94236696424,
+    "rows[3].side_force_n": 146399.3203108215,
+    "rows[3].heel_moment_nm": 2195989.8046623226,
+    "rows[3].drive_power_w": 281748.2720661881,
+    "rows[3].heel_deg": 0.09719827409200141,
+    "best_thrust.setting": 3.3,
+    "best_thrust.cl": 10.7,
+    "best_thrust.cd": 4.3,
+    "best_thrust.thrust_n": 397640.94236696424,
+    "best_thrust.side_force_n": 146399.3203108215,
+    "best_thrust.heel_moment_nm": 2195989.8046623226,
+    "best_thrust.drive_power_w": 281748.2720661881,
+    "best_thrust.heel_deg": 0.09719827409200141,
+    "worst_heel.setting": 3.3,
+    "worst_heel.cl": 10.7,
+    "worst_heel.cd": 4.3,
+    "worst_heel.thrust_n": 397640.94236696424,
+    "worst_heel.side_force_n": 146399.3203108215,
+    "worst_heel.heel_moment_nm": 2195989.8046623226,
+    "worst_heel.drive_power_w": 281748.2720661881,
+    "worst_heel.heel_deg": 0.09719827409200141,
+    "same_setting": true,
+    "table_source": "made-up table, parity case [to verify]"
+   }
+  },
+  {
+   "label": "wing sail, true wind at the rig from port (250 deg), ship 7 m/s, air density 1.2",
+   "arguments": {
+    "table_source": "made-up table",
+    "table_locator": "parity case",
+    "rig_type": "wing_sail",
+    "area_m2": 375,
+    "count": 3,
+    "heel_lever_m": 22.5,
+    "table": [
+     {
+      "setting": -5,
+      "cl": 0.4,
+      "cd": 0.04
+     },
+     {
+      "setting": 5,
+      "cl": 1.0,
+      "cd": 0.06
+     },
+     {
+      "setting": 12.5,
+      "cl": 1.55,
+      "cd": 0.13
+     },
+     {
+      "setting": 20,
+      "cl": 1.7,
+      "cd": 0.4
+     }
+    ],
+    "ship_speed_mps": 7,
+    "wind_reference": "true_at_rig",
+    "wind_speed_mps": 14,
+    "wind_angle_deg": 250,
+    "rho": 1.2
+   },
+   "expected": {
+    "rig_type": "wing_sail",
+    "setting_name": "wing_angle_deg",
+    "total_area_m2": 1125.0,
+    "aws_mps": 13.34031678440092,
+    "awa_deg": 80.45675271974063,
+    "rows[0].setting": -5.0,
+    "rows[0].cl": 0.4,
+    "rows[0].cd": 0.04,
+    "rows[0].thrust_n": 46588.67806782027,
+    "rows[0].side_force_n": -12704.88639816129,
+    "rows[0].heel_moment_nm": -285859.94395862904,
+    "rows[1].setting": 5.0,
+    "rows[1].cl": 1.0,
+    "rows[1].cd": 0.06,
+    "rows[1].thrust_n": 117268.33067364761,
+    "rows[1].side_force_n": -27023.6846382115,
+    "rows[1].heel_moment_nm": -608032.9043597587,
+    "rows[2].setting": 12.5,
+    "rows[2].cl": 1.55,
+    "rows[2].cd": 0.13,
+    "rows[2].thrust_n": 181029.02470286415,
+    "rows[2].side_force_n": -46269.85269463017,
+    "rows[2].heel_moment_nm": -1041071.6856291789,
+    "rows[3].setting": 20.0,
+    "rows[3].cl": 1.7,
+    "rows[3].cd": 0.4,
+    "rows[3].thrust_n": 193421.2276396786,
+    "rows[3].side_force_n": -81242.32249603789,
+    "rows[3].heel_moment_nm": -1827952.2561608525,
+    "best_thrust.setting": 20.0,
+    "best_thrust.cl": 1.7,
+    "best_thrust.cd": 0.4,
+    "best_thrust.thrust_n": 193421.2276396786,
+    "best_thrust.side_force_n": -81242.32249603789,
+    "best_thrust.heel_moment_nm": -1827952.2561608525,
+    "worst_heel.setting": 20.0,
+    "worst_heel.cl": 1.7,
+    "worst_heel.cd": 0.4,
+    "worst_heel.thrust_n": 193421.2276396786,
+    "worst_heel.side_force_n": -81242.32249603789,
+    "worst_heel.heel_moment_nm": -1827952.2561608525,
+    "same_setting": true,
+    "table_source": "made-up table, parity case [to verify]"
+   }
+  },
+  {
+   "label": "rotor in a head wind: no row gives forward thrust",
+   "arguments": {
+    "rig_type": "rotor_sail",
+    "area_m2": 250,
+    "count": 2,
+    "heel_lever_m": 15,
+    "table": [
+     {
+      "setting": 1,
+      "cl": 0,
+      "cd": 1
+     },
+     {
+      "setting": 2,
+      "cl": 0.1,
+      "cd": 1.2
+     }
+    ],
+    "table_source": "made-up table",
+    "table_locator": "parity case",
+    "ship_speed_mps": 0,
+    "wind_reference": "apparent",
+    "wind_speed_mps": 10,
+    "wind_angle_deg": 0
+   },
+   "expected": {
+    "rig_type": "rotor_sail",
+    "setting_name": "spin_ratio",
+    "total_area_m2": 500.0,
+    "aws_mps": 10.0,
+    "awa_deg": 0.0,
+    "rows[0].setting": 1.0,
+    "rows[0].cl": 0.0,
+    "rows[0].cd": 1.0,
+    "rows[0].thrust_n": -30625.000000000004,
+    "rows[0].side_force_n": 0.0,
+    "rows[0].heel_moment_nm": 0.0,
+    "rows[1].setting": 2.0,
+    "rows[1].cl": 0.1,
+    "rows[1].cd": 1.2,
+    "rows[1].thrust_n": -36750.0,
+    "rows[1].side_force_n": 3062.5000000000005,
+    "rows[1].heel_moment_nm": 45937.50000000001,
+    "best_thrust.setting": 1.0,
+    "best_thrust.cl": 0.0,
+    "best_thrust.cd": 1.0,
+    "best_thrust.thrust_n": -30625.000000000004,
+    "best_thrust.side_force_n": 0.0,
+    "best_thrust.heel_moment_nm": 0.0,
+    "worst_heel.setting": 2.0,
+    "worst_heel.cl": 0.1,
+    "worst_heel.cd": 1.2,
+    "worst_heel.thrust_n": -36750.0,
+    "worst_heel.side_force_n": 3062.5000000000005,
+    "worst_heel.heel_moment_nm": 45937.50000000001,
+    "same_setting": false,
+    "table_source": "made-up table, parity case [to verify]"
+   }
+  },
+  {
+   "label": "rotor heel beyond the linear righting range on two rows (small ship)",
+   "arguments": {
+    "rig_type": "rotor_sail",
+    "area_m2": 250,
+    "count": 2,
+    "heel_lever_m": 15,
+    "table": [
+     {
+      "setting": 1,
+      "cl": 2,
+      "cd": 0.5
+     },
+     {
+      "setting": 2,
+      "cl": 8,
+      "cd": 2
+     },
+     {
+      "setting": 3,
+      "cl": 7,
+      "cd": 6
+     }
+    ],
+    "table_source": "made-up table",
+    "table_locator": "parity case",
+    "ship_speed_mps": 0,
+    "wind_reference": "apparent",
+    "wind_speed_mps": 10,
+    "wind_angle_deg": 90,
+    "displacement_t": 300,
+    "gm_m": 0.5
+   },
+   "expected": {
+    "rig_type": "rotor_sail",
+    "setting_name": "spin_ratio",
+    "total_area_m2": 500.0,
+    "aws_mps": 10.0,
+    "awa_deg": 90.0,
+    "rows[0].setting": 1.0,
+    "rows[0].cl": 2.0,
+    "rows[0].cd": 0.5,
+    "rows[0].thrust_n": 61250.00000000001,
+    "rows[0].side_force_n": 15312.500000000005,
+    "rows[0].heel_moment_nm": 229687.5000000001,
+    "rows[0].heel_deg": 8.98315313822793,
+    "rows[1].setting": 2.0,
+    "rows[1].cl": 8.0,
+    "rows[1].cd": 2.0,
+    "rows[1].thrust_n": 245000.00000000003,
+    "rows[1].side_force_n": 61250.00000000002,
+    "rows[1].heel_moment_nm": 918750.0000000003,
+    "rows[1].heel_deg": 38.65108698264848,
+    "rows[2].setting": 3.0,
+    "rows[2].cl": 7.0,
+    "rows[2].cd": 6.0,
+    "rows[2].thrust_n": 214375.00000000003,
+    "rows[2].side_force_n": 183750.00000000003,
+    "rows[2].heel_moment_nm": 2756250.0000000005,
+    "rows[2].heel_deg": null,
+    "best_thrust.setting": 2.0,
+    "best_thrust.cl": 8.0,
+    "best_thrust.cd": 2.0,
+    "best_thrust.thrust_n": 245000.00000000003,
+    "best_thrust.side_force_n": 61250.00000000002,
+    "best_thrust.heel_moment_nm": 918750.0000000003,
+    "best_thrust.heel_deg": 38.65108698264848,
+    "worst_heel.setting": 3.0,
+    "worst_heel.cl": 7.0,
+    "worst_heel.cd": 6.0,
+    "worst_heel.thrust_n": 214375.00000000003,
+    "worst_heel.side_force_n": 183750.00000000003,
+    "worst_heel.heel_moment_nm": 2756250.0000000005,
+    "worst_heel.heel_deg": null,
+    "same_setting": false,
+    "table_source": "made-up table, parity case [to verify]"
+   }
+  },
+  {
+   "label": "negative wind angle is from port, z_ref_m above the 300 m cap",
+   "arguments": {
+    "rig_type": "rotor_sail",
+    "area_m2": 250,
+    "count": 2,
+    "heel_lever_m": 15,
+    "table": [
+     {
+      "setting": 1,
+      "cl": 2,
+      "cd": 0.5
+     },
+     {
+      "setting": 2,
+      "cl": 8,
+      "cd": 2
+     },
+     {
+      "setting": 3,
+      "cl": 7,
+      "cd": 6
+     }
+    ],
+    "table_source": "made-up table",
+    "table_locator": "parity case",
+    "ship_speed_mps": 3,
+    "wind_reference": "true_10m",
+    "wind_speed_mps": 10,
+    "wind_angle_deg": -75,
+    "z_ref_m": 320
+   },
+   "expected": {
+    "rig_type": "rotor_sail",
+    "setting_name": "spin_ratio",
+    "total_area_m2": 500.0,
+    "aws_mps": 15.639586687711608,
+    "awa_deg": 64.32226348640734,
+    "rows[0].setting": 1.0,
+    "rows[0].cl": 2.0,
+    "rows[0].cd": 0.5,
+    "rows[0].thrust_n": 118791.41065264042,
+    "rows[0].side_force_n": -98671.50184656416,
+    "rows[0].heel_moment_nm": -1480072.5276984624,
+    "rows[1].setting": 2.0,
+    "rows[1].cl": 8.0,
+    "rows[1].cd": 2.0,
+    "rows[1].thrust_n": 475165.6426105617,
+    "rows[1].side_force_n": -394686.00738625665,
+    "rows[1].heel_moment_nm": -5920290.110793849,
+    "rows[2].setting": 3.0,
+    "rows[2].cl": 7.0,
+    "rows[2].cd": 6.0,
+    "rows[2].thrust_n": 277822.63891743333,
+    "rows[2].side_force_n": -632268.8286915375,
+    "rows[2].heel_moment_nm": -9484032.430373061,
+    "best_thrust.setting": 2.0,
+    "best_thrust.cl": 8.0,
+    "best_thrust.cd": 2.0,
+    "best_thrust.thrust_n": 475165.6426105617,
+    "best_thrust.side_force_n": -394686.00738625665,
+    "best_thrust.heel_moment_nm": -5920290.110793849,
+    "worst_heel.setting": 3.0,
+    "worst_heel.cl": 7.0,
+    "worst_heel.cd": 6.0,
+    "worst_heel.thrust_n": 277822.63891743333,
+    "worst_heel.side_force_n": -632268.8286915375,
+    "worst_heel.heel_moment_nm": -9484032.430373061,
+    "same_setting": false,
+    "table_source": "made-up table, parity case [to verify]"
+   }
+  }
+ ],
+ "not_compared": "warnings and limits: fixed text. method, references, assumptions and validity_range are tool text."
+}

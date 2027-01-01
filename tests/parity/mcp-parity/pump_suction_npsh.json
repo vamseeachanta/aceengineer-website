@@ -1,0 +1,269 @@
+{
+ "tool": "pump_suction_npsh",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "3c5c562bb424cc8023932c8d990c1c202c1e91a6",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-30",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.process_piping.npsh.check_suction",
+  "digitalmodel.process_piping.npsh.npsh_available",
+  "digitalmodel.process_piping.npsh.total_dynamic_head"
+ ],
+ "outputs": {
+  "pressure_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "vapour_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "static_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "loss_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "npsha_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "npshr_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "margin_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "margin_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_ratio": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_pressure_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_static_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_velocity_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_loss_head_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "tdh_m": {
+   "rel": 1e-09,
+   "abs": 1e-12,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "pass_fail": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "tool example (invented): open sump 2 m above datum, NPSHr 4 m at ratio 1.3, vented tank 30 m above datum",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": 2,
+    "suction_loss_m": 0.8,
+    "npshr_m": 4,
+    "required_ratio": 1.3,
+    "ratio_basis": "invented example margin",
+    "discharge_pressure_kpa_abs": 101.325,
+    "discharge_height_m": 30,
+    "discharge_loss_m": 5
+   },
+   "expected": {
+    "pressure_head_m": 10.352980488976813,
+    "vapour_head_m": 0.23500473846184722,
+    "static_head_m": 2,
+    "loss_head_m": 0.8,
+    "npsha_m": 11.317975750514965,
+    "npshr_m": 4,
+    "margin_m": 7.3179757505149645,
+    "margin_ratio": 2.829493937628741,
+    "required_ratio": 1.3,
+    "pass_fail": "PASS",
+    "tdh_pressure_head_m": 0.0,
+    "tdh_static_head_m": 28.0,
+    "tdh_velocity_head_m": 0.0,
+    "tdh_loss_head_m": 5.8,
+    "tdh_m": 33.8
+   }
+  },
+  {
+   "label": "suction only, same sump",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": 2,
+    "suction_loss_m": 0.8,
+    "npshr_m": 4,
+    "required_ratio": 1.3,
+    "ratio_basis": "invented example margin"
+   },
+   "expected": {
+    "pressure_head_m": 10.352980488976813,
+    "vapour_head_m": 0.23500473846184722,
+    "static_head_m": 2,
+    "loss_head_m": 0.8,
+    "npsha_m": 11.317975750514965,
+    "npshr_m": 4,
+    "margin_m": 7.3179757505149645,
+    "margin_ratio": 2.829493937628741,
+    "required_ratio": 1.3,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "label": "made-up suction lift 4.5 m, 1.5 m loss, NPSHr 4 m at ratio 1.1 (FAIL: 4.118 m below 4.4 m)",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": -4.5,
+    "suction_loss_m": 1.5,
+    "npshr_m": 4,
+    "required_ratio": 1.1,
+    "ratio_basis": "invented example margin"
+   },
+   "expected": {
+    "pressure_head_m": 10.352980488976813,
+    "vapour_head_m": 0.23500473846184722,
+    "static_head_m": -4.5,
+    "loss_head_m": 1.5,
+    "npsha_m": 4.117975750514965,
+    "npshr_m": 4,
+    "margin_m": 0.11797575051496523,
+    "margin_ratio": 1.0294939376287413,
+    "required_ratio": 1.1,
+    "pass_fail": "FAIL"
+   }
+  },
+  {
+   "label": "made-up pressurised drum at boiling point (p_v = p_s), 3 m above datum, no loss: NPSHa equals the static head",
+   "arguments": {
+    "surface_pressure_kpa_abs": 350,
+    "vapour_pressure_kpa_abs": 350,
+    "density_kg_m3": 998,
+    "surface_height_m": 3,
+    "suction_loss_m": 0,
+    "npshr_m": 2,
+    "required_ratio": 1.5,
+    "ratio_basis": "invented example margin"
+   },
+   "expected": {
+    "pressure_head_m": 35.76159063549849,
+    "vapour_head_m": 35.76159063549849,
+    "static_head_m": 3,
+    "loss_head_m": 0,
+    "npsha_m": 3.0,
+    "npshr_m": 2,
+    "margin_m": 1.0,
+    "margin_ratio": 1.5,
+    "required_ratio": 1.5,
+    "pass_fail": "PASS"
+   }
+  },
+  {
+   "label": "made-up hydrocarbon 720 kg/m3, drum 500 kPa abs to 2000 kPa abs discharge 10 m below the suction surface",
+   "arguments": {
+    "surface_pressure_kpa_abs": 500,
+    "vapour_pressure_kpa_abs": 480,
+    "density_kg_m3": 720,
+    "surface_height_m": 6,
+    "suction_loss_m": 0.4,
+    "npshr_m": 2.5,
+    "required_ratio": 1.2,
+    "ratio_basis": "invented example margin",
+    "discharge_pressure_kpa_abs": 2000,
+    "discharge_height_m": -4,
+    "discharge_loss_m": 12
+   },
+   "expected": {
+    "pressure_head_m": 70.81362590124502,
+    "vapour_head_m": 67.98108086519522,
+    "static_head_m": 6,
+    "loss_head_m": 0.4,
+    "npsha_m": 8.4325450360498,
+    "npshr_m": 2.5,
+    "margin_m": 5.932545036049801,
+    "margin_ratio": 3.3730180144199204,
+    "required_ratio": 1.2,
+    "pass_fail": "PASS",
+    "tdh_pressure_head_m": 212.44087770373505,
+    "tdh_static_head_m": -10.0,
+    "tdh_velocity_head_m": 0.0,
+    "tdh_loss_head_m": 12.4,
+    "tdh_m": 214.84087770373506
+   }
+  },
+  {
+   "label": "made-up gravity flow: discharge 20 m below the surface, TDH negative",
+   "arguments": {
+    "surface_pressure_kpa_abs": 101.325,
+    "vapour_pressure_kpa_abs": 2.3,
+    "density_kg_m3": 998,
+    "surface_height_m": 2,
+    "suction_loss_m": 0.8,
+    "npshr_m": 4,
+    "required_ratio": 1.3,
+    "ratio_basis": "invented example margin",
+    "discharge_pressure_kpa_abs": 101.325,
+    "discharge_height_m": -18,
+    "discharge_loss_m": 0.5
+   },
+   "expected": {
+    "pressure_head_m": 10.352980488976813,
+    "vapour_head_m": 0.23500473846184722,
+    "static_head_m": 2,
+    "loss_head_m": 0.8,
+    "npsha_m": 11.317975750514965,
+    "npshr_m": 4,
+    "margin_m": 7.3179757505149645,
+    "margin_ratio": 2.829493937628741,
+    "required_ratio": 1.3,
+    "pass_fail": "PASS",
+    "tdh_pressure_head_m": 0.0,
+    "tdh_static_head_m": -20.0,
+    "tdh_velocity_head_m": 0.0,
+    "tdh_loss_head_m": 1.3,
+    "tdh_m": -18.7
+   }
+  }
+ ],
+ "not_compared": "required_npsha_m: check_suction returns no product of the ratio and NPSHr (the tool reports required_ratio x npshr_m for reading; the verdict uses the exact comparison)."
+}

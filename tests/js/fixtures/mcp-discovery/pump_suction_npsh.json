@@ -1,0 +1,17 @@
+{
+  "guidance": ["absolute pressures","heights above the pump datum","total head"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["surface_pressure_kpa_abs","vapour_pressure_kpa_abs","density_kg_m3","surface_height_m","suction_loss_m","npshr_m","required_ratio","ratio_basis"]},
+    "$.surface_pressure_kpa_abs": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kPa"},
+    "$.vapour_pressure_kpa_abs": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kPa"},
+    "$.density_kg_m3": {"type":"number","minimum":1,"maximum":3000,"unit":"kg/m3"},
+    "$.surface_height_m": {"type":"number","maximum":1000,"minimum":-1000,"unit":"m"},
+    "$.suction_loss_m": {"type":"number","maximum":1000,"minimum":0,"unit":"m"},
+    "$.npshr_m": {"type":"number","maximum":1000,"exclusiveMinimum":0,"unit":"m"},
+    "$.required_ratio": {"type":"number","minimum":1,"maximum":10,"unit":"-"},
+    "$.ratio_basis": {"type":"string","maxLength":160},
+    "$.discharge_pressure_kpa_abs": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"kPa"},
+    "$.discharge_height_m": {"type":"number","maximum":1000,"minimum":-1000,"unit":"m"},
+    "$.discharge_loss_m": {"type":"number","maximum":1000,"minimum":0,"unit":"m"}
+  }
+}

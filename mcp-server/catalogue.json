@@ -7580,8 +7580,17 @@
       "digitalmodel_source": [
         "digitalmodel.riser.flex_joint_profile.static_dynamic_joint_rotation"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "The synthetic workbook cases 4 and 5 of digitalmodel issue #7829, reproduced by digitalmodel riser.flex_joint_profile to 1e-6 relative in its golden-case tests with the pre-run joint stiffness inverted from the golden K (24 and 77 kN.m/deg), and digitalmodel parity at 69cf8e37 (4 cases). The tool example is case 4."
+      },
+      "known_limits": [
+        "No published flex-joint case or supplier calculation is compared; the workbook cases are synthetic.",
+        "The series-spring correction (1 + k_0/K)/(1 + k/K) is attributed by the workbook to a design manual that is not public; its source is not established.",
+        "The workbook's pre-run joint stiffness is not established: with k_0 as the pre-run stiffness, K differs from the golden K by about 6e-5 relative.",
+        "The joint table is interpolated linearly between points; the pseudo-static and combined rotations are not checked against the table range.",
+        "Constant bore, steel section only; stress-joint stresses, von Mises and fatigue are not given."
+      ]
     },
     {
       "name": "stress_joint_profile",
@@ -7784,8 +7793,17 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.suction_caisson_installation.suction_caisson_installation"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The engine's hand-worked 5 m caisson (the digitalmodel #7318 test case), which is the tool example, with digitalmodel parity at adc01c81 (5 cases, tolerance 1e-9 relative) on the same equations. Hand check: Q = (995 + 35.446875) pi = 3,237.244 kN, required (3,237.244 - 500) / 19.244 = 142.237 kPa, allowable 9 x 2/3 x 30 + 495 / 6.125625 = 25,820/99 = 260.808 kPa."
+      },
+      "known_limits": [
+        "No published installation case or field record is compared; the example caisson and soil are invented.",
+        "The DNV-RP-E303 (2005) Appendix A equation and clause attribution is assumed from digitalmodel and has not been read against DNV.",
+        "Plain skirt only: inside ring stiffeners add bearing and change the inside shear, and are not modelled here (digitalmodel stiffened_caisson_installation covers them and is not ported), so the result does not apply to a stiffened skirt.",
+        "One penetration depth with depth-averaged strengths: the underpressure profile over the whole penetration, layered or sandy soil, set-up after a stop, cavitation and skirt buckling are not checked.",
+        "alpha and both Nc factors come from the user; no value is built in."
+      ]
     },
     {
       "name": "surface_pressure_masp",

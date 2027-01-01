@@ -5,6 +5,7 @@
  * tan and asinh at the hang-off and acosh then sinh elsewhere.
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { renderReport } = require('../../scripts/mcp-report');
 
 // Made-up riser: 10 deg from vertical at hang-off, 1,500 m to the seabed, sag bend 300 m and
 // hog bend 500 m above the seabed, bare 1,000 N/m, net uplift 500 N/m over the buoyed length.
@@ -59,6 +60,43 @@ describe('lazy_wave_riser_shape', () => {
     expect(r.top_tension_n).toBeCloseTo(h.t, 5);
     expect(r.top_tension_n).toBeCloseTo(1452165.975, 2);
     expect(Math.abs(r.vertical_closure_error_m)).toBeLessThan(1e-9);
+  });
+
+  test('the report distinguishes the two spans before buoyancy from the first span used for tension', () => {
+    const envelope = server().call('lazy_wave_riser_shape', ARGS).structuredContent;
+    const { method, result } = envelope;
+    const [first, second] = byHand(ARGS).segs;
+    const html = renderReport(JSON.stringify(envelope));
+    expect(html).toContain('Hang-off to buoyancy start, arc</th><td>S<sub>pre</sub>');
+    expect(html).toContain('Hang-off to buoyancy start, horizontal</th><td>X<sub>pre</sub>');
+    expect(result.hangoff_to_buoyancy_arc_m).toBeCloseTo(first.s + second.s, 8);
+    expect(result.hangoff_to_buoyancy_horizontal_m).toBeCloseTo(first.x + second.x, 8);
+    expect(method.description).toMatch(/S1 is the arc length from hang-off to the sag bend/);
+    expect(method.description).toContain('T = hypot(w a, w S1)');
+    expect(result.top_tension_n).toBeCloseTo(Math.hypot(result.horizontal_force_n, ARGS.bare_weight_n_m * first.s), 5);
+  });
+
+  test('each vertex radius uses the magnitude of the local section weight', () => {
+    const envelope = server().call('lazy_wave_riser_shape', ARGS).structuredContent;
+    const { assumptions, result } = envelope;
+    expect(assumptions.join(' ')).toMatch(/H \/ \|w(?:_i|ᵢ)\|/);
+    const html = renderReport(JSON.stringify(envelope));
+    const main = html.match(/<main>([\s\S]+?)<\/main>/)[1];
+    expect(main).toContain('H / |wᵢ|');
+    expect(main).not.toContain('H / |w b|');
+    for (const segment of result.segments) {
+      expect(segment.bend_radius_m).toBeCloseTo(result.horizontal_force_n / Math.abs(segment.weight_n_m), 9);
+    }
+  });
+
+  test('direct calls refuse missing and nonnumeric values by field before arithmetic', () => {
+    for (const field of Object.keys(ARGS)) {
+      const { [field]: omitted, ...rest } = ARGS;
+      expect(() => tool().compute(rest)).toThrow(field);
+      for (const value of [true, false, null, NaN, Infinity, '10 m', new Date(), 'PT1H', { re: 1, im: 2 }, [null]]) {
+        expect(() => tool().compute({ ...ARGS, [field]: value })).toThrow(field);
+      }
+    }
   });
 
   test('names its engine and states the static, no-seabed-contact limits', () => {

@@ -11,6 +11,7 @@
 //   Fh = w a, Fv = w S1, T = hypot(Fh, Fv)
 // The engine's hangoff_below_msl is a reporting datum that does not enter the geometry; the tool does not take it.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const ENGINE = 'digitalmodel.marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve';
 
@@ -48,7 +49,11 @@ const unitChecks = [
 const SEGMENTS = ['hangoff_to_sag_bend', 'sag_bend_to_buoyancy_start', 'buoyancy_start_to_hog_bend',
   'hog_bend_to_buoyancy_end', 'buoyancy_end_to_touchdown'];
 
+// Direct callers supply the same six finite JSON numbers as the server after input conversion.
+// The schema sets the bounds. Both the hang-off and the hog bend must be above the sag bend.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
   const q = args.hangoff_angle_deg;
   const depth = args.hangoff_to_seabed_m;
   const sag = args.sag_bend_above_seabed_m;
@@ -124,15 +129,16 @@ function compute(args) {
   }
   return {
     result,
-    method: 'Five catenary segments with one horizontal force H = w a. The hang-off segment descends from the '
-      + 'departure angle to the sag bend (a = d1 cos(90 - q) / (1 - cos(90 - q))); the buoyed segments have bend '
-      + 'radius a w / |w_b|; the spans split by the weight ratio so the net descent equals hangoff_to_seabed_m. '
-      + 'Top tension T = hypot(w a, w S1).',
+    method: 'Five catenary segments share the horizontal force H = w a, where w is the bare submerged weight per metre. '
+      + 'S1 is the arc length from hang-off to the sag bend. The vertical drop over this first segment is d1. '
+      + 'For departure angle q from vertical in degrees, a = d1 cos(90 - q) / (1 - cos(90 - q)). '
+      + 'Top tension T = hypot(w a, w S1). The hog bend radius is H divided by the net uplift per metre. '
+      + 'The weight ratio splits the spans so the net descent equals the hang-off height above the seabed.',
     references: REFERENCES,
     assumptions: [
       'Static, two-dimensional shape in still water: no current, vessel offset, wave loads or dynamics.',
-      'The riser is a perfectly flexible line: bending stiffness is ignored and the bend radius is the catenary '
-        + 'parameter H / w at each vertex.',
+      'The riser is perfectly flexible. With no bending stiffness, the radius at each vertex is H / |wᵢ|, '
+        + 'where wᵢ is the local section weight per metre, including buoyancy.',
       'The touchdown point is the vertex of the last segment: the seabed is flat and rigid, with no soil contact or '
         + 'friction, and the line on the seabed is not modelled.',
       'Each weight is uniform over its section; the buoyed length is one continuous net-buoyant section.',

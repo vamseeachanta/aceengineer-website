@@ -1,6 +1,12 @@
 # `lazy_wave_riser_shape`
 
-`lazy_wave_riser_shape` returns the static shape of a steel lazy-wave riser in still water: the sag and hog bend radii, the arc length, horizontal reach and vertical span of each of five catenary segments, and the horizontal force, vertical force and tension at hang-off. Supply the departure angle from vertical at hang-off, the vertical distance from hang-off to the seabed, the sag and hog bend elevations above the seabed, the submerged weight of the bare riser (positive) and the net uplift over the buoyed length (positive, the magnitude of the engine's negative buoyed weight). All segments share one horizontal force H = w a, so the buoyed segments have bend radius a w / |w_b|, and the spans split by the weight ratio so that the riser lands on the seabed exactly. The line is perfectly flexible and static: bending stiffness, current, vessel offset and dynamics are not included, and the touchdown point is the vertex of the last segment with no seabed contact. It is a port of digitalmodel `marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve`.
+`lazy_wave_riser_shape` returns the static sag and hog bend radii and the forces and tension at hang-off for a steel lazy-wave riser in still water. It also gives the arc length, horizontal reach and vertical span of each of five catenary segments.
+
+Supply six finite numbers. The departure angle from vertical must be strictly between 0° and 90°. The hang-off height and both bend elevations above the seabed must be positive and at most 4,000 m. The sag bend must lie below both the hang-off and the hog bend. Enter the bare submerged weight `w` and the net uplift `|w_b|` as positive magnitudes up to 50,000 N/m each.
+
+All five segments share the horizontal force `H = w a`. The radius at each vertex is `H / |w_i|`, where `w_i` is the local submerged weight per metre including buoyancy. The sag radius is `a = H / w` and the hog radius is `H / |w_b|`. The weight ratio determines how the vertical spans split so the riser reaches the seabed.
+
+The tool ports digitalmodel `marine_ops.marine_analysis.catenary.lazy_wave.LazyWaveSolver.solve`. It assumes a perfectly flexible line and ignores bending stiffness, current, vessel offset and dynamics. The last segment ends at touchdown. The model excludes soil contact and the line lying on the seabed.
 
 Prompt:
 
@@ -84,4 +90,12 @@ Result:
 
 Warning: static catenary screen: dynamic tension, vessel offset, current and bending stiffness are not included
 
-The hang-off segment descends 1,200 m to the sag bend at 80 degrees from horizontal, so a = 1,200 cos 80 / (1 - cos 80) = 252.166 m and H = 1,000 x 252.166 = 252,166 N. The top tension is w (a + d1) = 1,000 x 1,452.166 = 1,452,166 N. The values are a static screen, not a dynamic riser analysis.
+The first segment starts at 80° from horizontal and drops `d1 = 1,200 m` to the sag bend. This gives `a = 1,200 cos 80° / (1 − cos 80°) ≈ 252.166 m` and `H ≈ 252,166 N`. At the hog bend, `H / |w_b| ≈ 252,166 / 500 = 504.332 m`.
+
+Only the first arc, from hang-off to the sag bend, enters the vertical force at hang-off. Its length is `S1 = √(d1 (d1 + 2a)) ≈ 1,430.104 m`. The top tension is `T = hypot(w a, w S1) = w (a + d1) ≈ 1,452,166 N`.
+
+The report uses `S_pre` and `X_pre` for the combined arc length and horizontal reach from hang-off to the start of buoyancy. Both include the second segment from the sag bend to the first buoyancy module. Here they are 1,625.211 m and 793.885 m respectively.
+
+## Continual improvement
+
+Compare this closed-form check with a published example that gives both bend radii and the static hang-off tension for the same inputs.

@@ -182,16 +182,16 @@ const inputSchema = {
     qmax_bopd: num('qmax [bbl/d]', { exclusiveMinimum: 0 }),
     c_coeff: num('C [bbl/d/psi^2n]', { exclusiveMinimum: 0 }),
     n_exponent: num('n [-]', { exclusiveMinimum: 0 }),
-    depth_ft: num('TVD [ft]', { exclusiveMinimum: 0, maximum: 40000 }),
+    depth_ft: num('TVD [ft]', { exclusiveMinimum: 0 }),
     tubing_id_in: num('ID [in]', { exclusiveMinimum: 0 }),
     roughness_in: num('e [in]', { minimum: 0 }),
     oil_api: num('[degAPI]', { exclusiveMinimum: 0 }),
     gas_gravity: num('Gas SG [-]', { exclusiveMinimum: 0 }),
     temp_f: num('T [degF]', { exclusiveMinimum: 0 }),
-    watercut: num('WC [-]', { minimum: 0, maximum: 1 }),
+    watercut: num('WC [-]', { minimum: 0 }),
     gor_scf_bbl: num('GOR [scf/STB]', { minimum: 0 }),
     whp_psi: num('WHP [psia]', { exclusiveMinimum: 0 }),
-    test_quality_score: num('Score [-]', { minimum: 0, maximum: 100 }),
+    test_quality_score: num('Score [-]', { minimum: 0 }),
   },
 };
 
@@ -207,6 +207,11 @@ const FOREIGN = {
 };
 
 function crossCheck(a) {
+  // Range checks kept out of the schema to save list characters; the wording matches the schema refusals.
+  const over = (k, max) => `${k}: must be at most ${max}, received ${Number(a[k].toPrecision(7))}`;
+  if (a.depth_ft > 40000) return over('depth_ft', 40000);
+  if (a.watercut > 1) return over('watercut', 1);
+  if (a.test_quality_score > 100) return over('test_quality_score', 100);
   const m = a.ipr_model;
   for (const k of FOREIGN[m]) if (a[k] !== undefined) return `${k}: not an input of the ${m} IPR`;
   for (const k of NEEDS[m] || []) if (a[k] === undefined) return `${k}: field required for the ${m} IPR`;
@@ -314,9 +319,9 @@ const EXAMPLE = {
 
 module.exports = {
   name: 'nodal_analysis',
-  listTitle: 'Nodal analysis',
+  listTitle: 'Nodal',
   title: 'Well operating point, IPR meets VLP',
-  description: 'Oil well rate and Pwf: linear, Vogel or Fetkovich IPR vs a simplified tubing VLP.',
+  description: 'Oil well rate and Pwf: linear, Vogel or Fetkovich IPR vs tubing VLP.',
   inputSchema,
   crossCheck,
   compute,

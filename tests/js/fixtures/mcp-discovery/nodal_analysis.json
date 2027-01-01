@@ -8,15 +8,15 @@
     "$.qmax_bopd": {"type":"number","exclusiveMinimum":0,"unit":"bbl/d"},
     "$.c_coeff": {"type":"number","exclusiveMinimum":0,"unit":"bbl/d/psi^2n"},
     "$.n_exponent": {"type":"number","exclusiveMinimum":0,"unit":"-"},
-    "$.depth_ft": {"type":"number","exclusiveMinimum":0,"maximum":40000,"unit":"ft"},
+    "$.depth_ft": {"type":"number","exclusiveMinimum":0,"unit":"ft"},
     "$.tubing_id_in": {"type":"number","exclusiveMinimum":0,"unit":"in"},
     "$.roughness_in": {"type":"number","minimum":0,"unit":"in"},
     "$.oil_api": {"type":"number","exclusiveMinimum":0,"unit":"degAPI"},
     "$.gas_gravity": {"type":"number","exclusiveMinimum":0,"unit":"-"},
     "$.temp_f": {"type":"number","exclusiveMinimum":0,"unit":"degF"},
-    "$.watercut": {"type":"number","minimum":0,"maximum":1,"unit":"-"},
+    "$.watercut": {"type":"number","minimum":0,"unit":"-"},
     "$.gor_scf_bbl": {"type":"number","minimum":0,"unit":"scf/STB"},
     "$.whp_psi": {"type":"number","exclusiveMinimum":0,"unit":"psia"},
-    "$.test_quality_score": {"type":"number","minimum":0,"maximum":100,"unit":"-"}
+    "$.test_quality_score": {"type":"number","minimum":0,"unit":"-"}
   }
 }

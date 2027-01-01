@@ -4729,7 +4729,7 @@
       "name": "nodal_analysis",
       "title": "Well operating point, IPR meets VLP",
       "domain": "production_engineering",
-      "purpose": "Oil well rate and Pwf: linear, Vogel or Fetkovich IPR vs a simplified tubing VLP.",
+      "purpose": "Oil well rate and Pwf: linear, Vogel or Fetkovich IPR vs tubing VLP.",
       "inputs": [
         {
           "name": "ipr_model",

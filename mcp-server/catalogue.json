@@ -3565,8 +3565,17 @@
         "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_average_tz",
         "digitalmodel.production_engineering.gas_well_bhp.gas_bhp_cullender_smith"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel production_engineering.gas_well_bhp.gas_bhp_average_tz and gas_bhp_cullender_smith at eb2c8303 (5 parity cases), and the digitalmodel #7836 golden cases, which are the legacy workbook formulas with synthetic inputs. Case 1 (the tool example): Ppc 670.90625 psia, Tpc 373.96875 degR, f 0.018028, z_avg 0.888923, average T-z p_wf 1261.620214 psia, Cullender-Smith p_wf 1261.200936 psia (golden fixture gas_well_flowing_bhp.json)."
+      },
+      "known_limits": [
+        "No field measurement or textbook example is compared: the check is against the workbook formulas, and the four method references are not confirmed against the sources.",
+        "Single-phase dry gas: liquid loading, condensate, non-Darcy and kinetic-energy terms are not modelled; liquid in the tubing raises the real bottom-hole pressure above the result.",
+        "Fully rough friction factor, independent of the Reynolds number: where the flow is not fully rough the friction loss, and so the flowing bottom-hole pressure, is understated.",
+        "Standing pseudo-criticals from gas gravity with no correction for CO2, H2S or N2; Brill-Beggs z needs a reduced temperature above 0.92.",
+        "Constant tubing diameter and a linear temperature from wellhead to bottom."
+      ]
     },
     {
       "name": "generation_capacity_reliability",
@@ -6547,8 +6556,17 @@
       "digitalmodel_source": [
         "digitalmodel.viv_screening.workflow.router"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "digitalmodel viv_screening.workflow.router at d28bf023 (19 parity cases, 8,183 values, largest relative difference 4.5e-12), including the digitalmodel long-riser test case of digitalmodel#4868 (escalate by T6, long-riser verdict pass, dominant mode 3), and a hand check of the cantilever case: f_1 = 1.875104^2 / (2 pi 30^2) sqrt(3.11656e7 / 200) = 0.245443 Hz, Vr = 0.477 / (0.245443 x 0.3239) = 6.00007, Ks = pi^2 x 1.5 x 0.15 = 2.22066, A/D = exp(-0.15 Ks) = 0.716699, stress range 14.3340 MPa, life 4,306.07 years against 250 required: pass (golden fixture riser_viv_screen.json)."
+      },
+      "known_limits": [
+        "No published riser VIV case and no SHEAR7/VIVANA-class result is compared; the golden inputs are invented and the code edition basis is not established.",
+        "Cross-flow damage only: an in-line lock-in is not assessed and escalates (T6), so the screen gives no in-line fatigue life.",
+        "The cross-flow amplitude A/D = exp(-0.15 Ks) (1 - ((Vr - 6) / 2)^2) over Vr 4 to 8 is the digitalmodel curve; its 4 to 8 interval is not a verified standard limit.",
+        "The long-riser path counts the damage of the dominant mode only: multi-mode sharing of length and time is not modelled, and the verdict moves with the power-in cut-off (the fourth golden case passes at 0.3, escalates at 0.20 and fails at 0.05).",
+        "One tension along the whole length, with the axial-load correction for pinned ends only; other boundaries must take zero tension."
+      ]
     },
     {
       "name": "seabed_pressure",

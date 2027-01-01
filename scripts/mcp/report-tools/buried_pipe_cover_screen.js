@@ -24,12 +24,14 @@ module.exports = {
     soil_specific_gravity: ['Specific gravity of displaced saturated backfill', 'SG_s', '—'],
     ratio: ['Pipe over soil specific gravity', 'SG_p/SG_s', '—'],
     required_ratio: ['Required ratio', 'γ_f', '—'],
-    f109_minimum_ratio: ['DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
-    f109_status: ['DNV-RP-F109 Sec. 3.3 flotation check'],
-    vertical_stability_in_water: ['Flotation in water, DNV-RP-F109 Sec. 3.2'],
-    safety_factor: ['Safety factor on flotation in water', 'γ_W', '—'],
-    sinking: ['Sinking in liquefied backfill'],
+    f109_minimum_ratio: ['Minimum ratio for burial in liquefied soil (F109 Sec. 3.3)', 'SG_p/SG_s,min', '—'],
+    f109_status: ['Flotation in liquefied soil (F109 Sec. 3.3)'],
+    vertical_stability_in_water: ['Flotation in water (F109 Sec. 3.2, Eq. 3.1)'],
+    safety_factor: ['Safety factor', 'SF', '—'],
+    'buried_pipe_cover_screen.vertical_stability_in_water.safety_factor': ['Assumed water flotation factor', 'γ_W', '—'],
+    sinking: ['Sinking in liquefied backfill (F109 Sec. 3.3)'],
     uplift_shear_resistance: ['Uplift resistance (assumed F110 attributions)'],
+    'buried_pipe_cover_screen.uplift_shear_resistance.safety_factor': ['Uplift resistance factor (F110)'],
     source_status: ['Source verification'],
     mobilisation_note: ['Sand mobilisation assumption'],
     global_basis: ['Global model basis'],
@@ -70,8 +72,9 @@ module.exports = {
     still: 'uplift in jetted or intact clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
       + 'required download from the pipe '
       + 'configuration and the as-built cover survey',
-    limit: { none: 'The flotation factor and the required download are inputs; the DNV-RP-F109 (October 2010) '
-      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are applied beside them.' },
+    limit: { none: 'The caller supplies the flotation factor and required download. The F109 screen assumes a water '
+      + 'factor of 1.1 and weights soil SG by the pipe area displaced in each layer. At a pipe to soil ratio of '
+      + '1.00, F109 flotation passes and sinking is not established.' },
     sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m',
       vary: (i, d, base) => ({ ...i, pipe_outer_diameter_m: d,
         pipe_submerged_weight_n_per_m: i.pipe_submerged_weight_n_per_m * (d / base) ** 2 }) },

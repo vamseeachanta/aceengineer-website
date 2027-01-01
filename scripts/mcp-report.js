@@ -169,10 +169,14 @@ const lengths = new Set(['outside_diameter_m', 'wall_thickness_m', 'corrosion_al
   'coating_thickness_m', 'coated_diameter_m', 't1_m', 'outside_diameter_in', 'wall_thickness_in', 'pipe_diameter_in']);
 const counts = new Set(['anodes', 'windows', 'records', 'holdings', 'wells', 'trees', 'manifolds', 'risers']);
 
-function fields(data, failed = false, group = '', tool = '') {
+// Flatten inputs or results from a checked reply. A tool can qualify a repeated
+// field by its parent before the table drops the object structure.
+function fields(data, failed = false, parent = '', tool = '') {
+  const group = parent === 'limits' ? 'Limit curve · ' : '';
   return Object.entries(data).flatMap(([key, value]) => {
     if (!Object.hasOwn(labels, key)) throw new Error(`Missing report label for ${key}.`);
-    const [name, symbol, unit] = labels[tool + '.' + key] || labels[key];
+    const nested = parent && labels[`${tool}.${parent}.${key}`];
+    const [name, symbol, unit] = nested || labels[tool + '.' + key] || labels[key];
     if (key === 'calculation') return [[name, symbol, catalog.get(value).title, unit]];
     if (key === 'quotes' && value) {
       return Object.entries(value).map(([item, quote]) => {
@@ -181,7 +185,7 @@ function fields(data, failed = false, group = '', tool = '') {
       });
     }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      return fields(value, failed, key === 'limits' ? 'Limit curve · ' : '', tool);
+      return fields(value, failed, key, tool);
     }
     if (Array.isArray(value) && value.length > 8 && value.every(Number.isFinite)) {
       const range = [Math.min(...value), Math.max(...value)].map(v => number(v, true)).join(' to ');

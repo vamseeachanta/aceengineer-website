@@ -13,7 +13,7 @@ The cross-sectional area between heights a and b is w (b − a) + s (b² − a²
 - **Flotation and sinking.** The layered-soil interpretation of [DNV-RP-F109 (October 2010)](https://rules.dnv.com/docs/pdf/dnvpm/codes/docs/2010-10/RP-F109.pdf) Sec. 3.3 is **assumed pending verification**. The clause compares pipe and soil specific weights without specifying how to combine layers. When the pipe displaces soils of different densities, the website uses the displaced cross-sectional area in each layer to calculate saturated soil SG = 1 + sum(gamma' A_layer)/(rho_w g A_pipe). The reported layer still identifies the springline. At an interface it is the upper layer.
 - **Download.** The website adds the lesser of block overburden and established governing uplift resistance to the submerged pipe weight. Without an uplift model it uses the block weight, except when a requested clay model cannot establish resistance. The user supplies the required download in N/m.
 
-The uplift models follow digitalmodel. The DNV-RP-F110 (October 2007) clause, equation and table attributions below are **assumed pending verification**. For either model the top layer must extend strictly below the springline. A layer starting at the springline gives no established uplift resistance.
+The uplift models follow digitalmodel. The DNV-RP-F110 (October 2007) clause, equation and table attributions below are **assumed pending verification**. For either model the top layer must extend strictly below the springline. A layer starting at the springline gives no established uplift resistance. Supply a friction angle strictly between 0 and 90 degrees for sand or positive remoulded shear strength with clay roughness for ploughed clay.
 
 **Sand.** With `uplift_friction_angle_deg` strictly between 0 and 90 degrees, the tool evaluates R = gamma' H D + gamma' D^2 (1/2 - pi/8) + f gamma' (H + D/2)^2 and an alternative resistance (assumed App. B.3, B.1 and B.3). The factor models are K0, KP (with `uplift_roughness` from -1 to 0), Schaminee, lower bound, mean and upper bound. The assignments to B.5–B.10, the angle limits, the offsets and the Schaminee warning are assumed. The lower bound varies from 0.1 at 30 deg to 0.6 at 45 deg and stays constant outside that interval. The upper bound adds 0.38. The mean adds 0.19 and applies only from 30 to 45 deg. Above 40 deg the Schaminee model may overestimate resistance. The lowest resistance governs and the ratio of the highest to the lowest shows the spread.
 
@@ -27,9 +27,14 @@ The engine reports sand mobilisation at 0.005H to 0.010H. The upper endpoint **0
 
 The clay screen requires 1 < H/D < 8 and warns for s_ur outside 2 to 20 kN/m2 or gamma' outside 5.5 to 8.5 kN/m3. When the user supplies clay strength and the model does not apply, download is not established. The screen reports the reason and withholds the available load and margin. A friction angle and a shear strength together are refused. Uplift in jetted or intact clay, rock and layered covers is not established. The values are characteristic: the F110 Sec. 8.3 factor gamma_UR is not applied, and the download check gives no credit for additional shear resistance.
 
-**Vertical stability.** For flotation in water the screen uses DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1), gamma_W / s_g <= 1.00 with gamma_W = 1.1. For flotation in liquefied backfill, it compares pipe SG divided by saturated soil SG with both the Sec. 3.3 minimum of 1.00 and the requested ratio. Sinking passes only when pipe SG is lower than soil SG. Otherwise sinking is `not established` because the screen does not calculate bearing capacity or sinking depth.
+**Vertical stability.** The following criteria were checked against [DNV-RP-F109, October 2010, page 9](https://rules.dnv.com/docs/pdf/dnvpm/codes/docs/2010-10/RP-F109.pdf#page=9).
 
-**Pipe and contents.** Run the screen with maximum contents density for sinking and minimum contents density for flotation. For each case, SG must be at least 1 and the expected submerged weight is (SG − 1) × 1025 × 9.80665 × πD²/4. The tolerance is the larger of 1% of this weight and 0.005 × 1025 × 9.80665 × πD²/4 to allow for SG rounded to two decimals. The example uses the geometry of digitalmodel #7717. At SG 2.2 and D = 0.5 m the weight is 2368.4 N/m.
+- **Water.** Section 3.2, Eq. (3.1) requires gamma_W / pipe SG <= 1.00. The screen assumes gamma_W = 1.1, an option when a sufficiently low probability of negative buoyancy has not been documented.
+- **Soil.** For required burial in soil that is or may become liquefied, Sec. 3.3 implies a minimum pipe to soil specific gravity ratio of 1.00. The tool also reports a separate check against the caller’s ratio. Only a lighter pipe passes the sinking screen. At equality, flotation passes and sinking is `not established`, because the screen does not calculate bearing capacity or sinking depth.
+- **Tolerance.** Water utilisation, both soil ratios, sinking and the download check treat values within 1e-9 relative of the limit as equal. The reported ratios retain their calculated precision.
+- **Contents.** Section 3.3 calls for maximum content density for sinking and minimum content density for flotation. Run the screen once for each case because each call takes one pipe specific gravity.
+
+**Pipe and contents.** For each case, SG must be at least 1 and the expected submerged weight is (SG − 1) × 1025 × 9.80665 × πD²/4. The tolerance is the larger of 1% of this weight and 0.005 × 1025 × 9.80665 × πD²/4 to allow for SG rounded to two decimals. The example uses the geometry of digitalmodel #7717. At SG 2.2 and D = 0.5 m the weight is 2368.4 N/m.
 
 Prompt:
 
@@ -89,7 +94,8 @@ Result:
     "safety_factor": 1.1,
     "utilisation": 0.5,
     "status": "pass",
-    "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)"
+    "basis": "DNV-RP-F109 (October 2010) Sec. 3.2, Eq. (3.1)",
+    "source_status": "Assumed factor 1.1. Sec. 3.2 permits it when a sufficiently low probability of negative buoyancy has not been documented."
   },
   "sinking": {
     "status": "not established",

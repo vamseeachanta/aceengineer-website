@@ -11,7 +11,7 @@
     "$.bedding_thickness_m": {"type":"number","unit":"m"},
     "$.layers": {"type":"array"},
     "$.layers[]": {"type":"object","additionalProperties":false,"required":["name","material","thickness_m","submerged_unit_weight_n_per_m3"]},
-    "$.layers[].name": {"type":"string"},
+    "$.layers[].name": {"type":"string","pattern":"\\S"},
     "$.layers[].material": {"type":"string","enum":["sand","gravel","rock","silt","clay"]},
     "$.layers[].thickness_m": {"type":"number","unit":"m"},
     "$.layers[].submerged_unit_weight_n_per_m3": {"type":"number","unit":"N/m3"},

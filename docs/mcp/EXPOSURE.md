@@ -31,7 +31,7 @@ What is built:
 - **Smoke test with a key.** `MCP_API_KEY=<key> npm run mcp:smoke` sends the key and prints the tier on the `initialize` line.
 - **Tests.** `tests/js/mcp-access.test.js`: anonymous limit, burst of 400, configured limits, no header, valid key in both protocol eras, key limit, unknown key, revoked key, wrong scheme, keys switched off, malformed key list, CORS, log fields and the no-inputs-in-logs check, and the key script.
 
-Not built in this step: the shared counter store (limits stay per instance), the `client`, `method` and `protocol` log fields (the server is stateless and sees `clientInfo` only on `initialize`), daily aggregation, and the status line on the /mcp page. If the server moves to Cloud Run (`docs/mcp/ONE-ENGINE.md`, open in pull request #282), the same environment variables and rules carry over and `access.js` is the reference for the port.
+Not built in this step: the shared counter store (limits stay per instance), the `client`, `method` and `protocol` log fields (the server is stateless and sees `clientInfo` only on `initialize`), daily aggregation, and the status line on the /mcp page. The server stays on Vercel (`docs/mcp/ONE-ENGINE.md`).
 
 ### Owner steps in Vercel
 

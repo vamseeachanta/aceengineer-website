@@ -642,7 +642,7 @@ function createEndpoint(options) {
     limits,
     rate: new RateWindow(limits.anon, clock, options.maxTrackedClients),
     keyRate: new RateWindow(limits.key, clock, options.maxTrackedClients),
-    // Free-trial counter (#544): off unless MCP_TRIAL_COUNTER=on. MCP_TRIAL_STORE names the count file on a worker host.
+    // Free-trial counter (#544): off unless MCP_TRIAL_COUNTER=on. MCP_TRIAL_STORE names the count directory on a worker host.
     trial: trialCounter.createTrialCounter({
       env,
       store: options.trialStore || (env.MCP_TRIAL_COUNTER === 'on' && env.MCP_TRIAL_STORE
@@ -768,8 +768,8 @@ function createEndpoint(options) {
       }
       if (TOOL_BY_NAME.has(params.name)) {
         // The notice replaces the answer once the trial is used; it is not an error and is not counted.
-        if (ctx.trial.exhausted(who)) return finish({ result: ctx.trial.noticeResult(who) });
-        ctx.trial.record(who);
+        // Admission and count are one step, so two workers at 49 calls cannot both be admitted.
+        if (!ctx.trial.admit(who).admitted) return finish({ result: ctx.trial.noticeResult(who) });
       }
       const started = Date.now();
       function complete(answer) {

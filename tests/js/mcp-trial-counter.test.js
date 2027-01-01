@@ -73,8 +73,8 @@ describe('free-trial call counter', () => {
     const off = createTrialCounter({ env: {}, store: new MemoryStore() });
     expect(off.allowance({ tier: 'trial', keyId: trial.keyId })).toEqual({ counted: false, note: 'not counted yet' });
     const on = createTrialCounter({ env: { MCP_TRIAL_COUNTER: 'on' }, store: new MemoryStore() });
-    on.record({ tier: 'trial', keyId: trial.keyId });
-    on.record({ tier: 'trial', keyId: trial.keyId });
+    expect(on.admit({ tier: 'trial', keyId: trial.keyId })).toEqual({ admitted: true, allowance: { counted: true, used: 1, left: 49, limit: 50 } });
+    on.admit({ tier: 'trial', keyId: trial.keyId });
     expect(on.allowance({ tier: 'trial', keyId: trial.keyId })).toEqual({ counted: true, used: 2, left: 48, limit: 50 });
     expect(on.allowance({ tier: 'free', keyId: null })).toEqual({ counted: false, note: 'not counted: no trial key' });
   });
@@ -85,137 +85,161 @@ describe('free-trial call counter', () => {
     }
   });
 
-  test('the file store keeps only key ids and counts, and survives a restart', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-counter-'));
-    const file = path.join(dir, 'counts.txt');
-    const env = { MCP_API_KEYS: KEYS, MCP_TRIAL_COUNTER: 'on' };
-    client(env, { trialStore: new FileStore(file) })(trial.key);
-    client(env, { trialStore: new FileStore(file) })(trial.key);
-    expect(fs.readFileSync(file, 'utf8')).toBe(`${trial.keyId}\n${trial.keyId}\n`);
-    expect(fs.statSync(file).mode & 0o777).toBe(0o600);
-    expect(fs.readFileSync(file, 'utf8')).not.toMatch(/pipe_burst|outside_diameter|192\.0\.2/);
-    fs.rmSync(dir, { recursive: true, force: true });
-  });
-
-  describe('two file stores on one count file (overlapping processes during a restart)', () => {
+  describe('the file store: one directory shared by overlapping processes (for example during a restart)', () => {
     let dir;
-    let file;
+    const ENV = { MCP_API_KEYS: KEYS, MCP_TRIAL_COUNTER: 'on' };
+    const fill = (d, id, n) => { fs.mkdirSync(d, { recursive: true, mode: 0o700 }); for (let i = 1; i <= n; i += 1) fs.writeFileSync(path.join(d, `${id}.${i}`), '', { mode: 0o600 }); };
     beforeEach(() => {
-      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trial-counter-'));
-      file = path.join(dir, 'counts.txt');
+      dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'trial-counter-')), 'counts');
     });
-    afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
+    afterEach(() => fs.rmSync(path.dirname(dir), { recursive: true, force: true }));
 
-    test('an increment by one store is not erased by a later increment of another', () => {
-      const first = new FileStore(file);
-      const second = new FileStore(file);
-      first.increment('k_123456');
-      second.increment('k_456789');
-      const reopened = new FileStore(file);
-      expect(reopened.get('k_123456')).toBe(1);
-      expect(reopened.get('k_456789')).toBe(1);
-      expect(fs.readFileSync(file, 'utf8')).toBe('k_123456\nk_456789\n');
-    });
-
-    test('both stores add to the same key and read the shared count', () => {
-      const first = new FileStore(file);
-      const second = new FileStore(file);
-      for (let i = 0; i < 3; i += 1) { first.increment('k_abcdef'); second.increment('k_abcdef'); }
-      expect(first.get('k_abcdef')).toBe(6);
-      expect(second.get('k_abcdef')).toBe(6);
-      expect(new FileStore(file).get('k_abcdef')).toBe(6);
+    test('keeps only key ids and call numbers, in empty files, and survives a restart', () => {
+      client(ENV, { trialStore: new FileStore(dir) })(trial.key);
+      client(ENV, { trialStore: new FileStore(dir) })(trial.key);
+      expect(fs.readdirSync(dir).sort()).toEqual([`${trial.keyId}.1`, `${trial.keyId}.2`]);
+      for (const name of fs.readdirSync(dir)) {
+        expect(fs.statSync(path.join(dir, name)).size).toBe(0);
+        expect(fs.statSync(path.join(dir, name)).mode & 0o777).toBe(0o600);
+      }
+      expect(fs.statSync(dir).mode & 0o777).toBe(0o700);
+      expect(new FileStore(dir).get(trial.keyId)).toBe(2);
     });
 
-    test('four processes incrementing at once lose no count', async () => {
+    test('r6 point 1: two requests at 49 calls give one answer, one notice and a count of 50 (forced interleaving)', () => {
+      // The second reader's repro: A reads 49, then B's whole request runs, then A goes on with its view of 49.
+      fill(dir, trial.keyId, 49);
+      const storeA = new FileStore(dir);
+      const storeB = new FileStore(dir);
+      const callA = client(ENV, { trialStore: storeA });
+      const callB = client(ENV, { trialStore: storeB });
+      let resultB;
+      const read = storeA.get.bind(storeA);
+      let paused = false;
+      storeA.get = id => {
+        const value = read(id);
+        if (!paused) { paused = true; resultB = callB(trial.key); }
+        return value;
+      };
+      const resultA = callA(trial.key);
+      expect(paused).toBe(true);
+      const results = [resultA, resultB];
+      expect(results.filter(computed)).toHaveLength(1);
+      expect(results.filter(r => r.structuredContent && r.structuredContent.notice === TRIAL_NOTICE)).toHaveLength(1);
+      expect(new FileStore(dir).get(trial.keyId)).toBe(50);
+      expect(fs.existsSync(path.join(dir, `${trial.keyId}.51`))).toBe(false);
+    });
+
+    test('r6 point 1: four processes claiming 25 calls each at 30 used are admitted 20 times in all, ending at 50', async () => {
       const { spawn } = require('child_process');
       const counter = require.resolve('../../mcp-server/trial-counter');
       const script = `const { FileStore } = require(${JSON.stringify(counter)});
-        const store = new FileStore(${JSON.stringify(file)});
-        for (let i = 0; i < 25; i += 1) store.increment('k_123456');`;
+        const store = new FileStore(${JSON.stringify(dir)});
+        let admitted = 0;
+        for (let i = 0; i < 25; i += 1) if (store.claim('k_123456', 50) !== null) admitted += 1;
+        process.stdout.write(String(admitted));`;
+      new FileStore(dir);
+      fill(dir, 'k_123456', 30);
       const runs = Array.from({ length: 4 }, () => new Promise((resolve, reject) => {
-        const child = spawn(process.execPath, ['-e', script], { stdio: 'inherit' });
+        const child = spawn(process.execPath, ['-e', script], { stdio: ['ignore', 'pipe', 'inherit'] });
+        let out = '';
+        child.stdout.on('data', chunk => { out += chunk; });
         child.on('error', reject);
-        child.on('exit', code => (code === 0 ? resolve() : reject(new Error(`child exited ${code}`))));
+        child.on('exit', code => (code === 0 ? resolve(Number(out)) : reject(new Error(`child exited ${code}`))));
       }));
-      await Promise.all(runs);
-      expect(new FileStore(file).get('k_123456')).toBe(100);
+      const admitted = await Promise.all(runs);
+      expect(admitted.reduce((a, b) => a + b, 0)).toBe(20);
+      expect(new FileStore(dir).get('k_123456')).toBe(50);
     }, 30000);
 
-    test('a lock left by a killed process and two writers racing past it lose no count (forced interleaving)', () => {
-      // The second reader's r2/r3 repro: A sees the dead process's lock as stale, then B takes it over and reads the
-      // count; only then does A act on its stale view. The store's own code runs; the hooks only reorder it.
-      fs.writeFileSync(`${file}.lock`, '');
-      const old = new Date(Date.now() - 60000);
-      fs.utimesSync(`${file}.lock`, old, old);
-      const staleView = fs.statSync(`${file}.lock`);
-      const a = new FileStore(file);
-      const b = new FileStore(file);
-      const real = { existsSync: fs.existsSync, readFileSync: fs.readFileSync, statSync: fs.statSync };
-      let inA = false;
-      let fired = false;
-      const runAFirst = () => {
-        if (fired || inA) return;
-        fired = true;
-        inA = true;
-        try { a.increment('k_123456'); } finally { inA = false; }
-      };
-      fs.statSync = (p, ...rest) => (inA && String(p).endsWith('.lock') ? staleView : real.statSync(p, ...rest));
-      fs.existsSync = p => {
-        const value = real.existsSync(p);
-        if (p === file && !inA) runAFirst();
-        return value;
-      };
-      fs.readFileSync = (p, ...rest) => {
-        const value = real.readFileSync(p, ...rest);
-        if (p === file && !inA) runAFirst();
-        return value;
-      };
+    test('r6 point 2: a call whose count could not be written is not counted and the next call is answered', () => {
+      fill(dir, trial.keyId, 49);
+      const store = new FileStore(dir);
+      const handle = createHandler({ env: ENV, trialStore: store });
+      const body = JSON.stringify(CALL);
+      const headers = { 'content-type': 'application/json', authorization: `Bearer ${trial.key}` };
+      const realOpen = fs.openSync;
+      fs.openSync = () => { const e = new Error('ENOSPC: no space left on device'); e.code = 'ENOSPC'; throw e; };
+      let failed;
       try {
-        b.increment('k_123456');
+        failed = handle({ method: 'POST', headers, body, clientIp: '192.0.2.20' });
+      } finally {
+        fs.openSync = realOpen;
+      }
+      expect(JSON.parse(failed.body).error.message).toBe('Internal error');
+      expect(new FileStore(dir).get(trial.keyId)).toBe(49);
+      expect(computed(client(ENV, { trialStore: new FileStore(dir) })(trial.key))).toBe(true);
+      expect(new FileStore(dir).get(trial.keyId)).toBe(50);
+    });
+
+    test('r6 point 2: a call is counted by one exclusive create, with no bytes to cut short', () => {
+      const store = new FileStore(dir);
+      const real = { writeSync: fs.writeSync, writeFileSync: fs.writeFileSync, appendFileSync: fs.appendFileSync };
+      const refuse = () => { throw new Error('a counted call must not write bytes'); };
+      Object.assign(fs, { writeSync: refuse, writeFileSync: refuse, appendFileSync: refuse });
+      try {
+        expect(store.claim('k_123456', 50)).toBe(1);
       } finally {
         Object.assign(fs, real);
       }
-      expect(fired).toBe(true);
-      expect(new FileStore(file).get('k_123456')).toBe(2);
+      expect(fs.readdirSync(dir)).toEqual(['k_123456.1']);
     });
 
-    test('a lock file is never made or needed, so a lock left by an older release blocks nothing', () => {
-      fs.writeFileSync(`${file}.lock`, '');
-      const store = new FileStore(file);
-      expect(store.increment('k_123456')).toBe(1);
-      expect(store.increment('k_123456')).toBe(2);
-      expect(fs.readdirSync(dir).sort()).toEqual(['counts.txt', 'counts.txt.lock']);
+    test('call 50 leaves none, call 51 gets the notice and is not counted', () => {
+      fill(dir, trial.keyId, 48);
+      const call = client(ENV, { trialStore: new FileStore(dir) });
+      expect(computed(call(trial.key))).toBe(true);
+      expect(new FileStore(dir).get(trial.keyId)).toBe(49);
+      expect(computed(call(trial.key))).toBe(true);
+      const notice = call(trial.key);
+      expect(notice.structuredContent.notice).toBe(TRIAL_NOTICE);
+      expect(notice.structuredContent.allowance).toEqual({ counted: true, used: 50, left: 0, limit: 50 });
+      expect(fs.readdirSync(dir)).toHaveLength(50);
     });
 
-    test('lines that do not end in a key id are dropped, and other text is not read as a count', () => {
-      fs.writeFileSync(file, ['k_123456', '', 'k_12345', 'K_ABCDEF', '{"k_abcdef":4}', 'k_abcdef ', 'k_123456', 'not json'].join('\n'));
-      const store = new FileStore(file);
-      expect(store.get('k_123456')).toBe(2);
-      expect(store.get('k_abcdef')).toBe(0);
+    test('separate key ids are counted apart, and stores opened later read both', () => {
+      new FileStore(dir).claim('k_123456', 50);
+      new FileStore(dir).claim('k_456789', 50);
+      const reopened = new FileStore(dir);
+      expect(reopened.get('k_123456')).toBe(1);
+      expect(reopened.get('k_456789')).toBe(1);
     });
 
-    test('a partial line left by a write cut short does not hide the next call', () => {
-      fs.writeFileSync(file, 'k_123456\nk_12');
-      const store = new FileStore(file);
-      expect(store.get('k_123456')).toBe(1);
-      expect(store.increment('k_123456')).toBe(2);
-      expect(fs.readFileSync(file, 'utf8')).toBe('k_123456\nk_12k_123456\n');
+    test('other names in the directory are not read as counts', () => {
+      new FileStore(dir);
+      for (const name of ['k_123456', 'k_123456.', 'k_123456.x', 'K_123456.1', 'k_12345.1', 'counts.txt', 'k_123456.1.tmp', 'k_abcdef.2']) {
+        fs.writeFileSync(path.join(dir, name), 'k_123456\n');
+      }
+      const store = new FileStore(dir);
+      expect(store.get('k_123456')).toBe(0);
+      expect(store.get('k_abcdef')).toBe(0); // slot 2 without slot 1 is a gap, not a count
     });
 
-    test('a count file that cannot be read is an error, not zero counts', () => {
-      fs.mkdirSync(file);
-      expect(() => new FileStore(file)).toThrow(/EISDIR/);
+    test('a store path that is a file, or that cannot be read, is an error, not zero counts', () => {
+      fs.mkdirSync(path.dirname(dir), { recursive: true });
+      fs.writeFileSync(dir, 'k_123456\n');
+      expect(() => new FileStore(dir)).toThrow();
+      fs.rmSync(dir);
+      const store = new FileStore(dir);
+      fill(dir, 'k_123456', 1);
+      fs.chmodSync(dir, 0o000);
+      try {
+        if (process.getuid && process.getuid() !== 0) expect(() => store.get('k_123456')).toThrow(/EACCES/);
+      } finally {
+        fs.chmodSync(dir, 0o700);
+      }
     });
 
-    test('a key id that could not be read back is refused', () => {
-      const store = new FileStore(file);
-      const refused = ['k_12345', 'K_123456', 'k_1234567', 'k_12345g', ' k_123456', 'k_123456\n', '', null, undefined, 7, NaN,
-        true, 7n, {}, ['k_123456'], new Date(0), new String('k_123456'), Symbol('k_123456')];
+    test('a key id that is not k_ and six hex digits is refused', () => {
+      const store = new FileStore(dir);
+      const refused = ['k_12345', 'K_123456', 'k_1234567', 'k_12345g', ' k_123456', 'k_123456\n', '../k_123456', 'k_123456/x',
+        '', null, undefined, 7, NaN, Infinity, true, false, 7n, {}, ['k_123456'], new Date(0), new String('k_123456'),
+        Symbol('k_123456'), new Int32Array([1])];
       for (const id of refused) {
-        expect(() => store.increment(id)).toThrow(/key id/);
+        expect(() => store.claim(id, 50)).toThrow(/key id/);
         expect(() => store.get(id)).toThrow(/key id/);
       }
-      expect(fs.existsSync(file)).toBe(false);
+      expect(fs.readdirSync(dir)).toEqual([]);
     });
   });
 });

@@ -7,11 +7,12 @@
 // - The identity is the key id of a per-user API key (access.js) whose tier is `trial`. Anonymous
 //   calls and keys of other tiers are not counted. The design note is docs/mcp/TRIAL-COUNTER.md.
 // - The store holds key ids and counts and nothing else: no arguments, results, addresses or times.
-//   FileStore writes one line per counted call, holding only the key id.
+//   FileStore makes one empty file per counted call, named by the key id and the call number.
 // - After FREE_TRIAL_CALLS counted calls, tools/call gets TRIAL_NOTICE as a plain result, not an
 //   error. The notice names no price.
 
 const fs = require('fs');
+const path = require('path');
 
 const FREE_TRIAL_CALLS = 50;
 const TRIAL_TIER = 'trial';
@@ -28,10 +29,12 @@ class MemoryStore {
     return this.counts.get(id) || 0;
   }
 
-  increment(id) {
-    const next = this.get(id) + 1;
-    this.counts.set(id, next);
-    return next;
+  /** Admits one call if fewer than `limit` are used: returns the count after it, or null when none is left. */
+  claim(id, limit) {
+    const used = this.get(id);
+    if (used >= limit) return null;
+    this.counts.set(id, used + 1);
+    return used + 1;
   }
 
   snapshot() {
@@ -48,55 +51,52 @@ function keyId(id) {
 }
 
 /**
- * The saved counts: one line per counted call, holding its key id. A line counts once when it ends in a key id, so a
- * partial line left by a write cut short (a full disk) does not hide the next call's line appended after it. Other
- * lines are dropped.
- */
-function readCounts(file) {
-  const counts = new Map();
-  let text;
-  try {
-    text = fs.readFileSync(file, 'utf8');
-  } catch (error) {
-    if (error.code === 'ENOENT') return counts;
-    throw error;
-  }
-  for (const line of text.split('\n')) {
-    const id = line.slice(-8);
-    if (KEY_ID.test(id)) counts.set(id, (counts.get(id) || 0) + 1);
-  }
-  return counts;
-}
-
-/**
- * Counts in one small text file on a worker host, shared by every process that opens it (for example the old and the
- * new endpoint process during a restart). Each counted call appends one line, its key id, in a single append-mode
- * write; each read counts the lines as they are now. No writer rewrites the file, so there is no lock to wait for or
- * take over, and no writer can replace another's count. A count is the number of lines that end in that key id.
+ * Counts in one directory on a worker host, shared by every process that opens it (for example the old and the new
+ * endpoint process during a restart). Call n of a key is an empty file named `<key id>.<n>`, made with an exclusive
+ * create (O_CREAT | O_EXCL), so admitting a call and counting it are one system call: of two processes that both see
+ * 49 calls, only one can make `<key id>.50`; the other finds it made and is refused. A call is counted only when its
+ * file exists, and the file holds no bytes, so no write can be cut short part way. A count is the number of slots
+ * 1, 2, 3 ... that exist, with no gap. Other names in the directory are not read.
  */
 class FileStore extends MemoryStore {
-  constructor(file) {
+  constructor(dir) {
     super();
-    this.file = file;
-    this.counts = readCounts(file);
+    this.dir = dir;
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    if (!fs.statSync(dir).isDirectory()) throw new Error('trial counter: store is not a directory');
+  }
+
+  slot(id, n) {
+    return path.join(this.dir, `${id}.${n}`);
   }
 
   get(id) {
     keyId(id);
-    this.counts = readCounts(this.file);
-    return super.get(id);
+    let used = 0;
+    // statSync throws on any error but a missing file, so an unreadable store is an error, not zero calls.
+    while (fs.statSync(this.slot(id, used + 1), { throwIfNoEntry: false })) used += 1;
+    return used;
   }
 
-  /** Appends one call and returns the count read back after it (it includes any call another process made meanwhile). */
-  increment(id) {
-    fs.appendFileSync(this.file, `${keyId(id)}\n`, { mode: 0o600 });
-    return this.get(id);
+  claim(id, limit) {
+    for (let n = this.get(id) + 1; n <= limit; n += 1) {
+      let fd;
+      try {
+        fd = fs.openSync(this.slot(id, n), 'wx', 0o600);
+      } catch (error) {
+        if (error.code === 'EEXIST') continue; // another process took slot n first: try the next one
+        throw error;
+      }
+      fs.closeSync(fd);
+      return n;
+    }
+    return null;
   }
 }
 
 /**
  * The counter for one endpoint. `who` is the access decision of a request: { tier, keyId }.
- * record(who) counts one call and returns the allowance after it; allowance(who) reads it.
+ * admit(who) admits and counts one call in a single step; allowance(who) reads the allowance.
  */
 function createTrialCounter({ env = {}, store = new MemoryStore() } = {}) {
   const enabled = env.MCP_TRIAL_COUNTER === 'on';
@@ -109,14 +109,14 @@ function createTrialCounter({ env = {}, store = new MemoryStore() } = {}) {
     return state(store.get(who.keyId));
   }
 
-  /** True when this identity has used the trial and the call must get the notice instead of an answer. */
-  function exhausted(who) {
-    return enabled && counted(who) && store.get(who.keyId) >= FREE_TRIAL_CALLS;
-  }
-
-  function record(who) {
-    if (!enabled || !counted(who)) return allowance(who);
-    return state(store.increment(who.keyId));
+  /**
+   * Admits one call and counts it in the same step. { admitted: false } means the trial is used: the call gets the
+   * notice instead of an answer and is not counted. Calls that are not counted are always admitted.
+   */
+  function admit(who) {
+    if (!enabled || !counted(who)) return { admitted: true, allowance: allowance(who) };
+    const used = store.claim(who.keyId, FREE_TRIAL_CALLS);
+    return used === null ? { admitted: false, allowance: state(FREE_TRIAL_CALLS) } : { admitted: true, allowance: state(used) };
   }
 
   /** The tools/call result that replaces the answer once the trial is used. */
@@ -125,7 +125,7 @@ function createTrialCounter({ env = {}, store = new MemoryStore() } = {}) {
     return { content: [{ type: 'text', text: TRIAL_NOTICE }], structuredContent: structured, isError: false };
   }
 
-  return { enabled, allowance, exhausted, record, noticeResult };
+  return { enabled, allowance, admit, noticeResult };
 }
 
 module.exports = {

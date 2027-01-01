@@ -30,6 +30,17 @@ test('a zero harmonic intercept gives no finite initial rate', () => {
     monthly_oil_rate_bopd: [0, 120, 45, 36, 36, 20, 18], economic_limit_bopd: 10 })).toThrow(/does not fit/);
 });
 
+test('a long initial shut-in amplifies slope error at the harmonic intercept', () => {
+  // On days 2953, 2981, 3012, 3042, 3073 and 3103 the fitted line is 27720/q = 9t/956.
+  const rates = Array(97).fill(0).concat([770, 990, 1320, 1260, 1155, 693]);
+  const args = { ...decline.example, first_month: '2017-01', model: 'harmonic', monthly_oil_rate_bopd: rates };
+  expect(() => decline.compute(args)).toThrow(/finite positive initial rate/);
+
+  // The same dates with a slightly higher last rate give a positive intercept of 1421/1735.
+  rates[rates.length - 1] = 694;
+  expect(decline.compute(args).result.initial_rate_qi_bopd).toBeCloseTo(27720 * 1735 / 1421, 8);
+});
+
 test('a harmonic forecast exactly at the limit adds no production despite roundoff', () => {
   // 42840/q = 2757/478 + 12t/239 gives 2868 bbl/day at t = 182.625 days.
   const args = { ...decline.example, first_month: '2023-02', model: 'harmonic',

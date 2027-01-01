@@ -106,9 +106,14 @@ function linearFit(xs, ys, yErrors = null) {
   // Bound cancellation in the covariance sum without discarding small, consistent trends.
   // An error e[i] in ys[i] moves the sum by sum(dx[i] * e[i]) (sum(dx) is zero), so a
   // covariance within twice that bound cannot be told apart from zero.
-  if (Math.abs(sxy) <= n * Number.EPSILON * sumAbsXY + 2 * inputError) sxy = 0;
+  const covarianceError = n * Number.EPSILON * sumAbsXY + 2 * inputError;
+  if (Math.abs(sxy) <= covarianceError) sxy = 0;
   const slope = sxy / sxx;
-  return { slope, intercept: ys[0] + (meanOffset - slope * meanX) };
+  // The intercept extrapolates from meanX back to zero. Propagate the covariance
+  // error through the slope, allowing also for rounding in the sum of squares.
+  const slopeError = covarianceError / sxx + n * Number.EPSILON * Math.abs(slope);
+  const extrapolationError = Math.abs(meanX) * slopeError;
+  return { slope, intercept: ys[0] + (meanOffset - slope * meanX), extrapolationError };
 }
 
 /** Python's math.ulp: the gap from |x| to the next larger double (finite x). */

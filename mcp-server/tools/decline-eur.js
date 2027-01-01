@@ -109,10 +109,11 @@ function fit(model, months, rates) {
   // Each reciprocal comes from one rounded division (the subtraction is exact),
   // so its error is at most half an ulp; EPSILON * |y| bounds it.
   const reciprocalErrors = reciprocals.map(y => Number.EPSILON * Math.abs(y));
-  const { slope, intercept: fittedIntercept } = linearFit(times, reciprocals, reciprocalErrors);
+  const { slope, intercept: fittedIntercept, extrapolationError } = linearFit(times, reciprocals, reciprocalErrors);
   const intercept = closeRates ? fittedIntercept + 1 : fittedIntercept;
-  // The largest scaled reciprocal is 1. A zero intercept can pick up roundoff from the fit.
-  if (intercept <= values.length * Number.EPSILON) {
+  // Scaled reciprocals are at most 1. Include both their rounding and the
+  // slope error carried back to first_month across any leading shut-ins.
+  if (intercept <= values.length * Number.EPSILON + extrapolationError) {
     throw new RefusedInput('the harmonic model does not fit monthly_oil_rate_bopd with a finite positive initial rate. Check the rates or try another model');
   }
   const qi = reference / intercept;

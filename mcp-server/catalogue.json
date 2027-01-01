@@ -2453,14 +2453,14 @@
           "type": "array",
           "unit": "currency",
           "required": true,
-          "description": "yearly, before any carbon cost; first at time 0 [currency]"
+          "description": "yearly before carbon cost; first at t = 0 [currency]"
         },
         {
           "name": "emissions_tco2",
           "type": "array",
           "unit": "t CO2",
           "required": true,
-          "description": "yearly emissions that pay the carbon price, one per cash flow [t CO2]"
+          "description": "yearly, one per cash flow [t CO2]"
         },
         {
           "name": "discount_rate_percent",
@@ -2474,14 +2474,14 @@
           "type": "array",
           "unit": "currency/t CO2",
           "required": true,
-          "description": "prices at which the NPV is given [currency/t CO2]"
+          "description": "NPV given at each [currency/t CO2]"
         },
         {
           "name": "search_upper_carbon_price",
           "type": "number",
           "unit": "currency/t CO2",
           "required": false,
-          "description": "highest carbon price searched for the break-even, 2000 if not given [currency/t CO2]"
+          "description": "break-even search limit, 2000 if omitted [currency/t CO2]"
         }
       ],
       "method_references": [

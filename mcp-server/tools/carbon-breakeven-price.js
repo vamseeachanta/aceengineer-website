@@ -15,11 +15,11 @@ const inputSchema = {
   additionalProperties: false,
   required: ['net_cash_flows', 'emissions_tco2', 'discount_rate_percent', 'carbon_prices'],
   properties: {
-    net_cash_flows: { type: 'array', minItems: 2, maxItems: MAX_YEARS, description: 'yearly, before any carbon cost; first at time 0 [currency]', items: { type: 'number', minimum: -1e13, maximum: 1e13 } },
-    emissions_tco2: { type: 'array', minItems: 2, maxItems: MAX_YEARS, description: 'yearly emissions that pay the carbon price, one per cash flow [t CO2]', items: { type: 'number', minimum: 0, maximum: 1e10 } },
+    net_cash_flows: { type: 'array', minItems: 2, maxItems: MAX_YEARS, description: 'yearly before carbon cost; first at t = 0 [currency]', items: { type: 'number', minimum: -1e13, maximum: 1e13 } },
+    emissions_tco2: { type: 'array', minItems: 2, maxItems: MAX_YEARS, description: 'yearly, one per cash flow [t CO2]', items: { type: 'number', minimum: 0, maximum: 1e10 } },
     discount_rate_percent: { type: 'number', minimum: -99, maximum: 1000, description: 'per year [%]' },
-    carbon_prices: { type: 'array', minItems: 1, maxItems: MAX_PRICES, description: 'prices at which the NPV is given [currency/t CO2]', items: { type: 'number', minimum: 0, maximum: 1e6 } },
-    search_upper_carbon_price: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, default: ENGINE_SEARCH_UPPER, description: 'highest carbon price searched for the break-even, 2000 if not given [currency/t CO2]' },
+    carbon_prices: { type: 'array', minItems: 1, maxItems: MAX_PRICES, description: 'NPV given at each [currency/t CO2]', items: { type: 'number', minimum: 0, maximum: 1e6 } },
+    search_upper_carbon_price: { type: 'number', exclusiveMinimum: 0, maximum: 1e6, default: ENGINE_SEARCH_UPPER, description: 'break-even search limit, 2000 if omitted [currency/t CO2]' },
   },
 };
 

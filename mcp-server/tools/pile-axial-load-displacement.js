@@ -337,6 +337,23 @@ module.exports = {
   inputSchema,
   crossCheck,
   compute,
+  evidence: {
+    checked_against: {
+      check_kind: 'hand calculation only',
+      comparator: 'The hand check of the digitalmodel worked example in the golden cases (its #7316 test), '
+        + 'worked again in this batch: D 1.5 m, 20 m of dense sand, EA 1.0e7 kN, head load 9241.7 kN. Tip z 0.00935 m = 0.00624 D; '
+        + 'Qp = 8000 x 1.76715 = 14,137 kN; Q/Qp = 0.25 + 0.25 (0.00624 - 0.002) / 0.011 = 0.346, tip 4,895 kN; shaft sum of '
+        + 'tmax x pi D x 1 m over the 20 layers = 4,346 kN, fully mobilised beyond 2.54 mm; head settlement 0.0249 m. '
+        + 'The other golden values are digitalmodel geotechnical.pile_load_displacement (review basis of the golden case). '
+        + 'No pile load test or published worked example is pinned.',
+    },
+    known_limits: [
+      'Static axial compression of one pile: cyclic degradation, residual driving stress, group effects and tension are not covered.',
+      'The clay t-z and tip Q-z curves cite API RP 2GEO Sec. 8.4 as assumed, not checked; sand uses the legacy linear spring to 2.54 mm.',
+      'tmax of each layer and the unit end bearing are inputs; the static capacity method that gives them is outside the tool.',
+      'One EA over the whole length; settlement acceptance is not established by the tool.',
+    ],
+  },
   portedFrom: [
     'digitalmodel.geotechnical.pile_load_displacement.load_displacement_curve',
     'digitalmodel.geotechnical.pile_load_displacement.head_displacement_at_load',

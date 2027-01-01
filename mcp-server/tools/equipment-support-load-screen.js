@@ -196,10 +196,10 @@ function compute(a) {
       noncompact_excluded: beam.excluded,
       not_established: notEstablished,
     },
-    method: 'The equipment sits on two parallel simply supported beams B apart; its weight is a centred patch of length a '
+    method: 'The equipment sits on two parallel simply supported beams B apart; the equipment weight D is a centred patch of length a '
       + 'on each. The lateral force (Fp from ASCE 7-16 Eq. 13.3-1 to 13.3-3, or W from Eq. 29.4-1 with qz of Eq. 26.10-1 and a 16 psf minimum on Af per 29.7) '
-      + 'acts across the beams at the centre-of-gravity height h and adds H h / B to one beam. For each ASD combination '
-      + '(2.4.1 (1), (5), (7); 2.4.5 (8), (10)) the heavier beam carries P = kD W / 2 + H h / B, M = P (2 L - a) / 8 '
+      + 'acts across the beams at the centre-of-gravity height h, and the factored lateral force H adds H h / B to one beam. '
+      + 'For each ASD combination (2.4.1 (1), (5), (7); 2.4.5 (8), (10)) the heavier beam carries P = kD D / 2 + H h / B, M = P (2 L - a) / 8 '
       + 'and end reactions P / 2. The largest moment governs; Zx required = Omega_b M / Fy (AISC 360-16 F1, F2.1). The '
       + 'lightest compact shapes (Table B4.1b cases 10 and 15, E = 29,000 ksi) with Zx at least that are shortlisted.',
     references: [...REFERENCES],

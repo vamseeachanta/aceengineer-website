@@ -1,6 +1,6 @@
 # `lng_cargo_economics`
 
-`lng_cargo_economics` screens an LNG export plant after liquefaction: annual output, operating cost per MMBtu with gas excluded (fuel and shrink, O&M), cargo energy and FOB value, shipping and delivered-ex-ship cost and margin for one route, simple and discounted payback on the fixed fee within the contract term, and the break-even fixed fee. It is a port of digitalmodel `economics.lng_export_economics.run_inputs`. Every price, cost, rate, ship and route figure is an input; no default data is built in. One route and one fixed fee are taken per call, and grid-driven plants are not offered. Tax, construction time and the ballast leg are not covered. Not advice to invest.
+`lng_cargo_economics` screens an LNG export plant after liquefaction: annual output, operating cost per MMBtu with gas excluded (fuel and shrink, O&M), cargo energy and FOB value, shipping and delivered-ex-ship cost and margin for one route, simple and discounted payback on the fixed fee within the contract term, and the break-even fixed fee. It is a port of digitalmodel `economics.lng_export_economics.run_inputs`. Every price, cost, rate, ship and route figure is an input; no default data is built in. One route and one fixed fee are taken per call, and grid-driven plants are not offered. Shipping charges the charter for the round trip (laden and ballast legs); boil-off on the ballast leg, heel and the ship's fuel are not modelled. Tax and construction time are not covered. Not advice to invest.
 
 Prompt:
 

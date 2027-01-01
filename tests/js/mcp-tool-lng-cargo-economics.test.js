@@ -91,6 +91,26 @@ describe('lng_cargo_economics', () => {
     expect(out.warnings.join(' ')).toMatch(/no margin/);
   });
 
+  test('the return-leg charter is charged, and the doc and report say so', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const root = path.join(__dirname, '..', '..');
+    // Return leg: 60000 x 20 = 1.2e6 USD over 2.5e6 x 0.999^20 delivered MMBtu = 0.489702 USD/MMBtu.
+    const full = call(example()).result.route.shipping_usd_per_mmbtu;
+    const delivered = 2.5e6 * 0.999 ** 20;
+    expect(1.2e6 / delivered).toBeCloseTo(0.489702, 6);
+    // Dropping half the charter (the return leg) lowers shipping by exactly that amount.
+    const halfCharter = call({ ...example(), charter_usd_per_d: 30000 }).result.route.shipping_usd_per_mmbtu;
+    expect(full - halfCharter).toBeCloseTo(1.2e6 / delivered, 10);
+    const doc = fs.readFileSync(path.join(root, 'docs/mcp/tools/lng_cargo_economics.md'), 'utf8');
+    const report = require(path.join(root, 'scripts/mcp/report-tools/lng_cargo_economics.js'));
+    const still = report.plot({ q: () => '' }).still;
+    for (const text of [doc, still]) {
+      expect(text).not.toMatch(/ballast leg(,| are| is)? not covered|and the ballast leg['.,]|the ballast leg$/);
+      expect(text).toMatch(/round.trip charter|charter for the round trip/);
+    }
+  });
+
   test('a field the engine would refuse is refused by name', () => {
     const refused = server().call('lng_cargo_economics', { ...example(), boil_off_per_d: 1 });
     expect(refused.isError).toBe(true);

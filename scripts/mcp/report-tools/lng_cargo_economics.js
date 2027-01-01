@@ -60,7 +60,7 @@ module.exports = {
   },
   plot: ({ q }) => ({
     checked: i => `Cargo economics and fixed-fee payback of a ${q(i, 'capacity_mtpa')} LNG plant`,
-    still: 'the price, cost and voyage inputs themselves, tax, construction time and the ballast leg',
+    still: 'the price, cost and voyage inputs themselves, tax, construction time, and the ballast-leg boil-off, heel and ship fuel (the round-trip charter is charged)',
     limit: { none: 'No limit is an input; the tool reports costs, margin and payback, not a verdict.' },
     sweep: { input: 'cargo_m3', span: [0.5, 1.5], y: 'cargo_loaded_mmbtu' },
   }),

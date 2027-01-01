@@ -614,7 +614,7 @@
    }
   },
   {
-   "label": "Synthetic one-year term, recovery inside the year",
+   "label": "Synthetic one-year term, cash of 300,000 USD short of 1,000,000 USD capital: no recovery",
    "arguments": {
     "capacity_mtpa": 10,
     "utilisation": 1,

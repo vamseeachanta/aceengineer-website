@@ -46,7 +46,9 @@ Result:
 }
 ```
 
-Hs is below 2.5 m with probability 0.776. The mean calm spell lasts 4.465 days and the mean storm 1.292 days. A calm spell is shorter than its mean with probability 0.792 and shorter than half its mean with probability 0.691. The probability below the limit, mean calm duration and three distribution values agree with workbook case 1 of digitalmodel issue 7835 to 1e-6 relative.
+Hs is below 2.5 m with probability 0.776. The mean calm spell lasts 4.465 days and the mean storm 1.292 days. Each spell is one continuous interval. A month's total calm time can include several such spells.
+
+A calm spell is shorter than its mean with probability 0.792 and shorter than half its mean with probability 0.691. The probability below the limit, mean calm duration and three distribution values agree with workbook case 1 of digitalmodel issue 7835 to 1e-6 relative.
 
 ## Continual improvement
 

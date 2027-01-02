@@ -421,6 +421,344 @@
     }
    ]
   },
+  "after_tax_field_value": {
+   "ported_from": [
+    "worldenergydata.economics.field_valuation.tax_deductions",
+    "worldenergydata.economics.field_valuation.after_tax_cash_flow",
+    "worldenergydata.economics.field_valuation.economic_life",
+    "worldenergydata.economics.field_valuation.mid_year_npv",
+    "worldenergydata.economics.field_valuation.internal_rate_of_return"
+   ],
+   "outputs": {
+    "revenue_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "tax_deductions_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "tax_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "net_cash_flow_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "total_tax_usd_million": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "total_net_cash_flow_usd_million": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "npv_usd_million": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "irr_percent": {
+     "rel": 1e-09,
+     "abs": 1e-08,
+     "basis": "These cases have at most one rate on 0 % to 500 %. Python uses SciPy brentq (xtol 2e-12). Node isolates roots by sign variation and bisection and withholds an ambiguous IRR."
+    },
+    "economic_life_years": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string, boolean or null"
+    }
+   },
+   "cases": [
+    {
+     "label": "tool example: invented five-year field, 21 % tax, 85 % expensed",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     }
+    },
+    {
+     "label": "zero tax: agrees with cash_flow_value",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 0,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     }
+    },
+    {
+     "label": "all capex amortised over 7 years, past the horizon, first year 2 years out",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0,
+      "amortisation_years": 7,
+      "discount_rate_percent": 10,
+      "first_year_offset_years": 2
+     }
+    },
+    {
+     "label": "no capex: no rate of return on 0 to 500 %",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     }
+    },
+    {
+     "label": "late opex ends the economic life at year 3",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       80,
+       50
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     }
+    },
+    {
+     "label": "two-phase spend, varying price, 35 % tax",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       0,
+       3,
+       4,
+       3.5,
+       2.5,
+       1.5,
+       0.8
+      ],
+      "price_usd_per_bbl": [
+       65,
+       65,
+       60,
+       72,
+       80,
+       75,
+       70,
+       68
+      ],
+      "opex_usd_million": [
+       0,
+       0,
+       40,
+       45,
+       42,
+       38,
+       30,
+       25
+      ],
+      "capex_usd_million": [
+       200,
+       300,
+       50,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       30,
+       40
+      ],
+      "tax_rate_percent": 35,
+      "expensed_fraction": 0.3,
+      "amortisation_years": 4,
+      "discount_rate_percent": 12
+     }
+    }
+   ]
+  },
   "bsee_lease_history": {
    "ported_from": [
     "worldenergydata.bsee.boem_lease_history.mcp_tool",
@@ -1764,1172 +2102,6 @@
     }
    ]
   },
-  "metocean_weibull_hs": {
-   "ported_from": [
-    "worldenergydata.metocean.ndbc_analysis.mcp_tool"
-   ],
-   "outputs": {
-    "n_samples": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "n_params": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "weibull_shape": {
-     "rel": 0.0001,
-     "abs": 0,
-     "basis": "the engine stops scipy's Nelder-Mead search at xtol 1e-4; the tool solves the likelihood equations to double precision (higher log-likelihood); observed difference up to 3e-5 relative"
-    },
-    "scale_m": {
-     "rel": 0.0001,
-     "abs": 0,
-     "basis": "the engine stops scipy's Nelder-Mead search at xtol 1e-4; the tool solves the likelihood equations to double precision (higher log-likelihood); observed difference up to 3e-5 relative"
-    },
-    "location_m": {
-     "rel": 0.0001,
-     "abs": 1e-12,
-     "basis": "the engine stops scipy's Nelder-Mead search at xtol 1e-4; the tool solves the likelihood equations to double precision (higher log-likelihood); observed difference up to 3e-5 relative; zero for two parameters"
-    },
-    "hs_at_exceedance[].probability": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "hs_at_exceedance[].hs_m": {
-     "rel": 0.0001,
-     "abs": 0,
-     "basis": "the engine stops scipy's Nelder-Mead search at xtol 1e-4; the tool solves the likelihood equations to double precision (higher log-likelihood); observed difference up to 3e-5 relative"
-    }
-   },
-   "cases": [
-    {
-     "label": "first 30 samples of the worldenergydata fixture, two parameters (the tool example)",
-     "arguments": {
-      "hs_m": [
-       0.926,
-       1.882,
-       0.229,
-       0.757,
-       2.771,
-       2.25,
-       1.234,
-       3.233,
-       1.519,
-       1.877,
-       1.301,
-       2.469,
-       1.544,
-       6.609,
-       1.563,
-       0.219,
-       1.61,
-       1.666,
-       0.952,
-       1.076,
-       0.995,
-       2.47,
-       0.437,
-       2.242,
-       2.094,
-       1.753,
-       1.138,
-       0.366,
-       2.034,
-       1.581
-      ],
-      "n_params": 2,
-      "exceedance_probabilities": [
-       0.5,
-       0.1,
-       0.01
-      ]
-     }
-    },
-    {
-     "label": "worldenergydata fixture two_parameter_200_samples",
-     "arguments": {
-      "hs_m": [
-       0.926,
-       1.882,
-       0.229,
-       0.757,
-       2.771,
-       2.25,
-       1.234,
-       3.233,
-       1.519,
-       1.877,
-       1.301,
-       2.469,
-       1.544,
-       6.609,
-       1.563,
-       0.219,
-       1.61,
-       1.666,
-       0.952,
-       1.076,
-       0.995,
-       2.47,
-       0.437,
-       2.242,
-       2.094,
-       1.753,
-       1.138,
-       0.366,
-       2.034,
-       1.581,
-       0.4,
-       4.275,
-       2.511,
-       1.191,
-       0.976,
-       1.296,
-       2.1,
-       1.689,
-       0.881,
-       3.449,
-       0.847,
-       2.364,
-       1.092,
-       0.168,
-       1.004,
-       0.825,
-       2.65,
-       1.199,
-       4.052,
-       2.968,
-       1.569,
-       1.522,
-       0.205,
-       0.879,
-       1.475,
-       0.273,
-       2.55,
-       0.931,
-       1.801,
-       4.743,
-       0.923,
-       1.752,
-       3.014,
-       0.181,
-       0.856,
-       1.214,
-       1.218,
-       0.203,
-       1.028,
-       1.211,
-       1.689,
-       1.321,
-       0.372,
-       0.141,
-       2.971,
-       1.002,
-       0.493,
-       2.79,
-       3.816,
-       1.908,
-       1.213,
-       1.623,
-       1.963,
-       1.586,
-       1.281,
-       3.815,
-       2.437,
-       1.287,
-       0.322,
-       1.725,
-       3.263,
-       2.907,
-       2.311,
-       5.196,
-       0.878,
-       1.674,
-       1.23,
-       3.056,
-       4.593,
-       0.837,
-       2.737,
-       1.241,
-       0.838,
-       1.098,
-       1.814,
-       2.209,
-       1.459,
-       3.901,
-       2.282,
-       0.452,
-       0.289,
-       2.948,
-       4.457,
-       1.826,
-       3.426,
-       0.469,
-       1.705,
-       1.847,
-       0.275,
-       1.763,
-       0.389,
-       1.385,
-       1.32,
-       0.592,
-       0.98,
-       5.063,
-       2.22,
-       0.464,
-       1.901,
-       0.923,
-       0.862,
-       1.166,
-       1.298,
-       1.713,
-       0.327,
-       0.681,
-       1.582,
-       0.782,
-       0.411,
-       4.466,
-       1.631,
-       0.42,
-       2.323,
-       0.547,
-       1.128,
-       2.056,
-       1.119,
-       1.473,
-       0.709,
-       0.703,
-       0.315,
-       0.56,
-       3.561,
-       1.322,
-       1.901,
-       1.1,
-       1.916,
-       2.328,
-       0.23,
-       1.899,
-       0.981,
-       3.824,
-       1.901,
-       1.513,
-       0.668,
-       1.769,
-       3.374,
-       2.492,
-       3.595,
-       1.697,
-       1.207,
-       1.31,
-       1.067,
-       1.451,
-       2.788,
-       1.918,
-       0.674,
-       5.926,
-       0.455,
-       2.052,
-       4.167,
-       1.624,
-       0.679,
-       0.593,
-       0.322,
-       1.453,
-       0.934,
-       0.149,
-       1.008,
-       0.445,
-       4.39,
-       1.385,
-       0.961,
-       0.179,
-       2.76,
-       1.665,
-       3.1,
-       0.968,
-       2.326,
-       0.531
-      ],
-      "n_params": 2,
-      "exceedance_probabilities": [
-       0.5,
-       0.1,
-       0.01,
-       0.001
-      ]
-     }
-    },
-    {
-     "label": "worldenergydata fixture three_parameter_shifted",
-     "arguments": {
-      "hs_m": [
-       1.426,
-       2.382,
-       0.729,
-       1.257,
-       3.271,
-       2.75,
-       1.734,
-       3.733,
-       2.019,
-       2.377,
-       1.801,
-       2.969,
-       2.044,
-       7.109,
-       2.063,
-       0.719,
-       2.11,
-       2.166,
-       1.452,
-       1.576,
-       1.495,
-       2.97,
-       0.937,
-       2.742,
-       2.594,
-       2.253,
-       1.638,
-       0.866,
-       2.534,
-       2.081,
-       0.9,
-       4.775,
-       3.011,
-       1.691,
-       1.476,
-       1.796,
-       2.6,
-       2.189,
-       1.381,
-       3.949,
-       1.347,
-       2.864,
-       1.592,
-       0.668,
-       1.504,
-       1.325,
-       3.15,
-       1.699,
-       4.552,
-       3.468,
-       2.069,
-       2.022,
-       0.705,
-       1.379,
-       1.975,
-       0.773,
-       3.05,
-       1.431,
-       2.301,
-       5.243,
-       1.423,
-       2.252,
-       3.514,
-       0.681,
-       1.356,
-       1.714,
-       1.718,
-       0.703,
-       1.528,
-       1.711,
-       2.189,
-       1.821,
-       0.872,
-       0.641,
-       3.471,
-       1.502,
-       0.993,
-       3.29,
-       4.316,
-       2.408,
-       1.713,
-       2.123,
-       2.463,
-       2.086,
-       1.781,
-       4.315,
-       2.937,
-       1.787,
-       0.822,
-       2.225,
-       3.763,
-       3.407,
-       2.811,
-       5.696,
-       1.378,
-       2.174,
-       1.73,
-       3.556,
-       5.093,
-       1.337,
-       3.237,
-       1.741,
-       1.338,
-       1.598,
-       2.314,
-       2.709,
-       1.959,
-       4.401,
-       2.782,
-       0.952,
-       0.789,
-       3.448,
-       4.957,
-       2.326,
-       3.926,
-       0.969,
-       2.205,
-       2.347,
-       0.775,
-       2.263,
-       0.889,
-       1.885,
-       1.82,
-       1.092,
-       1.48,
-       5.563,
-       2.72,
-       0.964,
-       2.401,
-       1.423,
-       1.362,
-       1.666,
-       1.798,
-       2.213,
-       0.827,
-       1.181,
-       2.082,
-       1.282,
-       0.911,
-       4.966,
-       2.131,
-       0.92,
-       2.823,
-       1.047,
-       1.628,
-       2.556,
-       1.619,
-       1.973,
-       1.209,
-       1.203,
-       0.815,
-       1.06,
-       4.061,
-       1.822,
-       2.401,
-       1.6,
-       2.416,
-       2.828,
-       0.73,
-       2.399,
-       1.481,
-       4.324,
-       2.401,
-       2.013,
-       1.168,
-       2.269,
-       3.874,
-       2.992,
-       4.095,
-       2.197,
-       1.707,
-       1.81,
-       1.567,
-       1.951,
-       3.288,
-       2.418,
-       1.174,
-       6.426,
-       0.955,
-       2.552,
-       4.667,
-       2.124,
-       1.179,
-       1.093,
-       0.822,
-       1.953,
-       1.434,
-       0.649,
-       1.508,
-       0.945,
-       4.89,
-       1.885,
-       1.461,
-       0.679,
-       3.26,
-       2.165,
-       3.6,
-       1.468,
-       2.826,
-       1.031
-      ],
-      "n_params": 3,
-      "exceedance_probabilities": [
-       0.5,
-       0.01
-      ]
-     }
-    },
-    {
-     "label": "first 100 samples of the worldenergydata three_parameter_shifted fixture, three parameters",
-     "arguments": {
-      "hs_m": [
-       1.426,
-       2.382,
-       0.729,
-       1.257,
-       3.271,
-       2.75,
-       1.734,
-       3.733,
-       2.019,
-       2.377,
-       1.801,
-       2.969,
-       2.044,
-       7.109,
-       2.063,
-       0.719,
-       2.11,
-       2.166,
-       1.452,
-       1.576,
-       1.495,
-       2.97,
-       0.937,
-       2.742,
-       2.594,
-       2.253,
-       1.638,
-       0.866,
-       2.534,
-       2.081,
-       0.9,
-       4.775,
-       3.011,
-       1.691,
-       1.476,
-       1.796,
-       2.6,
-       2.189,
-       1.381,
-       3.949,
-       1.347,
-       2.864,
-       1.592,
-       0.668,
-       1.504,
-       1.325,
-       3.15,
-       1.699,
-       4.552,
-       3.468,
-       2.069,
-       2.022,
-       0.705,
-       1.379,
-       1.975,
-       0.773,
-       3.05,
-       1.431,
-       2.301,
-       5.243,
-       1.423,
-       2.252,
-       3.514,
-       0.681,
-       1.356,
-       1.714,
-       1.718,
-       0.703,
-       1.528,
-       1.711,
-       2.189,
-       1.821,
-       0.872,
-       0.641,
-       3.471,
-       1.502,
-       0.993,
-       3.29,
-       4.316,
-       2.408,
-       1.713,
-       2.123,
-       2.463,
-       2.086,
-       1.781,
-       4.315,
-       2.937,
-       1.787,
-       0.822,
-       2.225,
-       3.763,
-       3.407,
-       2.811,
-       5.696,
-       1.378,
-       2.174,
-       1.73,
-       3.556,
-       5.093,
-       1.337
-      ],
-      "n_params": 3,
-      "exceedance_probabilities": [
-       0.5,
-       0.1
-      ]
-     }
-    }
-   ]
-  },
-  "offshore_incident_statistics": {
-   "ported_from": [
-    "worldenergydata.hse.incident_statistics.parse_listing",
-    "worldenergydata.hse.incident_statistics.count_workbook"
-   ],
-   "outputs": {
-    "periods[].year": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "periods[].published_count": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "periods[].workbook_recount": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "periods[].period_type": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "periods[].period_start": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "periods[].period_end": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "n_periods": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "total_count": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    }
-   },
-   "cases": [
-    {
-     "label": "US lifting 2018 to 2024 (the tool example)",
-     "arguments": {
-      "region": "us_ocs",
-      "category": "lifting",
-      "start_year": 2018,
-      "end_year": 2024
-     }
-    },
-    {
-     "label": "US fatalities FY2007 to CY2025, the whole table",
-     "arguments": {
-      "region": "us_ocs",
-      "category": "fatalities",
-      "start_year": 2007,
-      "end_year": 2025
-     }
-    },
-    {
-     "label": "US spills of 1 bbl or more 2015 to 2019, across the fiscal-to-calendar change",
-     "arguments": {
-      "region": "us_ocs",
-      "category": "spills_1_bbl_or_more",
-      "start_year": 2015,
-      "end_year": 2019
-     }
-    },
-    {
-     "label": "US loss of well control 2024",
-     "arguments": {
-      "region": "us_ocs",
-      "category": "loss_of_well_control",
-      "start_year": 2024,
-      "end_year": 2024
-     }
-    },
-    {
-     "label": "UK hydrocarbon releases 2016 to 2025",
-     "arguments": {
-      "region": "uk",
-      "category": "dangerous_occurrences_hydrocarbon_releases",
-      "start_year": 2016,
-      "end_year": 2025
-     }
-    },
-    {
-     "label": "UK non-fatal injuries 2020 to 2022",
-     "arguments": {
-      "region": "uk",
-      "category": "injuries_non_fatal",
-      "start_year": 2020,
-      "end_year": 2022
-     }
-    }
-   ]
-  },
-  "safety_incidence_rate": {
-   "ported_from": [
-    "worldenergydata.hse.incidence_rate.incidence_rate",
-    "worldenergydata.hse.peer_quartiles.peer_quartiles"
-   ],
-   "outputs": {
-    "rate_per_200000_hours": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: one correctly rounded division of the exact integer N x 200,000 by the same binary64 hours in both engines"
-    },
-    "peer_quartiles.q1": {
-     "rel": 1e-15,
-     "abs": 1e-15,
-     "basis": "same inclusive interpolation in the same order on the same sorted rates"
-    },
-    "peer_quartiles.median": {
-     "rel": 1e-15,
-     "abs": 1e-15,
-     "basis": "same inclusive interpolation in the same order on the same sorted rates"
-    },
-    "peer_quartiles.q3": {
-     "rel": 1e-15,
-     "abs": 1e-15,
-     "basis": "same inclusive interpolation in the same order on the same sorted rates"
-    }
-   },
-   "cases": [
-    {
-     "label": "issue #913 golden case: 3 cases in 412,000 h",
-     "arguments": {
-      "incident_count": 3,
-      "hours_worked": 412000
-     }
-    },
-    {
-     "label": "issue #913 golden case: 3 cases in 1,200,000 h",
-     "arguments": {
-      "incident_count": 3,
-      "hours_worked": 1200000
-     }
-    },
-    {
-     "label": "issue #913 golden case: no case in 100,000 h",
-     "arguments": {
-      "incident_count": 0,
-      "hours_worked": 100000
-     }
-    },
-    {
-     "label": "fractional hours, a large count",
-     "arguments": {
-      "incident_count": 987654,
-      "hours_worked": 123456789.125
-     }
-    },
-    {
-     "label": "peer rates 0 to 9 out of order (worldenergydata hand case: 2.25, 4.5, 6.75)",
-     "arguments": {
-      "incident_count": 3,
-      "hours_worked": 100000,
-      "peer_rates": [
-       9,
-       8,
-       7,
-       6,
-       5,
-       4,
-       3,
-       2,
-       1,
-       0
-      ]
-     }
-    },
-    {
-     "label": "13 invented peer rates with ties",
-     "arguments": {
-      "incident_count": 7,
-      "hours_worked": 861234.5,
-      "peer_rates": [
-       1.2,
-       0.4,
-       2.9,
-       1.2,
-       0.0,
-       3.75,
-       0.95,
-       1.6,
-       2.2,
-       0.4,
-       5.1,
-       1.05,
-       0.7
-      ]
-     }
-    }
-   ]
-  },
-  "after_tax_field_value": {
-   "ported_from": [
-    "worldenergydata.economics.field_valuation.tax_deductions",
-    "worldenergydata.economics.field_valuation.after_tax_cash_flow",
-    "worldenergydata.economics.field_valuation.economic_life",
-    "worldenergydata.economics.field_valuation.mid_year_npv",
-    "worldenergydata.economics.field_valuation.internal_rate_of_return"
-   ],
-   "outputs": {
-    "revenue_usd_million[]": {
-     "rel": 1e-12,
-     "abs": 1e-09,
-     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
-    },
-    "tax_deductions_usd_million[]": {
-     "rel": 1e-12,
-     "abs": 1e-09,
-     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
-    },
-    "tax_usd_million[]": {
-     "rel": 1e-12,
-     "abs": 1e-09,
-     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
-    },
-    "net_cash_flow_usd_million[]": {
-     "rel": 1e-12,
-     "abs": 1e-09,
-     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
-    },
-    "total_tax_usd_million": {
-     "rel": 1e-12,
-     "abs": 1e-09,
-     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
-    },
-    "total_net_cash_flow_usd_million": {
-     "rel": 1e-12,
-     "abs": 1e-09,
-     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
-    },
-    "npv_usd_million": {
-     "rel": 1e-12,
-     "abs": 1e-09,
-     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
-    },
-    "irr_percent": {
-     "rel": 1e-09,
-     "abs": 1e-08,
-     "basis": "These cases have at most one rate on 0 % to 500 %. Python uses SciPy brentq (xtol 2e-12). Node isolates roots by sign variation and bisection and withholds an ambiguous IRR."
-    },
-    "economic_life_years": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string, boolean or null"
-    }
-   },
-   "cases": [
-    {
-     "label": "tool example: invented five-year field, 21 % tax, 85 % expensed",
-     "arguments": {
-      "production_mmbbl": [
-       0,
-       2,
-       1.5,
-       1,
-       0.5
-      ],
-      "price_usd_per_bbl": [
-       70,
-       70,
-       70,
-       70,
-       70
-      ],
-      "opex_usd_million": [
-       0,
-       20,
-       18,
-       16,
-       14
-      ],
-      "capex_usd_million": [
-       150,
-       0,
-       0,
-       0,
-       0
-      ],
-      "abandonment_usd_million": [
-       0,
-       0,
-       0,
-       0,
-       10
-      ],
-      "tax_rate_percent": 21,
-      "expensed_fraction": 0.85,
-      "amortisation_years": 5,
-      "discount_rate_percent": 10
-     }
-    },
-    {
-     "label": "zero tax: agrees with cash_flow_value",
-     "arguments": {
-      "production_mmbbl": [
-       0,
-       2,
-       1.5,
-       1,
-       0.5
-      ],
-      "price_usd_per_bbl": [
-       70,
-       70,
-       70,
-       70,
-       70
-      ],
-      "opex_usd_million": [
-       0,
-       20,
-       18,
-       16,
-       14
-      ],
-      "capex_usd_million": [
-       150,
-       0,
-       0,
-       0,
-       0
-      ],
-      "abandonment_usd_million": [
-       0,
-       0,
-       0,
-       0,
-       10
-      ],
-      "tax_rate_percent": 0,
-      "expensed_fraction": 0.85,
-      "amortisation_years": 5,
-      "discount_rate_percent": 10
-     }
-    },
-    {
-     "label": "all capex amortised over 7 years, past the horizon, first year 2 years out",
-     "arguments": {
-      "production_mmbbl": [
-       0,
-       2,
-       1.5,
-       1,
-       0.5
-      ],
-      "price_usd_per_bbl": [
-       70,
-       70,
-       70,
-       70,
-       70
-      ],
-      "opex_usd_million": [
-       0,
-       20,
-       18,
-       16,
-       14
-      ],
-      "capex_usd_million": [
-       150,
-       0,
-       0,
-       0,
-       0
-      ],
-      "abandonment_usd_million": [
-       0,
-       0,
-       0,
-       0,
-       10
-      ],
-      "tax_rate_percent": 21,
-      "expensed_fraction": 0,
-      "amortisation_years": 7,
-      "discount_rate_percent": 10,
-      "first_year_offset_years": 2
-     }
-    },
-    {
-     "label": "no capex: no rate of return on 0 to 500 %",
-     "arguments": {
-      "production_mmbbl": [
-       0,
-       2,
-       1.5,
-       1,
-       0.5
-      ],
-      "price_usd_per_bbl": [
-       70,
-       70,
-       70,
-       70,
-       70
-      ],
-      "opex_usd_million": [
-       0,
-       20,
-       18,
-       16,
-       14
-      ],
-      "capex_usd_million": [
-       0,
-       0,
-       0,
-       0,
-       0
-      ],
-      "abandonment_usd_million": [
-       0,
-       0,
-       0,
-       0,
-       10
-      ],
-      "tax_rate_percent": 21,
-      "expensed_fraction": 0.85,
-      "amortisation_years": 5,
-      "discount_rate_percent": 10
-     }
-    },
-    {
-     "label": "late opex ends the economic life at year 3",
-     "arguments": {
-      "production_mmbbl": [
-       0,
-       2,
-       1.5,
-       1,
-       0.5
-      ],
-      "price_usd_per_bbl": [
-       70,
-       70,
-       70,
-       70,
-       70
-      ],
-      "opex_usd_million": [
-       0,
-       20,
-       18,
-       80,
-       50
-      ],
-      "capex_usd_million": [
-       150,
-       0,
-       0,
-       0,
-       0
-      ],
-      "abandonment_usd_million": [
-       0,
-       0,
-       0,
-       0,
-       10
-      ],
-      "tax_rate_percent": 21,
-      "expensed_fraction": 0.85,
-      "amortisation_years": 5,
-      "discount_rate_percent": 10
-     }
-    },
-    {
-     "label": "two-phase spend, varying price, 35 % tax",
-     "arguments": {
-      "production_mmbbl": [
-       0,
-       0,
-       3,
-       4,
-       3.5,
-       2.5,
-       1.5,
-       0.8
-      ],
-      "price_usd_per_bbl": [
-       65,
-       65,
-       60,
-       72,
-       80,
-       75,
-       70,
-       68
-      ],
-      "opex_usd_million": [
-       0,
-       0,
-       40,
-       45,
-       42,
-       38,
-       30,
-       25
-      ],
-      "capex_usd_million": [
-       200,
-       300,
-       50,
-       0,
-       0,
-       0,
-       0,
-       0
-      ],
-      "abandonment_usd_million": [
-       0,
-       0,
-       0,
-       0,
-       0,
-       0,
-       30,
-       40
-      ],
-      "tax_rate_percent": 35,
-      "expensed_fraction": 0.3,
-      "amortisation_years": 4,
-      "discount_rate_percent": 12
-     }
-    }
-   ]
-  },
   "development_type_compare": {
    "ported_from": [
     "worldenergydata.economics.development_case_compare.compare_cases"
@@ -3855,6 +3027,631 @@
     }
    ]
   },
+  "metocean_weibull_hs": {
+   "ported_from": [
+    "worldenergydata.metocean.ndbc_analysis.mcp_tool"
+   ],
+   "outputs": {
+    "n_samples": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "n_params": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "weibull_shape": {
+     "rel": 0.0001,
+     "abs": 0,
+     "basis": "the engine stops scipy's Nelder-Mead search at xtol 1e-4; the tool solves the likelihood equations to double precision (higher log-likelihood); observed difference up to 3e-5 relative"
+    },
+    "scale_m": {
+     "rel": 0.0001,
+     "abs": 0,
+     "basis": "the engine stops scipy's Nelder-Mead search at xtol 1e-4; the tool solves the likelihood equations to double precision (higher log-likelihood); observed difference up to 3e-5 relative"
+    },
+    "location_m": {
+     "rel": 0.0001,
+     "abs": 1e-12,
+     "basis": "the engine stops scipy's Nelder-Mead search at xtol 1e-4; the tool solves the likelihood equations to double precision (higher log-likelihood); observed difference up to 3e-5 relative; zero for two parameters"
+    },
+    "hs_at_exceedance[].probability": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "hs_at_exceedance[].hs_m": {
+     "rel": 0.0001,
+     "abs": 0,
+     "basis": "the engine stops scipy's Nelder-Mead search at xtol 1e-4; the tool solves the likelihood equations to double precision (higher log-likelihood); observed difference up to 3e-5 relative"
+    }
+   },
+   "cases": [
+    {
+     "label": "first 30 samples of the worldenergydata fixture, two parameters (the tool example)",
+     "arguments": {
+      "hs_m": [
+       0.926,
+       1.882,
+       0.229,
+       0.757,
+       2.771,
+       2.25,
+       1.234,
+       3.233,
+       1.519,
+       1.877,
+       1.301,
+       2.469,
+       1.544,
+       6.609,
+       1.563,
+       0.219,
+       1.61,
+       1.666,
+       0.952,
+       1.076,
+       0.995,
+       2.47,
+       0.437,
+       2.242,
+       2.094,
+       1.753,
+       1.138,
+       0.366,
+       2.034,
+       1.581
+      ],
+      "n_params": 2,
+      "exceedance_probabilities": [
+       0.5,
+       0.1,
+       0.01
+      ]
+     }
+    },
+    {
+     "label": "worldenergydata fixture two_parameter_200_samples",
+     "arguments": {
+      "hs_m": [
+       0.926,
+       1.882,
+       0.229,
+       0.757,
+       2.771,
+       2.25,
+       1.234,
+       3.233,
+       1.519,
+       1.877,
+       1.301,
+       2.469,
+       1.544,
+       6.609,
+       1.563,
+       0.219,
+       1.61,
+       1.666,
+       0.952,
+       1.076,
+       0.995,
+       2.47,
+       0.437,
+       2.242,
+       2.094,
+       1.753,
+       1.138,
+       0.366,
+       2.034,
+       1.581,
+       0.4,
+       4.275,
+       2.511,
+       1.191,
+       0.976,
+       1.296,
+       2.1,
+       1.689,
+       0.881,
+       3.449,
+       0.847,
+       2.364,
+       1.092,
+       0.168,
+       1.004,
+       0.825,
+       2.65,
+       1.199,
+       4.052,
+       2.968,
+       1.569,
+       1.522,
+       0.205,
+       0.879,
+       1.475,
+       0.273,
+       2.55,
+       0.931,
+       1.801,
+       4.743,
+       0.923,
+       1.752,
+       3.014,
+       0.181,
+       0.856,
+       1.214,
+       1.218,
+       0.203,
+       1.028,
+       1.211,
+       1.689,
+       1.321,
+       0.372,
+       0.141,
+       2.971,
+       1.002,
+       0.493,
+       2.79,
+       3.816,
+       1.908,
+       1.213,
+       1.623,
+       1.963,
+       1.586,
+       1.281,
+       3.815,
+       2.437,
+       1.287,
+       0.322,
+       1.725,
+       3.263,
+       2.907,
+       2.311,
+       5.196,
+       0.878,
+       1.674,
+       1.23,
+       3.056,
+       4.593,
+       0.837,
+       2.737,
+       1.241,
+       0.838,
+       1.098,
+       1.814,
+       2.209,
+       1.459,
+       3.901,
+       2.282,
+       0.452,
+       0.289,
+       2.948,
+       4.457,
+       1.826,
+       3.426,
+       0.469,
+       1.705,
+       1.847,
+       0.275,
+       1.763,
+       0.389,
+       1.385,
+       1.32,
+       0.592,
+       0.98,
+       5.063,
+       2.22,
+       0.464,
+       1.901,
+       0.923,
+       0.862,
+       1.166,
+       1.298,
+       1.713,
+       0.327,
+       0.681,
+       1.582,
+       0.782,
+       0.411,
+       4.466,
+       1.631,
+       0.42,
+       2.323,
+       0.547,
+       1.128,
+       2.056,
+       1.119,
+       1.473,
+       0.709,
+       0.703,
+       0.315,
+       0.56,
+       3.561,
+       1.322,
+       1.901,
+       1.1,
+       1.916,
+       2.328,
+       0.23,
+       1.899,
+       0.981,
+       3.824,
+       1.901,
+       1.513,
+       0.668,
+       1.769,
+       3.374,
+       2.492,
+       3.595,
+       1.697,
+       1.207,
+       1.31,
+       1.067,
+       1.451,
+       2.788,
+       1.918,
+       0.674,
+       5.926,
+       0.455,
+       2.052,
+       4.167,
+       1.624,
+       0.679,
+       0.593,
+       0.322,
+       1.453,
+       0.934,
+       0.149,
+       1.008,
+       0.445,
+       4.39,
+       1.385,
+       0.961,
+       0.179,
+       2.76,
+       1.665,
+       3.1,
+       0.968,
+       2.326,
+       0.531
+      ],
+      "n_params": 2,
+      "exceedance_probabilities": [
+       0.5,
+       0.1,
+       0.01,
+       0.001
+      ]
+     }
+    },
+    {
+     "label": "worldenergydata fixture three_parameter_shifted",
+     "arguments": {
+      "hs_m": [
+       1.426,
+       2.382,
+       0.729,
+       1.257,
+       3.271,
+       2.75,
+       1.734,
+       3.733,
+       2.019,
+       2.377,
+       1.801,
+       2.969,
+       2.044,
+       7.109,
+       2.063,
+       0.719,
+       2.11,
+       2.166,
+       1.452,
+       1.576,
+       1.495,
+       2.97,
+       0.937,
+       2.742,
+       2.594,
+       2.253,
+       1.638,
+       0.866,
+       2.534,
+       2.081,
+       0.9,
+       4.775,
+       3.011,
+       1.691,
+       1.476,
+       1.796,
+       2.6,
+       2.189,
+       1.381,
+       3.949,
+       1.347,
+       2.864,
+       1.592,
+       0.668,
+       1.504,
+       1.325,
+       3.15,
+       1.699,
+       4.552,
+       3.468,
+       2.069,
+       2.022,
+       0.705,
+       1.379,
+       1.975,
+       0.773,
+       3.05,
+       1.431,
+       2.301,
+       5.243,
+       1.423,
+       2.252,
+       3.514,
+       0.681,
+       1.356,
+       1.714,
+       1.718,
+       0.703,
+       1.528,
+       1.711,
+       2.189,
+       1.821,
+       0.872,
+       0.641,
+       3.471,
+       1.502,
+       0.993,
+       3.29,
+       4.316,
+       2.408,
+       1.713,
+       2.123,
+       2.463,
+       2.086,
+       1.781,
+       4.315,
+       2.937,
+       1.787,
+       0.822,
+       2.225,
+       3.763,
+       3.407,
+       2.811,
+       5.696,
+       1.378,
+       2.174,
+       1.73,
+       3.556,
+       5.093,
+       1.337,
+       3.237,
+       1.741,
+       1.338,
+       1.598,
+       2.314,
+       2.709,
+       1.959,
+       4.401,
+       2.782,
+       0.952,
+       0.789,
+       3.448,
+       4.957,
+       2.326,
+       3.926,
+       0.969,
+       2.205,
+       2.347,
+       0.775,
+       2.263,
+       0.889,
+       1.885,
+       1.82,
+       1.092,
+       1.48,
+       5.563,
+       2.72,
+       0.964,
+       2.401,
+       1.423,
+       1.362,
+       1.666,
+       1.798,
+       2.213,
+       0.827,
+       1.181,
+       2.082,
+       1.282,
+       0.911,
+       4.966,
+       2.131,
+       0.92,
+       2.823,
+       1.047,
+       1.628,
+       2.556,
+       1.619,
+       1.973,
+       1.209,
+       1.203,
+       0.815,
+       1.06,
+       4.061,
+       1.822,
+       2.401,
+       1.6,
+       2.416,
+       2.828,
+       0.73,
+       2.399,
+       1.481,
+       4.324,
+       2.401,
+       2.013,
+       1.168,
+       2.269,
+       3.874,
+       2.992,
+       4.095,
+       2.197,
+       1.707,
+       1.81,
+       1.567,
+       1.951,
+       3.288,
+       2.418,
+       1.174,
+       6.426,
+       0.955,
+       2.552,
+       4.667,
+       2.124,
+       1.179,
+       1.093,
+       0.822,
+       1.953,
+       1.434,
+       0.649,
+       1.508,
+       0.945,
+       4.89,
+       1.885,
+       1.461,
+       0.679,
+       3.26,
+       2.165,
+       3.6,
+       1.468,
+       2.826,
+       1.031
+      ],
+      "n_params": 3,
+      "exceedance_probabilities": [
+       0.5,
+       0.01
+      ]
+     }
+    },
+    {
+     "label": "first 100 samples of the worldenergydata three_parameter_shifted fixture, three parameters",
+     "arguments": {
+      "hs_m": [
+       1.426,
+       2.382,
+       0.729,
+       1.257,
+       3.271,
+       2.75,
+       1.734,
+       3.733,
+       2.019,
+       2.377,
+       1.801,
+       2.969,
+       2.044,
+       7.109,
+       2.063,
+       0.719,
+       2.11,
+       2.166,
+       1.452,
+       1.576,
+       1.495,
+       2.97,
+       0.937,
+       2.742,
+       2.594,
+       2.253,
+       1.638,
+       0.866,
+       2.534,
+       2.081,
+       0.9,
+       4.775,
+       3.011,
+       1.691,
+       1.476,
+       1.796,
+       2.6,
+       2.189,
+       1.381,
+       3.949,
+       1.347,
+       2.864,
+       1.592,
+       0.668,
+       1.504,
+       1.325,
+       3.15,
+       1.699,
+       4.552,
+       3.468,
+       2.069,
+       2.022,
+       0.705,
+       1.379,
+       1.975,
+       0.773,
+       3.05,
+       1.431,
+       2.301,
+       5.243,
+       1.423,
+       2.252,
+       3.514,
+       0.681,
+       1.356,
+       1.714,
+       1.718,
+       0.703,
+       1.528,
+       1.711,
+       2.189,
+       1.821,
+       0.872,
+       0.641,
+       3.471,
+       1.502,
+       0.993,
+       3.29,
+       4.316,
+       2.408,
+       1.713,
+       2.123,
+       2.463,
+       2.086,
+       1.781,
+       4.315,
+       2.937,
+       1.787,
+       0.822,
+       2.225,
+       3.763,
+       3.407,
+       2.811,
+       5.696,
+       1.378,
+       2.174,
+       1.73,
+       3.556,
+       5.093,
+       1.337
+      ],
+      "n_params": 3,
+      "exceedance_probabilities": [
+       0.5,
+       0.1
+      ]
+     }
+    }
+   ]
+  },
   "mooring_chain_mbl": {
    "ported_from": [
     "worldenergydata.subsea.models.mooring.load_mooring_components"
@@ -3954,6 +3751,209 @@
       "grade": "R3S",
       "diameter_mm": 222,
       "link_type": "stud-link"
+     }
+    }
+   ]
+  },
+  "offshore_incident_statistics": {
+   "ported_from": [
+    "worldenergydata.hse.incident_statistics.parse_listing",
+    "worldenergydata.hse.incident_statistics.count_workbook"
+   ],
+   "outputs": {
+    "periods[].year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].published_count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].workbook_recount": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].period_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].period_start": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "periods[].period_end": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "n_periods": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "total_count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "US lifting 2018 to 2024 (the tool example)",
+     "arguments": {
+      "region": "us_ocs",
+      "category": "lifting",
+      "start_year": 2018,
+      "end_year": 2024
+     }
+    },
+    {
+     "label": "US fatalities FY2007 to CY2025, the whole table",
+     "arguments": {
+      "region": "us_ocs",
+      "category": "fatalities",
+      "start_year": 2007,
+      "end_year": 2025
+     }
+    },
+    {
+     "label": "US spills of 1 bbl or more 2015 to 2019, across the fiscal-to-calendar change",
+     "arguments": {
+      "region": "us_ocs",
+      "category": "spills_1_bbl_or_more",
+      "start_year": 2015,
+      "end_year": 2019
+     }
+    },
+    {
+     "label": "US loss of well control 2024",
+     "arguments": {
+      "region": "us_ocs",
+      "category": "loss_of_well_control",
+      "start_year": 2024,
+      "end_year": 2024
+     }
+    },
+    {
+     "label": "UK hydrocarbon releases 2016 to 2025",
+     "arguments": {
+      "region": "uk",
+      "category": "dangerous_occurrences_hydrocarbon_releases",
+      "start_year": 2016,
+      "end_year": 2025
+     }
+    },
+    {
+     "label": "UK non-fatal injuries 2020 to 2022",
+     "arguments": {
+      "region": "uk",
+      "category": "injuries_non_fatal",
+      "start_year": 2020,
+      "end_year": 2022
+     }
+    }
+   ]
+  },
+  "safety_incidence_rate": {
+   "ported_from": [
+    "worldenergydata.hse.incidence_rate.incidence_rate",
+    "worldenergydata.hse.peer_quartiles.peer_quartiles"
+   ],
+   "outputs": {
+    "rate_per_200000_hours": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: one correctly rounded division of the exact integer N x 200,000 by the same binary64 hours in both engines"
+    },
+    "peer_quartiles.q1": {
+     "rel": 1e-15,
+     "abs": 1e-15,
+     "basis": "same inclusive interpolation in the same order on the same sorted rates"
+    },
+    "peer_quartiles.median": {
+     "rel": 1e-15,
+     "abs": 1e-15,
+     "basis": "same inclusive interpolation in the same order on the same sorted rates"
+    },
+    "peer_quartiles.q3": {
+     "rel": 1e-15,
+     "abs": 1e-15,
+     "basis": "same inclusive interpolation in the same order on the same sorted rates"
+    }
+   },
+   "cases": [
+    {
+     "label": "issue #913 golden case: 3 cases in 412,000 h",
+     "arguments": {
+      "incident_count": 3,
+      "hours_worked": 412000
+     }
+    },
+    {
+     "label": "issue #913 golden case: 3 cases in 1,200,000 h",
+     "arguments": {
+      "incident_count": 3,
+      "hours_worked": 1200000
+     }
+    },
+    {
+     "label": "issue #913 golden case: no case in 100,000 h",
+     "arguments": {
+      "incident_count": 0,
+      "hours_worked": 100000
+     }
+    },
+    {
+     "label": "fractional hours, a large count",
+     "arguments": {
+      "incident_count": 987654,
+      "hours_worked": 123456789.125
+     }
+    },
+    {
+     "label": "peer rates 0 to 9 out of order (worldenergydata hand case: 2.25, 4.5, 6.75)",
+     "arguments": {
+      "incident_count": 3,
+      "hours_worked": 100000,
+      "peer_rates": [
+       9,
+       8,
+       7,
+       6,
+       5,
+       4,
+       3,
+       2,
+       1,
+       0
+      ]
+     }
+    },
+    {
+     "label": "13 invented peer rates with ties",
+     "arguments": {
+      "incident_count": 7,
+      "hours_worked": 861234.5,
+      "peer_rates": [
+       1.2,
+       0.4,
+       2.9,
+       1.2,
+       0.0,
+       3.75,
+       0.95,
+       1.6,
+       2.2,
+       0.4,
+       5.1,
+       1.05,
+       0.7
+      ]
      }
     }
    ]

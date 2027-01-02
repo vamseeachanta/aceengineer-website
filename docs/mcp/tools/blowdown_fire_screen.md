@@ -23,7 +23,9 @@ For missing, malformed or negative pressures and strengths, the prompt asks for 
 
 The tool ports digitalmodel `technical_safety.blowdown_screen.screen_time_to_rupture`. It integrates the wall energy balance per unit area, ρ c t dT/dt = α q − ε σ (T⁴ − Tₛ⁴) − h (T − Tₛ), with absolute temperatures in kelvin. Fourth-order Runge–Kutta steps last at most one second and shorten for thermal losses and curve knots. Pressure holds until blowdown starts, follows the supplied curve and then holds at its last value.
 
-Rupture occurs when the mean-diameter hoop stress p (Dₒ − t) / (2 t) first reaches the strength at the wall temperature. The screen refuses Dₒ/t below 20. At 20, the outer and inner radii are 10 and 9 wall thicknesses. Lamé bore stress divided by mean-diameter stress is 2(10² + 9²)/19² = 362/361. The screen therefore understates bore stress by at most 1/362, about 0.28%, over the accepted range.
+Rupture occurs when the mean-diameter hoop stress p (Dₒ − t) / (2 t) first reaches the strength at the wall temperature. The screen refuses Dₒ/t below 20. At 20, the outer and inner radii are 10 and 9 wall thicknesses. Lamé bore stress divided by mean-diameter stress is 2(10² + 9²)/19² = 362/361. The screen therefore understates bore stress by at most 1/362, about 0.28%, over the accepted range. A ratio within 1e-9 (relative) of 20, such as 0.102 / 0.0051, counts as 20, the repository's rule for inclusive limits.
+
+`lumped_model_valid` is true only when the Biot number is below 0.1 by more than 1e-9 (relative), so a Biot number that rounds to 0.09999999999999999 is not counted as valid. The digitalmodel screen uses a plain comparison and would call that value valid; this is the one intended difference from it.
 
 The run ends at rupture or the end of the fire. If the temperature would leave the strength curve first, `stop_time_s` and `at_stop` describe the same boundary instant. For example, the 600 °C cap with immediate blowdown gives (600 − 20) × 39,250 / 100,000 = 227.65 s. If the initial temperature is already outside the curve, the stop time is zero and `at_stop` is null. Neither case establishes a rupture time.
 

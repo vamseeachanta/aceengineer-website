@@ -122,6 +122,9 @@ const terms = {
   lease_owners_main: 'the current ownership file', source_sha256: 'the source checksum',
   joined_records: 'the linked records', end_date: 'end date', end_basis: 'the reason for closure',
 };
+// A label in running text: lower case, except a bracketed unit list such as (°C, MPa).
+const lowerName = name => name && name.replace(/^[^(]*/, head => head.toLowerCase());
+
 function prose(text) {
   if (text.startsWith('These assumptions, the references and the citations')) {
     return 'The assumptions and references describe the reference calculation. The supplied values replace the corresponding reference values.';
@@ -143,7 +146,7 @@ function prose(text) {
     // Alternative unit readings in warnings are hypothetical, even when a verdict is withheld.
     .replace(/ \((?:not )?a pass\)|, (?:PASS|FAIL)(?=,)/g, '')
     .replace('the verdict is then not a pass', 'the verdict then changes')
-    .replace(/\b\w+_\w+\b/g, key => terms[key] || labels[key]?.[0].toLowerCase() || key.replaceAll('_', ' '))
+    .replace(/\b\w+_\w+\b/g, key => terms[key] || lowerName(labels[key]?.[0]) || key.replaceAll('_', ' '))
     .replace(/(^|\. )([a-z])/g, (_, start, c) => start + c.toUpperCase());
 }
 

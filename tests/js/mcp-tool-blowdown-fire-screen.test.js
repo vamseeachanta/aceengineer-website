@@ -5,6 +5,7 @@
 const { server } = require('./mcp-tools/_helpers');
 const { validate } = require('../../mcp-server/validate');
 const tool = require('../../mcp-server/tools/blowdown-fire-screen');
+const { renderReport } = require('../../scripts/mcp-report');
 
 // rho c t = 7850 x 500 x 0.01 = 39,250 J/(m2 K); alpha q = 100,000 W/m2; adiabatic rate 2.5478 K/s.
 const RHO_C_T = 7850 * 500 * 0.01;
@@ -128,6 +129,50 @@ describe('blowdown_fire_screen', () => {
     // The limit itself is accepted: od / wt = 0.2 / 0.01 = 20; just below it is refused.
     expect(call(base({ od_m: 0.2 })).isError).toBe(false);
     expect(call(base({ od_m: 0.1999 })).isError).toBe(true);
+    // Round 4: 0.102 / 0.0051 is 20 exactly, but 20 x 0.0051 = 0.10200000000000001 in binary.
+    expect(call(base({ od_m: 0.102, wt_m: 0.0051 })).isError).toBe(false);
+    // Every od = 20 t for t from 0.5 to 50 mm in 0.1 mm steps is accepted (70 of 496 were refused).
+    for (let tenths = 5; tenths <= 500; tenths += 1) {
+      const wt = tenths / 10000;
+      expect(call(base({ wt_m: wt, od_m: Number((20 * wt).toPrecision(12)) })).isError).toBe(false);
+    }
+  });
+
+  test('a Biot number of exactly 0.1 is not a valid lumped model (second reader, round 4)', () => {
+    // 100 x 0.043 / 43 = 0.1 and 450 x 0.009 / 40.5 = 0.1; both round to 0.09999999999999999.
+    for (const changes of [
+      { h_w_m2_k: 100, wt_m: 0.043, k_w_m_k: 43, od_m: 1 },
+      { h_w_m2_k: 450, wt_m: 0.009, k_w_m_k: 40.5 },
+    ]) {
+      const r = call(base(changes)).structuredContent.result;
+      expect(r.biot_number).toBeCloseTo(0.1, 12);
+      expect(r.lumped_model_valid).toBe(false);
+    }
+    // Just below 0.1 by more than rounding is still valid: 99.99 x 0.043 / 43 = 0.09999.
+    expect(call(base({ h_w_m2_k: 99.99, wt_m: 0.043, k_w_m_k: 43, od_m: 1 })).structuredContent.result.lumped_model_valid).toBe(true);
+  });
+
+  test.each([
+    ['rupture', {}, false, 'the hoop stress reaches the strength after 117.75 s'],
+    ['strength_curve_exceeded', { s_curve: [[25, 400], [820, 0]] }, false, 'unresolved: the wall temperature left the strength curve'],
+    ['strength_curve_exceeded', { delay_s: 0, s_curve: [[20, 400], [300, 300]] }, false, 'unresolved'],
+    ['no_rupture', { fire_s: 60 }, true, 'no rupture within 60 s'],
+  ])('write_report states the outcome %s in the answer (second reader, round 4)', (status, changes, passed, reason) => {
+    const step = call(base(changes)).structuredContent;
+    expect(step.result.status).toBe(status);
+    const { markdown } = server().call('write_report', { results: [step] }).structuredContent.result;
+    const answer = markdown.slice(markdown.indexOf('## Answer'), markdown.indexOf('## Inputs'));
+    expect(answer).toContain(`Step 1 (blowdown_fire_screen): status = ${status}`);
+    expect(answer).toContain(reason);
+    expect(answer.includes('Overall: at least one check failed or remains unresolved.')).toBe(!passed);
+  });
+
+  test('the draft report rounds the wall thickness and keeps the curve units in capitals (second reader, round 4)', () => {
+    const html = renderReport(JSON.stringify(call(base({ wt_m: 0.0093 })).structuredContent));
+    expect(html).toContain('Heat-up and rupture of a 9.3 mm wall in a 100 kW/m² fire');
+    const exceeded = renderReport(JSON.stringify(call(base({ s_curve: [[25, 400], [820, 0]] })).structuredContent));
+    expect(exceeded).toContain('strength against temperature (°C, MPa)');
+    expect(exceeded).not.toContain('(°c, mpa)');
   });
 
   test('convection alone follows the exponential solution', () => {

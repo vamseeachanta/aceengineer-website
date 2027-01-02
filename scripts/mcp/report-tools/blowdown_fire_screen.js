@@ -33,7 +33,7 @@ module.exports = {
     strength_mpa: ['Strength at temperature', 'S', 'MPa'],
   },
   plot: () => ({
-    checked: i => `Heat-up and rupture of a ${i.wt_m * 1000} mm wall in a ${i.q_kw_m2} kW/m² fire`,
+    checked: i => `Heat-up and rupture of a ${Number((i.wt_m * 1000).toPrecision(6))} mm wall in a ${i.q_kw_m2} kW/m² fire`,
     still: 'the fire flux and its duration, the heat taken by liquid contents, longitudinal and local stresses, creep, '
       + 'and the blowdown hydraulics behind the depressuring curve',
     limit: { none: 'The strength curve is the user\'s; the tool reports the first time the hoop stress reaches it.' },

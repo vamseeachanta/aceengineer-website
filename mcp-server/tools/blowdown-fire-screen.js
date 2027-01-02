@@ -9,7 +9,7 @@
 // citation sidecars are filled with 'user input' by the parity adapter. The edition-keyed flux selection of fire_heat_load.screen_fire_heat_load and
 // the need-and-delay screen screen_blowdown_need are not ported: the user gives the flux and the start delay.
 const { RefusedInput } = require('./common');
-const { atMost } = require('../limits');
+const { atMost, atLeast, below } = require('../limits');
 const { declaredUnit } = require('../unit-check');
 
 const STEFAN_BOLTZMANN = 5.670374419e-8; // W/(m2 K4), CODATA 2018, exact in the 2019 SI
@@ -119,7 +119,7 @@ function crossCheck(args) {
   }
   // Thin-wall limit: the mean-diameter hoop stress understates Lame's bore stress by the factor
   // 2 (ro^2 + ri^2) / (2 ro - 1)^2 in units of t, which is 1.00277 at od/t = 20 and 1.111 at od/t = 4.
-  if (args.od_m < THIN_WALL_MIN_RATIO * args.wt_m) {
+  if (!atLeast(args.od_m / args.wt_m, THIN_WALL_MIN_RATIO)) {
     return `od_m / wt_m must be at least ${THIN_WALL_MIN_RATIO}: a thicker wall is outside the thin-wall hoop stress `
       + 'of this screen, which would understate the bore stress';
   }
@@ -346,7 +346,7 @@ function timeToRupture(args) {
     stop_time_s: stop,
     peak_wall_temperature_c: samples ? peakC : null,
     biot_number: biot,
-    lumped_model_valid: biot < LUMPED_BIOT_LIMIT,
+    lumped_model_valid: below(biot, LUMPED_BIOT_LIMIT),
     samples,
     at_stop: last,
   };

@@ -176,6 +176,15 @@ function answer(steps) {
       record('shortlist', result.shortlist, false, 'no compact W-shape in the searched catalogue carries the governing moment');
     } else if (envelope.tool === 'cad_feature_feasibility_check' && result.not_checked.length) {
       record('not_checked', result.not_checked.join(', '), false);
+    } else if (envelope.tool === 'blowdown_fire_screen') {
+      // The outcome itself: a rupture fails, and a run that left the strength curve leaves the rupture time unresolved.
+      if (result.status === 'rupture') {
+        record('status', result.status, false, `the hoop stress reaches the strength after ${g6(result.time_to_rupture_s)} s`);
+      } else if (result.status === 'strength_curve_exceeded') {
+        record('status', result.status, false, 'unresolved: the wall temperature left the strength curve, so the rupture time is not established');
+      } else {
+        record('status', result.status, true, `no rupture within ${g6(result.stop_time_s)} s`);
+      }
     } else if (envelope.tool === 'mudmat_vhm_capacity') {
       if (result.governing_check.startsWith('overturning')) record('governing_check', result.governing_check, false);
       if (result.bearing_utilisation === null) record('bearing_utilisation', null, false);

@@ -62,7 +62,7 @@ PAGES = {
     "D": ("lng-series-appendix-d-method-limits-and-sources", "Appendix D"),
 }
 PARTS = (
-    ("1", "One LNG export terminal in one picture: what it costs, what it earns and when it pays back"),
+    ("1", "LNG export terminal: cost, income and payback"),
     ("2", "What an LNG export terminal costs per tonne of capacity"),
     ("3", "What gets an LNG terminal built: buyers, permits, lenders and builders"),
     ("4", "Where US LNG goes and what one cargo is worth"),
@@ -1397,10 +1397,14 @@ def info_blocks(model: dict, econ: dict, trade: dict, ranges: tuple) -> dict[str
             f"Typical 10 mtpa plant at USD {num(model['typical']['total_usd_bn'])} billion, with 90% of output under contract and operations and maintenance at USD 0.81 per MMBtu {R(128)}. Fees: the lowest and highest at Sabine Pass {R(129)} and the IGU assumption {R(121)}. "
             f"The calculation assumes full recovery of gas and fuel costs and an 8% discount rate. No tax, interest or time to build. Calculation: {R(101)}; workings in {link('C', 'Table C2', '#table-c2')}."),
     }
-    return {
-        f"fig-info-{n}": figure("1", svg, title, caption).replace('<figure id="figure-1">', '<figure id="figure-1" class="info-fig">')
-        for n, ((title, svg), caption) in captions.items()
-    }
+    # Part 1 carries its infographic in an appendix after three main-text figures (article standard).
+    number = {1: "4"}
+    out = {}
+    for n, ((title, svg), caption) in captions.items():
+        k = number.get(n, "1")
+        svg = svg.replace(">Figure 1. ", f">Figure {k}. ", 1)
+        out[f"fig-info-{n}"] = figure(k, svg, title, caption).replace(f'<figure id="figure-{k}">', f'<figure id="figure-{k}" class="info-fig">')
+    return out
 
 
 # ---------------------------------------------------------------------------

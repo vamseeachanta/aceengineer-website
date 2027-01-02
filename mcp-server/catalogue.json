@@ -2151,6 +2151,84 @@
       ]
     },
     {
+      "name": "bsee_decommissioning_estimate",
+      "title": "BSEE decommissioning cost estimate of a US Gulf lease",
+      "domain": "cost",
+      "purpose": "BSEE's own P50, P70 and P90 decommissioning cost estimates (USD million) of one US Gulf deepwater lease, or of every lease on a BOEM field code, by asset class and scope.",
+      "inputs": [
+        {
+          "name": "lease",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "BOEM lease number such as G02638 (G may be left out). Give lease or field, not both"
+        },
+        {
+          "name": "field",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "BOEM field name code such as MC194: every lease on that field. Give lease or field, not both"
+        },
+        {
+          "name": "asset_class",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "platform",
+            "well",
+            "pipeline",
+            "floating host"
+          ],
+          "description": "Only this asset class"
+        },
+        {
+          "name": "scope",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "installed",
+            "proposed",
+            "site clearance"
+          ],
+          "description": "Only this scope"
+        },
+        {
+          "name": "percentile",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "P50",
+            "P70",
+            "P90"
+          ],
+          "description": "Only this percentile; all three when left out"
+        }
+      ],
+      "method_references": [
+        "BSEE, BSEE Decommissioning Cost Estimates (mv_decom_cost_totals and related tables), https://www.data.bsee.gov/Leasing/Files/DecomCostEstRawData.zip (archive sha256 08e08611c0bf, retrieved 2026-12-14); query rules https://www.data.bsee.gov/Leasing/DecomCostEst/Default.aspx; terms https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.decommissioning.abex_lookup.mcp_tool",
+        "worldenergydata.decommissioning.abex_lookup.lookup"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "worldenergydata.decommissioning.abex_lookup.mcp_tool on the same rows (every lease of the table, every value exact), and the rows of issue #919: lease G02638, field MC194, platform installed 47.114903 USD million at P50, P70 and P90 (deterministic only), block depth 411 m; platform site clearance 0.559178, 0.61988, 0.722721; wells installed 12.465262."
+      },
+      "known_limits": [
+        "BSEE estimates with an undisclosed price basis; no escalation.",
+        "Deepwater leases only; block depth, not asset depth.",
+        "The snapshot ends at its retrieval date."
+      ]
+    },
+    {
       "name": "bsee_lease_history",
       "title": "BOEM lease ownership and assignment history (US Gulf)",
       "domain": "bsee",

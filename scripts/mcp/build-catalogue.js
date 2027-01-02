@@ -46,6 +46,8 @@ const PUBLIC_DOMAINS = [
 
 // Public fields that replace the generated ones, keyed by tool name.
 const PUBLIC_FIELDS = {
+  // worldenergydata.decommissioning is a cost lookup; it is listed with the other cost tools.
+  bsee_decommissioning_estimate: { domain: 'cost' },
   cash_flow_value: {
     domain: 'economics',
     digitalmodel_source: [

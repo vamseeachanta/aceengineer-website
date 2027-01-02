@@ -1,0 +1,27 @@
+[
+  {
+    "id": "bsee_decommissioning_estimate-1",
+    "question": "What is BSEE's P90 estimate to decommission the installed platform on US Gulf lease G02638?",
+    "tools": [
+      "bsee_decommissioning_estimate"
+    ],
+    "recorded": [
+      {
+        "name": "bsee_decommissioning_estimate",
+        "arguments": {
+          "lease": "G02638",
+          "asset_class": "platform",
+          "scope": "installed",
+          "percentile": "P90"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "bsee_decommissioning_estimate.result.groups.0.usd_mm.P90",
+        "value": 47.114903,
+        "tolerance": 0
+      }
+    ]
+  }
+]

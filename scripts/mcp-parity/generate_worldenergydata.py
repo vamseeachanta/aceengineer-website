@@ -216,6 +216,23 @@ def cash_flow_value(a):
     }
 
 
+def bsee_decommissioning_estimate(a):
+    """The engine on the bundled snapshot rows, as the golden script reads them."""
+    import csv
+    import io
+
+    from worldenergydata.decommissioning.abex_lookup import mcp_tool
+
+    about_path = ROOT / "mcp-server" / "data" / "bsee_decommissioning_estimate.json"
+    about = json.loads(about_path.read_text(encoding="utf-8"))
+    text = gzip.decompress((about_path.parent / about["csv_file"]).read_bytes()).decode("utf-8")
+    source = about["source"]
+    manifest = {"retrieved_date": source["retrieved"], "sha256": source["table_sha256"],
+                "sources": {"decomcost": {"sha256": source["archive_sha256"]}}}
+    r = mcp_tool(dict(a), rows=list(csv.DictReader(io.StringIO(text))), manifest=manifest)
+    return {"leases": r["leases"], "groups": r["groups"]}
+
+
 def metocean_weibull_hs(a):
     from worldenergydata.metocean.ndbc_analysis import mcp_tool
 
@@ -279,6 +296,7 @@ ADAPTERS = {
     "mooring_chain_mbl": mooring_chain_mbl,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
+    "bsee_decommissioning_estimate": bsee_decommissioning_estimate,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,

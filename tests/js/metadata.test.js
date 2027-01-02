@@ -806,6 +806,105 @@ test('only the three retired Deckhand pages leave the index for this review', ()
   expect(config.redirects).toContainEqual({source: '/pricing.html', destination: '/contact.html', permanent: true});
 });
 
+test('the MCP setup guide names the connector Deckhand, as the /mcp/ page does', () => {
+  const doc = documents.get('blog/aceengineer-mcp-server-engineering-calculations.html');
+  const main = doc.querySelector('main').textContent;
+  // "AceEngineer" names the company only (title suffix); the server is Deckhand (#508).
+  expect(main).not.toMatch(/AceEngineer/);
+  expect(doc.querySelector('meta[name="description"]').content).toContain('Deckhand MCP server');
+  for (const step of ['Enter Deckhand when asked for a name', 'Name it Deckhand', 'select Deckhand', 'turn on Deckhand'])
+    expect(main.replace(/\s+/g, ' ')).toContain(step);
+  const mcp = documents.get('mcp/index.html').querySelector('main').textContent;
+  expect(mcp).toContain('Deckhand');
+});
+
+test('the MCP setup guide shows the worked pipeline case as the tools return it', () => {
+  const { server } = require('./mcp-tools/_helpers');
+  const text = documents.get('blog/aceengineer-mcp-server-engineering-calculations.html')
+    .querySelector('main').textContent.replace(/\s+/g, ' ');
+  const pipe = { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16 };
+  const run = (name, args) => server().call(name, args).structuredContent.result;
+  const burst = run('pipe_burst', { ...pipe, smts_mpa: 530.9, burst_design_factor: 0.9, net_internal_pressure_mpa: 20, pressure_type: 'design_pressure' });
+  const collapse = run('pipe_collapse', { ...pipe, youngs_modulus_mpa: 207000, poisson_ratio: 0.3, manufacturing: 'seamless', water_depth_m: 1000 });
+  const buckle = run('propagating_buckle', { ...pipe, water_depth_m: 1000, seawater_density_kg_m3: 1025 });
+  const thicker = run('propagating_buckle', { ...pipe, wall_thickness_m: 0.0195, water_depth_m: 1000, seawater_density_kg_m3: 1025 });
+  const shown = [
+    `Burst pressure ${burst.burst_pressure_mpa.toFixed(2)} MPa; allowable ${burst.allowable_pressure_mpa.toFixed(2)} MPa; utilisation ${burst.utilisation.toFixed(3)}`,
+    `Collapse pressure ${collapse.collapse_pressure_mpa.toFixed(2)} MPa; allowable ${collapse.allowable_pressure_mpa.toFixed(2)} MPa; water pressure ${collapse.water_pressure_mpa.toFixed(2)} MPa; utilisation ${collapse.utilisation.toFixed(3)}`,
+    `Propagating pressure ${buckle.propagating_buckle_pressure_mpa.toFixed(2)} MPa; arrestor limit ${buckle.arrestor_pressure_limit_mpa.toFixed(2)} MPa at ${buckle.arrestor_water_depth_limit_m.toFixed(0)} m; water pressure at 1000 m is ${buckle.external_to_arrestor_limit_ratio.toFixed(2)} times the limit`,
+    `Arrestor limit ${thicker.arrestor_pressure_limit_mpa.toFixed(2)} MPa at ${thicker.arrestor_water_depth_limit_m.toFixed(0)} m; ratio ${thicker.external_to_arrestor_limit_ratio.toFixed(3)} at 1000 m`,
+    `without the factor it is ${buckle.transition_water_depth_m.toFixed(0)} m`,
+  ];
+  for (const line of shown) expect(text).toContain(line);
+  expect([burst.pass_fail, collapse.pass_fail, buckle.depth_exceeds_arrestor_limit, thicker.depth_exceeds_arrestor_limit]).toEqual(['PASS', 'PASS', true, false]);
+  // The only live tool count is the dated one of the data file the chart is drawn from (owner review, 31 Dec 2026).
+  const groups = JSON.parse(fs.readFileSync('assets/data/deckhand-tool-groups.json', 'utf8')).count;
+  const day = new Date(groups.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  expect(text).toContain(`${groups.total} tools on ${day}`);
+  expect(text).toContain(`${groups.total} live tools`);
+  expect(groups.groups.reduce((sum, g) => sum + g.count, 0)).toBe(groups.total);
+  // No price, free-trial or payment text: that release plan is not decided.
+  expect(text).not.toMatch(/\bfree\b(?! accounts)|price of Deckhand|trial|subscription|\$\d/i);
+});
+
+test('the MCP setup guide states the /mcp/ data terms and marks the API RP 1111 clause assumed', () => {
+  const squash = t => t.replace(/\s+/g, ' ');
+  const guide = squash(documents.get('blog/aceengineer-mcp-server-engineering-calculations.html').querySelector('#privacy').parentElement.textContent);
+  const terms = squash(documents.get('mcp/index.html').querySelector('#privacy').nextElementSibling.nextElementSibling.textContent);
+  for (const phrase of ['for no more than one day', 'held only briefly in memory', 'Vercel and Cloudflare carry the calls and keep their own request records, which can include the network address']) {
+    expect(terms).toContain(phrase);
+    expect(guide).toContain(phrase);
+  }
+  expect(guide).not.toMatch(/same terms|hosting platform/);
+  const main = squash(documents.get('blog/aceengineer-mcp-server-engineering-calculations.html').querySelector('main').textContent);
+  // No official copy of API RP 1111 was read: every mention of the edition says it is assumed.
+  expect(main).toContain('API RP 1111 (2009), section 4.3.1, and that its equations were checked against that edition. We have not confirmed the edition and clause against an official copy, so treat them as assumed');
+  expect(main.match(/API RP 1111/g)).toHaveLength(1);
+  // Since PR #925 the server reads a number sent as text; only text with a unit is refused.
+  expect(main).toContain('The server reads such text as that number and gives the same result');
+  expect(main).toContain('Text with a unit in it, such as "10 inch", is refused with a message that names the field');
+  expect(main).not.toMatch(/user test|refuses it today|in progress/i);
+});
+
+test('the MCP setup guide follows the article standard of 1 January 2027', () => {
+  const page = 'blog/aceengineer-mcp-server-engineering-calculations.html';
+  const doc = documents.get(page);
+  const title = 'Deckhand tools in Claude, ChatGPT and Codex';
+  // One short factual title in the page, the head, the structured data and the blog index.
+  expect(doc.querySelector('h1').textContent).toBe(title);
+  expect(doc.title).toBe(`${title} | AceEngineer`);
+  for (const sel of ['meta[property="og:title"]', 'meta[name="twitter:title"]'])
+    expect(doc.querySelector(sel).content).toBe(title);
+  const ld = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent));
+  expect(ld.find(d => d['@type'] === 'BlogPosting').headline).toBe(title);
+  expect(ld.find(d => d['@type'] === 'BreadcrumbList').itemListElement[2].name).toBe(title);
+  const index = [...documents.get('blog/index.html').querySelectorAll('a[href="aceengineer-mcp-server-engineering-calculations.html"]')];
+  expect(index.length).toBeGreaterThan(0);
+  for (const a of index.filter(a => !a.classList.contains('btn'))) expect(a.textContent.trim()).toBe(title);
+  // Summary of at most 120 words, with the three-step graphic directly under it.
+  const summary = doc.querySelector('section.summary');
+  const words = summary.textContent.replace('Executive summary', '').trim().split(/\s+/).length;
+  expect(words).toBeLessThanOrEqual(120);
+  const graphic = summary.nextElementSibling;
+  expect(graphic.matches('figure.ap-schematic')).toBe(true);
+  expect(graphic.querySelectorAll('.ap-key li')).toHaveLength(3);
+  expect(summary.parentElement.querySelector('#can-do').textContent).toBe('What you can do here');
+  // Lettered appendices in order after the series map, references last.
+  const article = doc.querySelector('article');
+  const letters = [...article.querySelectorAll('details.ap-appendix > summary')].map(s => s.textContent.match(/^Appendix ([A-Z])\./)[1]);
+  expect(letters.join('')).toBe('ABCDEFGHIJK');
+  const series = article.querySelector('nav.ap-series');
+  expect(series.compareDocumentPosition(article.querySelector('details.ap-appendix')) & 4).toBeTruthy();
+  expect(article.lastElementChild.querySelector('h2').id).toBe('refs');
+  const reproduce = [...article.querySelectorAll('details.ap-appendix')].find(d => /Reproduce it with Deckhand/.test(d.querySelector('summary').textContent));
+  expect(reproduce.textContent).toMatch(/on 1 January 2027, server commit [0-9a-f]{7}/);
+  expect(reproduce.querySelectorAll('a[href="/mcp/"]')).toHaveLength(1);
+  // The guide and the overview page link to each other.
+  expect(article.querySelector('a[href="/blog/engineering-calculations-inside-chatgpt-and-claude.html"]')).not.toBeNull();
+  expect(documents.get('blog/engineering-calculations-inside-chatgpt-and-claude.html')
+    .querySelector('main a[href="/blog/aceengineer-mcp-server-engineering-calculations.html"]')).not.toBeNull();
+});
+
 test('public module count is dated and the draft card is never used by metadata', () => {
   const summary = JSON.parse(fs.readFileSync('assets/data/module-catalogue-summary.json', 'utf8'));
   expect(summary).toMatchObject({date: '2026-10-17', outward: 35, modules: 196, criteria_revision: '2026-10-17-third-review-engineering-reference'});

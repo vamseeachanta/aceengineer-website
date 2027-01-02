@@ -1,0 +1,310 @@
+{
+  "description": "Live Deckhand tools by kind of work. The grouping starts from the engine domain of each tool in mcp-server/catalogue.json (domain_groups); tool_groups moves a tool whose engine domain is not its kind of work. The count block is written by scripts/mcp/tool_groups_chart.py from the live tools/list; edit the two maps, never the count.",
+  "source": "tools/list of https://www.aceengineer.com/api/mcp",
+  "domain_groups": {
+    "asset_integrity": "Structures, materials and mechanical",
+    "bsee": "Public data look-ups",
+    "cathodic_protection": "Structures, materials and mechanical",
+    "cost": "Field development, cost and economics",
+    "current_loads": "Metocean and wave loads",
+    "deckhand": "Server helpers",
+    "drilling_riser": "Risers",
+    "economics": "Field development, cost and economics",
+    "hse": "Power, electronics and facilities",
+    "fatigue": "Structures, materials and mechanical",
+    "field_development": "Wells and production",
+    "geotechnical": "Geotechnical",
+    "hydrodynamics": "Metocean and wave loads",
+    "hydrostatics": "Metocean and wave loads",
+    "infrastructure": "Moorings and marine operations",
+    "lifting_lug": "Moorings and marine operations",
+    "marine_operations": "Moorings and marine operations",
+    "marine_ops": "Moorings and marine operations",
+    "materials": "Structures, materials and mechanical",
+    "metocean": "Metocean and wave loads",
+    "modules": "Field development, cost and economics",
+    "naval_architecture": "Vessels and stability",
+    "power": "Power, electronics and facilities",
+    "process_piping": "Pipelines and piping",
+    "production_engineering": "Wells and production",
+    "riser": "Risers",
+    "specialized": "Structures, materials and mechanical",
+    "structural": "Structures, materials and mechanical",
+    "subsea": "Pipelines and piping",
+    "thermal": "Power, electronics and facilities",
+    "tug": "Moorings and marine operations",
+    "viv_screening": "Risers",
+    "weather_window": "Moorings and marine operations",
+    "well": "Wells and production",
+    "wind_energy": "Field development, cost and economics",
+    "wind_propulsion": "Vessels and stability"
+  },
+  "tool_groups": {
+    "ballast_list_trim": "Vessels and stability",
+    "ballast_time": "Vessels and stability",
+    "bsee_production_lookup": "Public data look-ups",
+    "decline_and_eur": "Wells and production",
+    "fire_water_demand": "Power, electronics and facilities",
+    "jtube_pull_in": "Risers",
+    "mooring_catenary": "Moorings and marine operations",
+    "sling_tension": "Moorings and marine operations",
+    "tank_sloshing_period": "Vessels and stability",
+    "ttr_static_screen": "Risers"
+  },
+  "count": {
+    "date": "2026-12-31",
+    "total": 107,
+    "groups": [
+      {
+        "group": "Moorings and marine operations",
+        "count": 17,
+        "tools": [
+          "berthing_energy",
+          "bollard_pull_required",
+          "box_hydro_coefficients",
+          "campaign_weather_downtime",
+          "hs_persistence",
+          "mooring_catenary",
+          "padeye_check",
+          "scatter_workability",
+          "sling_tension",
+          "snapback_energy",
+          "towline_load",
+          "tug_beam_coefficients",
+          "tug_push_alongside",
+          "tug_rom31_beam_coefficients",
+          "tug_rom31_bollard_pull",
+          "tug_rom31_speed_thrust",
+          "weather_window"
+        ]
+      },
+      {
+        "group": "Pipelines and piping",
+        "count": 17,
+        "tools": [
+          "buried_pipe_cover_screen",
+          "line_pressure_drop",
+          "mattress_restraint_spacing",
+          "morison_pipe_loads",
+          "ovality_collapse",
+          "pipe_bending_external_pressure",
+          "pipe_burst",
+          "pipe_collapse",
+          "pipe_combined_loading",
+          "pipe_pressure_containment_dnv",
+          "pipe_wall_thickness",
+          "pipeline_wall_check",
+          "propagating_buckle",
+          "slay_strain",
+          "stability_weight",
+          "submerged_pipe_weight",
+          "thermal_growth"
+        ]
+      },
+      {
+        "group": "Geotechnical",
+        "count": 12,
+        "tools": [
+          "lateral_pile_response",
+          "mudmat_bearing_capacity",
+          "mudmat_vhm_capacity",
+          "pile_axial_capacity_clay",
+          "pile_axial_capacity_sand_cpt",
+          "pile_axial_capacity_sand_icp05",
+          "pile_axial_load_displacement",
+          "pipe_embedment",
+          "spudcan_clay_crust_punch_through",
+          "spudcan_punch_through",
+          "spudcan_stiff_over_soft_zheng_2016",
+          "suction_caisson_installation"
+        ]
+      },
+      {
+        "group": "Structures, materials and mechanical",
+        "count": 11,
+        "tools": [
+          "cad_feature_feasibility_check",
+          "cathodic_protection_anode_design",
+          "corrosion_capacity",
+          "equipment_support_load_screen",
+          "fatigue_margin_screen",
+          "hole_stress_concentration",
+          "nonstructural_seismic_force",
+          "rainflow_cycle_count",
+          "sn_fatigue_life",
+          "tolerance_stackup_1d",
+          "weld_preheat"
+        ]
+      },
+      {
+        "group": "Power, electronics and facilities",
+        "count": 10,
+        "tools": [
+          "arc_flash_incident_energy_lee",
+          "cooling_redundancy_screen",
+          "critical_power_capacity_screen",
+          "fault_current_point_to_point",
+          "fire_water_demand",
+          "generation_capacity_reliability",
+          "microgrid_load_step_screen",
+          "package_thermal_resistance_stack",
+          "package_warpage_screen",
+          "power_path_availability"
+        ]
+      },
+      {
+        "group": "Vessels and stability",
+        "count": 9,
+        "tools": [
+          "ballast_list_trim",
+          "ballast_time",
+          "barge_longitudinal_strength",
+          "hull_resistance_holtrop",
+          "semisub_heave",
+          "semisub_stability",
+          "slack_tank_free_surface",
+          "tank_sloshing_period",
+          "weight_budget"
+        ]
+      },
+      {
+        "group": "Risers",
+        "count": 7,
+        "tools": [
+          "jtube_pull_in",
+          "landing_string_screen",
+          "riser_top_tension",
+          "riser_viv_screen",
+          "static_dynamic_joint_rotation",
+          "stress_joint_profile",
+          "ttr_static_screen"
+        ]
+      },
+      {
+        "group": "Field development, cost and economics",
+        "count": 6,
+        "tools": [
+          "asset_class_value_anchor",
+          "cash_flow_value",
+          "cost_escalation_factor",
+          "cost_scope_crosscheck",
+          "energy_tech_screen",
+          "wind_lcoe"
+        ]
+      },
+      {
+        "group": "Wells and production",
+        "count": 6,
+        "tools": [
+          "casing_kick_tolerance",
+          "decline_and_eur",
+          "gas_well_flowing_bhp",
+          "production_profile",
+          "soft_string_torque_drag",
+          "well_path"
+        ]
+      },
+      {
+        "group": "Metocean and wave loads",
+        "count": 5,
+        "tools": [
+          "current_drag",
+          "extreme_wave_height",
+          "metocean_weibull_hs",
+          "seabed_pressure",
+          "wave_number"
+        ]
+      },
+      {
+        "group": "Server helpers",
+        "count": 5,
+        "tools": [
+          "code_values_needed",
+          "deckhand_status",
+          "find_tool",
+          "tool_details",
+          "write_report"
+        ]
+      },
+      {
+        "group": "Public data look-ups",
+        "count": 2,
+        "tools": [
+          "bsee_lease_history",
+          "bsee_production_lookup"
+        ]
+      }
+    ]
+  },
+  "planned": {
+    "date": "2026-12-31",
+    "source": "open issues titled feat(mcp) in vamseeachanta/aceengineer-website, less those already live",
+    "groups": [
+      {
+        "group": "Public data look-ups",
+        "issues": [
+          917,
+          918,
+          919,
+          923,
+          922,
+          921,
+          920,
+          916,
+          913,
+          820
+        ]
+      },
+      {
+        "group": "Wells and production",
+        "issues": [
+          836,
+          835,
+          834,
+          833,
+          831,
+          830,
+          840,
+          817
+        ]
+      },
+      {
+        "group": "Field development, cost and economics",
+        "issues": [
+          818,
+          829,
+          821,
+          819,
+          828,
+          822,
+          845,
+          827
+        ]
+      },
+      {
+        "group": "Power, process and facilities",
+        "issues": [
+          838,
+          841,
+          839,
+          844,
+          823
+        ]
+      },
+      {
+        "group": "Risers, moorings and marine",
+        "issues": [
+          842,
+          915,
+          843
+        ]
+      },
+      {
+        "group": "Pipelines and piping",
+        "issues": [
+          914
+        ]
+      }
+    ]
+  }
+}

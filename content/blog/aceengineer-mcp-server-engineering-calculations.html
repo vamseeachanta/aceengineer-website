@@ -1,0 +1,469 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How to connect the Deckhand MCP server to Claude, ChatGPT or Codex and ask for an answer you can check, with a worked pipeline case.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Deckhand tools in Claude, ChatGPT and Codex">
+    <meta property="og:description" content="How to connect the Deckhand MCP server to Claude, ChatGPT or Codex and ask for an answer you can check, with a worked pipeline case.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/aceengineer-mcp-server-engineering-calculations.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Deckhand tools in Claude, ChatGPT and Codex">
+    <meta name="twitter:description" content="How to connect the Deckhand MCP server to Claude, ChatGPT or Codex and ask for an answer you can check, with a worked pipeline case.">
+
+    <title>Deckhand tools in Claude, ChatGPT and Codex | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/aceengineer-mcp-server-engineering-calculations.html#article",
+    "headline": "Deckhand tools in Claude, ChatGPT and Codex",
+    "description": "How to connect the Deckhand MCP server to Claude, ChatGPT or Codex and ask for an answer you can check, with a worked pipeline case.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-30",
+    "dateModified": "2027-01-01",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/aceengineer-mcp-server-engineering-calculations.html",
+    "articleSection": "Main Street · Working with AI models"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Deckhand tools in Claude, ChatGPT and Codex",
+            "item": "https://www.aceengineer.com/blog/aceengineer-mcp-server-engineering-calculations.html"
+        }
+    ]
+}
+    </script>
+
+<style>
+#ae-mcp-server{font:16px/1.55 'Segoe UI',Arial,sans-serif;max-width:820px;margin:24px auto 42px;padding:0 16px;color:#1d2430;overflow-wrap:anywhere}
+#ae-mcp-server,#ae-mcp-server *{box-sizing:border-box}
+#ae-mcp-server section{padding:0}
+#ae-mcp-server .mast{color:#2f5d8a;font-size:14px;font-weight:650}
+#ae-mcp-server h1{font-size:clamp(24px,4vw,32px);margin:6px 0 12px;line-height:1.18}
+#ae-mcp-server h2{font-size:22px;border-bottom:2px solid #2f5d8a;margin:30px 0 12px;padding-bottom:4px}
+#ae-mcp-server h3{font-size:18px;margin:22px 0 6px}
+#ae-mcp-server p{margin:8px 0 12px}
+#ae-mcp-server .intro{font-size:18px;margin:20px 0}
+#ae-mcp-server ul,#ae-mcp-server ol{padding-left:1.35em;margin:8px 0}
+#ae-mcp-server li{margin:5px 0}
+#ae-mcp-server [id]{scroll-margin-top:5rem}
+#ae-mcp-server .article-meta,#ae-mcp-server .source{color:#405268;font-size:14px}
+#ae-mcp-server a,#ae-mcp-server summary{color:#245582;text-decoration:underline}
+#ae-mcp-server summary{cursor:pointer}
+#ae-mcp-server code{font:14px/1.5 monospace;color:#173d61;background:#f2f4f7;padding:0 3px}
+#ae-mcp-server pre{white-space:pre-wrap;word-break:normal;background:#f2f4f7;padding:8px;margin:6px 0}
+#ae-mcp-server pre code{padding:0}
+#ae-mcp-server pre span{white-space:nowrap}
+#ae-mcp-server .intro code,#ae-mcp-server pre code{user-select:all}
+#ae-mcp-server .intro code{display:inline-block;max-width:100%}
+@media(max-width:360px){
+#ae-mcp-server .intro code,#ae-mcp-server pre code{font-size:13px}
+}
+#ae-mcp-server blockquote{margin:12px 0;border-left:3px solid #2f5d8a;padding:1px 16px;background:#f7f9fb}
+#ae-mcp-server .calculation{font-variant-numeric:tabular-nums;font-weight:600}
+#ae-mcp-server .note{background:#fff8e6;border:1px solid #e8d49a;padding:8px 12px;margin:16px 0}
+@media print {
+#ae-mcp-server{font-size:10pt;margin:0;max-width:none}
+#ae-mcp-server h2,#ae-mcp-server h3{break-after:avoid}
+#ae-mcp-server blockquote,#ae-mcp-server pre{break-inside:avoid}
+}
+#ae-mcp-server table{border-collapse:collapse;width:100%;margin:8px 0 4px;font-size:14px}
+#ae-mcp-server th,#ae-mcp-server td{border:1px solid #c9d2dc;padding:4px 6px;text-align:left;vertical-align:top}
+#ae-mcp-server th{background:#eef2f6}
+#ae-mcp-server .tablewrap{overflow-x:auto}
+#ae-mcp-server caption,#ae-mcp-server figcaption{caption-side:top;text-align:left;font-weight:600;font-size:14px;margin:12px 0 4px}
+#ae-mcp-server figure{margin:12px 0}
+#ae-mcp-server .summary{background:#f7f9fb;border:1px solid #c9d2dc;padding:4px 14px;margin:16px 0}
+
+</style>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-mcp-server" class="hs-doc ae-article-scope">
+<main id="main" class="art">
+<article>
+<header class="article-header">
+<div class="mast">The Deckhand Chronicles · Main Street · Working with AI models</div>
+<h1>Deckhand tools in Claude, ChatGPT and Codex</h1>
+<div class="article-meta">
+    <strong>Author:</strong> Vamsee Achanta, P.E. |
+    <strong>Published:</strong> <time datetime="2026-12-30">30 December 2026</time> |
+    <strong>Updated:</strong> <time datetime="2027-01-01">1 January 2027</time> |
+    <strong>Reading Time:</strong> 5 minutes
+</div>
+</header>
+
+<section aria-labelledby="exec-summary" class="summary">
+<h2 id="exec-summary">Executive summary</h2>
+<p>Deckhand, our MCP server, gives Claude, ChatGPT and Codex read-only engineering tools: <span class="tool-total">107 tools on 31 December 2026</span>. This guide shows how to connect it and how to ask for an answer you can check. Connect once to <code>https://www.aceengineer.com/api/mcp</code>; no sign-in is needed. Then give every input with its unit in one message. Each reply carries the result with its method, edition, inputs and warnings. In a worked pipeline case, a hand check matches every result. The guide is for engineers in offshore, marine, pipeline, well and facilities work who want a first number they can check. Deckhand does not approve a design or keep your inputs.</p>
+</section>
+
+<script type="application/json" data-article-part="schematic">
+{"title":"From question to checked answer in three steps",
+ "path":"M8 36h88v72H8z M116 36h88v72h-88z M224 36h88v72h-88z M98 72h16 M108 67l6 5-6 5 M206 72h16 M216 67l6 5-6 5 M28 58h48v28H48l-10 10v-10H28z M36 68h32 M36 76h22 M136 56h48v12h-48z M136 72h48v12h-48z M136 88h48v12h-48z M142 62h4 M142 78h4 M142 94h4 M248 74l14 14 28-30",
+ "rows":[
+  {"x":52,"y":36,"text":"Ask: one message that names the job and gives every input with its unit."},
+  {"x":160,"y":36,"text":"The tool runs on the Deckhand server and returns the result with its method, edition, inputs as read and warnings."},
+  {"x":268,"y":36,"text":"Check: repeat the printed equation by hand. In the worked case every hand result matches the tool."}
+ ]}
+</script>
+
+<section aria-labelledby="can-do">
+<h2 id="can-do">What you can do here</h2>
+<ul>
+<li><strong>Covered:</strong> connecting Claude, Claude Code, ChatGPT and Codex to Deckhand, and asking so the answer can be checked.</li>
+<li><strong>Bring:</strong> your own job in plain words, with each input as a number and its unit. Use public or non-confidential values.</li>
+<li><strong>Get back:</strong> a screening result with its method, edition, assumptions and warnings, ready for a hand check.</li>
+</ul>
+<p>What the tools are and how they are checked: <a href="/blog/engineering-calculations-inside-chatgpt-and-claude.html">Engineering calculations inside ChatGPT and Claude</a>.</p>
+</section>
+
+<section aria-labelledby="connect">
+<h2 id="connect">Connect your assistant</h2>
+<p>Follow the steps for your assistant only. Opening the address in a browser gives HTTP 405, which is expected. Steps match the vendor guides <a href="#ref3">[3]</a>–<a href="#ref7">[7]</a> of 30 December 2026; if a label differs, follow the vendor guide. Gemini CLI is in <a href="#appendix-g">Appendix G</a>.</p>
+
+<h3 id="claude">Claude on the web and Claude Desktop</h3>
+<ol>
+<li>Open <a href="https://claude.ai/customize/connectors">Connectors</a> (Claude sign-in). Free accounts can add one custom connector. On Team or Enterprise, an owner adds it under <strong>Organization settings &gt; Connectors</strong>; members then choose <strong>Connect</strong> on Deckhand and go to step 3.</li>
+<li>Choose <strong>Add</strong>, then <strong>Add custom connector</strong>. Paste the server address. Enter Deckhand when asked for a name. Choose <strong>Continue</strong>, then <strong>No sign-in</strong> and <strong>Add</strong>. If Deckhand then shows <strong>Connect</strong>, choose it.</li>
+<li>In a chat, open <strong>+</strong> and turn on Deckhand under <strong>Connectors</strong>. The same account works on the web and in the desktop app.</li>
+</ol>
+
+<h3 id="claude-code">Claude Code</h3>
+<p>Type <code>/mcp</code>. If your Claude account already connects Deckhand, you are done. Otherwise run this line in a terminal; it adds the server for all your projects. Then check with <code>claude mcp list</code>.</p>
+<pre><code>claude mcp add <span>--scope user</span> <span>--transport http</span> aceengineer https://www.aceengineer.com/api/mcp</code></pre>
+
+<h3 id="chatgpt">ChatGPT on the web</h3>
+<ol>
+<li>Custom MCP servers work in ChatGPT Business, Enterprise and Edu workspaces on the web. In Business, only an admin or owner can add one. Open <a href="https://chatgpt.com/plugins">Plugins</a> (ChatGPT sign-in). If the workspace already has Deckhand, go to step 4.</li>
+<li>Select <strong>+</strong>, then <strong>Add custom MCP server</strong>. Name it Deckhand. Paste the address under <strong>Connection</strong> and choose no authentication.</li>
+<li>Read the risk notice. If you agree, tick the box and select <strong>Create as a plugin</strong>.</li>
+<li>Install the plugin, start a new chat, type <code>@</code> and select Deckhand.</li>
+</ol>
+
+<h3 id="codex">Codex</h3>
+<p>Run this line, then <code>codex mcp list</code>. The Codex IDE extension reads the same settings. In both command lines, <code>aceengineer</code> is only the local name of the connection.</p>
+<pre><code>codex mcp add aceengineer <span>--url</span> https://www.aceengineer.com/api/mcp</code></pre>
+</section>
+
+<section aria-labelledby="ask">
+<h2 id="ask">Ask for a checked answer</h2>
+<p>Name the job and give every input as a number with its unit, in one message. A missing input or a unit written inside a number stops the tool (<a href="#appendix-f">Appendix F</a>).</p>
+<p>Copy <a href="#fig1">Figure 1</a> and replace the values with your own.</p>
+<figure id="fig1">
+<figcaption>Figure 1. One request with all inputs and units for the worked case</figcaption>
+<blockquote><p>Using the Deckhand tools, screen the wall of a subsea pipeline. Outside diameter 0.32385 m (12.75 in). Wall thickness 0.0127 m (0.5 in). Seamless pipe. SMYS 448.16 MPa and SMTS 530.9 MPa (grade X65, 65 ksi and 77 ksi, from the pipe data sheet). Young's modulus 207000 MPa and Poisson's ratio 0.3. Water depth 1000 m, seawater density 1025 kg/m3. Net internal design pressure 20 MPa, burst design factor 0.90, pressure type design pressure. Run pipe_burst, pipe_collapse and propagating_buckle. Send every number as a number, without a unit. Show each tool's inputs, result, warnings and method equations.</p></blockquote>
+</figure>
+</section>
+
+<section aria-labelledby="worked">
+<h2 id="worked">Worked case: a 12 in X65 line in 1,000 m of water</h2>
+<p>The case is generic, not a public project. A 12.75 in seamless X65 line with a 0.5 in wall has a net internal design pressure of 20 MPa. The request in <a href="#fig1">Figure 1</a> makes three tool calls. Burst and collapse pass. The propagating buckle screen does not: beyond about 360 m of water, a buckle that starts could run along the pipe.</p>
+<div class="tablewrap">
+<table id="tab-result">
+<caption>Table 1. Result of the worked case (public server, 30 December 2026)</caption>
+<thead><tr><th>Check</th><th>Result</th><th>Screen</th></tr></thead>
+<tbody>
+<tr><td>Burst</td><td>Utilisation 0.77</td><td>Passes</td></tr>
+<tr><td>Collapse, empty pipe</td><td>Utilisation 0.66</td><td>Passes</td></tr>
+<tr><td>Propagating buckle</td><td>Water pressure 2.78 times the arrestor limit</td><td>Arrestors from about 360 m, or a wall of at least 19.5 mm</td></tr>
+</tbody>
+</table>
+</div>
+<p>The inputs, the calls, the hand checks and what the result means for the decision are in <a href="#appendix-a">Appendices A</a> to <a href="#appendix-d">D</a>.</p>
+<p class="note">Screening result. Verify with a qualified engineer before use.</p>
+</section>
+
+<section aria-labelledby="tools-by-kind">
+<h2 id="tools-by-kind">The live tools by kind of work</h2>
+<!-- tool-groups-chart:start -->
+<figure id="fig-tools">
+<figcaption>Moorings and marine operations, and pipelines and piping, lead with 17 of the 107 live tools each (tools/list, 31 December 2026)</figcaption>
+<svg viewBox="0 0 680 376" width="100%" role="img" aria-labelledby="fig-tools-title fig-tools-desc" style="max-width:680px;height:auto;font:14px 'Segoe UI',Arial,sans-serif">
+<title id="fig-tools-title">Moorings and marine operations, and pipelines and piping, lead with 17 of the 107 live tools each (tools/list, 31 December 2026)</title>
+<desc id="fig-tools-desc">Moorings and marine operations 17; Pipelines and piping 17; Geotechnical 12; Structures, materials and mechanical 11; Power, electronics and facilities 10; Vessels and stability 9; Risers 7; Field development, cost and economics 6; Wells and production 6; Metocean and wave loads 5; Server helpers 5; Public data look-ups 2. Groups add up to 107.</desc>
+<text x="290" y="27" text-anchor="end" fill="#1d2430">Moorings and marine operations</text><rect x="300" y="13" width="320.0" height="20" fill="#2f5d8a"/><text x="626.0" y="27" fill="#1d2430" font-weight="600">17</text>
+<text x="290" y="57" text-anchor="end" fill="#1d2430">Pipelines and piping</text><rect x="300" y="43" width="320.0" height="20" fill="#2f5d8a"/><text x="626.0" y="57" fill="#1d2430" font-weight="600">17</text>
+<text x="290" y="87" text-anchor="end" fill="#1d2430">Geotechnical</text><rect x="300" y="73" width="225.9" height="20" fill="#2f5d8a"/><text x="531.9" y="87" fill="#1d2430" font-weight="600">12</text>
+<text x="290" y="117" text-anchor="end" fill="#1d2430">Structures, materials and mechanical</text><rect x="300" y="103" width="207.1" height="20" fill="#2f5d8a"/><text x="513.1" y="117" fill="#1d2430" font-weight="600">11</text>
+<text x="290" y="147" text-anchor="end" fill="#1d2430">Power, electronics and facilities</text><rect x="300" y="133" width="188.2" height="20" fill="#2f5d8a"/><text x="494.2" y="147" fill="#1d2430" font-weight="600">10</text>
+<text x="290" y="177" text-anchor="end" fill="#1d2430">Vessels and stability</text><rect x="300" y="163" width="169.4" height="20" fill="#2f5d8a"/><text x="475.4" y="177" fill="#1d2430" font-weight="600">9</text>
+<text x="290" y="207" text-anchor="end" fill="#1d2430">Risers</text><rect x="300" y="193" width="131.8" height="20" fill="#2f5d8a"/><text x="437.8" y="207" fill="#1d2430" font-weight="600">7</text>
+<text x="290" y="237" text-anchor="end" fill="#1d2430">Field development, cost and economics</text><rect x="300" y="223" width="112.9" height="20" fill="#2f5d8a"/><text x="418.9" y="237" fill="#1d2430" font-weight="600">6</text>
+<text x="290" y="267" text-anchor="end" fill="#1d2430">Wells and production</text><rect x="300" y="253" width="112.9" height="20" fill="#2f5d8a"/><text x="418.9" y="267" fill="#1d2430" font-weight="600">6</text>
+<text x="290" y="297" text-anchor="end" fill="#1d2430">Metocean and wave loads</text><rect x="300" y="283" width="94.1" height="20" fill="#2f5d8a"/><text x="400.1" y="297" fill="#1d2430" font-weight="600">5</text>
+<text x="290" y="327" text-anchor="end" fill="#1d2430">Server helpers</text><rect x="300" y="313" width="94.1" height="20" fill="#2f5d8a"/><text x="400.1" y="327" fill="#1d2430" font-weight="600">5</text>
+<text x="290" y="357" text-anchor="end" fill="#1d2430">Public data look-ups</text><rect x="300" y="343" width="37.6" height="20" fill="#2f5d8a"/><text x="343.6" y="357" fill="#1d2430" font-weight="600">2</text>
+</svg>
+<p class="source">Count of the tools/list reply of the public server on 31 December 2026. Each tool is in one group. Grouping: <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/assets/data/deckhand-tool-groups.json">deckhand-tool-groups.json</a>; chart drawn by <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/scripts/mcp/tool_groups_chart.py">tool_groups_chart.py</a>.</p>
+</figure>
+<!-- tool-groups-chart:end -->
+<p>The <a href="/mcp/#tools">server page</a> keeps the current list. Tools planned next are in <a href="#appendix-h">Appendix H</a>.</p>
+</section>
+
+<section aria-labelledby="trust">
+<h2 id="trust">Why you can trust it</h2>
+<p>Every result of the worked case matches a hand calculation from the equation the tool prints, to the digits shown (<a href="#appendix-c">Appendix C</a>). The largest difference is in the heavier wall: the hand result is 19.4 mm, rounded up to 19.5 mm for the call. The engine the tools are built on, digitalmodel, gives the same values to at least nine significant figures, so the server adds no error of its own. The calls gave the same numbers again on 1 January 2027 (<a href="#appendix-i">Appendix I</a>).</p>
+</section>
+
+<section aria-labelledby="limits">
+<h2 id="limits">Limits</h2>
+<p>The tools screen; they do not approve a design. Each tool states its own limits (<a href="#appendix-e">Appendix E</a>). A wrong unit that still gives an ordinary size is not caught, so compare the inputs in each reply with your data sheet. Deckhand does not store your inputs or results (<a href="#appendix-j">Appendix J</a>), but your assistant's provider receives them under its own terms.</p>
+</section>
+
+<section aria-labelledby="improve">
+<h2 id="improve">Continual improvement</h2>
+<ul>
+<li>Test each assistant client against the server, and re-check the connector steps against the vendor guides with each revision.</li>
+<li>Replace the generic worked case with a public pipeline whose published wall, grade and depth sit beside the tool results.</li>
+<li>Add a buckle arrestor tool, so that the decision in <a href="#appendix-d">Appendix D</a> can be screened in the same chat.</li>
+<li>Rerun the tool count after each release, so that the chart and the plan in <a href="#appendix-h">Appendix H</a> stay current.</li>
+</ul>
+<p>To report a wrong result, <a href="https://github.com/vamseeachanta/aceengineer-website/issues/new">open a public issue on GitHub</a> (GitHub sign-in). Give the tool name, a non-confidential example with units, the reply and your hand check.</p>
+</section>
+
+<script type="application/json" data-article-part="series">
+{"title":"Working with AI models","rows":[
+  {"label":"Engineering calculations inside ChatGPT and Claude","href":"/blog/engineering-calculations-inside-chatgpt-and-claude.html"},
+  {"label":"Deckhand tools in Claude, ChatGPT and Codex","current":true},
+  {"label":"Deckhand MCP server","href":"/mcp/"}
+]}
+</script>
+
+<section aria-labelledby="appendices">
+<h2 id="appendices">Appendices</h2>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"A","title":"Inputs of the worked case"}
+</script>
+<p>The case is an illustrative pipeline, not a real project. <a href="#tab1">Table A1</a> lists the inputs and where each comes from.</p>
+<div class="tablewrap">
+<table id="tab1">
+<caption>Table A1. Inputs of the worked case</caption>
+<thead><tr><th>Input</th><th>Value</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Outside diameter</td><td>0.32385 m (12.75 in)</td><td>User, line data</td></tr>
+<tr><td>Wall thickness</td><td>0.0127 m (0.5 in)</td><td>User, line data</td></tr>
+<tr><td>Manufacture</td><td>Seamless</td><td>User, line data</td></tr>
+<tr><td>SMYS</td><td>448.16 MPa (65 ksi)</td><td>User, pipe data sheet for grade X65</td></tr>
+<tr><td>SMTS</td><td>530.9 MPa (77 ksi)</td><td>User, pipe data sheet for grade X65</td></tr>
+<tr><td>Young's modulus, Poisson's ratio</td><td>207000 MPa, 0.3</td><td>User; the collapse check accepts only these values</td></tr>
+<tr><td>Water depth</td><td>1000 m</td><td>User, route data</td></tr>
+<tr><td>Seawater density</td><td>1025 kg/m<sup>3</sup></td><td>User</td></tr>
+<tr><td>Net internal design pressure</td><td>20 MPa</td><td>User, process data</td></tr>
+<tr><td>Burst design factor</td><td>0.90</td><td>User; the tool asks for it and sets no default</td></tr>
+<tr><td>Pressure type</td><td>Design pressure</td><td>User; the tool then applies its design-pressure factor of 0.80</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"B","title":"Tool calls in order"}
+</script>
+<p><a href="#tab2">Table B1</a> lists the calls in the order an assistant makes them. The first call also tests the connection. Each row gives the question a user could type for that step alone. The request in <a href="#fig1">Figure 1</a> runs steps 2 to 4 in one go. It names the tools, so it needs no step 1. Step 5 follows from the result of step 4. Results are from the public server on 30 December 2026 and are rounded for display.</p>
+<div class="tablewrap">
+<table id="tab2">
+<caption>Table B1. Tool calls of the worked case</caption>
+<thead><tr><th>Step</th><th>Tool</th><th>Question typed</th><th>Inputs</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/find_tool.md"><code>find_tool</code></a></td><td>Which Deckhand tools check a subsea pipeline wall for burst, collapse and propagating buckle in 1000 m of water?</td><td>The job in plain words</td><td>Ranks <code>pipeline_wall_check</code>, <code>propagating_buckle</code> and <code>pipe_collapse</code>, with the inputs each needs. The burst tool, <code>pipe_burst</code>, is on the <a href="/mcp/#tools">server page</a>.</td></tr>
+<tr><td>2</td><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_burst.md"><code>pipe_burst</code></a></td><td>Check burst for this pipe at a net internal design pressure of 20 MPa with a burst design factor of 0.90.</td><td>Diameter, wall, SMYS, SMTS, factor 0.90, 20 MPa, design pressure</td><td>Burst pressure 35.97 MPa; allowable 25.90 MPa; utilisation 0.772; screen passes</td></tr>
+<tr><td>3</td><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_collapse.md"><code>pipe_collapse</code></a></td><td>Check collapse of this seamless pipe, empty, in 1000 m of water.</td><td>Diameter, wall, SMYS, 207000 MPa, 0.3, seamless, 1000 m (the tool fixes seawater at 1025 kg/m<sup>3</sup>)</td><td>Collapse pressure 21.63 MPa; allowable 15.14 MPa; water pressure 10.06 MPa; utilisation 0.664; screen passes</td></tr>
+<tr><td>4</td><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/propagating_buckle.md"><code>propagating_buckle</code></a></td><td>From what depth does this pipe need buckle arrestors?</td><td>Diameter, wall, SMYS, 1000 m, 1025 kg/m<sup>3</sup></td><td>Propagating pressure 4.53 MPa; arrestor limit 3.62 MPa at 360 m; water pressure at 1000 m is 2.78 times the limit</td></tr>
+<tr><td>5</td><td><code>propagating_buckle</code></td><td>Repeat step 4 with a wall of 0.0195 m.</td><td>As step 4, wall 0.0195 m</td><td>Arrestor limit 10.14 MPa at 1008 m; ratio 0.992 at 1000 m</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>pipeline_wall_check</code> runs a similar set of checks in one call, with a different burst method and a weight check. This case uses the single tools so that each step has its own hand check.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"C","title":"Hand checks"}
+</script>
+<p>Each result can be checked with a calculator. The equations and factors are the ones each tool prints in its method field: 0.90 is the burst design factor the user gave, 0.80 the tool's factor for a design pressure, and 0.7 its collapse factor for seamless pipe. D is the outside diameter and t the wall thickness, so D/t = 0.32385 / 0.0127 = 25.5 and t/D = 0.039216. <a href="#tab3">Table C1</a> gives each check.</p>
+<div class="tablewrap">
+<table id="tab3">
+<caption>Table C1. Hand checks of steps 2 to 5</caption>
+<thead><tr><th>Step</th><th>Hand calculation</th><th>Hand result</th><th>Tool result</th></tr></thead>
+<tbody>
+<tr><td>2</td><td class="calculation">p<sub>b</sub> = 0.90 × (448.16 + 530.9) × 0.0127 / (0.32385 − 0.0127). Allowable = 0.80 × 0.90 × p<sub>b</sub>. Utilisation = 20 / allowable.</td><td>35.97 MPa; 25.90 MPa; 0.772</td><td>35.97 MPa; 25.90 MPa; 0.772</td></tr>
+<tr><td>3</td><td class="calculation">p<sub>y</sub> = 2 × 448.16 × 0.039216 = 35.15 MPa. p<sub>e</sub> = 2 × 207000 × 0.039216<sup>3</sup> / (1 − 0.3<sup>2</sup>) = 27.44 MPa. p<sub>c</sub> = p<sub>y</sub> p<sub>e</sub> / √(p<sub>y</sub><sup>2</sup> + p<sub>e</sub><sup>2</sup>). Water pressure = 1025 × 9.81 × 1000 Pa = 10.06 MPa. Utilisation = 10.06 / (0.7 × p<sub>c</sub>).</td><td>21.63 MPa; 0.664</td><td>21.63 MPa; 0.664</td></tr>
+<tr><td>4</td><td class="calculation">p<sub>p</sub> = 24 × 448.16 × 0.039216<sup>2.4</sup>. Limit = 0.80 × p<sub>p</sub>. Depth = limit × 10<sup>6</sup> / (1025 × 9.81).</td><td>4.53 MPa; 3.62 MPa; 360 m</td><td>4.53 MPa; 3.62 MPa; 360 m</td></tr>
+<tr><td>5</td><td class="calculation">Wall for a limit of 10.06 MPa: t/D = (10.06 / (0.80 × 24 × 448.16))<sup>1/2.4</sup> = 0.0600, so t = 0.0194 m. Round up to 0.0195 m.</td><td>0.0194 m</td><td>0.0195 m gives a ratio of 0.992</td></tr>
+<tr><td>5</td><td class="calculation">Forward check at t = 0.0195 m: t/D = 0.060213. Limit = 0.80 × 24 × 448.16 × 0.060213<sup>2.4</sup>. Depth = limit × 10<sup>6</sup> / (1025 × 9.81). Ratio = 10.06 / limit.</td><td>10.14 MPa; 1008 m; 0.992</td><td>10.14 MPa; 1008 m; 0.992</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each reply names the engine function it follows. That engine is digitalmodel, our open Python library of engineering calculations. The same inputs in its pipeline module give the same values to at least nine significant figures. This shows that the server adds no error of its own; the hand checks are the independent check.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"D","title":"What the result means for the decision"}
+</script>
+<p>For burst and collapse, the 0.5 in wall passes the screens with margin. Utilisation is 0.77 for burst and 0.66 for collapse (<a href="#tab2">Table B1</a>).</p>
+<p>The propagating buckle screen gives the decision. If a buckle starts, for example from a dent during installation, it can run along this pipe in water deeper than about 360 m. That depth includes the 0.80 factor of the arrestor limit; without the factor it is 450 m. The route reaches 1000 m. So the engineer has two options to take forward:</p>
+<ol>
+<li>Keep the 0.5 in wall and add buckle arrestors along the route deeper than about 360 m. Their spacing and design are outside these tools.</li>
+<li>Use a wall of at least 19.5 mm (step 5). It raises the arrestor limit to 10.14 MPa, above the water pressure of 10.06 MPa at 1000 m. This is a bare minimum: corrosion allowance, mill tolerance and the next available wall come on top. The heavier wall could be kept to the route deeper than about 360 m. It adds steel and changes the lay load.</li>
+</ol>
+<p>The choice depends on the installation method, the length of route beyond 360 m and the project's own criteria. That needs a qualified engineer.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"E","title":"Known limits of each tool"}
+</script>
+<p><a href="#tab4">Table E1</a> lists the limits each tool states in its reply.</p>
+<div class="tablewrap">
+<table id="tab4">
+<caption>Table E1. Known limits of the tools used</caption>
+<thead><tr><th>Tool</th><th>Known limits</th></tr></thead>
+<tbody>
+<tr><td><code>find_tool</code></td><td>Keyword scoring over the tool list, with no model call. A rank points to a tool to read; it does not say the tool fits the job.</td></tr>
+<tr><td><code>pipe_burst</code></td><td>The tool states that it follows API RP 1111 (2009), section 4.3.1, and that its equations were checked against that edition. We have not confirmed the edition and clause against an official copy, so treat them as assumed. Later editions were not checked. Uses the wall as given, with no deduction for corrosion or tolerance. Weld joint and temperature factors are taken as 1.0. No combined loads.</td></tr>
+<tr><td><code>pipe_collapse</code></td><td>Same edition basis. Round pipe with uniform wall; no ovality input. Pipe empty, external pressure only. With a water depth, the check accepts only E = 207000 MPa and ν = 0.3, and seawater of 1025 kg/m<sup>3</sup>. No bending or tension.</td></tr>
+<tr><td><code>propagating_buckle</code></td><td>Same edition basis. Pipe empty, so the full water pressure acts. Gives the propagating pressure and the depth from which the screen calls for arrestors; not the collapse pressure, the arrestor spacing or the arrestor design.</td></tr>
+</tbody>
+</table>
+</div>
+<p>All tools check that each number lies in an ordinary range for its unit. A wrong unit that still gives an ordinary size is not caught.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"F","title":"When a request stops"}
+</script>
+<p>Two things can stop a request. <a href="#fig1">Figure 1</a> avoids both.</p>
+<ul>
+<li><strong>A missing input.</strong> Required inputs have no hidden defaults; fixed factors are printed in each reply. If an input is missing, the tool refuses and the assistant asks for it. Some assistants give up instead, so give every input in the first message.</li>
+<li><strong>A unit inside a number.</strong> Some assistants send numbers in quotes, such as <code>"0.32385"</code>. The server reads such text as that number and gives the same result. Text with a unit in it, such as <code>"10 inch"</code>, is refused with a message that names the field. Each field name carries its unit, for example <code>wall_thickness_m</code>, so ask for the value again as a number in that unit.</li>
+</ul>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"G","title":"Gemini CLI"}
+</script>
+<p>Run <code>gemini mcp add <span>--scope user</span> <span>--transport http</span> aceengineer https://www.aceengineer.com/api/mcp</code>, then <code>gemini mcp list</code> <a href="#ref8">[8]</a>. Servers do not connect in an untrusted folder; trust the folder if the server shows as not connected. Google moved unpaid-tier and Google One users from Gemini CLI to Antigravity CLI on 18 June 2026.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"H","title":"Tools planned"}
+</script>
+<p><strong>Pace so far.</strong> The public server runs what is merged to the main branch of the public repository. It opened on 13 December 2026 with 6 tools. Merged releases brought it to 14 tools by 17 December, 42 by 20 December, 97 by 27 December and 107 by 31 December 2026.</p>
+<p><strong>The plan.</strong> <a href="https://github.com/vamseeachanta/aceengineer-website/issues?q=is%3Aissue+is%3Aopen+%22feat%28mcp%29%22+in%3Atitle">Open public issues</a> list <span class="planned-total">35</span> more tools on 31 December 2026. This is a plan with no promised date, and the order can change.</p>
+<ul id="planned-groups">
+<li>Public data look-ups (10): US Gulf well status, field reserves and decommissioning estimates, weekly oil and gas stocks, oil prices, operator output, incident and safety statistics, fiscal terms.</li>
+<li>Wells and production (8): casing seats, surface pressure, cement volumes, swab and surge, wellbore hydraulics, nodal analysis, mineral scale, resource volumes.</li>
+<li>Field development, cost and economics (8): host concept and development type, field layout, after-tax value, value drivers, carbon break-even, LNG cargo economics, a forecast from past projects.</li>
+<li>Power, process and facilities (5): pump suction, compressor power, line sizing, blowdown fire screen, water injection power.</li>
+<li>Risers, moorings and marine (3): lazy-wave riser shape, mooring chain strength, drift-off after loss of position.</li>
+<li>Pipelines and piping (1): a corrosion defect by the original B31G method.</li>
+</ul>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"I","title":"Reproduce it with Deckhand"}
+</script>
+<p id="reproduce">Paste <a href="#fig1">Figure 1</a> into an assistant connected to Deckhand, then ask: “Repeat propagating_buckle with a wall of 0.0195 m.” The four calls returned these results on 1 January 2027, server commit 98b3149:</p>
+<ul id="reproduce-numbers">
+<li><code>pipe_burst</code>: utilisation 0.772, PASS.</li>
+<li><code>pipe_collapse</code>: utilisation 0.664, PASS.</li>
+<li><code>propagating_buckle</code>: water pressure 2.78 times the arrestor limit; limit reached at 360 m.</li>
+<li><code>propagating_buckle</code>, wall 0.0195 m: ratio 0.992, limit reached at 1008 m.</li>
+</ul>
+<p>To connect an assistant, see the <a href="/mcp/">Deckhand MCP server</a> page.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"J","title":"Data kept"}
+</script>
+<h3 id="privacy">Data kept</h3>
+<p>Deckhand does not store your inputs or results. For each call, a usage log keeps the tool name, the access tier, the duration, whether it succeeded and a keyed hash of the network address, for no more than one day. The address itself is held only briefly in memory, to limit overload. Vercel and Cloudflare carry the calls and keep their own request records, which can include the network address. A result carries a SHA-256 checksum of its inputs, so another engineer can confirm that a repeat run used the same inputs. Your assistant's provider receives the inputs and results under its own terms. Use public or non-confidential inputs. These are the terms on the <a href="/mcp/#privacy">server page</a> on 31 December 2026; that page is the current version.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"K","title":"Revision history"}
+</script>
+<ul>
+<li><strong>1 January 2027.</strong> Brought to the article standard of 1 January 2027: short title, summary with the three-step graphic, “What you can do here”, worked case detail, limits, data kept and the plan moved to lettered appendices, “Reproduce it with Deckhand” added, series map added. The overview of what the tools are now lives in <a href="/blog/engineering-calculations-inside-chatgpt-and-claude.html">Engineering calculations inside ChatGPT and Claude</a>. No engineering number changed; the four calls were rerun and gave the same results.</li>
+<li><strong>31 December 2026.</strong> Tool count chart and plan added.</li>
+<li><strong>30 December 2026.</strong> First draft.</li>
+</ul>
+</details>
+</section>
+
+<section aria-labelledby="refs">
+<h2 id="refs">References</h2>
+<ol>
+<li id="ref1">Deckhand server page and tool list. <a href="https://www.aceengineer.com/mcp/">aceengineer.com/mcp</a></li>
+<li id="ref2">Tool documentation: <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/find_tool.md">find_tool</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_burst.md">pipe_burst</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_collapse.md">pipe_collapse</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/propagating_buckle.md">propagating_buckle</a>, <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipeline_wall_check.md">pipeline_wall_check</a>.</li>
+<li id="ref3">Anthropic. Get started with custom connectors using remote MCP. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">support.claude.com</a></li>
+<li id="ref4">Anthropic. Add a connector that isn't in the directory. <a href="https://claude.com/docs/connectors/custom/add-unlisted">claude.com/docs</a></li>
+<li id="ref5">Anthropic. Connect Claude Code to tools via MCP. <a href="https://code.claude.com/docs/en/mcp">code.claude.com/docs</a></li>
+<li id="ref6">OpenAI. Connecting custom MCP servers in ChatGPT. <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">help.openai.com</a></li>
+<li id="ref7">OpenAI. Codex: Model Context Protocol. <a href="https://learn.chatgpt.com/docs/extend/mcp?surface=cli">learn.chatgpt.com</a></li>
+<li id="ref8">Google. Gemini CLI: MCP servers. <a href="https://geminicli.com/docs/tools/mcp-server/">geminicli.com</a> and <a href="https://geminicli.com/docs/cli/trusted-folders/">trusted folders</a></li>
+<li id="ref9">Model Context Protocol, introduction. <a href="https://modelcontextprotocol.io/docs/getting-started/intro">modelcontextprotocol.io</a></li>
+</ol>
+</section>
+</article>
+</main>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

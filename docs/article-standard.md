@@ -1,6 +1,6 @@
 # Article standard for aceengineer.com
 
-Source: the owner's text of 1 January 2027 (`~/ws/_pm/article-standard.txt`), copied here unchanged apart from Markdown layout. Notes for this repository follow it.
+Text of 1 January 2027. Notes for this repository follow it.
 
 From the owner's reviews of 31 Dec 2026 and 1 Jan 2027. The owner: "even more smooth and holistic for people to actually dive in ... simplify it for the audience, in terms of how they will use it". And on 1 Jan: let people go through the article, get the information and move on. Every article reads and looks the same.
 
@@ -14,7 +14,7 @@ From the owner's reviews of 31 Dec 2026 and 1 Jan 2027. The owner: "even more sm
 6. Results as charts. Several options or sources: horizontal range bars (low to high) with the median marked; that median is the value used in any economics that follow. Sizes, plans or projects over time: bubble chart (year, size) that also shows where the worked case lies among the real ones. History: 20 years, with a switch to 10 and 5 years, averages for each, and a moving average. A table stays in the main text only if it is short and the reader decides from it.
 7. "Why you can trust it": what it was checked against, the largest difference, and the limits. Short, with numbers.
 8. Limits, "Continual improvement", and the series map as the shared graphic (same look in every article of a series, this part marked).
-9. Appendices, lettered, at the end, each in a fold: equations and theory, method, long tables, detail by case, and "Reproduce it with Deckhand" (one short prompt, the numbers it returns, called and dated, one link to /mcp/). Nothing a checker needs is removed. References last. Every citation is a link to its reference, and every mention of a section, table, figure or appendix is a link to it; check with `python3 ~/ws/_pm/ref_links.py check PAGE.html` before the work is called done.
+9. Appendices, lettered, at the end, each in a fold: equations and theory, method, long tables, detail by case, and "Reproduce it with Deckhand" (one short prompt, the numbers it returns, called and dated, one link to /mcp/). Nothing a checker needs is removed. References last. Every citation is a link to its reference, and every mention of a section, table, figure or appendix is a link to it; check with `ref_links.py check PAGE.html` (the reference link checker) before the work is called done.
 
 ## Where codes are compared
 
@@ -30,7 +30,7 @@ Plain English, short sentences, main text before the appendices at most about 70
 - The shared article parts are described in `docs/article-parts.md`. Appendix folds use the shared appendix part, lettered from A, so a link `#appendix-a` opens its fold.
 - A reader's own data is worked out in the browser. If a page calls a live Deckhand tool instead, it says so to the reader before anything is sent.
 - "Continual improvement" closes the main text, with the series map after it; the lettered appendices and then the references follow. Titles and headings carry no question mark; the summary states its question as a sentence, as `AGENTS.md` asks.
-- Before a page is called done: its Jest tests, `npm run test:claims` and `python3 ~/ws/_pm/ref_links.py check` on the built page in `dist/`.
+- Before a page is called done: its Jest tests, `npm run test:claims` and `ref_links.py check` on the built page in `dist/`.
 
 ## Continual improvement
 

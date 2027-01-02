@@ -344,7 +344,7 @@ test('docs/article-standard.md carries the owner standard of 1 January 2027, not
     'Labels name the project, not the reader: "Project design pressure", not "Your design pressure".',
     '9. Appendices, lettered, at the end, each in a fold',
     'References last.',
-    '`python3 ~/ws/_pm/ref_links.py check PAGE.html`',
+    '`ref_links.py check PAGE.html`',
   ]) expect(std).toContain(line);
   expect(std).not.toMatch(/Title as the reader's question/);
   expect(read('AGENTS.md')).not.toContain('an article title and its summary question excepted');

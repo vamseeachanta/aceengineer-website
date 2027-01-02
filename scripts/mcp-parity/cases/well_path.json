@@ -111,7 +111,7 @@
    }
   },
   {
-   "label": "USGS WRI 83-4275 Example 2, p. 21 (feet as given; course length 100)",
+   "label": "USGS WRI 83-4275 Example 2, p. 21 (converted to metres, 30.48 m course)",
    "arguments": {
     "survey": [
      {
@@ -120,27 +120,27 @@
       "azimuth_deg": 72.13333333333334
      },
      {
-      "measured_depth_m": 100,
+      "measured_depth_m": 30.48,
       "inclination_deg": 14.666666666666666,
       "azimuth_deg": 69.11666666666666
      },
      {
-      "measured_depth_m": 200,
+      "measured_depth_m": 60.96,
       "inclination_deg": 15.0,
       "azimuth_deg": 70.08333333333333
      },
      {
-      "measured_depth_m": 300,
+      "measured_depth_m": 91.44,
       "inclination_deg": 15.333333333333334,
       "azimuth_deg": 69.35
      },
      {
-      "measured_depth_m": 400,
+      "measured_depth_m": 121.92,
       "inclination_deg": 15.583333333333334,
       "azimuth_deg": 71.01666666666667
      }
     ],
-    "dls_course_length_m": 100
+    "dls_course_length_m": 30.48
    }
   },
   {

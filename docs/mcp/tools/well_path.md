@@ -6,6 +6,8 @@ Prompt:
 
 > A well is vertical to 500 m, builds at a constant rate to 30 deg inclination at azimuth 90 deg by 800 m, turns to azimuth 120 deg by 1,100 m holding 30 deg and holds to 2,000 m. Give TVD, north, east, the vertical section on azimuth 100 deg and the dogleg severity per 30 m at each station.
 
+All lengths must be in metres. Convert measured depths, tie-in coordinates and the dogleg course length before calling the tool. For surveys in feet, multiply by [0.3048 m/ft](https://www.nist.gov/pml/us-surveyfoot/revised-unit-conversion-factors). A 100 ft course is 30.48 m.
+
 Arguments:
 
 ```json
@@ -108,8 +110,8 @@ Result (digitalmodel main, the golden case):
 
 In round figures: true vertical depth 1827.2 m and horizontal displacement 661.6 m at 2,000 m measured depth; the largest dogleg severity is 3.00 deg per 30 m, first reached at 800 m (the build).
 
-Checks, by hand in `tests/js/mcp-tool-well-path.test.js`: USGS WRI 83-4275 (Kierstein 1984), Example 2, p. 21, five stations in feet, agrees to 0.01 ft in TVD, departure and latitude at every station. A constant build from vertical to 60 deg over 600 m gives TVD = R sin 60 = 496.193 m and displacement R (1 - cos 60) = 286.479 m with R = 600 / (pi/3), and 3 deg per 30 m. A turn from azimuth 0 to 90 deg at 90 deg inclination over 300 pi/2 m gives 300 m north and 300 m east at constant TVD. A dogleg of zero and one of 1e-9 deg give the straight-line answer.
+Checks, by hand in `tests/js/mcp-tool-well-path.test.js`: USGS WRI 83-4275 (Kierstein 1984), Example 2, p. 21, five stations converted to metres. The printed 400 ft row transposes departure and latitude (35.38 ft and 97.35 ft); the test uses 97.35 ft east and 35.38 ft north. With that correction the tool agrees to 0.01 ft in TVD, departure and latitude at every station (largest difference 0.0068 ft). A constant build from vertical to 60 deg over 600 m gives TVD = R sin 60 = 496.193 m and displacement R (1 - cos 60) = 286.479 m with R = 600 / (pi/3), and 3 deg per 30 m. A turn from azimuth 0 to 90 deg at 90 deg inclination over 300 pi/2 m gives 300 m north and 300 m east at constant TVD. A dogleg of zero and one of 1e-9 deg give the straight-line answer.
 
 Method: minimum curvature (USGS WRI 83-4275, equations 1 to 5): a circular arc between stations, each interval scaled by the ratio factor RF = (2/D) tan(D/2) of its dogleg D. Dogleg severity is D per `dls_course_length_m`; vertical section is the horizontal position projected on `vertical_section_azimuth_deg`.
 
-Limits: no position uncertainty (error model) and no anti-collision check; azimuths are used as given (grid and magnetic corrections are the user's). Depths must increase, inclination stays within 0 to 180 deg, and a dogleg of 180 deg between two stations is refused: add intermediate stations. Lengths are labelled metres; the arithmetic is unit-free, so feet in give feet out.
+Limits: no position uncertainty (error model) and no anti-collision check; azimuths are used as given (grid and magnetic corrections are the user's). Depths must increase, inclination stays within 0 to 180 deg, and a dogleg of 180 deg between two stations is refused: add intermediate stations.

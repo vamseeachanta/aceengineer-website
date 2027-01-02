@@ -1,0 +1,111 @@
+/* Use the site palette on a fixed light plot, as in the campus series. */
+.ap, .ap-appendix, .ap-tip {
+  color: var(--ink); background: var(--bg); font: 15px/1.5 var(--font-ui);
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+.ap { margin: 28px 0 16px; border-top: 1px solid var(--hairline); padding: 18px 0 4px; }
+.ap figcaption, .ap h2, .ap-sample h2 { font: bold 21px/1.25 var(--font-ui); color: var(--navy); margin: 0 0 14px; }
+.ap ul, .ap ol { list-style: none; padding: 0; margin: 0; }
+.ap [data-ap-tip] { cursor: help; }
+.ap :focus-visible, .ap-appendix :focus-visible, .ap input:focus-visible + label {
+  outline: 3px solid var(--blue); outline-offset: 3px;
+}
+.ap-tip {
+  position: fixed; z-index: 1100; padding: 8px 12px; border-radius: 5px;
+  width: max-content; max-width: min(340px, 100% - 16px); background: var(--navy); color: white;
+}
+.ap-axis, .ap-source, .ap p, .ap-legend { font-size: 14px; color: var(--ink); }
+.ap-axis { display: flex; justify-content: space-between; }
+.ap-range .ap-axis { align-items: center; }
+.ap-range .ap-axis b::before { content: ""; display: inline-block; width: 13px; height: 13px; border: 3px solid var(--navy); border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.ap-range li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; padding: 6px 0; }
+.ap-track { flex: 0 0 calc(100% - 12px); position: relative; margin: 9px 6px; height: 10px; background: var(--tint); border-radius: 5px; }
+.ap-track i { position: absolute; height: 100%; border-radius: inherit; background: var(--teal-deep); }
+.ap-track b {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  height: 16px; width: 16px; border-radius: 50%; background: white; border: 3px solid var(--navy);
+}
+.ap-timeline li { position: relative; display: grid; grid-template-columns: 6em 1fr; padding: 8px 0 8px 24px; }
+.ap-timeline li::before, .ap-timeline li::after { content: ""; position: absolute; left: 5px; }
+.ap-timeline li:not(:last-child)::before { top: 20px; height: 100%; border-left: 2px solid var(--teal-deep); }
+.ap-timeline li::after { top: 13px; left: 0; width: 12px; height: 12px; background: var(--navy); border-radius: 50%; }
+
+.ap-years { padding: 0 32px; }
+.ap-years strong { display: block; margin-left: -32px; color: var(--navy); }
+.ap-lane { position: relative; height: 86px; }
+.ap-lane::before { content: ""; position: absolute; top: 30px; width: 100%; border-top: 1px solid var(--hairline); }
+.ap-lane span { position: absolute; transform: translateX(-50%); width: 52px; text-align: center; padding-top: 58px; font-weight: bold; }
+.ap-lane span::before {
+  content: ""; position: absolute; top: 30px; left: 50%; transform: translate(-50%, -50%);
+  width: var(--diameter); height: var(--diameter); background: var(--blue); border-radius: 50%;
+}
+.ap-lane .ap-worked::before { background: var(--teal-deep); outline: 3px double var(--navy); outline-offset: 3px; }
+.ap-years .ap-axis { margin: 0 -16px; }
+.ap-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px 16px; }
+.ap .ap-key { margin-top: 16px; }
+.ap-key strong { color: var(--navy); white-space: nowrap; }
+.ap-key li { padding-left: 21px; }
+.ap-key li b { color: var(--navy); float: left; margin-left: -21px; }
+.ap-schematic svg { width: 100%; display: block; max-width: 540px; margin: auto; background: var(--tint); }
+.ap-schematic path { fill: none; stroke: var(--navy); stroke-width: 1.6; stroke-linejoin: round; }
+.ap-schematic circle { fill: var(--navy); }
+.ap-schematic text { fill: white; font: bold 13px var(--font-ui); }
+
+.ap-history fieldset { margin: 0; padding: 0; min-width: 0; border: none; }
+.ap-history legend { color: var(--ink); font: inherit; border: 0; margin: 0 0 6px; padding: 0; }
+.ap-history input { position: absolute; clip-path: inset(50%); }
+.ap-history label {
+  display: inline-block; vertical-align: top; width: 33.333%; text-align: center; cursor: pointer; background: var(--tint);
+  border: 1px solid var(--hairline); padding: 6px 0; font-weight: normal; color: var(--navy);
+}
+.ap-history label strong { display: block; }
+.ap-history :checked + label { color: white; background: var(--navy); text-decoration: underline; }
+.ap-window { display: none; }
+.ap-history [value="20"]:checked ~ .ap-w20, .ap-history [value="10"]:checked ~ .ap-w10,
+.ap-history [value="5"]:checked ~ .ap-w5 { display: block; }
+.ap-window p { margin: 8px 0; }
+.ap-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ap-legend span::before { content: ""; display: inline-block; width: 24px; margin: 0 6px 4px 0; border-top: 3px solid var(--blue); }
+.ap-legend span + span::before { border-top: 3px dashed var(--warning-deep); }
+.ap-plot { display: grid; grid-template-columns: auto 1fr; gap: 22px; margin: 24px 18px 40px 0; font-size: 14px; }
+.ap-scale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; margin: -10px 0; }
+.ap-lines { height: 175px; position: relative; border-block: 1px solid var(--hairline); }
+.ap-lines::before { content: ""; position: absolute; width: 100%; top: 50%; border-top: 1px solid var(--hairline); }
+.ap-lines svg { position: absolute; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--blue); stroke-width: 2.5; }
+.ap-moving { stroke: var(--warning-deep); stroke-dasharray: 6 4; }
+.ap-lines [data-ap-tip], .ap-lines i, .ap-lines .ap-axis span { position: absolute; transform: translate(-50%, -50%); }
+.ap-lines [data-ap-tip] { border: 5px solid transparent; background: var(--blue) content-box; width: 19px; height: 19px; border-radius: 50%; }
+.ap-lines i { pointer-events: none; width: 7px; height: 7px; background: var(--warning-deep); }
+.ap-lines .ap-axis span { top: calc(100% + 20px); white-space: nowrap; }
+.ap summary, .ap-appendix summary { display: list-item; cursor: pointer; color: var(--navy); font-weight: bold; padding: 10px 0; }
+.ap-window li { border-top: 1px solid var(--hairline); padding: 4px 0; }
+
+.ap-series ol { display: flex; gap: 18px; }
+.ap-series li { flex: 1; position: relative; border: 1px solid var(--navy); text-align: center; }
+.ap-series li + li::before { content: ""; position: absolute; width: 18px; right: 100%; top: 50%; border-top: 2px solid var(--teal-deep); }
+.ap-series a, .ap-series [aria-current] { padding: 10px; display: block; }
+.ap-series b { margin-right: 4px; }
+.ap-series [aria-current] { background: var(--navy); color: white; }
+.ap-series strong { display: block; }
+@media (max-width: 600px) {
+  .ap-series ol { flex-direction: column; }
+  .ap-series li + li::before { height: 18px; left: 50%; top: -19px; border-top: 0; border-left: 2px solid var(--teal-deep); }
+}
+.ap-appendix { background: var(--tint); padding: 4px 16px; margin: 14px 0; }
+.ap-appendix > span[id] { display: block; scroll-margin-top: 80px; }
+@media print {
+  .ap-tip { display: none; }
+  .ap, .ap-appendix summary { break-inside: avoid; }
+  .ap-appendix::details-content { display: block; content-visibility: visible; }
+  .ap-lane span::before, .ap-timeline li::after { border: 2px solid; }
+  .ap-track i { border-block: 3px solid; }
+  .ap-lines [data-ap-tip] { outline: 1px solid; outline-offset: -5px; }
+  .ap-lines i { border: 3px solid; }
+  .ap a[href]::after { content: none; }
+}
+
+.ap-sample { max-width: 792px; padding: 28px 20px 48px; margin: auto; font-size: 18px; }
+.ap-sample header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid var(--navy); padding-bottom: 16px; }
+.ap-sample header strong { text-transform: uppercase; letter-spacing: 1px; font: bold 13px var(--font-ui); color: var(--teal-ink); }
+.ap-sample h1 { font: bold clamp(32px, 5vw, 40px)/1.1 var(--font-body); margin: 24px 0 12px; }
+.ap-sample > h2 { margin-top: 28px; }

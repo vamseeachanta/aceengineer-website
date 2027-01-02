@@ -91,7 +91,6 @@
    }
   },
   "verdict": "Supported at 0.75 or more; partly supported from 0.25; cannot be told above -0.25; not supported at -0.25 or less",
-  "pay_similar_points": 2.0,
   "scores": {
    "strength": {
     "exposure": 0.5,
@@ -3142,7 +3141,7 @@
     {
      "source": "BTOS",
      "stance": 1,
-     "text": "43.7% of AI users supplement staff tasks, 10.1% replace them; 87.9% saw no change in staff numbers.",
+     "text": "43.7% of AI users supplement staff tasks, 10.1% replace them; 87.9% of AI-using firms saw no change in staff numbers.",
      "data_end": "2026-12",
      "series": "BTOS AI supplement Q3; National.xlsx question 9",
      "url": null,
@@ -3446,7 +3445,7 @@
     {
      "source": "BTOS",
      "stance": -1,
-     "text": "3.1% of firms say AI cut new hires; 2.0% say it raised them.",
+     "text": "3.1% of AI-using firms say AI cut new hires; 2.0% say it raised them.",
      "data_end": "2026-12",
      "series": "BTOS National.xlsx question 10",
      "url": null,
@@ -3573,10 +3572,10 @@
     },
     {
      "source": "CES",
-     "stance": -0.5,
-     "text": "Hourly pay growth since 2022, the three most exposed sectors with pay data (Information technology, Communication services, Real estate) against the three least (Consumer staples, Energy, Materials): -3.7 points. Sector averages, not workers.",
+     "stance": 0,
+     "text": "Private hourly pay +16.4% from the 2022 average to the 12 months to Nov 2026. Pay data are by industry, not occupation, so they do not separate exposure groups.",
      "data_end": "2026-11",
-     "series": "CES \u202603 average hourly earnings",
+     "series": "CES0500000003",
      "url": null,
      "rating": {
       "official": 1.0,
@@ -3590,28 +3589,28 @@
    ],
    "verdicts": {
     "Base": [
-     -0.5,
-     "Not supported"
+     0.0,
+     "Cannot be told"
     ],
     "Equal": [
-     -0.5,
-     "Not supported"
+     0.0,
+     "Cannot be told"
     ],
     "Official first": [
-     -0.5,
-     "Not supported"
+     0.0,
+     "Cannot be told"
     ],
     "Sample first": [
-     -0.5,
-     "Not supported"
+     0.0,
+     "Cannot be told"
     ],
     "Recent first": [
-     -0.5,
-     "Not supported"
+     0.0,
+     "Cannot be told"
     ],
     "Base, Anthropic counted": [
-     0.03,
-     "Cannot be told"
+     0.35,
+     "Partly supported"
     ]
    }
   },

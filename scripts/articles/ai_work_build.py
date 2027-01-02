@@ -8,12 +8,14 @@
 Scores, source ratings and verdicts follow the rules in RULES below; the page prints the same rules.
 Missing inputs stay None. A score uses the inputs present and its confidence drops for each missing one.
 """
-import csv, glob, html, json, os, re, subprocess, sys
+import csv, glob, html, json, math, os, re, subprocess, sys
 from statistics import mean
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ai_work_series as S
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reusable"))
+from article_tools import require  # noqa: E402
 from ai_work_xlsx import sheets
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -39,7 +41,6 @@ RULES = {
         "Recent first": {"official": 0.2, "sample": 0.2, "recency": 0.45, "funder": 0.15},
     },
     "verdict": "Supported at 0.75 or more; partly supported from 0.25; cannot be told above -0.25; not supported at -0.25 or less",
-    "pay_similar_points": 2.0,
     "scores": {
         "strength": {"exposure": 0.5, "ai_use": 0.5},
         "speed": {"ai_use_change": 0.5, "payroll_rel": 1 / 6, "openings_rel": 1 / 6, "hires_rel": 1 / 6},
@@ -88,6 +89,16 @@ def last12(monthly, end=None):
 def year_mean(monthly, y):
     vals = [v for (yy, _), v in monthly.items() if yy == y]
     return mean(vals) if len(vals) == 12 else None
+
+
+def pay_row_text(change, end):
+    """CES row of the pay claim. change: finite Python float or int, not bool (per cent);
+    end: (year, month) of plain ints, month 1 to 12. Anything else is refused."""
+    require(type(change) in (float, int) and math.isfinite(change), f"pay change must be a finite number, got {change!r}")
+    require(type(end) is tuple and len(end) == 2 and all(type(x) is int for x in end) and 1 <= end[1] <= 12,
+            f"pay end must be (year, month), got {end!r}")
+    return (f"Private hourly pay {change:+.1f}% from the 2022 average to the 12 months to {mon(end)}. "
+            "Pay data are by industry, not occupation, so they do not separate exposure groups.")
 
 
 def mon(k):
@@ -428,10 +439,6 @@ def build(cache):
     ul = max(u)
     ind_ = indeed(cache)
     ny = nyfed(cache)
-    top = sorted([s for s in sectors if s["indicators"]["exposure"] is not None], key=lambda s: -s["indicators"]["exposure"])
-    with_pay = [s for s in top if s["indicators"]["pay_rel"] is not None]
-    hi3, lo3 = with_pay[:3], with_pay[-3:]
-    pay_gap = round(mean(s["indicators"]["pay_rel"] for s in hi3) - mean(s["indicators"]["pay_rel"] for s in lo3), 2)
     sectors_by_use = sorted([s for s in sectors if s["indicators"]["ai_use"] is not None], key=lambda s: -s["indicators"]["ai_use"])
     last_jo = max(jo)
     src = {
@@ -461,7 +468,7 @@ def build(cache):
             item("BTOS", 1, "Highest AI use: " + ", ".join(f"{s['name']} {s['indicators']['ai_use']:.1f}%" for s in sectors_by_use[:3]) + f"; lowest {sectors_by_use[-1]['name']} {sectors_by_use[-1]['indicators']['ai_use']:.1f}% of firms (Dec 2026).", btos_end, series="BTOS Sector.xlsx, question 7")]},
         {"id": "assist", "claim": "Most AI use helps staff rather than replaces them.", "items": [
             anth("augmented", 1000000),
-            item("BTOS", 1, f"{rec['btos_supplement']['supplement_tasks']}% of AI users supplement staff tasks, {rec['btos_supplement']['replace_tasks']}% replace them; {btos_nat[('9', 'No change')][0]}% saw no change in staff numbers.", btos_end, series="BTOS AI supplement Q3; National.xlsx question 9")]},
+            item("BTOS", 1, f"{rec['btos_supplement']['supplement_tasks']}% of AI users supplement staff tasks, {rec['btos_supplement']['replace_tasks']}% replace them; {btos_nat[('9', 'No change')][0]}% of AI-using firms saw no change in staff numbers.", btos_end, series="BTOS AI supplement Q3; National.xlsx question 9")]},
         {"id": "unemployment", "claim": "Unemployment has not risen faster for the workers most exposed to AI.", "items": [
             anth("unemployment", 60000),
             item("CPS", 0, f"Unemployment {u[ul]}% ({mon(ul)}) against {u_nov22}% in Nov 2022. National totals do not separate exposure groups.", f"{ul[0]}-{ul[1]:02d}", series="LNS14000000")]},
@@ -476,13 +483,14 @@ def build(cache):
             item("NY Fed", 0.5, f"Recent computer science graduates {ny['cs']:.1f}% unemployed against {ny['all']:.1f}% for all recent graduates (2024 survey year).", "2024-12", series="college-labor-outcomes-by-major-data.csv")]},
         {"id": "hire_less", "claim": "Many firms hire less because of AI.", "items": [
             anth("hire_less", 58),
-            item("BTOS", -1, f"{btos_nat[('10', 'Decreased')][0]}% of firms say AI cut new hires; {btos_nat[('10', 'Increased')][0]}% say it raised them.", btos_end, series="BTOS National.xlsx question 10")]},
+            item("BTOS", -1, f"{btos_nat[('10', 'Decreased')][0]}% of AI-using firms say AI cut new hires; {btos_nat[('10', 'Increased')][0]}% say it raised them.", btos_end, series="BTOS National.xlsx question 10")]},
         {"id": "headcount", "claim": "Headcount in AI-exposed industries has fallen since 2023.", "items": [
             anth("headcount", 119000),
             item("CES", 1, f"Information payrolls {pct(info[max(info)], info[info_peak_k]):+.1f}% from the {mon(info_peak_k)} peak; computer systems design {pct(csd[max(csd)], csd[csd_peak_k]):+.1f}% from {mon(csd_peak_k)} (to {mon(max(info))}).", f"{max(info)[0]}-{max(info)[1]:02d}", series="CES505131..CES505190 sum, CES6054150001")]},
         {"id": "pay", "claim": "Pay grows at similar rates for more and less exposed workers.", "items": [
             anth("pay", 60000),
-            item("CES", 0.5 if abs(pay_gap) < RULES["pay_similar_points"] else -0.5, f"Hourly pay growth since 2022, the three most exposed sectors with pay data ({', '.join(x['name'] for x in hi3)}) against the three least ({', '.join(x['name'] for x in lo3)}): {pay_gap:+.1f} points. Sector averages, not workers.", f"{max(private_ahe)[0]}-{max(private_ahe)[1]:02d}", series="CES …03 average hourly earnings")]},
+            # Sector pay cannot separate workers by occupational exposure (Anthropic's test), so stance 0, as for unemployment.
+            item("CES", 0, pay_row_text(ahe_change_total, max(private_ahe)), f"{max(private_ahe)[0]}-{max(private_ahe)[1]:02d}", series="CES0500000003")]},
         {"id": "productivity", "claim": "Productivity is rising, partly because of AI.", "items": [
             anth("productivity", 119000),
             item("Productivity", 0.5, f"Output per hour {prod_after}% a year since 2022 Q4 against {prod_before}% in 2019 Q4 to 2022 Q4. AI share not measured.", f"{pl[0]}-{pl[1] * 3:02d}", series="PRS85006093")]},

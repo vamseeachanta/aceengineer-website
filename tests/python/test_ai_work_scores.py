@@ -76,3 +76,56 @@ def test_market_value_industry_goes_to_majority_sector_and_stays_out_of_the_scor
     for before, after in zip(DATA["sectors"], out["sectors"]):
         assert (after["strength"], after["speed"], after["rank"]) == (before["strength"], before["speed"], before["rank"])
         assert "market_value" not in after["missing"]
+
+
+CLAIMS = {c["id"]: c for c in DATA["claims"]}
+
+
+def test_sector_pay_data_cannot_test_the_pay_claim():
+    # Anthropic compares occupations by exposure; CES pay is by industry, so it takes stance 0,
+    # as national unemployment does, and no 2-point pay rule is applied.
+    ces = [i for i in CLAIMS["pay"]["items"] if i["source"] == "CES"]
+    assert len(ces) == 1 and ces[0]["stance"] == 0
+    end = tuple(map(int, ces[0]["data_end"].split("-")))
+    assert ces[0]["text"] == B.pay_row_text(DATA["totals"]["private_pay_change"], end)
+    assert CLAIMS["pay"]["verdicts"]["Base"] == [0.0, "Cannot be told"]
+    assert "pay_similar_points" not in B.RULES and "pay_similar_points" not in DATA["rules"]
+
+
+def test_btos_staff_questions_name_ai_using_firms():
+    # BTOS V5 instrument: "Show 26-27 if Yes to 24", so the headcount and new-hire
+    # questions (National.xlsx questions 9 and 10) go only to firms that use AI.
+    for cid in ("assist", "hire_less"):
+        btos = [i for i in CLAIMS[cid]["items"] if i["source"] == "BTOS"][0]
+        assert "AI-using firms" in btos["text"], cid
+
+
+def test_stored_verdicts_follow_the_items():
+    for c in DATA["claims"]:
+        for name, w in B.RULES["weights"].items():
+            assert tuple(c["verdicts"][name]) == B.verdict(c["items"], w), (c["id"], name)
+        assert tuple(c["verdicts"]["Base, Anthropic counted"]) == B.verdict(c["items"], B.RULES["weights"]["Base"], include_anthropic=True)
+
+
+def test_pay_row_text_and_refused_inputs():
+    import datetime
+    import pytest
+
+    assert B.pay_row_text(16.42, (2026, 11)).startswith("Private hourly pay +16.4% from the 2022 average to the 12 months to Nov 2026.")
+    assert B.pay_row_text(-3, (2027, 1)).startswith("Private hourly pay -3.0%")
+    for v in [float("nan"), float("inf"), None, True, datetime.timedelta(days=1), datetime.datetime(2026, 1, 1), 1 + 2j, "16.4"]:
+        with pytest.raises(ValueError):
+            B.pay_row_text(v, (2026, 11))
+    for e in [(2026, 13), (2026, 0), (2026,), "2026-11", (2026.0, 11), (True, 11), None, (2026, float("nan"))]:
+        with pytest.raises(ValueError):
+            B.pay_row_text(16.4, e)
+
+
+def test_pay_row_text_refuses_numpy_scalars():
+    import pytest
+    np = pytest.importorskip("numpy")  # the CI environment has no NumPy; run locally with it installed
+    for v in [np.bool_(True), np.int32(5), np.float64(1.0), np.timedelta64(1, "D"), np.ma.masked]:
+        with pytest.raises(ValueError):
+            B.pay_row_text(v, (2026, 11))
+    with pytest.raises(ValueError):
+        B.pay_row_text(16.4, (np.int32(2026), 11))

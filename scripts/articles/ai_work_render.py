@@ -52,7 +52,7 @@ def summary(d):
             f'By our score, AI reaches {top} most. Their tasks are the most exposed, their firms use AI most, and '
             + ('their payrolls grew less than all jobs since 2022. ' if fell else 'their payrolls moved mixed against all jobs since 2022. ') +
             f'{low[0].upper() + low[1:]} rank lowest. Official data agree that AI use is uneven and mostly helps staff. '
-            f'They do not back Anthropic’s interview finding that many firms hire less: only {hire}% of firms say so. '
+            f'They do not back Anthropic’s interview finding that many firms hire less: only {hire}% of AI-using firms say so. '
             f'Managers can use it to choose where to review hiring first. The scores are ours. They do not show that AI caused a change, and they are not a forecast or investment advice.</p>')
 
 

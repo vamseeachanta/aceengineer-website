@@ -2,9 +2,7 @@ name: Deckhand status snapshot
 
 # Issue #543: builds mcp-server/data/deckhand_status.json, the release-time snapshot read by the
 # deckhand_status tool, from public GitHub state with the job token, then runs the strict release check.
-# The new snapshot is kept as the artifact deckhand-status. Nothing is committed: a pull request that
-# adds the artifact's file also regenerates the golden replies (tests/js/fixtures/mcp-golden/deckhand_status.json)
-# and the tool page example (docs/mcp/tools/deckhand_status.md).
+# Keep the snapshot and dates together for a release data PR. This job never commits.
 
 on:
   schedule:
@@ -13,6 +11,8 @@ on:
   pull_request:
     paths:
       - scripts/mcp/build-deckhand-status.js
+      - mcp-server/data/deckhand_live_dates.json
+      - mcp-server/data/deckhand_status.json
       - mcp-server/status-snapshot.js
       - mcp-server/tools/deckhand-status.js
       - .github/workflows/deckhand-status.yml
@@ -34,6 +34,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -49,6 +50,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           node scripts/mcp/build-deckhand-status.js
+
+      - name: Fill dates from main after merge
+        run: node scripts/mcp/build-deckhand-status.js --dates
 
       - name: Strict release check
         run: |
@@ -66,5 +70,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: deckhand-status
-          path: mcp-server/data/deckhand_status.json
+          path: |
+            mcp-server/data/deckhand_status.json
+            mcp-server/data/deckhand_live_dates.json
           retention-days: 14

@@ -117,6 +117,15 @@ function validateSloshingRelease(repoRoot = path.resolve('.')) {
   };
 }
 
+// The deckhand_status live rows are made here, from the registry the server serves, the parity fixtures and the
+// committed go-live dates, and checked against the served tools after they are written (issue #543). So the
+// picture is always that of the release being built: a new tool needs no hand step, and a tool with no recorded
+// date is shown as "date not recorded" without failing the build. No network I/O.
+function buildDeckhandStatus(file) {
+  const { writePicture } = require('./scripts/mcp/deckhand-picture');
+  return writePicture(file);
+}
+
 // Load canonical firm-copy (brand/copy.yaml) — single source of truth (issue #9).
 // Exposed to every page as the `copy` template object, e.g. {{ copy.firm_lede }}.
 // Cached so each build only reads/parses once.
@@ -678,6 +687,7 @@ async function build() {
   _reportRows = renderReportRows(reports);
   // Fail before rendering if provenance is absent or paired CSV values differ.
   _chartBundles = loadChartBundles();
+  buildDeckhandStatus();
 
   const samples = validateSamples(loadSamples(), { assetsRoot: './assets' });
   _sampleLocals = sampleLocals(samples, loadCopy());
@@ -837,4 +847,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { writeLlmsFullTxt, formatLlmsPageLine, PAGE_DESCRIPTION_PATTERNS, renderHtml, processFile, buildCapabilityDetailPages, sourceFileFor, loadSamples, validateSamples, sampleLocals, buildSamplePages, parseFrontMatter, getHtmlFiles, ensureDir, copyRobotsTxt, writeLlmsTxt, loadCopy, loadCapabilities, loadHydratedCapabilities, validateSloshingRelease, writeSitemap, builtPages, buildCSS, copyAssets, verifyVendoredAssets, BUNDLE_INPUTS, CSS_NOT_COPIED, PURGE_SAFELIST, PURGE_REQUIRED, PURGE_MIN_REDUCTION, canonicalUrlFor, gitLastModified, gitHistoryAvailable, SITE_ORIGIN, SITEMAP_EXCLUDE };
+module.exports = { writeLlmsFullTxt, formatLlmsPageLine, PAGE_DESCRIPTION_PATTERNS, renderHtml, processFile, buildCapabilityDetailPages, sourceFileFor, loadSamples, validateSamples, sampleLocals, buildSamplePages, parseFrontMatter, getHtmlFiles, ensureDir, copyRobotsTxt, writeLlmsTxt, loadCopy, loadCapabilities, loadHydratedCapabilities, validateSloshingRelease, buildDeckhandStatus, writeSitemap, builtPages, buildCSS, copyAssets, verifyVendoredAssets, BUNDLE_INPUTS, CSS_NOT_COPIED, PURGE_SAFELIST, PURGE_REQUIRED, PURGE_MIN_REDUCTION, canonicalUrlFor, gitLastModified, gitHistoryAvailable, SITE_ORIGIN, SITEMAP_EXCLUDE };

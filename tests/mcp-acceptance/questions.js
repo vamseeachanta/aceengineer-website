@@ -25,6 +25,20 @@ function loadQuestionFiles(dir = DIR) {
   return fs.readdirSync(dir).filter(file => file.endsWith('.json')).sort().map(file => {
     const questions = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
     if (!Array.isArray(questions)) throw new Error(`${file}: expected an array of questions`);
+    // The reviewed example has its own registry. Score real calls against
+    // this release, counting each remaining tool/PR pair independently.
+    if (file === 'deckhand_status.json') {
+      const { releaseLists } = require('../js/fixtures/deckhand-release');
+      for (const question of questions) {
+        const rows = releaseLists(question.recorded[0].arguments);
+        if (rows.pending.length) question.warning = ['date not recorded'];
+        for (const number of question.numbers) {
+          const match = /^deckhand_status\.result\.counts\.(live|in_proof)\.now$/.exec(number.source);
+          if (!match) throw new Error(`Unknown status count: ${number.source}`);
+          number.value = rows[match[1]].length;
+        }
+      }
+    }
     return { file, base: file.slice(0, -'.json'.length), questions };
   });
 }

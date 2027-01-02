@@ -20,9 +20,22 @@ function loadGolden(dir = DIR) {
     if (!fs.existsSync(path.join(dir, `${entry.tool}.json`))) throw new Error(`mcp-golden: file name differs from tool ${entry.tool}`);
   }
   entries.sort((a, b) => (order.get(a.tool) ?? Infinity) - (order.get(b.tool) ?? Infinity) || a.tool.localeCompare(b.tool));
+  // Pages show the stored example. Server, stdio and smoke clients call the
+  // actual release, so compare status with independent registry expectations.
+  const storedCases = entries.flatMap(entry => entry.cases.map(c => ({ tool: entry.tool, ...c })));
+  const cases = storedCases.map(c => {
+    if (c.tool !== 'deckhand_status' || !c.outcome) return c;
+    const { expectedStatus } = require('./deckhand-release');
+    const result = expectedStatus(c.arguments);
+    const pending = result.live.filter(row => row.live_since === 'date not recorded').map(row => row.tool);
+    const warnings = pending.length
+      ? [`${pending.join(', ')}: date not recorded, so not counted in entered_last_7_days or entered_last_30_days.`] : [];
+    return { ...c, label: `Release registry (${c.arguments.domain})`,
+      outcome: { ...c.outcome, result, warnings } };
+  });
   return {
     ...read(HEADER),
-    cases: entries.flatMap(entry => entry.cases.map(c => ({ tool: entry.tool, ...c }))),
+    storedCases, cases,
     review_basis: Object.fromEntries(entries.map(entry => [entry.tool, entry.review_basis])),
   };
 }

@@ -50,7 +50,7 @@ function problems(docs, tools) {
       continue;
     }
     if (example.title !== name) found.push(`${name}: page title differs`);
-    const reference = golden.cases.find(c => c.tool === name && c.outcome);
+    const reference = golden.storedCases.find(c => c.tool === name && c.outcome);
     if (!isDeepStrictEqual(example.args, reference.arguments)) found.push(`${name}: arguments differ`);
     if (!isDeepStrictEqual(unpinned(name, example.result), unpinned(name, reference.outcome.result))) found.push(`${name}: result differs`);
     if (!isDeepStrictEqual(example.warnings, reference.outcome.warnings)) found.push(`${name}: warnings differ`);

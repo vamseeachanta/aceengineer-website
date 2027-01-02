@@ -25,7 +25,7 @@ function fakeGh(hidden) {
       }
       return { visibility: 'public' };
     }
-    if (route.includes('/commits?')) return [{ commit: { committer: { date: '2026-12-01T00:00:00Z' } } }];
+    if (route.includes('/commits?')) throw new Error('Live dates come from first-parent history');
     return [];
   };
   return { gh, calls };
@@ -79,12 +79,16 @@ describe('build-deckhand-status', () => {
     build({ gh: withStages, out, log: () => {} });
     const stored = JSON.parse(fs.readFileSync(out, 'utf8'));
     expect(fs.statSync(out).size).toBeLessThan(4096);
+    expect(decodeSnapshot(stored)).not.toHaveProperty('live');
     expect(checkSnapshot(stored, { strict: true })).toEqual([]);
     jest.isolateModules(() => {
       jest.doMock(OUT, () => stored);
       const { result, warnings } = require('../../mcp-server/tools/deckhand-status').compute({});
-      expect(warnings).toEqual([]);
-      expect(result.live.find(row => row.tool === 'pipe_burst').live_since).toBe(opened);
+      const dates = require('../../mcp-server/deckhand-picture').readDates();
+      const pending = result.live.filter(row => !Object.hasOwn(dates.dates, row.tool)).map(row => row.tool);
+      expect(warnings).toEqual(pending.length
+        ? [`${pending.join(', ')}: date not recorded, so not counted in entered_last_7_days or entered_last_30_days.`] : []);
+      expect(result.live.find(row => row.tool === 'pipe_burst').live_since).toBe(dates.dates.pipe_burst);
       expect(result.in_proof).toEqual([{ tool: 'test_wave', pull_request: 'aceengineer-website#1', opened }]);
       expect(result.in_build).toEqual([{ issue: 'digitalmodel#2', engine_repo: 'digitalmodel', opened, goal }]);
       expect(result.promised).toEqual([{ issue: 'digitalmodel#3', opened, goal: 'Wave period' }]);
@@ -97,6 +101,27 @@ describe('build-deckhand-status', () => {
     const padded = json + ' '.repeat(4095 - Buffer.byteLength(json));
     expect(checkSnapshot(Buffer.from(padded))).toEqual([]);
     expect(checkSnapshot(Buffer.from(`${padded}\n`))).toContain('snapshot is 4096 bytes, limit 4096');
+    expect(checkSnapshot(Buffer.from(`${padded} \n`))).toContain('snapshot is 4097 bytes, limit 4096');
+  });
+
+  test('strict checks refuse corrupt storage and a missing opened column', () => {
+    const { encodeSnapshot } = require('../../mcp-server/status-snapshot');
+    const stored = require(OUT);
+    for (const bad of [null, NaN, true, new Date(), new Int32Array([1]), 'bad text', { masked: true }, { im: 1 }]) {
+      expect(checkSnapshot({ ...stored, columns_br: bad }, { strict: true })).not.toEqual([]);
+      expect(checkSnapshot({ ...stored, repos: [bad] })).not.toEqual([]);
+      expect(checkSnapshot(stored, bad)).not.toEqual([]);
+      expect(() => build({ out: bad, gh: fakeGh().gh })).toThrow();
+      expect(() => build({ gh: bad, out })).toThrow();
+      expect(() => build({ log: bad, out, gh: fakeGh().gh })).toThrow();
+      expect(fs.existsSync(out)).toBe(false);
+    }
+    const decoded = decodeSnapshot(stored);
+    expect(checkSnapshot(decoded, { strict: true }).join(' ')).toMatch(/columns_br/);
+    const missing = decoded.in_proof.map(([tool, pr]) => [tool, pr]);
+    expect(checkSnapshot(encodeSnapshot({ ...decoded, in_proof: missing })).join(' ')).toMatch(/opened/);
+    const noGoals = decoded.promised.map(([issue, date]) => [issue, date]);
+    expect(checkSnapshot(encodeSnapshot({ ...decoded, promised: noGoals })).join(' ')).toMatch(/promised/);
   });
 
   test('the summary compares decoded stages and ignores the timestamp', () => {
@@ -105,6 +130,7 @@ describe('build-deckhand-status', () => {
     const current = JSON.parse(fs.readFileSync(out, 'utf8'));
     const previous = { ...decodeSnapshot(current), snapshot_utc: '2026-12-01T00:00Z' };
     expect(summary(current, previous)).toContain('stages match');
+    expect(summary(current, { ...previous, live: [['pipe_burst', '2026-12-14', 7]] })).toContain('stages match');
     expect(summary(current, require(OUT))).toContain('stages differ');
     expect(summary(current, previous)).toContain(`${fs.statSync(out).size} bytes`);
   });
@@ -125,7 +151,12 @@ describe('deckhand-status workflow', () => {
     const buildAt = text.indexOf('node scripts/mcp/build-deckhand-status.js\n');
     const checkAt = text.indexOf('node scripts/mcp/build-deckhand-status.js --check --strict');
     expect(buildAt).toBeGreaterThan(-1);
-    expect(checkAt).toBeGreaterThan(buildAt);
+    const datesAt = text.indexOf('node scripts/mcp/build-deckhand-status.js --dates');
+    expect(text).toMatch(/fetch-depth: 0/);
+    expect(datesAt).toBeGreaterThan(buildAt);
+    expect(checkAt).toBeGreaterThan(datesAt);
+    expect(text.indexOf('node scripts/mcp/build-deckhand-status.js --summary')).toBeGreaterThan(checkAt);
+    expect(text).toContain('mcp-server/data/deckhand_live_dates.json');
     expect(text).toMatch(/actions\/upload-artifact@[0-9a-f]{40}/);
   });
 });

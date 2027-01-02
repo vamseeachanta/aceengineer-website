@@ -1,6 +1,34 @@
 # `deckhand_status`
 
-`deckhand_status` lists the life cycle of the work behind Deckhand in one call: the live tools with their engine domain, method reference, edition basis, parity cases and the date each went live; the tools in proof (an open pull request in this repository adds the tool file, and the tool is not live in this release); the candidate tools in build (open issues labelled `mcp-candidate` in the public repositories); and the promised slices of the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet. Counts per stage give the rows that entered the stage in the 7 and 30 days before the snapshot; rows that left a stage are not counted. The data are a release-time snapshot of public GitHub state, `mcp-server/data/deckhand_status.json`, built by `node scripts/mcp/build-deckhand-status.js` and checked with `--check --strict`; the tool makes no network call. The optional `domain` input keeps only the live tools of one engine domain. With the [trial counter](../TRIAL-COUNTER.md) enabled, a trial key sees its used and remaining calls, including this status request. Otherwise the allowance reads "not counted yet".
+`deckhand_status` lists the live tools in this release and the work in proof, in build and promised. It makes no network calls. Pass `{}` for all live tools or supply only `domain`, a live engine name of 2 to 40 lowercase letters or underscores. This filter applies only to live tools. With the [trial counter](../TRIAL-COUNTER.md) enabled, a trial key sees its used and remaining calls, including this status request. Otherwise the allowance reads "not counted yet".
+
+Each live row gives the engine domain, method reference, edition basis, fixture coverage and go-live date. `live_utc` is the cutoff for recording go-live dates. The other stages use `snapshot_utc` from the public GitHub snapshot in `mcp-server/data/deckhand_status.json`.
+
+`parity.total_cases` counts committed cases in `tests/parity/`. The parity suite allows declared differences (`known_drift`), so even a successful run can include cases outside tolerance. Status reads only the case counts and leaves `parity.pass` at `null`. If no fixture count is available, the whole `parity` field is `null`.
+
+- **In proof** counts one entry per tool and open pull request that adds its file. A tool in two pull requests counts twice. Tools already live in this release drop out of proof.
+- **In build** lists open candidate issues labelled `mcp-candidate` in the public repositories.
+- **Promised** lists candidates in the digitalmodel analysis-input programme (#7286) that no Deckhand tool issue names yet.
+
+The 7-day and 30-day counts include rows still in the stage whose date at midnight UTC is at or before the relevant cutoff and less than 7 or 30 days old. `counts.live.dated` counts live tools with a recorded date. A tool showing "date not recorded" still counts as live but contributes to neither window.
+
+## Refresh and check the data
+
+`npm run build` writes one row per registered tool and checks the rows against the registry, parity fixtures and `mcp-server/data/deckhand_live_dates.json`. A checkout reads current fixtures on each call. The deployed function reads fixture counts from the checked build. Both read the committed go-live dates.
+
+Leave `deckhand_live_dates.json` unchanged on a tool branch. The preview lists the tool with "date not recorded" and a warning. A date entered before the file reaches `origin/main` fails verification.
+
+After merge, run `node scripts/mcp/build-deckhand-status.js --dates` with full, current `origin/main` history. The script fills missing dates, advances the cutoff when it fills a date and refreshes any existing build. It uses the UTC day of the first commit on main's first-parent history that added the file at its current path, even if the file was later removed and restored.
+
+Run the script without flags to refresh the three GitHub stages with `gh`. The snapshot stores their columns compressed with Brotli and must stay below 4,096 bytes including the final newline. The scheduled workflow builds the snapshot, runs `--dates`, then `--check --strict` and `--summary`. The summary compares the saved snapshot with the previous one on standard input without rebuilding it. Review both files in the `deckhand-status` artifact and publish them together in a release data PR. Dates remain pending until that update ships.
+
+`node scripts/mcp/build-deckhand-status.js --check` checks the snapshot and any existing build against the registry, dates and parity fixtures. Every tool added by `dates_utc` must have its exact Git date. Later additions must be absent, even on the same day. `--check --strict` also requires compression and a date for every served tool that has reached main, including additions after the cutoff. Date verification and example replay require full history. In a shallow clone, run `git fetch --unshallow origin main` and ensure `origin/main` is current.
+
+Dates must be real calendar days (`YYYY-MM-DD`) and timestamps must be real UTC minutes (`YYYY-MM-DDTHH:MMZ`).
+
+## Worked example
+
+This example uses a fixed registry with one tug tool and one well tool. The snapshot lists two pull requests for the same proposed tug tool and one for the well tool that has since gone live. Both tug requests count in proof. The well request drops out even when filtering for tug work. A real call reads the current release.
 
 Prompt:
 
@@ -18,55 +46,33 @@ Result:
 
 ```json
 {
-  "snapshot_utc": "2026-12-25T13:04Z",
+  "live_utc": "2027-01-01T00:00Z",
+  "snapshot_utc": "2026-12-31T18:46Z",
   "domain": "tug",
   "counts": {
     "live": {
-      "now": 8,
-      "entered_last_7_days": 3,
-      "entered_last_30_days": 3
+      "now": 1,
+      "dated": 1,
+      "entered_last_7_days": 0,
+      "entered_last_30_days": 1
     },
     "in_proof": {
-      "now": 4,
-      "entered_last_7_days": 4,
-      "entered_last_30_days": 4
+      "now": 2,
+      "entered_last_7_days": 2,
+      "entered_last_30_days": 2
     },
     "in_build": {
-      "now": 8,
-      "entered_last_7_days": 6,
-      "entered_last_30_days": 6
+      "now": 1,
+      "entered_last_7_days": 1,
+      "entered_last_30_days": 1
     },
     "promised": {
-      "now": 6,
-      "entered_last_7_days": 6,
-      "entered_last_30_days": 6
+      "now": 1,
+      "entered_last_7_days": 1,
+      "entered_last_30_days": 1
     }
   },
   "live": [
-    {
-      "tool": "berthing_energy",
-      "domain": "tug",
-      "engine_module": "digitalmodel.tug",
-      "method_reference": "PIANC MarCom WG33, Guidelines for the Design of Fender Systems (2002), berthing energy (as implemented by digitalmodel berthing_energy)",
-      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
-      "parity": {
-        "pass": 6,
-        "total_cases": 6
-      },
-      "live_since": "2026-12-19"
-    },
-    {
-      "tool": "bollard_pull_required",
-      "domain": "tug",
-      "engine_module": "digitalmodel.tug",
-      "method_reference": "DNV-OS-C301 (April 2011), Ch. 2 Sec. 1 B101 (wind force), as cited by digitalmodel required_bollard_pull",
-      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
-      "parity": {
-        "pass": 6,
-        "total_cases": 6
-      },
-      "live_since": "2026-12-19"
-    },
     {
       "tool": "snapback_energy",
       "domain": "tug",
@@ -74,155 +80,33 @@ Result:
       "method_reference": "Elastic energy of a linear spring, as implemented by digitalmodel snapback_recoil_energy",
       "edition_basis": null,
       "parity": {
-        "pass": 7,
+        "pass": null,
         "total_cases": 7
       },
       "live_since": "2026-12-19"
-    },
-    {
-      "tool": "tug_beam_coefficients",
-      "domain": "tug",
-      "engine_module": "digitalmodel.tug",
-      "method_reference": "UFC 4-159-03 (12 March 2020) Design: Moorings: Eq. 4-2, 4-3 and Table 4-2 (transverse wind); Eq. 4-8 and Table 4-5 (wind yaw); Eq. 4-10 (transverse current, Seelig et al. 1992); Eq. 4-25 and Table 4-10 (current yaw eccentricity)",
-      "edition_basis": null,
-      "parity": null,
-      "live_since": null
-    },
-    {
-      "tool": "tug_push_alongside",
-      "domain": "tug",
-      "engine_module": "digitalmodel.tug",
-      "method_reference": "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
-      "parity": null,
-      "live_since": null
-    },
-    {
-      "tool": "tug_rom31_beam_coefficients",
-      "domain": "tug",
-      "engine_module": "digitalmodel.tug",
-      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Table 4.1 (wind, simplified form, C_VF and K_ev, p. 127-131); Table 4.2 (current pressure, C_CT, K_ec, p. 133-135); Table 4.3 (current friction, C_r, p. 135-136); 5.7.3 a) (holding safety coefficient 1.25, p. 163)",
-      "edition_basis": null,
-      "parity": null,
-      "live_since": null
-    },
-    {
-      "tool": "tug_rom31_bollard_pull",
-      "domain": "tug",
-      "engine_module": "digitalmodel.tug",
-      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): 5.4.4, p. 159 (bollard pull from brake power, K_PF by propeller system)",
-      "edition_basis": null,
-      "parity": null,
-      "live_since": null
-    },
-    {
-      "tool": "tug_rom31_speed_thrust",
-      "domain": "tug",
-      "engine_module": "digitalmodel.tug",
-      "method_reference": "Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154 (ahead thrust against tug speed, 2000 CV tug)",
-      "edition_basis": null,
-      "parity": null,
-      "live_since": null
     }
   ],
   "in_proof": [
     {
-      "tool": "riser_min_top_tension",
-      "pull_request": "aceengineer-website#475",
-      "opened": "2026-12-20"
+      "tool": "tug_rom31_current_factor",
+      "pull_request": "aceengineer-website#691",
+      "opened": "2026-12-27"
     },
     {
-      "tool": "sea_state_response",
-      "pull_request": "aceengineer-website#473",
-      "opened": "2026-12-20"
-    },
-    {
-      "tool": "mooring_line_loss",
-      "pull_request": "aceengineer-website#456",
-      "opened": "2026-12-20"
-    },
-    {
-      "tool": "riser_travel",
-      "pull_request": "aceengineer-website#452",
-      "opened": "2026-12-20"
+      "tool": "tug_rom31_current_factor",
+      "pull_request": "aceengineer-website#604",
+      "opened": "2026-12-25"
     }
   ],
   "in_build": [
-    {
-      "issue": "aceengineer-website#550",
-      "engine_repo": "not stated",
-      "opened": "2026-12-25",
-      "goal": "hole stress concentration (Inglis/Kirsch closed…"
-    },
     {
       "issue": "aceengineer-website#546",
       "engine_repo": "not stated",
       "opened": "2026-12-25",
       "goal": "weld carbon equivalent and minimum preheat"
-    },
-    {
-      "issue": "aceengineer-website#545",
-      "engine_repo": "not stated",
-      "opened": "2026-12-25",
-      "goal": "mooring line tension utilisation (intact and on…"
-    },
-    {
-      "issue": "aceengineer-website#544",
-      "engine_repo": "not stated",
-      "opened": "2026-12-25",
-      "goal": "per-user call counter with a 50-call free trial…"
-    },
-    {
-      "issue": "aceengineer-website#543",
-      "engine_repo": "not stated",
-      "opened": "2026-12-25",
-      "goal": "deckhand_status, the life cycle of the work (li…"
-    },
-    {
-      "issue": "aceengineer-website#305",
-      "engine_repo": "not stated",
-      "opened": "2026-12-19",
-      "goal": "weld strength and weld fatigue (AWS D1.1, EN 19…"
-    },
-    {
-      "issue": "digitalmodel#3946",
-      "engine_repo": "digitalmodel",
-      "opened": "2026-11-12",
-      "goal": "axial load, stretch and stress screen with thre…"
-    },
-    {
-      "issue": "digitalmodel#818",
-      "engine_repo": "digitalmodel",
-      "opened": "2026-06-18",
-      "goal": "weld-fatigue S-N quick-check"
     }
   ],
   "promised": [
-    {
-      "issue": "digitalmodel#7322",
-      "opened": "2026-12-25",
-      "goal": "pipe-soil and riser-soil interaction"
-    },
-    {
-      "issue": "digitalmodel#7321",
-      "opened": "2026-12-25",
-      "goal": "jack-up spudcan penetration and punch-through"
-    },
-    {
-      "issue": "digitalmodel#7320",
-      "opened": "2026-12-25",
-      "goal": "drag embedment, plate and dynamically installed…"
-    },
-    {
-      "issue": "digitalmodel#7318",
-      "opened": "2026-12-25",
-      "goal": "suction caissons and suction anchors"
-    },
-    {
-      "issue": "digitalmodel#7316",
-      "opened": "2026-12-25",
-      "goal": "pile axial capacity (clay and sand, CPT-based m…"
-    },
     {
       "issue": "digitalmodel#7292",
       "opened": "2026-12-25",
@@ -232,19 +116,11 @@ Result:
   "allowance": "not counted yet",
   "repos_read": [
     "aceengineer-website",
-    "digitalmodel",
-    "worldenergydata",
-    "assetutilities",
-    "assethold",
-    "worldenergydata-wiki",
-    "raw-to-knowledge-playbook",
-    "deckhand-sandbox"
+    "digitalmodel"
   ]
 }
 ```
 
-Warning: tug_beam_coefficients, tug_push_alongside, tug_rom31_beam_coefficients, tug_rom31_bollard_pull, tug_rom31_speed_thrust: newer than the snapshot, so live_since and parity are not established here.
-
 ## Continual improvement
 
-Keep the release snapshot separate from the caller’s live allowance as the service expands to more instances.
+Track how long new tools wait for their first published go-live date.

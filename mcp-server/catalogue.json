@@ -3223,7 +3223,7 @@
       "name": "deckhand_status",
       "title": "Deckhand status: live, in proof, in build and promised tools",
       "domain": "deckhand",
-      "purpose": "What Deckhand does today: live tools with method, edition and parity; tools in proof, in build and promised. Release snapshot, not live state.",
+      "purpose": "What Deckhand does today: live tools, dates and parity fixture counts. Work in proof, in build and promised. Release snapshot, not live state.",
       "inputs": [
         {
           "name": "domain",

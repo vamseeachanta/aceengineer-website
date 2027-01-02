@@ -466,7 +466,7 @@ function attentionBlock(items, counts) {
 // ---------------------------------------------------------------- appendix: similar cases
 
 function similarCases(e, entry) {
-  const recorded = golden.cases.filter(c => c.tool === e.tool && c.outcome);
+  const recorded = golden.storedCases.filter(c => c.tool === e.tool && c.outcome);
   if (!recorded.length) return '';
   const numeric = Object.keys(e.inputs).filter(key => typeof e.inputs[key] === 'number');
   const distance = c => numeric.reduce((sum, key) => {

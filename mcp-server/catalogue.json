@@ -9890,7 +9890,7 @@
       ],
       "checked_against": {
         "check_kind": "published example",
-        "comparator": "USGS WRI 83-4275 (Kierstein 1984), Example 2, Multiple-survey stations, p. 21: TVD, departure and latitude at the five stations (0 to 400 ft; 386.34 ft TVD at the last), matched to 0.01 at every station by the tool test. The same test checks two closed forms by hand: a constant build to 60 deg over 600 m (R sin I, R (1 - cos I), 3 deg/30 m) and a horizontal turn of radius 300 m. Parity with digitalmodel well.wellpath.workflow.minimum_curvature_survey (07f575f8): 6 cases."
+        "comparator": "USGS WRI 83-4275 (Kierstein 1984), Example 2, Multiple-survey stations, p. 21. The 400 ft row transposes departure and latitude. The test uses 97.35 ft east and 35.38 ft north. With that correction, TVD and both horizontal coordinates match within 0.01 ft at all five stations. The same test checks two closed forms by hand: a constant build to 60 deg over 600 m (R sin I, R (1 - cos I), 3 deg/30 m) and a horizontal turn of radius 300 m. Parity with digitalmodel well.wellpath.workflow.minimum_curvature_survey (07f575f8): 6 cases."
       },
       "known_limits": [
         "Minimum curvature assumes a circular arc between stations; between widely spaced stations the true path can differ, and no position uncertainty (error model) is given.",

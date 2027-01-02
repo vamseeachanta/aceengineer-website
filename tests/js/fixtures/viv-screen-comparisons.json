@@ -1,0 +1,858 @@
+{
+ "_source": "riser: live riser_viv_screen calls on https://www.aceengineer.com/api/mcp, server 1.0.0+8747b84, 31 December 2026 (life_years is the long-riser life; the tool returns null for it when it escalates on T6). span: digitalmodel SpanNaturalFrequency and SpanOnsetScreening at 4a17bad2 (no live Deckhand span tool exists). Recorded, not computed by the page.",
+ "riser_defaults": {
+  "youngs_modulus_mpa": 200000,
+  "steel_kg_m3": 7850,
+  "contents_kg_m3": 1025,
+  "ca": 1.0,
+  "damping": 0.01,
+  "nu_m2_s": 1.19e-06,
+  "exposure": 1.0,
+  "design_life_years": 20,
+  "dff": 10,
+  "power_in": 0.1
+ },
+ "span_defaults": {
+  "youngs_modulus_mpa": 207000,
+  "steel_kg_m3": 7850,
+  "contents_kg_m3": 900,
+  "gap_m": 0.5,
+  "structural_damping": 0.005,
+  "hydro_damping": 0.01,
+  "gamma_on_il": 1.1,
+  "gamma_on_cf": 1.3,
+  "gamma_k": 1.15
+ },
+ "risers": [
+  {
+   "id": "R1",
+   "inputs": {
+    "od_m": 0.3556,
+    "wall_m": 0.0254,
+    "length_m": 1500,
+    "tension_kn": 2500,
+    "profile": [
+     [
+      0,
+      1.5
+     ],
+     [
+      50,
+      1.3
+     ],
+     [
+      100,
+      1.0
+     ],
+     [
+      500,
+      0.5
+     ],
+     [
+      1000,
+      0.3
+     ],
+     [
+      1500,
+      0.1
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 1500,
+    "od_m": 0.3556,
+    "bore_m": 0.3048,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 383.4255494330766,
+    "tension_kn": 2500,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1.5
+     },
+     {
+      "depth_m": 50,
+      "speed_m_s": 1.3
+     },
+     {
+      "depth_m": 100,
+      "speed_m_s": 1
+     },
+     {
+      "depth_m": 500,
+      "speed_m_s": 0.5
+     },
+     {
+      "depth_m": 1000,
+      "speed_m_s": 0.3
+     },
+     {
+      "depth_m": 1500,
+      "speed_m_s": 0.1
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.7665505226480835,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 103,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   },
+   "live": {
+    "status": "fail",
+    "rules": [],
+    "modes_checked": 103,
+    "lock_in": 102,
+    "cf": 46,
+    "il": 100,
+    "dominant_mode": 19,
+    "stress_range_mpa": 37.875728776705266,
+    "life_years": 0.5275693212288505
+   }
+  },
+  {
+   "id": "R2",
+   "inputs": {
+    "od_m": 0.3556,
+    "wall_m": 0.0254,
+    "length_m": 1500,
+    "tension_kn": 2500,
+    "profile": [
+     [
+      0,
+      1.5
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 1500,
+    "od_m": 0.3556,
+    "bore_m": 0.3048,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 383.4255494330766,
+    "tension_kn": 2500,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1.5
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.7665505226480835,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 103,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   },
+   "live": {
+    "status": "fail",
+    "rules": [],
+    "modes_checked": 103,
+    "lock_in": 93,
+    "cf": 37,
+    "il": 62,
+    "dominant_mode": 20,
+    "stress_range_mpa": 13.592458351230308,
+    "life_years": 84.0028346132675
+   }
+  },
+  {
+   "id": "R3",
+   "inputs": {
+    "od_m": 0.3556,
+    "wall_m": 0.0254,
+    "length_m": 1500,
+    "tension_kn": 2500,
+    "profile": [
+     [
+      0,
+      0.3
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 1500,
+    "od_m": 0.3556,
+    "bore_m": 0.3048,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 383.4255494330766,
+    "tension_kn": 2500,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 0.3
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.7665505226480835,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 30,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   },
+   "live": {
+    "status": "escalate",
+    "rules": [
+     "T6"
+    ],
+    "modes_checked": 30,
+    "lock_in": 28,
+    "cf": 9,
+    "il": 21,
+    "dominant_mode": 4,
+    "stress_range_mpa": 0.2763075305397636,
+    "life_years": null
+   }
+  },
+  {
+   "id": "R4",
+   "inputs": {
+    "od_m": 0.3556,
+    "wall_m": 0.0254,
+    "length_m": 1500,
+    "tension_kn": 5000,
+    "profile": [
+     [
+      0,
+      1.5
+     ],
+     [
+      50,
+      1.3
+     ],
+     [
+      100,
+      1.0
+     ],
+     [
+      500,
+      0.5
+     ],
+     [
+      1000,
+      0.3
+     ],
+     [
+      1500,
+      0.1
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 1500,
+    "od_m": 0.3556,
+    "bore_m": 0.3048,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 383.4255494330766,
+    "tension_kn": 5000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1.5
+     },
+     {
+      "depth_m": 50,
+      "speed_m_s": 1.3
+     },
+     {
+      "depth_m": 100,
+      "speed_m_s": 1
+     },
+     {
+      "depth_m": 500,
+      "speed_m_s": 0.5
+     },
+     {
+      "depth_m": 1000,
+      "speed_m_s": 0.3
+     },
+     {
+      "depth_m": 1500,
+      "speed_m_s": 0.1
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.7665505226480835,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 91,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   },
+   "live": {
+    "status": "fail",
+    "rules": [],
+    "modes_checked": 91,
+    "lock_in": 90,
+    "cf": 35,
+    "il": 88,
+    "dominant_mode": 14,
+    "stress_range_mpa": 20.564107590676553,
+    "life_years": 10.906392928632231
+   }
+  },
+  {
+   "id": "R5",
+   "inputs": {
+    "od_m": 0.3556,
+    "wall_m": 0.0254,
+    "length_m": 30,
+    "tension_kn": 2500,
+    "profile": [
+     [
+      0,
+      0.3
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 30,
+    "od_m": 0.3556,
+    "bore_m": 0.3048,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 383.4255494330766,
+    "tension_kn": 2500,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 0.3
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.7665505226480835,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 1,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp"
+   },
+   "live": {
+    "status": "pass",
+    "rules": [],
+    "modes_checked": 1,
+    "lock_in": 0,
+    "cf": 0,
+    "il": 0,
+    "dominant_mode": null,
+    "stress_range_mpa": null,
+    "life_years": null
+   }
+  },
+  {
+   "id": "R6",
+   "inputs": {
+    "od_m": 0.3556,
+    "wall_m": 0.0254,
+    "length_m": 30,
+    "tension_kn": 2500,
+    "profile": [
+     [
+      0,
+      1.0
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 30,
+    "od_m": 0.3556,
+    "bore_m": 0.3048,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 383.4255494330766,
+    "tension_kn": 2500,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.7665505226480835,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 2,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp"
+   },
+   "live": {
+    "status": "escalate",
+    "rules": [
+     "T1"
+    ],
+    "modes_checked": 2,
+    "lock_in": 1,
+    "cf": 0,
+    "il": 1,
+    "dominant_mode": null,
+    "stress_range_mpa": null,
+    "life_years": null
+   }
+  },
+  {
+   "id": "R7",
+   "inputs": {
+    "od_m": 0.2731,
+    "wall_m": 0.0127,
+    "length_m": 500,
+    "tension_kn": 1000,
+    "profile": [
+     [
+      0,
+      1.0
+     ],
+     [
+      500,
+      0.2
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 500,
+    "od_m": 0.2731,
+    "bore_m": 0.2477,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 190.99287758187097,
+    "tension_kn": 1000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 1
+     },
+     {
+      "depth_m": 500,
+      "speed_m_s": 0.2
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.180973308786299,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 37,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   },
+   "live": {
+    "status": "fail",
+    "rules": [],
+    "modes_checked": 37,
+    "lock_in": 36,
+    "cf": 15,
+    "il": 34,
+    "dominant_mode": 7,
+    "stress_range_mpa": 27.52816315186106,
+    "life_years": 2.641162288320939
+   }
+  },
+  {
+   "id": "R8",
+   "inputs": {
+    "od_m": 0.5334,
+    "wall_m": 0.0254,
+    "length_m": 1000,
+    "tension_kn": 4000,
+    "profile": [
+     [
+      0,
+      0.5
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 1000,
+    "od_m": 0.5334,
+    "bore_m": 0.4826,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 734.7511800653267,
+    "tension_kn": 4000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 0.5
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.2078977932636477,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 23,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   },
+   "live": {
+    "status": "escalate",
+    "rules": [
+     "T6"
+    ],
+    "modes_checked": 23,
+    "lock_in": 21,
+    "cf": 7,
+    "il": 15,
+    "dominant_mode": 4,
+    "stress_range_mpa": 8.350160880127117,
+    "life_years": null
+   }
+  },
+  {
+   "id": "R9",
+   "inputs": {
+    "od_m": 0.3556,
+    "wall_m": 0.0254,
+    "length_m": 2000,
+    "tension_kn": 3000,
+    "profile": [
+     [
+      0,
+      0.8
+     ],
+     [
+      2000,
+      0.1
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 2000,
+    "od_m": 0.3556,
+    "bore_m": 0.3048,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 383.4255494330766,
+    "tension_kn": 3000,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 0.8
+     },
+     {
+      "depth_m": 2000,
+      "speed_m_s": 0.1
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.7665505226480835,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 86,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   },
+   "live": {
+    "status": "escalate",
+    "rules": [
+     "T10"
+    ],
+    "modes_checked": 86,
+    "lock_in": 85,
+    "cf": 32,
+    "il": 82,
+    "dominant_mode": 13,
+    "stress_range_mpa": 9.973854478768827,
+    "life_years": 754.1788893963756
+   }
+  },
+  {
+   "id": "R10",
+   "inputs": {
+    "od_m": 0.254,
+    "wall_m": 0.0191,
+    "length_m": 800,
+    "tension_kn": 800,
+    "profile": [
+     [
+      0,
+      0.2
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 800,
+    "od_m": 0.254,
+    "bore_m": 0.2158,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 200.07366881853096,
+    "tension_kn": 800,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 0.2
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.8521993712280116,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 19,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   },
+   "live": {
+    "status": "escalate",
+    "rules": [
+     "T6"
+    ],
+    "modes_checked": 19,
+    "lock_in": 17,
+    "cf": 5,
+    "il": 13,
+    "dominant_mode": 3,
+    "stress_range_mpa": 1.5237690580038077,
+    "life_years": null
+   }
+  },
+  {
+   "id": "R11",
+   "inputs": {
+    "od_m": 0.3556,
+    "wall_m": 0.0254,
+    "length_m": 1500,
+    "tension_kn": 2500,
+    "profile": [
+     [
+      0,
+      0.6
+     ],
+     [
+      1500,
+      0.6
+     ]
+    ]
+   },
+   "tool_args": {
+    "length_m": 1500,
+    "od_m": 0.3556,
+    "bore_m": 0.3048,
+    "youngs_modulus_mpa": 200000,
+    "mass_kg_m": 383.4255494330766,
+    "tension_kn": 2500,
+    "boundary": "pinned_pinned",
+    "current_profile": [
+     {
+      "depth_m": 0,
+      "speed_m_s": 0.6
+     },
+     {
+      "depth_m": 1500,
+      "speed_m_s": 0.6
+     }
+    ],
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 3.7665505226480835,
+    "damping": 0.01,
+    "exposure": 1,
+    "design_life_years": 20,
+    "dff": 10,
+    "n_modes": 54,
+    "sn_class": "F1",
+    "sn_env": "seawater_cp",
+    "power_in": 0.1
+   },
+   "live": {
+    "status": "escalate",
+    "rules": [
+     "T6"
+    ],
+    "modes_checked": 54,
+    "lock_in": 50,
+    "cf": 17,
+    "il": 36,
+    "dominant_mode": 8,
+    "stress_range_mpa": 1.2494970901977998,
+    "life_years": null
+   }
+  }
+ ],
+ "spans": [
+  {
+   "id": "S1",
+   "inputs": {
+    "span_length_m": 34,
+    "od_m": 0.2731,
+    "wt_m": 0.0127,
+    "current_velocity_ms": 0.1
+   },
+   "engine": {
+    "fn": 0.42709444736336416,
+    "m_e": 184.96933607178124,
+    "Ks": 0.39658451680815654,
+    "Ur": 0.8573425426933567,
+    "on_il": 0.9090909090909091,
+    "on_cf": 2.3076923076923075,
+    "il": false,
+    "cf": false
+   }
+  },
+  {
+   "id": "S2",
+   "inputs": {
+    "span_length_m": 34,
+    "od_m": 0.2731,
+    "wt_m": 0.0127,
+    "current_velocity_ms": 0.8
+   },
+   "engine": {
+    "fn": 0.42709444736336416,
+    "m_e": 184.96933607178124,
+    "Ks": 0.39658451680815654,
+    "Ur": 6.858740341546854,
+    "on_il": 0.9090909090909091,
+    "on_cf": 2.3076923076923075,
+    "il": true,
+    "cf": true
+   }
+  },
+  {
+   "id": "S3",
+   "inputs": {
+    "span_length_m": 34,
+    "od_m": 0.2731,
+    "wt_m": 0.0127,
+    "current_velocity_ms": 0.2
+   },
+   "engine": {
+    "fn": 0.42709444736336416,
+    "m_e": 184.96933607178124,
+    "Ks": 0.39658451680815654,
+    "Ur": 1.7146850853867135,
+    "on_il": 0.9090909090909091,
+    "on_cf": 2.3076923076923075,
+    "il": true,
+    "cf": false
+   }
+  },
+  {
+   "id": "S4",
+   "inputs": {
+    "span_length_m": 34,
+    "od_m": 0.2731,
+    "wt_m": 0.0127,
+    "current_velocity_ms": 0.05
+   },
+   "engine": {
+    "fn": 0.42709444736336416,
+    "m_e": 184.96933607178124,
+    "Ks": 0.39658451680815654,
+    "Ur": 0.4286712713466784,
+    "on_il": 0.9090909090909091,
+    "on_cf": 2.3076923076923075,
+    "il": false,
+    "cf": false
+   }
+  },
+  {
+   "id": "S5",
+   "inputs": {
+    "span_length_m": 20,
+    "od_m": 0.2731,
+    "wt_m": 0.0127,
+    "current_velocity_ms": 0.5
+   },
+   "engine": {
+    "fn": 1.2343029528801224,
+    "m_e": 184.96933607178124,
+    "Ks": 0.39658451680815654,
+    "Ur": 1.4832915963552884,
+    "on_il": 0.9090909090909091,
+    "on_cf": 2.3076923076923075,
+    "il": true,
+    "cf": false
+   }
+  },
+  {
+   "id": "S6",
+   "inputs": {
+    "span_length_m": 34,
+    "od_m": 0.2731,
+    "wt_m": 0.0127,
+    "current_velocity_ms": 0.25,
+    "seabed_gap_m": 0.1
+   },
+   "engine": {
+    "fn": 0.41104886839400306,
+    "m_e": 199.692003501999,
+    "Ks": 0.42815073244659213,
+    "Ur": 2.227023765467096,
+    "on_il": 0.9346824840423564,
+    "on_cf": 2.0574035996958004,
+    "il": true,
+    "cf": true
+   }
+  },
+  {
+   "id": "S7",
+   "inputs": {
+    "span_length_m": 50,
+    "od_m": 0.508,
+    "wt_m": 0.0159,
+    "current_velocity_ms": 0.3
+   },
+   "engine": {
+    "fn": 0.3294086311362308,
+    "m_e": 561.0030295976824,
+    "Ks": 0.34762996072670777,
+    "Ur": 1.7927617107826566,
+    "on_il": 0.9090909090909091,
+    "on_cf": 2.3076923076923075,
+    "il": true,
+    "cf": false
+   }
+  },
+  {
+   "id": "S8",
+   "inputs": {
+    "span_length_m": 15,
+    "od_m": 0.1683,
+    "wt_m": 0.011,
+    "current_velocity_ms": 1.0
+   },
+   "engine": {
+    "fn": 1.4542573436242037,
+    "m_e": 80.6036489161565,
+    "Ks": 0.45505709295224445,
+    "Ur": 4.085776615605951,
+    "on_il": 0.9591428117747677,
+    "on_cf": 2.3076923076923075,
+    "il": true,
+    "cf": true
+   }
+  }
+ ]
+}

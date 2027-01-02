@@ -20,6 +20,9 @@ const units = {
   'kN m': /^(?:kN[ ·-]?m|kilonewton[- ]met(?:er|re)s?)\b(?![²³/])/,
   N: /^(?:N|newtons?)\b(?!\/|\s*\/|·)/,
   m: /^(?:m|met(?:er|re)s?)\b(?!\/|²|³| per second)/,
+  // Punctuation can precede a denominator (psia, per foot) or a product (psia. ft⁻¹).
+  // Check what follows it just as for an unpunctuated pressure.
+  psia: /^psia(?:\s+(?:absolute|\(absolute\)))?(?:\s*\))*[.,;:!?]?(?=\s*$|\s+\(?(?:and|at|with|in\s+(?:a|the|this)|for\s+(?:a|the|this)\s+well|(?:bottom\s+)?z)\b|\r?\n\s*\d)/i,
   psi: /^psi\b/i,
   s: /^(?:s|secs?|seconds?)\b/i,
   deg: /^(?:°|deg\b|degrees?\b)/i,
@@ -36,7 +39,9 @@ const units = {
 function quantities(text) {
   // Unicode hyphens U+2010 to U+2013 (hyphen, non-breaking, figure dash, en dash), minus U+2212 and the small and
   // full-width hyphen-minus read as '-'. A range stays positive: in '60–70' the '-' follows a digit, so 70 has no sign.
-  const clean = text.replace(/[\x60*_]/g, '').replace(/[\u2010-\u2013\u2212\uFE63\uFF0D]/g, '-');
+  const clean = text.replace(/[\x60*_]/g, '')
+    .replace(/[\u2010-\u2013\u2212\uFE63\uFF0D]/g, '-')
+    .replace(/[∕⁄／]/g, '/');
   const token = /(?<![\w.])[-+]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?/g;
   return Array.from(clean.matchAll(token), match => ({
     value: Number(match[0].replace(/,/g, '')),

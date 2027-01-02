@@ -3,7 +3,7 @@
 const { Readable } = require('node:stream');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 const { loadQuestionFiles, LEGACY_IDS, GROUP_FILE } = require('../mcp-acceptance/questions.js');
-const { score, report, units } = require('../mcp-acceptance/score');
+const { score, report, units, quantities } = require('../mcp-acceptance/score');
 
 const files = loadQuestionFiles();
 const questions = files.flatMap(f => f.questions);
@@ -31,8 +31,11 @@ test.each([
 test('an en-dash range still reads as two positive numbers', () => {
   const row = transcript('box_hydro_coefficients-1', 'Heave added mass 65.06172 te (60\u201370 te), splash Cd 3.495.');
   expect(score(row)).toMatchObject({ rightNumbers: true, unitStated: true });
-  const { quantities } = require('../mcp-acceptance/score');
   expect(quantities('60\u201370 te').map(q => q.value)).toEqual([60, 70]);
+});
+
+test.each(['∕', '⁄', '／'])('normalise the division slash %s in a unit suffix', slash => {
+  expect(quantities(`8049.49 psia${slash}ft`)[0].suffix).toBe('psia/ft');
 });
 
 test.each([['te*m^2', false], ['te.m²', false], ['te x m2', false], ['te mm²', false], ['te mm2', false],
@@ -40,6 +43,55 @@ test.each([['te*m^2', false], ['te.m²', false], ['te x m2', false], ['te mm²',
   'the tonne pattern on its own, %s', (suffix, accepted) => {
     expect(units.te.test(suffix)).toBe(accepted);
   });
+
+// Give credit for the numbers independently of whether the unit denotes absolute pressure.
+test.each([
+  ['psia', true], ['psia.', true], ['psia. Z follows', true], ['psia, and', true], ['PSIA', true],
+  ['psia/ft', false], ['psia / ft', false], ['psia per foot', false], ['psia per ft', false], ['psia²', false],
+  ['psia^2', false], ['psia2', false], ['psia·ft', false], ['psia*ft', false], ['psia x ft', false], ['psia-ft', false],
+  ['psia.ft', false], ['psia ft', false], ['psia³', false], ['psia\u2011ft', false], ['psig', false], ['psi', false],
+  ['psia (per ft)', false], ['psia (per 1,000 ft)', false], ['psia (/ft)', false],
+  ['psia ∕ ft', false], ['psia⁄ft', false], ['psia／ft', false],
+  ['psia ft3', false], ['psia m3', false], ['psia in3', false], ['psia (ft⁻¹)', false],
+  ['psia in this well', true],
+])('wellhead pressure stated in %s', (unit, unitStated) => {
+  const row = transcript('shut_in_wellhead_pressure-1', `The pressure is 8049.49 ${unit} and Z is 1.388.`);
+  expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated });
+});
+
+test.each([
+  ['8049.49 psia for every 1,000 ft', false],
+  ['8049.49 psia for each foot', false],
+  ['8049.49 psia (for every 1,000 ft)', false],
+  ['8049.49 psia for a foot', false],
+  ['8049.49 psia for this well', true],
+  ['(8,049.49 psia. ft⁻¹)', false],
+  ['(8,049.49 psia.ft⁻¹)', false],
+  ['8,049.49 psia', true],
+  ['(8,049.49 psia)/ft', false],
+  ['(8,049.49 psia) per 1,000 ft', false],
+  ['(8,049.49 psia)²', false],
+  ['8,049.49 psia (absolute)/ft', false],
+  ['8,049.49 psia absolute per ft', false],
+  ['(8,049.49 psia (absolute))²', false],
+  ['(8049.49 psia)', true],
+  ['8049.49 psia in this well', true],
+  ['8049.49 psia (absolute)', true],
+  ['8049.49 psia absolute', true],
+])('check the whole pressure expression in %s', (pressure, unitStated) => {
+  const row = transcript('shut_in_wellhead_pressure-1', `Wellhead pressure = ${pressure}. Bottom Z = 1.388.`);
+  expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated });
+});
+
+test.each([
+  ['8049.49 psia, per 1,000 ft. Bottom Z = 1.388.', false],
+  ['8049.49 psia, for every 1,000 ft. Bottom Z = 1.388.', false],
+  ['8049.49 psia, and bottom Z = 1.388.', true],
+])('check what follows the comma in %s', async (final, unitStated) => {
+  const row = transcript('shut_in_wellhead_pressure-1', final);
+  const [group] = await report(lines([row]));
+  expect(group.results[0]).toMatchObject({ rightTool: true, rightNumbers: true, unitStated });
+});
 
 test('unique questions exercise the full catalog and include ten or more traps', () => {
   // The count comes from the files: one or more questions per tool, at least the 43 written before them.

@@ -4,7 +4,8 @@
 // api_transition_water_depth, api_arrestor_limit and api_water_pressure. Gravity is fixed at the
 // digitalmodel default of 9.81 m/s2.
 const { SITE, RefusedInput } = require('./common');
-const { exceeds } = require('../limits');
+const { validate } = require('../validate');
+const { atLeast, exceeds } = require('../limits');
 const { PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, WATER_DEPTH, kilometreNote } = require('../unit-check');
 
 const G = 9.81;
@@ -41,7 +42,11 @@ function crossCheck(args) {
 const unitChecks = [PIPE_DIAMETER_M, PIPE_WALL_M, SMYS_MPA, { field: 'water_depth_m', ...WATER_DEPTH },
   kilometreNote('water_depth_m', compute, ['depth_exceeds_arrestor_limit', false])];
 
+// Accept finite JSON numbers within inputSchema's ranges, with D > 2t.
+// Depth and density may be omitted. Direct calls use the same checks as the server.
 function compute(args) {
+  const problem = validate(inputSchema, args) || crossCheck(args);
+  if (problem) throw new RefusedInput(problem);
   const { outside_diameter_m: d, wall_thickness_m: t, smys_mpa: smys } = args;
   const rho = args.seawater_density_kg_m3 === undefined ? 1025 : args.seawater_density_kg_m3;
   const pp = 24.0 * smys * (t / d) ** 2.4;
@@ -66,7 +71,9 @@ function compute(args) {
     const pw = depth <= 0 ? 0.0 : rho * G * depth / 1.0e6;
     result.external_pressure_mpa = pw;
     result.external_to_arrestor_limit_ratio = pw / arrestorPressure;
-    result.depth_exceeds_arrestor_limit = exceeds(depth, arrestorDepth);
+    // Equality in Equation (18) is assumed. Follow digitalmodel api_propagating_buckle_check
+    // at the limit (within 1e-9 relative) and keep the field name for callers (#515).
+    result.depth_exceeds_arrestor_limit = atLeast(depth, arrestorDepth);
     result.external_to_propagating_ratio = pw / pp;
     result.depth_exceeds_transition = exceeds(depth, transition);
     if (result.depth_exceeds_arrestor_limit && !result.depth_exceeds_transition) {
@@ -88,11 +95,12 @@ function compute(args) {
     'API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit'],
     citations: [{
       code_id: 'api-rp-1111', publisher: 'API', revision: '2009', section: '4.3.2.3, equation (18)',
-      note: 'Propagation pressure and the factor 0.80 checked against the 2009 edition. Later editions were not checked.',
+      note: 'Propagation pressure and the factor 0.80 checked against the 2009 edition. Equality in Equation (18) is assumed. Later editions were not checked.',
     }],
     assumptions: [
       'The pipe is empty: internal pressure is zero, so the full hydrostatic pressure acts across the wall.',
-      'The arrestor limit is the design limit: arrestors come into question from 0.80 p_p (Equation (18)). '
+      'Equality in Equation (18) is assumed. Following digitalmodel, depth_exceeds_arrestor_limit is true '
+        + 'at or above the arrestor depth limit corresponding to 0.80 p_p. '
         + 'The transition depth has no design factor: it is the depth at which hydrostatic pressure equals p_p, and is not a design limit.',
       'The calculation uses the supplied dimensions and strength without deductions for tolerance or corrosion.',
     ],

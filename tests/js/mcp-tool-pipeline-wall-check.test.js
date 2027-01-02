@@ -55,11 +55,14 @@ describe('pipeline_wall_check', () => {
     expect(result.overall).toBe('FAIL');
   });
 
-  test('the workflow still fails at the strict buckle limit when the step withholds a pass', () => {
+  test('a depth warning withholds a pass below the buckle limit but keeps the failure at equality', () => {
     const args = { wall_thickness_m: 0.001, design_pressure_mpa: 0, contents_density_kg_m3: 1500 };
     const water_depth_m = check(args).steps[2].result.arrestor_water_depth_limit_m;
+    const below = check({ ...args, water_depth_m: water_depth_m * (1 - 1e-6) });
+    expect(below.steps[2].result.depth_exceeds_arrestor_limit).toBeNull();
+    expect(below.result.checks[2].pass_fail).toBe('CHECK_UNITS');
     const { result, steps } = check({ ...args, water_depth_m });
-    expect(steps[2].result.depth_exceeds_arrestor_limit).toBeNull();
+    expect(steps[2].result.depth_exceeds_arrestor_limit).toBe(true);
     expect(result.checks[2].pass_fail).toBe('FAIL');
     expect(result.overall).toBe('FAIL');
   });

@@ -66,7 +66,7 @@ LEAD_TIMES = [
     ("Gas turbines", 156, 156, "about 3 years", "[44]"),
     ("Step-up transformers", 143, 143, "143 weeks", "[43]"),
     ("Power transformers", 128, 128, "128 weeks", "[43]"),
-    ("MV switchgear", 44, 44, "44 weeks", "[43]"),
+    ("MV switchgear", 44, 48, "44 to 48 weeks", "[43], [5]"),
     ("Backup generators", 30, 38, "30 to 38 weeks", "[5]"),
     ("UPS and batteries", 28, 36, "28 to 36 weeks", "[5]"),
 ]
@@ -647,6 +647,10 @@ def main() -> int:
         page = ROOT / "content/blog" / PAGES[part]
         html = page.read_text(encoding="utf-8")
         html, hits = MARK.subn(lambda m: m.group(1) + svg + m.group(2), html)
+        # A part rewritten to the article standard opens with the shared range part instead.
+        if hits == 0 and 'data-article-part="range"' in html:
+            print(f"part {part}: {page.name} opens with the shared range part; SVG file only")
+            continue
         if hits != 1:
             raise SystemExit(f"{page.name}: expected one infographic slot, found {hits}")
         page.write_text(html, encoding="utf-8")

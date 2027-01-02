@@ -1657,7 +1657,7 @@
       "name": "after_tax_field_value",
       "title": "After-tax field value",
       "domain": "economics",
-      "purpose": "After-tax cash flow by year, NPV, IRR, economic life. Not investment advice.",
+      "purpose": "After-tax cash flow by year, NPV, IRR, payback, economic life. Not investment advice.",
       "inputs": [
         {
           "name": "production_mmbbl",
@@ -1731,7 +1731,7 @@
         }
       ],
       "method_references": [
-        "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)"
+        "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life, payback_years)"
       ],
       "edition_basis": null,
       "status": "live",
@@ -1741,15 +1741,16 @@
         "worldenergydata.economics.field_valuation.after_tax_cash_flow",
         "worldenergydata.economics.field_valuation.economic_life",
         "worldenergydata.economics.field_valuation.mid_year_npv",
-        "worldenergydata.economics.field_valuation.internal_rate_of_return"
+        "worldenergydata.economics.field_valuation.internal_rate_of_return",
+        "worldenergydata.economics.field_valuation.payback_years"
       ],
       "checked_against": {
         "check_kind": "hand calculation only",
-        "comparator": "Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection. At zero tax, divide annual cash_flow_value NPV by (1 + r)^(first_year_offset_years + 0.5). For IRR agreement, cash_flow_value must find only one nonnegative rate across its full search range and that rate must be the unique rate here (0 % to 500 %). If it finds another rate above 500 %, cash_flow_value withholds the IRR while this tool ignores that rate. No published worked example is pinned."
+        "comparator": "Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection; payback 2 + 26.535 / 69.675 = 2.381 years. At zero tax, divide annual cash_flow_value NPV by (1 + r)^(first_year_offset_years + 0.5). For IRR agreement, cash_flow_value must find only one nonnegative rate across its full search range and that rate must be the unique rate here (0 % to 500 %). If it finds another rate above 500 %, cash_flow_value withholds the IRR while this tool ignores that rate. No published worked example is pinned."
       },
       "known_limits": [
         "Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.",
-        "Payback and break-even price are not given.",
+        "Break-even price is not given. Payback is undiscounted and is the first recovery only.",
         "Annual flows at mid-year. Only distinct rates from 0 % to 500 % a year count, including both endpoints.",
         "The engine can select one of several rates. This tool withholds the IRR for multiple rates or if it cannot resolve a stationary zero or separate close roots of the cash flows before rounding for display."
       ]

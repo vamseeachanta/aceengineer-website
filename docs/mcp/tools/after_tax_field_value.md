@@ -1,10 +1,12 @@
 # `after_tax_field_value`
 
-The tool estimates annual after-tax cash flow, net present value (NPV), internal rate of return (IRR) and economic life from the field data you supply. It reports an IRR only when it can establish one distinct rate from 0 % to 500 % a year, including both endpoints. This calculation is for screening only and gives no investment advice.
+The tool estimates annual after-tax cash flow, net present value (NPV), internal rate of return (IRR), undiscounted payback and economic life from the field data you supply. It reports an IRR only when it can establish one distinct rate from 0 % to 500 % a year, including both endpoints. This calculation is for screening only and gives no investment advice.
 
 Supply one finite, nonnegative value per year for production, price, operating cost, investment and abandonment. All five series must cover the same 1 to 100 years. Tax and discount rates range from 0 % to 100 %, the expensed fraction from 0 to 1, and amortisation from 1 to 100 whole years. The first year can start 0 to 100 years after valuation. The offset defaults to zero.
 
-The tool follows `worldenergydata.economics.field_valuation` for one income tax, immediate expensing of part of each investment, straight-line amortisation of the rest and mid-year discounting. Losses lower tax immediately. The engine has no loss carry-forward, payback or break-even price calculation.
+The tool follows `worldenergydata.economics.field_valuation` for one income tax, immediate expensing of part of each investment, straight-line amortisation of the rest and mid-year discounting. Losses lower tax immediately. The engine has no loss carry-forward or break-even price calculation.
+
+Payback follows `field_valuation.payback_years`: the undiscounted years from the start of year 0 to the first recovery of the cumulative net cash flow, with each year's flow spread evenly over that year. It is 0 when the cumulative is never negative and `null` when the spend is not recovered by the last year. It is the first recovery only; a warning names the year when late spend, such as abandonment, turns the cumulative negative again.
 
 The engine can select one of several rates. This tool takes the decimal representation of each parsed number and keeps revenue, deductions, tax and net flows in exact common units. It uses those flows for the IRR polynomial before rounding them for display and mid-year discounting. Digits lost when the server parses a number cannot be recovered.
 
@@ -22,7 +24,7 @@ To report the same IRR, `cash_flow_value` must find only one nonnegative rate ac
 
 The inputs are invented.
 
-> An invented field spends 150 in year 0, then produces 2, 1.5, 1 and 0.5 MMbbl at 70 USD/bbl, with opex of 20, 18, 16 and 14 and abandonment of 10 in the last year (all money in USD million). With 21 % income tax, a fraction of 0.85 of capex expensed at once and the rest amortised over 5 years, what are its after-tax NPV at 10 % a year, its rate of return and its economic life?
+> An invented field spends 150 in year 0, then produces 2, 1.5, 1 and 0.5 MMbbl at 70 USD/bbl, with opex of 20, 18, 16 and 14 and abandonment of 10 in the last year (all money in USD million). With 21 % income tax, a fraction of 0.85 of capex expensed at once and the rest amortised over 5 years, what are its after-tax NPV at 10 % a year, its rate of return, its payback and its economic life?
 
 ### Arguments
 
@@ -106,12 +108,15 @@ The inputs are invented.
   "total_net_cash_flow_usd_million": 96.38,
   "npv_usd_million": 58.81478818793923,
   "irr_percent": 40.0403860526144,
-  "economic_life_years": 5
+  "economic_life_years": 5,
+  "payback_years": 2.3808396124865445
 }
 ```
 
+Payback: the cumulative net cash flow is −122.28, −26.535 and 43.14 at the ends of years 0 to 2, so payback = 2 + 26.535 / 69.675 = 2.381 years.
+
 Warning: Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. Loss carry-forward is not offered, because the engine has none.
-Warning: Payback and break-even price are not given: the engine has neither.
+Warning: Break-even price is not given: the engine has none.
 
 ## Continual improvement
 

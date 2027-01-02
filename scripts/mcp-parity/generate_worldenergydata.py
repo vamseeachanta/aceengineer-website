@@ -223,6 +223,7 @@ def after_tax_field_value(a):
         economic_life,
         internal_rate_of_return,
         mid_year_npv,
+        payback_years,
         tax_deductions,
     )
 
@@ -245,6 +246,7 @@ def after_tax_field_value(a):
         "npv_usd_million": mid_year_npv(cash.net, rate, a.get("first_year_offset_years", 0.0)),
         "irr_percent": None if irr is None else irr * 100.0,
         "economic_life_years": economic_life(revenue, a["opex_usd_million"]),
+        "payback_years": payback_years(cash.net),
     }
 
 

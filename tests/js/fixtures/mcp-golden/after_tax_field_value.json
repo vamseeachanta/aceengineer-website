@@ -1,0 +1,358 @@
+{
+ "tool": "after_tax_field_value",
+ "review_basis": "Checked by independent cash flow and polynomial calculations and against worldenergydata 60f501b4 (economics.field_valuation: tax_deductions, after_tax_cash_flow, economic_life, mid_year_npv, internal_rate_of_return): every compared number of the result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases-worldenergydata.json. Hand check of the first case: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815; IRR 40.04 % by bisection. Inputs are invented.",
+ "cases": [
+  {
+   "label": "tool example: invented five-year field, 21 % tax, 85 % expensed",
+   "arguments": {
+    "production_mmbbl": [
+     0,
+     2,
+     1.5,
+     1,
+     0.5
+    ],
+    "price_usd_per_bbl": [
+     70,
+     70,
+     70,
+     70,
+     70
+    ],
+    "opex_usd_million": [
+     0,
+     20,
+     18,
+     16,
+     14
+    ],
+    "capex_usd_million": [
+     150,
+     0,
+     0,
+     0,
+     0
+    ],
+    "abandonment_usd_million": [
+     0,
+     0,
+     0,
+     0,
+     10
+    ],
+    "tax_rate_percent": 21,
+    "expensed_fraction": 0.85,
+    "amortisation_years": 5,
+    "discount_rate_percent": 10
+   },
+   "outcome": {
+    "result": {
+     "revenue_usd_million": [
+      0,
+      140,
+      105,
+      70,
+      35
+     ],
+     "tax_deductions_usd_million": [
+      132,
+      4.5,
+      4.5,
+      4.5,
+      4.5
+     ],
+     "tax_usd_million": [
+      -27.72,
+      24.255,
+      17.325,
+      10.395,
+      1.365
+     ],
+     "net_cash_flow_usd_million": [
+      -122.28,
+      95.745,
+      69.675,
+      43.605,
+      9.635
+     ],
+     "total_tax_usd_million": 25.62,
+     "total_net_cash_flow_usd_million": 96.38,
+     "npv_usd_million": 58.81478818793923,
+     "irr_percent": 40.0403860526144,
+     "economic_life_years": 5
+    },
+    "warnings": [
+     "Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. Loss carry-forward is not offered, because the engine has none.",
+     "Payback and break-even price are not given: the engine has neither."
+    ],
+    "references": [
+     "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)"
+    ]
+   }
+  },
+  {
+   "label": "zero tax: equals cash_flow_value shifted half a year",
+   "arguments": {
+    "production_mmbbl": [
+     0,
+     2,
+     1.5,
+     1,
+     0.5
+    ],
+    "price_usd_per_bbl": [
+     70,
+     70,
+     70,
+     70,
+     70
+    ],
+    "opex_usd_million": [
+     0,
+     20,
+     18,
+     16,
+     14
+    ],
+    "capex_usd_million": [
+     150,
+     0,
+     0,
+     0,
+     0
+    ],
+    "abandonment_usd_million": [
+     0,
+     0,
+     0,
+     0,
+     10
+    ],
+    "tax_rate_percent": 0,
+    "expensed_fraction": 0.85,
+    "amortisation_years": 5,
+    "discount_rate_percent": 10
+   },
+   "outcome": {
+    "result": {
+     "revenue_usd_million": [
+      0,
+      140,
+      105,
+      70,
+      35
+     ],
+     "tax_deductions_usd_million": [
+      132,
+      4.5,
+      4.5,
+      4.5,
+      4.5
+     ],
+     "tax_usd_million": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "net_cash_flow_usd_million": [
+      -150,
+      120,
+      87,
+      54,
+      11
+     ],
+     "total_tax_usd_million": 0,
+     "total_net_cash_flow_usd_million": 122,
+     "npv_usd_million": 75.39589595649777,
+     "irr_percent": 41.5361596233786,
+     "economic_life_years": 5
+    },
+    "warnings": [
+     "Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. Loss carry-forward is not offered, because the engine has none.",
+     "Payback and break-even price are not given: the engine has neither."
+    ],
+    "references": [
+     "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)"
+    ]
+   }
+  },
+  {
+   "label": "no capex: no rate of return on 0 to 500 %",
+   "arguments": {
+    "production_mmbbl": [
+     0,
+     2,
+     1.5,
+     1,
+     0.5
+    ],
+    "price_usd_per_bbl": [
+     70,
+     70,
+     70,
+     70,
+     70
+    ],
+    "opex_usd_million": [
+     0,
+     20,
+     18,
+     16,
+     14
+    ],
+    "capex_usd_million": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "abandonment_usd_million": [
+     0,
+     0,
+     0,
+     0,
+     10
+    ],
+    "tax_rate_percent": 21,
+    "expensed_fraction": 0.85,
+    "amortisation_years": 5,
+    "discount_rate_percent": 10
+   },
+   "outcome": {
+    "result": {
+     "revenue_usd_million": [
+      0,
+      140,
+      105,
+      70,
+      35
+     ],
+     "tax_deductions_usd_million": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "tax_usd_million": [
+      0,
+      25.2,
+      18.27,
+      11.34,
+      2.31
+     ],
+     "net_cash_flow_usd_million": [
+      0,
+      94.8,
+      68.73,
+      42.66,
+      8.69
+     ],
+     "total_tax_usd_million": 57.12,
+     "total_net_cash_flow_usd_million": 214.88,
+     "npv_usd_million": 172.54807463123595,
+     "irr_percent": null,
+     "economic_life_years": 5
+    },
+    "warnings": [
+     "Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. Loss carry-forward is not offered, because the engine has none.",
+     "Payback and break-even price are not given: the engine has neither.",
+     "No rate of return is given. The NPV has no zero between 0 % and 500 % a year, including both endpoints."
+    ],
+    "references": [
+     "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)"
+    ]
+   }
+  },
+  {
+   "label": "refused: opex for two of five years",
+   "arguments": {
+    "production_mmbbl": [
+     0,
+     2,
+     1.5,
+     1,
+     0.5
+    ],
+    "price_usd_per_bbl": [
+     70,
+     70,
+     70,
+     70,
+     70
+    ],
+    "opex_usd_million": [
+     0,
+     20
+    ],
+    "capex_usd_million": [
+     150,
+     0,
+     0,
+     0,
+     0
+    ],
+    "abandonment_usd_million": [
+     0,
+     0,
+     0,
+     0,
+     10
+    ],
+    "tax_rate_percent": 21,
+    "expensed_fraction": 0.85,
+    "amortisation_years": 5,
+    "discount_rate_percent": 10
+   },
+   "refused": "Input refused. opex_usd_million: give one value per year, 5 as in production_mmbbl."
+  },
+  {
+   "label": "refused: a tax rate of 120 %",
+   "arguments": {
+    "production_mmbbl": [
+     0,
+     2,
+     1.5,
+     1,
+     0.5
+    ],
+    "price_usd_per_bbl": [
+     70,
+     70,
+     70,
+     70,
+     70
+    ],
+    "opex_usd_million": [
+     0,
+     20,
+     18,
+     16,
+     14
+    ],
+    "capex_usd_million": [
+     150,
+     0,
+     0,
+     0,
+     0
+    ],
+    "abandonment_usd_million": [
+     0,
+     0,
+     0,
+     0,
+     10
+    ],
+    "tax_rate_percent": 120,
+    "expensed_fraction": 0.85,
+    "amortisation_years": 5,
+    "discount_rate_percent": 10
+   },
+   "refused": "Input refused. tax_rate_percent: must be at most 100 percent, received 120 percent. Enter a value from 0 to 100 percent."
+  }
+ ]
+}

@@ -1654,6 +1654,107 @@
       ]
     },
     {
+      "name": "after_tax_field_value",
+      "title": "After-tax field value",
+      "domain": "economics",
+      "purpose": "After-tax cash flow by year, NPV, IRR, economic life. Not investment advice.",
+      "inputs": [
+        {
+          "name": "production_mmbbl",
+          "type": "array",
+          "unit": "MMbbl",
+          "required": true,
+          "description": "[MMbbl]"
+        },
+        {
+          "name": "price_usd_per_bbl",
+          "type": "array",
+          "unit": "USD/bbl",
+          "required": true,
+          "description": "[USD/bbl]"
+        },
+        {
+          "name": "opex_usd_million",
+          "type": "array",
+          "unit": "USD million",
+          "required": true,
+          "description": "[USD million]"
+        },
+        {
+          "name": "capex_usd_million",
+          "type": "array",
+          "unit": "USD million",
+          "required": true,
+          "description": "[USD million]"
+        },
+        {
+          "name": "abandonment_usd_million",
+          "type": "array",
+          "unit": "USD million",
+          "required": true,
+          "description": "[USD million]"
+        },
+        {
+          "name": "tax_rate_percent",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "[%]"
+        },
+        {
+          "name": "expensed_fraction",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "of capex [-]"
+        },
+        {
+          "name": "amortisation_years",
+          "type": "integer",
+          "unit": "yr",
+          "required": true,
+          "description": "straight-line [yr]"
+        },
+        {
+          "name": "discount_rate_percent",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "per year [%]"
+        },
+        {
+          "name": "first_year_offset_years",
+          "type": "number",
+          "unit": "yr",
+          "required": false,
+          "description": "0 if omitted [yr]"
+        }
+      ],
+      "method_references": [
+        "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.economics.field_valuation.tax_deductions",
+        "worldenergydata.economics.field_valuation.after_tax_cash_flow",
+        "worldenergydata.economics.field_valuation.economic_life",
+        "worldenergydata.economics.field_valuation.mid_year_npv",
+        "worldenergydata.economics.field_valuation.internal_rate_of_return"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection. At zero tax, divide annual cash_flow_value NPV by (1 + r)^(first_year_offset_years + 0.5). For IRR agreement, cash_flow_value must find only one nonnegative rate across its full search range and that rate must be the unique rate here (0 % to 500 %). If it finds another rate above 500 %, cash_flow_value withholds the IRR while this tool ignores that rate. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.",
+        "Payback and break-even price are not given.",
+        "Annual flows at mid-year. Only distinct rates from 0 % to 500 % a year count, including both endpoints.",
+        "The engine can select one of several rates. This tool withholds the IRR for multiple rates or if it cannot resolve a stationary zero or separate close roots of the cash flows before rounding for display."
+      ]
+    },
+    {
       "name": "arc_flash_incident_energy_lee",
       "title": "Arc-flash incident energy and boundary (Ralph Lee method)",
       "domain": "power",
@@ -3203,6 +3304,163 @@
       "known_limits": null
     },
     {
+      "name": "development_type_compare",
+      "title": "Development type compare",
+      "domain": "economics",
+      "purpose": "Two to four development cases side by side: after-tax NPV, break-even price, difference by line. Not investment advice.",
+      "inputs": [
+        {
+          "name": "cases",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "price_usd_per_bbl",
+          "type": "number",
+          "unit": "USD/bbl",
+          "required": true,
+          "description": "[USD/bbl]"
+        },
+        {
+          "name": "tax_rate_percent",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "[%]"
+        },
+        {
+          "name": "expensed_fraction",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "of capex [-]"
+        },
+        {
+          "name": "amortisation_years",
+          "type": "integer",
+          "unit": "yr",
+          "required": true,
+          "description": "[yr]"
+        },
+        {
+          "name": "discount_rate_percent",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "[%]"
+        }
+      ],
+      "method_references": [
+        "worldenergydata.economics.development_case_compare (compare_cases), on worldenergydata.economics.field_valuation (tax_deductions, after_tax_cash_flow, mid_year_npv)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.economics.development_case_compare.compare_cases"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the tool example: case A equals the after_tax_field_value example, NPV 58.815 USD million at 10 %; B: NPV 55.146, revenue line +21.885 (0.79 x the mid-year value of 14, 10.5, 7, 3.5), host line -30.329, opex line +4.775; the lines sum to the NPV difference. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.",
+        "One flat price. Recovery and uptime scale the whole production profile; costs stay fixed.",
+        "No ranking, concept selection or list of what each development type usually changes is given."
+      ]
+    },
+    {
+      "name": "dp_drift_off_screen",
+      "title": "DP drift-off time to the watch circle",
+      "domain": "drilling_riser",
+      "purpose": "Time to the watch circle and EDS margin after a DP drilling vessel loses position.",
+      "inputs": [
+        {
+          "name": "r_watch_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "f_env_n",
+          "type": "number",
+          "unit": "N",
+          "required": true,
+          "description": "[N]"
+        },
+        {
+          "name": "m_eff_kg",
+          "type": "number",
+          "unit": "kg",
+          "required": true,
+          "description": "[kg]"
+        },
+        {
+          "name": "t_eds_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "[s]"
+        },
+        {
+          "name": "surviving_thrust_n",
+          "type": "number",
+          "unit": "N",
+          "required": false,
+          "description": "[N]"
+        },
+        {
+          "name": "thrust_efficiency_frac",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        },
+        {
+          "name": "x0_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "v0_mps",
+          "type": "number",
+          "unit": "m/s",
+          "required": false,
+          "description": "[m/s]"
+        },
+        {
+          "name": "t_now_s",
+          "type": "number",
+          "unit": "s",
+          "required": false,
+          "description": "[s]"
+        }
+      ],
+      "method_references": [
+        "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.drilling_riser.drift_off.drift_off_kinematics"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the constructed W2006 case (digitalmodel #9655): a = 36,520 / 1.0e7 = 0.003652 m/s2; t = sqrt(2 x 113.2 / 0.003652) = 248.98 s; margin 248.98 - 45 = 203.98 s; disconnect offset 0.5 x 0.003652 x 203.98^2 = 75.98 m. The golden cases were generated from digitalmodel, so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The screen omits hull drag, riser restoring force and thruster ramp-down. Time is a lower bound only if motion stays toward the positive limit and actual acceleration never exceeds the model value. Restoring force can assist motion from a negative offset.",
+        "The user supplies the watch-circle radius and environmental force.",
+        "Constant force and mass along one axis. The screen refuses trajectories that reach the negative limit first.",
+        "Station held requires zero initial velocity strictly inside the watch circle."
+      ]
+    },
+    {
       "name": "energy_tech_screen",
       "title": "Energy technology levelised cost screen (CRF, LCOE band)",
       "domain": "economics",
@@ -4682,6 +4940,173 @@
       ]
     },
     {
+      "name": "lng_cargo_economics",
+      "title": "LNG export plant output, operating cost, shipping and payback",
+      "domain": "economics",
+      "purpose": "LNG plant opex, FOB, shipping, landed cost, DES margin, fixed-fee payback. User prices only.",
+      "inputs": [
+        {
+          "name": "capacity_mtpa",
+          "type": "number",
+          "unit": "mtpa",
+          "required": true,
+          "description": "[mtpa]"
+        },
+        {
+          "name": "utilisation",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "mmbtu_per_t",
+          "type": "number",
+          "unit": "MMBtu/t",
+          "required": true,
+          "description": "[MMBtu/t]"
+        },
+        {
+          "name": "capex_usd",
+          "type": "number",
+          "unit": "USD",
+          "required": true,
+          "description": "[USD]"
+        },
+        {
+          "name": "fuel_share",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "om_usd_per_mmbtu",
+          "type": "number",
+          "unit": "USD/MMBtu",
+          "required": true,
+          "description": "[USD/MMBtu]"
+        },
+        {
+          "name": "contracted_share",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "term_years",
+          "type": "integer",
+          "unit": "years",
+          "required": true,
+          "description": "[years]"
+        },
+        {
+          "name": "discount_rate",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "hh_usd_per_mmbtu",
+          "type": "number",
+          "unit": "USD/MMBtu",
+          "required": true,
+          "description": "[USD/MMBtu]"
+        },
+        {
+          "name": "hh_slope",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "fee_usd_per_mmbtu",
+          "type": "number",
+          "unit": "USD/MMBtu",
+          "required": true,
+          "description": "[USD/MMBtu]"
+        },
+        {
+          "name": "cargo_m3",
+          "type": "number",
+          "unit": "m3",
+          "required": true,
+          "description": "[m3]"
+        },
+        {
+          "name": "fill",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": true,
+          "description": "[dimensionless]"
+        },
+        {
+          "name": "density_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "charter_usd_per_d",
+          "type": "number",
+          "unit": "USD/d",
+          "required": true,
+          "description": "[USD/d]"
+        },
+        {
+          "name": "boil_off_per_d",
+          "type": "number",
+          "unit": "1/d",
+          "required": true,
+          "description": "[1/d]"
+        },
+        {
+          "name": "one_way_days",
+          "type": "number",
+          "unit": "d",
+          "required": true,
+          "description": "[d]"
+        },
+        {
+          "name": "port_canal_usd",
+          "type": "number",
+          "unit": "USD",
+          "required": false,
+          "description": "[USD]"
+        },
+        {
+          "name": "des_price_usd_per_mmbtu",
+          "type": "number",
+          "unit": "USD/MMBtu",
+          "required": true,
+          "description": "[USD/MMBtu]"
+        }
+      ],
+      "method_references": [
+        "digitalmodel economics.lng_export_economics (LNG export economics after the plant)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.economics.lng_export_economics.run_inputs"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the tool example: E = 10 x 1e6 x 50 = 500e6 MMBtu; fuel 0.2/0.8 x 4 = 1.0 and opex 1.6 USD/MMBtu; cargo 100000 x 500 / 1e3 x 50 = 2.5e6 MMBtu (200 cargoes); FOB 1.15 x 4 + 3.5 = 8.1 USD/MMBtu; cash 0.9 x 500e6 x 3.5 - 3e8 = 1.275e9 USD/yr, simple payback 12e9 / 1.275e9 = 9.412 years. The other values are digitalmodel run_inputs. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The payback uses the fixed fee only, with level cash, no tax and no construction period.",
+        "Boil-off on the ballast leg, heel and the ship's fuel are not modelled.",
+        "One route and one fixed fee per call; grid-driven plants are not offered (the engine takes several routes, fee cases and grid power).",
+        "The sources of the inputs stay with the user; the digitalmodel cited input file is not bundled."
+      ]
+    },
+    {
       "name": "mattress_restraint_spacing",
       "title": "Mattress restraint and spacing",
       "domain": "subsea",
@@ -4945,6 +5370,53 @@
         "Engine or turbine dynamics beyond the single governor lag Tg, inverter-based resources, load frequency dependence beyond D and protection are not modelled.",
         "Frequency and RoCoF limits come from the user: IEEE 1547 and NERC values are not held, and compliance is not established without them.",
         "Without governor_time_constant_s the nadir and settling time are not established."
+      ]
+    },
+    {
+      "name": "mooring_chain_mbl",
+      "title": "Mooring chain minimum breaking and proof load (IACS W22)",
+      "domain": "subsea",
+      "purpose": "Class minimum breaking load and proof load of R3 to R5 mooring chain, stud-link or studless (IACS UR W22 Table 5).",
+      "inputs": [
+        {
+          "name": "grade",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "chain grade: R3, R3S, R4, R4S or R5"
+        },
+        {
+          "name": "diameter_mm",
+          "type": "number",
+          "unit": "mm",
+          "required": true,
+          "description": "nominal chain diameter d, 50 to 222 [mm]"
+        },
+        {
+          "name": "link_type",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "stud-link or studless"
+        }
+      ],
+      "method_references": [
+        "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5, https://iacs.s3.af-south-1.amazonaws.com/wp-content/uploads/2022/05/18142104/ur-w22rev6.pdf (a published class rule; the constants are quoted, the document is not redistributed)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.subsea.models.mooring.load_mooring_components"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Rows of the worldenergydata curated table data/modules/subsea/curated/mooring_components.csv, which hold the class formula next to each value: 120 mm R3 stud-link MBL 11,047 kN, proof 7,331 kN; 120 mm R4 MBL 13,573 kN, proof 10,700 kN stud-link and 9,511 kN studless; 120 mm R4S MBL 15,059 kN. By hand, 0.0274 x 120^2 x (44 - 0.08 x 120) = 13,572.864 kN. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Class minimums of new chain, not a maker's rating; wear, corrosion and fatigue reduce the strength in service.",
+        "R6 is not covered: IACS UR W22 Rev.6 Table 5 gives R3 to R5 only, and the curated table holds no R6 row.",
+        "No mass per metre and no stiffness."
       ]
     },
     {
@@ -9553,6 +10025,90 @@
         "Azimuths are used as given: grid convergence and magnetic declination corrections are the user's.",
         "A 180 deg dogleg between two stations is refused; intermediate stations are needed.",
         "The published check is a short, near-tangent section (14.5 to 15.6 deg); high doglegs are checked only against closed forms."
+      ]
+    },
+    {
+      "name": "wellbore_hydraulics",
+      "title": "Annular pressure loss, ECD and capped cleaning velocity ratio",
+      "domain": "well",
+      "purpose": "Annular velocity (ft/min), laminar Bingham-plastic annular loss (psi), ECD (ppg) and the capped ratio to the assumed 120 ft/min cleaning velocity for one pipe-in-hole section. Cuttings transport efficiency is unknown because the model omits slip velocity.",
+      "inputs": [
+        {
+          "name": "pipe_od_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "hole_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "mud_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "flow_gpm",
+          "type": "number",
+          "unit": "gal/min",
+          "required": true,
+          "description": "[gal/min]"
+        },
+        {
+          "name": "tvd_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "measured_depth_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "Flow length [ft]"
+        },
+        {
+          "name": "pv_cp",
+          "type": "number",
+          "unit": "cP",
+          "required": true,
+          "description": "Plastic viscosity [cP]"
+        },
+        {
+          "name": "yp_lbf_100ft2",
+          "type": "number",
+          "unit": "lbf/100 ft²",
+          "required": true,
+          "description": "Yield point [lbf/100 ft²]"
+        }
+      ],
+      "method_references": [
+        "Annular hydraulics of one pipe-in-hole section as implemented by digitalmodel well.drilling.hydraulics. digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4 (section 4.6 for the laminar Bingham annulus term) and API RP 13D; their editions and clauses are not confirmed here"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.drilling.hydraulics.WellboreHydraulics"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand calculation for the example. AV = 24.51 x 400 / (3.5 x 13.5) = 207.49 ft/min. dp = (20 x 207.49 / (59850 x 3.5^2) + 15 / (200 x 3.5)) x 10000 = 270.89 psi. ECD = 10 + 270.89 / (0.052 x 10000) = 10.521 ppg. The capped velocity ratio is min(207.49 / 120, 1) = 1. Parity with digitalmodel well.drilling.hydraulics. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Laminar Bingham-plastic annulus only; no flow-regime check.",
+        "One section with one hole and pipe size; no string bore or bit losses.",
+        "The 120 ft/min cleaning velocity has no cited source in the engine.",
+        "Cuttings transport efficiency is unknown because the model omits slip velocity.",
+        "The rounded factors 0.052 psi/ft per ppg and 24.51 are used."
       ]
     },
     {

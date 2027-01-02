@@ -93,6 +93,40 @@ describe('package_warpage_screen', () => {
     expect(r.warpage.substrate.warpage_um).toBe(0);
   });
 
+  const symmetric = {
+    ...CASE, die_dims_mm: [16, 4], substrate_dims_mm: [20, 20], die_layers: 1,
+    stack_layers: [...CASE.stack_layers, CASE.stack_layers[0]],
+  };
+
+  test('the diagonal exits the flat stack at the short die edge before bending over 8 sqrt(2) mm', () => {
+    const r = ok({ ...symmetric, warpage_limit_um: 100 }).result;
+    expect(r.warpage.substrate.warpage_um).toBeCloseTo(sagittaUm(-4.2, 16 * Math.SQRT2), 7);
+    expect(r.limit.status).toBe('exceeds limit');
+  });
+
+  test('an overhanging die is refused even without die_layers', () => {
+    const out = call(tool.name, {
+      ...CASE, die_dims_mm: [16, 16], substrate_dims_mm: [10, 10], stack_layers: [...CASE.stack_layers].reverse(),
+    });
+    expect(out.isError).toBe(true);
+    expect(out.content[0].text).toMatch(/die_dims_mm.*fit/);
+  });
+
+  test('the caller supplies the acceptance limit and B112 only describes measurement', () => {
+    const out = ok(symmetric);
+    expect(out.result.limit.status).toBe('not established');
+    expect(out.result.limit.gap).toMatch(/applicable.*warpage_limit_um/);
+    expect(JSON.stringify([out.result, out.method.citations])).not.toMatch(/B112/);
+    const report = require('../../scripts/mcp/report-tools/package_warpage_screen');
+    expect(report.plot({}).still).not.toMatch(/B112/);
+    // B112 is a measurement method with no maximum warpage: no text may say it holds acceptance limits.
+    const entry = require('../../mcp-server/catalogue.json').tools.find(t => t.name === tool.name);
+    for (const text of [tool.evidence.known_limits.join(' '), JSON.stringify(entry)]) {
+      expect(text).not.toMatch(/B112 warpage limits|B112 limit/);
+    }
+    expect(tool.evidence.known_limits.join(' ')).toMatch(/acceptance limits are not held.*warpage_limit_um/);
+  });
+
   test.each([200, -200])('a 50 mm span at the arc diameter is refused at %s K', reflow_delta_t_c => {
     // |kappa| = 1.5 x 14e-6 x 200 / 0.000105 = 40 1/m.
     const stack_layers = CASE.stack_layers.map(x => ({ ...x, thickness_mm: 0.0525 }));
@@ -105,9 +139,9 @@ describe('package_warpage_screen', () => {
     expect(call(tool.name, stepped).content[0].text).toMatch(/Input refused.*sine of the slope/);
   });
 
-  test('the JESD22-B112 limits and a die smaller than its substrate are reported as not established', () => {
+  test('a die smaller than its substrate is reported as needing die_layers', () => {
     const out = ok(CASE);
-    expect(out.result.not_established.join(' ')).toMatch(/JESD22-B112/);
+    expect(out.result.not_established.join(' ')).toMatch(/die smaller than substrate/);
     expect(out.warnings.join(' ')).toMatch(/assumes every layer covers the substrate.*die_layers.*beyond the die footprint/);
     expect(out.warnings.join(' ')).not.toMatch(/bends the substrate only/);
   });

@@ -28,7 +28,7 @@ module.exports = {
   },
   plot: ({ q }) => ({
     checked: i => `Warpage of the package stack after a temperature change of ${q(i, 'reflow_delta_t_c')}`,
-    still: 'the JEDEC JESD22-B112 limits by package size, a die smaller than its substrate unless die_layers is given, the shear build-up zone at the die edge and temperature-dependent properties',
+    still: 'the applicable acceptance criterion, a die smaller than its substrate unless die_layers is given, the shear build-up zone at the die edge and temperature-dependent properties',
     limit: [{ name: 'Substrate-diagonal warpage', value: (i, r) => r.warpage.substrate.warpage_um, limitName: 'warpage limit', limit: i => i.warpage_limit_um, unit: 'um' }],
     sweep: { input: 'reflow_delta_t_c', span: [0.5, 1.5], y: 'curvature_1_m' },
   }),

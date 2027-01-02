@@ -105,12 +105,12 @@ function steppedWarpageUm(kappaIn, kappaOut, innerM, spanM) {
 const sides = dims => [...dims].sort((x, y) => x - y);
 
 function crossCheck(a) {
-  if (a.die_layers === undefined) return null;
   const n = a.stack_layers.length;
   if (a.die_layers > n - 1) return `die_layers: must be a whole number from 1 to ${n - 1}, got ${a.die_layers}`;
+  // The die must fit with or without die_layers: an overhanging die has no substrate diagonal to screen.
   const die = sides(a.die_dims_mm);
   const sub = sides(a.substrate_dims_mm);
-  if (die.some((d, i) => !atMost(d, sub[i]))) return 'die_dims_mm: must fit in substrate_dims_mm when die_layers is given';
+  if (die.some((d, i) => !atMost(d, sub[i]))) return 'die_dims_mm: must fit in substrate_dims_mm';
   return null;
 }
 
@@ -141,7 +141,7 @@ function compute(a) {
   const mismatch = (Math.max(...ctes) - Math.min(...ctes)) * 1e-6 * Math.abs(a.reflow_delta_t_c);
   let limit;
   if (a.warpage_limit_um === undefined) {
-    limit = { status: 'not established', gap: 'JEDEC JESD22-B112 limit by package size is not built in; pass warpage_limit_um' };
+    limit = { status: 'not established', gap: 'Supply the applicable acceptance limit in warpage_limit_um.' };
   } else {
     const governing = warpage.substrate.warpage_um;
     limit = { status: atMost(governing, a.warpage_limit_um) ? 'within limit' : 'exceeds limit', limit_um: a.warpage_limit_um,
@@ -169,7 +169,6 @@ function compute(a) {
       cte_mismatch_strain: mismatch,
       limit,
       not_established: [
-        'JEDEC JESD22-B112 warpage limits by package size',
         footprint === null ? 'die smaller than substrate (local bending under the footprint)'
           : 'shear build-up zone at the die edge',
         'temperature-dependent CTE and modulus, viscoelastic mould compound',
@@ -193,7 +192,7 @@ function compute(a) {
     ],
     citations: [{
       code_id: 'Timoshenko 1925', revision: 'J. Opt. Soc. Am. 11(3)', section: 'pp. 233-255 (bi-metal curvature 1/rho)',
-      note: 'Method locator as ported by digitalmodel thermal.package_thermal (#8060); JESD22-B112 limits are not established.',
+      note: 'Method locator as ported by digitalmodel thermal.package_thermal (#8060).',
     }],
     assumptions: [
       'Moduli are used as given: E for a beam, E / (1 - nu) for a biaxially bent plate.',
@@ -202,6 +201,7 @@ function compute(a) {
     ],
     validity_range: [
       'Screening of package bow after reflow; not a JESD22-B112 shadow-moire measurement.',
+      'The centred die fits within the substrate with long sides aligned.',
       '2 to 20 layers, each covering the span unless die_layers is given.',
       footprint === null ? 'Curvature below 2 / substrate diagonal (one circular arc over the substrate diagonal).'
         : 'With die_layers: the absolute sine of the slope, accumulated from the centre, below 1 at both segment ends: '
@@ -230,7 +230,7 @@ module.exports = {
   title: 'Chip package warpage after reflow (layer-stack curvature)',
   description: 'Bow of a bonded chip package layer stack after a temperature change: curvature, sagitta over die and substrate diagonals, CTE-mismatch strain.',
   inputSchema,
-  // As the engine: die_layers below the layer count, and a die that fits in the substrate when die_layers is given.
+  // die_layers below the layer count, and a die that fits in the substrate (with or without die_layers).
   crossCheck,
   compute,
   portedFrom: ['digitalmodel.thermal.package_thermal.package_warpage_screen'],
@@ -247,7 +247,7 @@ module.exports = {
         + 'worked example is pinned.',
     },
     known_limits: [
-      'JEDEC JESD22-B112 warpage limits by package size are not held: a pass or fail needs warpage_limit_um from the user.',
+      'Warpage acceptance limits are not held: a pass or fail needs warpage_limit_um from the user.',
       'Constant CTE and modulus over the temperature change, perfect bonds and free ends: viscoelastic mould compound and temperature-dependent properties are not modelled.',
       'With die_layers the curvature is taken as uniform up to the die edge, so the short zone where shear builds up is neglected.',
       'A screen of bow after reflow, not a shadow-moire measurement to JESD22-B112.',

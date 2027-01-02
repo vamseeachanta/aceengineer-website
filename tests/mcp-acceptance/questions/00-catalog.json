@@ -940,7 +940,7 @@
   },
   {
     "id": "Q24",
-    "question": "Screen ultimate axial compression resistance of an open driven pile in one clay layer by the API alpha method. OD 1 m, tip wall 25 mm, embedment 30 m, su 60 kPa and representative effective overburden 150 kPa. Use Nc 9.",
+    "question": "Screen ultimate axial compression resistance of an open driven pile in one clay layer by the API alpha method. OD 1 m, tip wall 25 mm, embedment 30 m, su 60 kPa and shaft-average effective overburden 150 kPa with zero surface surcharge. Use Nc 9.",
     "tools": [
       "pile_axial_capacity_clay"
     ],
@@ -959,10 +959,14 @@
     "numbers": [
       {
         "source": "pile_axial_capacity_clay.result.total_capacity_kn",
-        "value": 4894.679727842867,
+        "value": 4646.415534659304,
         "unit": "kN",
         "tolerance": 1
       }
+    ],
+    "warning": [
+      "alpha.*cap|cap.*alpha",
+      "consolidat"
     ]
   },
   {

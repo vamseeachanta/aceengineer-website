@@ -84,11 +84,6 @@
    "abs": 0,
    "basis": "counts, labels and verdicts: equal"
   },
-  "limit.gap": {
-   "rel": 0,
-   "abs": 0,
-   "basis": "counts, labels and verdicts: equal"
-  },
   "limit.basis": {
    "rel": 0,
    "abs": 0,
@@ -100,7 +95,7 @@
    "basis": "counts, labels and verdicts: equal"
   }
  },
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings).",
+ "not_compared": "limit.gap, omitted B112 attribution, warnings, assumptions, method and references (text the tool writes; the tool test checks the warnings).",
  "cases": [
   {
    "label": "Two equal layers heated 200 K (the tool example; digitalmodel test_warpage_is_the_arc_sagitta_over_each_diagonal with the sign of dT reversed)",

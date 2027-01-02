@@ -866,6 +866,45 @@ test('the MCP setup guide states the /mcp/ data terms and marks the API RP 1111 
   expect(main).not.toMatch(/user test|refuses it today|in progress/i);
 });
 
+test('the MCP setup guide follows the article standard of 1 January 2027', () => {
+  const page = 'blog/aceengineer-mcp-server-engineering-calculations.html';
+  const doc = documents.get(page);
+  const title = 'Deckhand tools in Claude, ChatGPT and Codex';
+  // One short factual title in the page, the head, the structured data and the blog index.
+  expect(doc.querySelector('h1').textContent).toBe(title);
+  expect(doc.title).toBe(`${title} | AceEngineer`);
+  for (const sel of ['meta[property="og:title"]', 'meta[name="twitter:title"]'])
+    expect(doc.querySelector(sel).content).toBe(title);
+  const ld = [...doc.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent));
+  expect(ld.find(d => d['@type'] === 'BlogPosting').headline).toBe(title);
+  expect(ld.find(d => d['@type'] === 'BreadcrumbList').itemListElement[2].name).toBe(title);
+  const index = [...documents.get('blog/index.html').querySelectorAll('a[href="aceengineer-mcp-server-engineering-calculations.html"]')];
+  expect(index.length).toBeGreaterThan(0);
+  for (const a of index.filter(a => !a.classList.contains('btn'))) expect(a.textContent.trim()).toBe(title);
+  // Summary of at most 120 words, with the three-step graphic directly under it.
+  const summary = doc.querySelector('section.summary');
+  const words = summary.textContent.replace('Executive summary', '').trim().split(/\s+/).length;
+  expect(words).toBeLessThanOrEqual(120);
+  const graphic = summary.nextElementSibling;
+  expect(graphic.matches('figure.ap-schematic')).toBe(true);
+  expect(graphic.querySelectorAll('.ap-key li')).toHaveLength(3);
+  expect(summary.parentElement.querySelector('#can-do').textContent).toBe('What you can do here');
+  // Lettered appendices in order after the series map, references last.
+  const article = doc.querySelector('article');
+  const letters = [...article.querySelectorAll('details.ap-appendix > summary')].map(s => s.textContent.match(/^Appendix ([A-Z])\./)[1]);
+  expect(letters.join('')).toBe('ABCDEFGHIJK');
+  const series = article.querySelector('nav.ap-series');
+  expect(series.compareDocumentPosition(article.querySelector('details.ap-appendix')) & 4).toBeTruthy();
+  expect(article.lastElementChild.querySelector('h2').id).toBe('refs');
+  const reproduce = [...article.querySelectorAll('details.ap-appendix')].find(d => /Reproduce it with Deckhand/.test(d.querySelector('summary').textContent));
+  expect(reproduce.textContent).toMatch(/on 1 January 2027, server commit [0-9a-f]{7}/);
+  expect(reproduce.querySelectorAll('a[href="/mcp/"]')).toHaveLength(1);
+  // The guide and the overview page link to each other.
+  expect(article.querySelector('a[href="/blog/engineering-calculations-inside-chatgpt-and-claude.html"]')).not.toBeNull();
+  expect(documents.get('blog/engineering-calculations-inside-chatgpt-and-claude.html')
+    .querySelector('main a[href="/blog/aceengineer-mcp-server-engineering-calculations.html"]')).not.toBeNull();
+});
+
 test('public module count is dated and the draft card is never used by metadata', () => {
   const summary = JSON.parse(fs.readFileSync('assets/data/module-catalogue-summary.json', 'utf8'));
   expect(summary).toMatchObject({date: '2026-10-17', outward: 35, modules: 196, criteria_revision: '2026-10-17-third-review-engineering-reference'});

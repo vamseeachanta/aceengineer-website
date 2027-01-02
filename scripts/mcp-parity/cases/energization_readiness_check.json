@@ -256,6 +256,55 @@
     "protection_set": false,
     "as_builts": true
    }
+  },
+  {
+   "label": "switchgear at 5.000000005 ohm, just past the relative 1e-9 tolerance on the 5 ohm default: the gap prints the reading in full (made up)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "contact_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "ground_ohm": 5.000000005,
+    "protection_set": true,
+    "as_builts": true,
+    "safe_work_confirmed": true
+   }
+  },
+  {
+   "label": "switchgear at 1 ohm against a 0.9999999 ohm project limit: the gap prints the limit in full (made up)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "contact_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "ground_ohm": 1,
+    "ground_limit_ohm": 0.9999999,
+    "protection_set": true,
+    "as_builts": true,
+    "safe_work_confirmed": true
+   }
+  },
+  {
+   "label": "pump at 1.5e-05 ohm: recorded but not screened, the warning prints the Python exponent form (made up)",
+   "arguments": {
+    "equipment_type": "pump",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "motor_insulation_resistance",
+     "rotation_check"
+    ],
+    "ground_ohm": 1.5e-05,
+    "protection_set": true,
+    "as_builts": true
+   }
   }
  ]
 }

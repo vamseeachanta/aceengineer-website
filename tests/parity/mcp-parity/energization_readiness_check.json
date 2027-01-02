@@ -2,7 +2,7 @@
  "tool": "energization_readiness_check",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "b5d22a693a313e7abc049e3b16c936944b71a418",
+  "commit": "34d8a8ef3e36860f0340a4e1d23198fea1094790",
   "commit_is_origin_main": true,
   "generated": "2027-01-01",
   "python": "3.12.16"
@@ -214,7 +214,7 @@
     "required_records[2]": "battery_acceptance",
     "required_records[3]": "ground_resistance",
     "ground_resistance_threshold_ohm": 10.0,
-    "ground_resistance_limit_basis": "caller: project specification",
+    "ground_resistance_limit_basis": "caller-supplied limit",
     "ready": true,
     "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
     "safe_work_gate_applies": true,
@@ -390,7 +390,7 @@
     "required_records[3]": "protective_device_test",
     "required_records[4]": "ground_resistance",
     "ground_resistance_threshold_ohm": 5.0,
-    "ground_resistance_limit_basis": "caller: project specification",
+    "ground_resistance_limit_basis": "caller-supplied limit",
     "ready": true,
     "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
     "safe_work_gate_applies": true,
@@ -422,14 +422,14 @@
     "required_records[2]": "battery_acceptance",
     "required_records[3]": "ground_resistance",
     "ground_resistance_threshold_ohm": 13.81225,
-    "ground_resistance_limit_basis": "caller: project specification",
+    "ground_resistance_limit_basis": "caller-supplied limit",
     "ready": false,
     "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
     "safe_work_gate_applies": true,
     "not_established[0]": "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition",
     "sign_off": false,
-    "readiness_gaps[0].gap": "measured ground resistance 649620 ohm exceeds the screening limit of 13.8123 ohm (caller: project specification)",
-    "readiness_gaps[0].source": "caller: project specification"
+    "readiness_gaps[0].gap": "measured ground resistance 649620.5 ohm exceeds the screening limit of 13.81225 ohm (caller-supplied limit)",
+    "readiness_gaps[0].source": "caller-supplied limit"
    }
   },
   {
@@ -485,7 +485,7 @@
     "required_records[1]": "motor_insulation_resistance",
     "required_records[2]": "rotation_check",
     "ground_resistance_threshold_ohm": 1.0,
-    "ground_resistance_limit_basis": "caller: project specification",
+    "ground_resistance_limit_basis": "caller-supplied limit",
     "ready": false,
     "energized_work_gate": "stored energy shall be isolated and the equipment locked out before any work inside the enclosure",
     "safe_work_gate_applies": false,
@@ -494,6 +494,108 @@
     "readiness_gaps[0].gap": "safety and interlock set points not applied",
     "readiness_gaps[0].source": "ASHRAE Guideline 1.1, HVAC&R Technical Requirements for the Commissioning Process (title and content assumed, table of contents not confirmed)",
     "screening_warnings[0]": "measured ground resistance 12 ohm recorded but not screened: the crah record set has no ground_resistance record"
+   }
+  },
+  {
+   "label": "switchgear at 5.000000005 ohm, just past the relative 1e-9 tolerance on the 5 ohm default: the gap prints the reading in full (made up)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "contact_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "ground_ohm": 5.000000005,
+    "protection_set": true,
+    "as_builts": true,
+    "safe_work_confirmed": true
+   },
+   "expected": {
+    "equipment_type": "switchgear",
+    "discipline": "electrical",
+    "required_records[0]": "visual_and_mechanical_inspection",
+    "required_records[1]": "insulation_resistance",
+    "required_records[2]": "contact_resistance",
+    "required_records[3]": "protective_device_test",
+    "required_records[4]": "ground_resistance",
+    "ground_resistance_threshold_ohm": 5.0,
+    "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
+    "ready": false,
+    "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
+    "safe_work_gate_applies": true,
+    "not_established[0]": "project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
+    "not_established[1]": "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition",
+    "sign_off": false,
+    "readiness_gaps[0].gap": "measured ground resistance 5.000000005 ohm exceeds the screening limit of 5 ohm (screening default: assumed pending project confirmation)",
+    "readiness_gaps[0].source": "screening default: assumed pending project confirmation"
+   }
+  },
+  {
+   "label": "switchgear at 1 ohm against a 0.9999999 ohm project limit: the gap prints the limit in full (made up)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "contact_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "ground_ohm": 1,
+    "ground_limit_ohm": 0.9999999,
+    "protection_set": true,
+    "as_builts": true,
+    "safe_work_confirmed": true
+   },
+   "expected": {
+    "equipment_type": "switchgear",
+    "discipline": "electrical",
+    "required_records[0]": "visual_and_mechanical_inspection",
+    "required_records[1]": "insulation_resistance",
+    "required_records[2]": "contact_resistance",
+    "required_records[3]": "protective_device_test",
+    "required_records[4]": "ground_resistance",
+    "ground_resistance_threshold_ohm": 0.9999999,
+    "ground_resistance_limit_basis": "caller-supplied limit",
+    "ready": false,
+    "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
+    "safe_work_gate_applies": true,
+    "not_established[0]": "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition",
+    "sign_off": false,
+    "readiness_gaps[0].gap": "measured ground resistance 1 ohm exceeds the screening limit of 0.9999999 ohm (caller-supplied limit)",
+    "readiness_gaps[0].source": "caller-supplied limit"
+   }
+  },
+  {
+   "label": "pump at 1.5e-05 ohm: recorded but not screened, the warning prints the Python exponent form (made up)",
+   "arguments": {
+    "equipment_type": "pump",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "motor_insulation_resistance",
+     "rotation_check"
+    ],
+    "ground_ohm": 1.5e-05,
+    "protection_set": true,
+    "as_builts": true
+   },
+   "expected": {
+    "equipment_type": "pump",
+    "discipline": "mechanical",
+    "required_records[0]": "visual_and_mechanical_inspection",
+    "required_records[1]": "motor_insulation_resistance",
+    "required_records[2]": "rotation_check",
+    "ground_resistance_threshold_ohm": 5.0,
+    "ground_resistance_limit_basis": "screening default: assumed pending project confirmation",
+    "ready": true,
+    "energized_work_gate": "stored energy shall be isolated and the equipment locked out before any work inside the enclosure",
+    "safe_work_gate_applies": false,
+    "not_established[0]": "project ground-resistance limit: not established. The assumed 5 ohm default needs confirmation against the project specification and the requirements of the authority having jurisdiction. A supporting standard edition and clause are not established.",
+    "not_established[1]": "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition",
+    "sign_off": false,
+    "screening_warnings[0]": "measured ground resistance 1.5e-05 ohm recorded but not screened: the pump record set has no ground_resistance record"
    }
   }
  ],

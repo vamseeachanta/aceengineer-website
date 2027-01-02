@@ -2,7 +2,8 @@
 
 // Energization readiness screen for one piece of data-center electrical or mechanical equipment.
 // Port of digitalmodel.power.datacenter.commissioning.energization_readiness_check (#8082, #8249; part of
-// digitalmodel#8066), with the same gates, gap texts and order. A ready verdict is a screening result, not a release to
+// digitalmodel#8066), with the same gates, gap texts and order as digitalmodel main after #9853: each ohm value in a text
+// is printed in full (_ohm_text), and a caller's limit is named "caller-supplied limit". A ready verdict is a screening result, not a release to
 // energize and not a sign-off. Locators are given to document and section name only: the engine holds no clause,
 // section or table numbers, and no standard text, checklist table or test form is reproduced.
 const { validate } = require('../validate');
@@ -73,39 +74,24 @@ const inputSchema = {
 // math.isclose(a, b, rel_tol=1e-9) with abs_tol 0, as in digitalmodel.
 const isClose = (a, b) => a === b || Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
 
-// Python f"{x:g}" for x >= 0 (and -0, which Python prints as -0): six significant digits rounded half to even on the exact binary value (toFixed rounds an
-// exact tie up), trailing zeros removed, exponent form below 1e-4 or from 1e6.
-function fmtG(x) {
+// digitalmodel _ohm_text (#9853): Python repr(float(x)) without a trailing ".0", the shortest text that reads back as
+// exactly x. JS toExponential() gives the same shortest digits; Python writes them in fixed form for exponents -4 to 15
+// and otherwise as d[.ddd]e+XX or e-XX with at least two exponent digits (1e-05, 5e-324), and keeps the sign of -0.
+// Input domain: a finite number (compute passes only validated readings in [0, 1e6] and limits in (0, 1e6]).
+function ohmText(x) {
+  if (typeof x !== 'number' || !Number.isFinite(x)) throw new TypeError(`ohmText: finite number expected, got ${String(x)}`);
   if (x === 0) return Object.is(x, -0) ? '-0' : '0';
-  const view = new DataView(new ArrayBuffer(8));
-  view.setFloat64(0, x);
-  const bits = view.getBigUint64(0);
-  const biased = Number((bits >> 52n) & 0x7ffn);
-  let mant = bits & ((1n << 52n) - 1n);
-  let pow2 = biased - 1075;
-  if (biased === 0) pow2 = -1074; else mant |= 1n << 52n;
-  // x = digits / 10^places exactly.
-  let digits;
-  let places;
-  if (pow2 >= 0) { digits = (mant << BigInt(pow2)).toString(); places = 0; } else {
-    digits = (mant * 5n ** BigInt(-pow2)).toString(); places = -pow2;
+  const sign = x < 0 ? '-' : '';
+  const [mant, expText] = Math.abs(x).toExponential().split('e');
+  const e = Number(expText);
+  const digits = mant.replace('.', '');
+  if (e < -4 || e >= 16) {
+    const m = digits.length > 1 ? `${digits[0]}.${digits.slice(1)}` : digits;
+    return `${sign}${m}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
   }
-  let e = digits.length - 1 - places;
-  let kept = digits.slice(0, 6);
-  const rest = digits.slice(6);
-  if (rest.length) {
-    const half = '5'.padEnd(rest.length, '0');
-    const up = rest > half || (rest === half && Number(kept[kept.length - 1]) % 2 === 1);
-    if (up) {
-      kept = (BigInt(kept) + 1n).toString();
-      if (kept.length > 6) { kept = kept.slice(0, 6); e += 1; }
-    }
-  }
-  kept = kept.padEnd(6, '0');
-  const trim = t => (t.includes('.') ? t.replace(/0+$/, '').replace(/\.$/, '') : t);
-  if (e < -4 || e >= 6) return `${trim(kept[0] + '.' + kept.slice(1))}e${e < 0 ? '-' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
-  if (e < 0) return trim('0.' + '0'.repeat(-e - 1) + kept);
-  return trim(kept.slice(0, e + 1) + '.' + kept.slice(e + 1));
+  if (e < 0) return `${sign}0.${'0'.repeat(-e - 1)}${digits}`;
+  const whole = digits.length > e + 1 ? `${digits.slice(0, e + 1)}.${digits.slice(e + 1)}` : digits.padEnd(e + 1, '0');
+  return sign + whole;
 }
 
 // Direct calls take the inputSchema object: a known equipment type, up to 32 known records,
@@ -129,7 +115,7 @@ function compute(args) {
   const rGround = a.ground_ohm === undefined ? null : a.ground_ohm;
   const callerLimit = a.ground_limit_ohm !== undefined;
   const limit = callerLimit ? a.ground_limit_ohm : GROUND_RESISTANCE_THRESHOLD_OHM;
-  const limitBasis = callerLimit ? 'caller: project specification' : 'screening default: assumed pending project confirmation';
+  const limitBasis = callerLimit ? 'caller-supplied limit' : 'screening default: assumed pending project confirmation';
   const safeWork = a.safe_work_confirmed === true;
 
   const recordSource = electrical ? NETA_ATS : ASHRAE_11;
@@ -152,19 +138,19 @@ function compute(args) {
     // The record set of this type has no ground resistance record, so the grounding screen does not apply: the value is
     // recorded only (digitalmodel #9722).
     if (rGround !== null) {
-      screeningWarnings.push(`measured ground resistance ${fmtG(rGround)} ohm recorded but not screened: `
+      screeningWarnings.push(`measured ground resistance ${ohmText(rGround)} ohm recorded but not screened: `
         + `the ${a.equipment_type} record set has no ground_resistance record`);
     }
   } else if (rGround === null && present.has('ground_resistance')) {
     // The record name alone leaves the criterion unevaluated; without the measured value the verdict cannot be ready.
     gaps.push({
-      gap: `ground_resistance: no measured ground resistance value given, so the ${fmtG(limit)} ohm screen cannot be evaluated`,
+      gap: `ground_resistance: no measured ground resistance value given, so the ${ohmText(limit)} ohm screen cannot be evaluated`,
       source: limitBasis,
     });
     sources.add(limitBasis);
   } else if (rGround !== null && rGround > limit && !isClose(rGround, limit)) {
     gaps.push({
-      gap: `measured ground resistance ${fmtG(rGround)} ohm exceeds the screening limit of ${fmtG(limit)} ohm (${limitBasis})`,
+      gap: `measured ground resistance ${ohmText(rGround)} ohm exceeds the screening limit of ${ohmText(limit)} ohm (${limitBasis})`,
       source: limitBasis,
     });
     sources.add(limitBasis);
@@ -195,7 +181,7 @@ function compute(args) {
   }
   if (!callerLimit) {
     notEstablished.push('project ground-resistance limit: not established. The assumed '
-      + `${fmtG(limit)} ohm default needs confirmation against the project specification `
+      + `${ohmText(limit)} ohm default needs confirmation against the project specification `
       + 'and the requirements of the authority having jurisdiction. A supporting '
       + 'standard edition and clause are not established.');
   }

@@ -77,7 +77,7 @@ describe('energization_readiness_check', () => {
       .toEqual(['measured ground resistance 7.5 ohm exceeds the screening limit of 5 ohm (screening default: assumed pending project confirmation)']);
     const project = ok({ ...CASE, ground_ohm: 7.5, ground_limit_ohm: 10 }).result;
     expect(project.ready).toBe(true);
-    expect(project.ground_resistance_limit_basis).toBe('caller: project specification');
+    expect(project.ground_resistance_limit_basis).toBe('caller-supplied limit');
     expect(ok({ ...CASE, ground_ohm: 5 * (1 + 5e-10) }).result.ready).toBe(true);
     const { ground_ohm: __, ...unmeasured } = CASE;
     const r = ok(unmeasured).result;
@@ -123,11 +123,25 @@ describe('energization_readiness_check', () => {
     }
   });
 
-  test('the gap text formats numbers as Python :g, rounding an exact tie half to even', () => {
-    const gap = v => ok({ ...CASE, ground_ohm: v, ground_limit_ohm: 13.81225 }).result.readiness_gaps[0].gap;
-    expect(gap(649620.5)).toBe('measured ground resistance 649620 ohm exceeds the screening limit of 13.8123 ohm (caller: project specification)');
-    expect(gap(123457.5)).toMatch(/resistance 123458 ohm/);
-    expect(gap(999999.5)).toMatch(/resistance 1e\+06 ohm/);
+  test('the gap and warning texts print each value as Python repr without a trailing .0 (digitalmodel _ohm_text)', () => {
+    const gap = (v, limit = 13.81225) => ok({ ...CASE, ground_ohm: v, ground_limit_ohm: limit }).result.readiness_gaps[0].gap;
+    expect(gap(649620.5)).toBe('measured ground resistance 649620.5 ohm exceeds the screening limit of 13.81225 ohm (caller-supplied limit)');
+    expect(gap(123457.5)).toMatch(/resistance 123457\.5 ohm/);
+    expect(gap(999999.5)).toMatch(/resistance 999999\.5 ohm/);
+    expect(gap(1e6)).toMatch(/resistance 1000000 ohm/);
+    // The two repro cases of the fourth review: each value differs from the limit it is printed against.
+    expect(gap(1, 0.9999999)).toBe('measured ground resistance 1 ohm exceeds the screening limit of 0.9999999 ohm (caller-supplied limit)');
+    expect(ok({ ...CASE, ground_ohm: 5.000000005 }).result.readiness_gaps[0].gap).toBe(
+      'measured ground resistance 5.000000005 ohm exceeds the screening limit of 5 ohm (screening default: assumed pending project confirmation)');
+    // Small limits: fixed form down to 1e-4, then the Python exponent form with two exponent digits.
+    expect(gap(1, 0.0001)).toMatch(/limit of 0\.0001 ohm/);
+    expect(gap(1, 1e-5)).toMatch(/limit of 1e-05 ohm/);
+    expect(gap(1, 1.5e-7)).toMatch(/limit of 1\.5e-07 ohm/);
+    expect(gap(1, 5e-324)).toMatch(/limit of 5e-324 ohm/);
+    const pump = v => ok({ equipment_type: 'pump', records_present: [], protection_set: true, as_builts: true, ground_ohm: v })
+      .result.screening_warnings[0];
+    expect(pump(1.5e-5)).toBe('measured ground resistance 1.5e-05 ohm recorded but not screened: the pump record set has no ground_resistance record');
+    expect(pump(0)).toMatch(/resistance 0 ohm recorded/);
   });
 
   test('each missing record is a named gap with its source; mechanical records cite ASHRAE Guideline 1.1', () => {
@@ -153,7 +167,7 @@ describe('energization_readiness_check', () => {
     expect(chiller.result.screening_warnings).toEqual([note]);
     expect(chiller.warnings).toContain(note);
     expect(ok(CASE).result.screening_warnings).toEqual([]);
-    // Unusual readings keep the engine's :g text: -0.0 prints as -0 in Python, the smallest subnormal in exponent form.
+    // Unusual readings keep the engine's _ohm_text: -0.0 prints as -0 in Python, the smallest subnormal as 5e-324.
     const unscreened = v => ok({ equipment_type: 'chiller', protection_set: true, as_builts: true, records_present: records, ground_ohm: v }).result;
     // JSON.stringify writes -0 as 0, so the raw request text carries -0.0 as a Python client writes it.
     const { ground_ohm: _g, ...rawArgs } = { equipment_type: 'chiller', protection_set: true, as_builts: true, records_present: records };
@@ -161,7 +175,7 @@ describe('energization_readiness_check', () => {
       .replace('"as_builts":true', '"as_builts":true,"ground_ohm":-0.0');
     const raw = JSON.parse(server().handle({ method: 'POST', headers: { 'content-type': 'application/json' }, body }).body).result;
     expect(raw.structuredContent.result.screening_warnings[0]).toMatch(/^measured ground resistance -0 ohm recorded/);
-    expect(unscreened(5e-324).screening_warnings[0]).toMatch(/^measured ground resistance 4\.94066e-324 ohm recorded/);
+    expect(unscreened(5e-324).screening_warnings[0]).toMatch(/^measured ground resistance 5e-324 ohm recorded/);
     expect(unscreened(1e6).ready).toBe(true);
     expect(ok({ ...CASE, ground_ohm: 7.5 }).result.screening_warnings).toEqual([]);
     const doc = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'docs/mcp/tools/energization_readiness_check.md'), 'utf8');

@@ -1,6 +1,6 @@
 {
  "tool": "energization_readiness_check",
- "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is energization_readiness_check(**arguments) of power.datacenter.commissioning, run directly at digitalmodel main cf1a5007 and regenerated 2026-12-30 through the parity adapter at digitalmodel main 46ec05b5 (switchgear now also needs contact_resistance; the ground limit is an assumed default pending project confirmation), and regenerated 2027-01-01 through the parity adapter at digitalmodel main b5d22a69 (after #9722: a type with no ground_resistance record records a measured value but does not screen it, with an engine warning returned as result.screening_warnings; source strings mark the standard contents assumed), with ground_ohm None when the argument is left out, the input echo, screening notice and empty review block removed, is_signoff returned as sign_off (always false, not a verdict), gaps returned as readiness_gaps and equipment_type taken from the input echo; the references are the engine method_references. The warnings are written from the engine output by one rule: \"not ready: <n> gap(s) named in result.readiness_gaps\" when the engine names n > 0 gaps, otherwise the screening-verdict sentence, then each engine warning, then each engine not_established entry prefixed \"not established: \". The tool output equals these values; parity (scripts/mcp-parity/adapters/energization_readiness_check.py) covers 12 cases. Independent check: the gate list written in tests/js/mcp-tool-energization-readiness-check.test.js from the engine docstring and the digitalmodel tests tests/power/datacenter (records per type, 5 ohm assumed default, equal-limit pass, the safe-work gate on electrical types only).",
+ "review_basis": "Generated 2026-12-26 from digitalmodel, not from the tool: each result is energization_readiness_check(**arguments) of power.datacenter.commissioning, run directly at digitalmodel main cf1a5007 and regenerated 2026-12-30 through the parity adapter at digitalmodel main 46ec05b5 (switchgear now also needs contact_resistance; the ground limit is an assumed default pending project confirmation), and regenerated 2027-01-01 through the parity adapter at digitalmodel main b5d22a69 (after #9722: a type with no ground_resistance record records a measured value but does not screen it, with an engine warning returned as result.screening_warnings; source strings mark the standard contents assumed), and regenerated 2027-01-02 through the parity adapter at digitalmodel main 34d8a8ef (after #9853: each ohm value in a gap or warning is printed as Python repr without a trailing .0, and a caller's limit is named caller-supplied limit; one case added, 1 ohm against a caller-supplied 0.9999999 ohm limit), with ground_ohm None when the argument is left out, the input echo, screening notice and empty review block removed, is_signoff returned as sign_off (always false, not a verdict), gaps returned as readiness_gaps and equipment_type taken from the input echo; the references are the engine method_references. The warnings are written from the engine output by one rule: \"not ready: <n> gap(s) named in result.readiness_gaps\" when the engine names n > 0 gaps, otherwise the screening-verdict sentence, then each engine warning, then each engine not_established entry prefixed \"not established: \". The tool output equals these values; parity (scripts/mcp-parity/adapters/energization_readiness_check.py) covers 15 cases. Independent check: the gate list written in tests/js/mcp-tool-energization-readiness-check.test.js from the engine docstring and the digitalmodel tests tests/power/datacenter (records per type, 5 ohm assumed default, equal-limit pass, the safe-work gate on electrical types only).",
  "cases": [
   {
    "label": "synthetic switchgear with every record, 2.4 ohm, settings, as-builts and the safe work condition (the tool example)",
@@ -277,6 +277,64 @@
     "references": [
      "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)",
      "ASHRAE Guideline 1.1, HVAC&R Technical Requirements for the Commissioning Process (title and content assumed, table of contents not confirmed)"
+    ]
+   }
+  },
+  {
+   "label": "switchgear at 1 ohm against a caller-supplied 0.9999999 ohm limit: one gap, both values printed in full (made up)",
+   "arguments": {
+    "equipment_type": "switchgear",
+    "records_present": [
+     "visual_and_mechanical_inspection",
+     "insulation_resistance",
+     "contact_resistance",
+     "protective_device_test",
+     "ground_resistance"
+    ],
+    "ground_ohm": 1,
+    "ground_limit_ohm": 0.9999999,
+    "protection_set": true,
+    "as_builts": true,
+    "safe_work_confirmed": true
+   },
+   "outcome": {
+    "result": {
+     "equipment_type": "switchgear",
+     "discipline": "electrical",
+     "required_records": [
+      "visual_and_mechanical_inspection",
+      "insulation_resistance",
+      "contact_resistance",
+      "protective_device_test",
+      "ground_resistance"
+     ],
+     "missing_records": [],
+     "ground_resistance_threshold_ohm": 0.9999999,
+     "ground_resistance_limit_basis": "caller-supplied limit",
+     "ready": false,
+     "readiness_gaps": [
+      {
+       "gap": "measured ground resistance 1 ohm exceeds the screening limit of 0.9999999 ohm (caller-supplied limit)",
+       "source": "caller-supplied limit"
+      }
+     ],
+     "screening_warnings": [],
+     "energized_work_gate": "assumed project screening rule: establish an electrically safe work condition and post the approach boundaries before any work inside the enclosure",
+     "safe_work_gate_applies": true,
+     "sign_off": false,
+     "not_established": [
+      "section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+     ]
+    },
+    "warnings": [
+     "not ready: 1 gap named in result.readiness_gaps",
+     "not established: section, clause and table numbers of the cited standards: not checked in this run; add them from the governing edition"
+    ],
+    "references": [
+     "ANSI/NETA ATS, Standard for Acceptance Testing Specifications for Electrical Power Equipment and Systems (field acceptance tests; the visual and mechanical inspection and electrical test categories are assumed, table of contents not confirmed)",
+     "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)",
+     "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)",
+     "caller-supplied limit"
     ]
    }
   },

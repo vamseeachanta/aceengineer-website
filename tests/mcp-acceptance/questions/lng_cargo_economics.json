@@ -1,0 +1,48 @@
+[
+  {
+    "id": "lng_cargo_economics-1",
+    "question": "A 10 mtpa LNG plant at full output (50 MMBtu per tonne) costs 12 billion USD. Fuel takes 20 % of feed gas, O&M is 0.6 USD/MMBtu, 90 % of output is sold over 20 years at 1.15 times Henry Hub (4 USD/MMBtu) plus a fixed fee of 3.5 USD/MMBtu, discounted at 8 %. A 100,000 m3 ship (full, 500 kg/m3) chartered at 60,000 USD/day with 0.1 % boil-off a day sails 20 days one way to a 10 USD/MMBtu delivered market and pays 300,000 USD in port and canal costs. What are the FOB price, the landed cost and margin, and the simple payback on the fixed fee?",
+    "tools": [
+      "lng_cargo_economics"
+    ],
+    "recorded": [
+      {
+        "name": "lng_cargo_economics",
+        "arguments": {
+          "capacity_mtpa": 10,
+          "utilisation": 1,
+          "mmbtu_per_t": 50,
+          "capex_usd": 12000000000,
+          "fuel_share": 0.2,
+          "om_usd_per_mmbtu": 0.6,
+          "contracted_share": 0.9,
+          "term_years": 20,
+          "discount_rate": 0.08,
+          "hh_usd_per_mmbtu": 4,
+          "hh_slope": 1.15,
+          "fee_usd_per_mmbtu": 3.5,
+          "cargo_m3": 100000,
+          "fill": 1,
+          "density_kg_m3": 500,
+          "charter_usd_per_d": 60000,
+          "boil_off_per_d": 0.001,
+          "one_way_days": 20,
+          "port_canal_usd": 300000,
+          "des_price_usd_per_mmbtu": 10
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "lng_cargo_economics.result.sales.fob_usd_per_mmbtu",
+        "value": 8.1,
+        "tolerance": 0.001
+      },
+      {
+        "source": "lng_cargo_economics.result.payback.simple_years",
+        "value": 9.412,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

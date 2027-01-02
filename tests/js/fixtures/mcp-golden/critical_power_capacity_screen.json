@@ -1,6 +1,6 @@
 {
  "tool": "critical_power_capacity_screen",
- "review_basis": "Compared with digitalmodel main 470707d9984f via scripts/mcp-parity/adapters/critical_power_capacity_screen.py. The 400 kW reserve limits three equal shares to 1200 kW for one transfer and 600 kW for two. Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall.",
+ "review_basis": "Compared with digitalmodel main 470707d9984f via scripts/mcp-parity/adapters/critical_power_capacity_screen.py. The 400 kW reserve limits three equal shares to 1200 kW for one transfer and 600 kW for two. Independent check: the capacity arithmetic written by hand in tests/js/mcp-tool-critical-power-capacity-screen.test.js. Case 1: 4 x 500 kW x 0.95 = 1900 kW usable; one module lost leaves 1425 kW against 1350 kW, no shortfall. Declared redundancy (hand arithmetic, design state with every unit in service): N+1, four 475 kW usable modules, 3 x 475 = 1425 kW after the largest is lost against 1350 kW, shortfall 0, met; 2N, either 900 kW path against 1000 kW, 100 kW short, not met; block redundant 4 x 600 kW at 1500 kW, the reserve takes a lost 500 kW share, 0, met; 600/600/600/400 kW at 1200 kW, the 400 kW reserve takes a lost 400 kW share, 0, met (the maintenance state is judged by utilisation, not here); N+2, ratings x 0.776 = 620.8/465.6/465.6/388 kW, the two smallest give 853.6 kW against 2600 kW, 1746.4 kW short, not met.",
  "cases": [
   {
    "label": "Synthetic 1350 kW hall on four 500 kW UPS modules, N+1, 0.95 ambient derating (the tool example)",
@@ -48,6 +48,8 @@
      },
      "concurrently_maintainable": true,
      "fault_tolerant": false,
+     "declared_redundancy_shortfall_kw": 0,
+     "declared_redundancy_met": true,
      "single_points_of_failure": [
       "parallel bus: the common output bus of the paralleled modules is shared by all of them (assumed from the topology; not modelled)"
      ]
@@ -103,6 +105,8 @@
      },
      "concurrently_maintainable": false,
      "fault_tolerant": false,
+     "declared_redundancy_shortfall_kw": 100,
+     "declared_redundancy_met": false,
      "single_points_of_failure": [
       "path A: its loss leaves 100 kW of load not carried",
       "path B: its loss leaves 100 kW of load not carried"
@@ -160,6 +164,8 @@
      },
      "concurrently_maintainable": true,
      "fault_tolerant": true,
+     "declared_redundancy_shortfall_kw": 0,
+     "declared_redundancy_met": true,
      "single_points_of_failure": [
       "transfer switch of each active block: its failure drops that block's load (assumed from the topology; not modelled)"
      ]
@@ -216,6 +222,8 @@
      },
      "concurrently_maintainable": false,
      "fault_tolerant": false,
+     "declared_redundancy_shortfall_kw": 0,
+     "declared_redundancy_met": true,
      "single_points_of_failure": [
       "block 2: its loss leaves 400 kW of load not carried",
       "block 3: its loss leaves 400 kW of load not carried",
@@ -286,6 +294,8 @@
      },
      "concurrently_maintainable": false,
      "fault_tolerant": false,
+     "declared_redundancy_shortfall_kw": 1746.4,
+     "declared_redundancy_met": false,
      "single_points_of_failure": [
       "module 2: its loss leaves 1746.4 kW of load not carried",
       "module 3: its loss leaves 1746.4 kW of load not carried",

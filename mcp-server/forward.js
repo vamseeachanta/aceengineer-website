@@ -25,6 +25,13 @@ async function readReply(response) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
+// The text a tool gives for its envelope: the envelope as JSON, or the tool's own replyText (write_report gives its
+// Markdown). Loaded on call: the server loads this module.
+function expectedText(data) {
+  const tool = require('./server').TOOLS.find(t => t.name === data.tool);
+  return tool && tool.replyText ? tool.replyText(data) : JSON.stringify(data);
+}
+
 function checkedResult(reply, params, revision) {
   if (reply?.revision !== revision || reply.request !== sha256Of(params)) return null;
   const { state, result } = reply;
@@ -37,7 +44,7 @@ function checkedResult(reply, params, revision) {
   const data = result.structuredContent;
   if (state !== 'ok' || result.isError !== false || data?.tool !== params.name ||
       data.code?.commit !== revision || data.review?.digest !== resultDigest(data) ||
-      item.text !== JSON.stringify(data)) return null;
+      item.text !== expectedText(data)) return null;
   return { state, result: { isError: false, structuredContent: data, content: [{ type: 'text', text: item.text }] } };
 }
 

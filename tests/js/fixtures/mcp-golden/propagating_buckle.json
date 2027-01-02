@@ -107,7 +107,9 @@
      "depth_exceeds_arrestor_limit": true,
      "depth_exceeds_transition": true
     },
-    "warnings": [],
+    "warnings": [
+     "The external pressure exceeds the propagating buckle pressure: a buckle, once started, will run along the pipe at this depth. Buckle arrestors or a thicker wall are the usual answers."
+    ],
     "references": [
      "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
      "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"
@@ -137,7 +139,9 @@
      "depth_exceeds_arrestor_limit": true,
      "depth_exceeds_transition": true
     },
-    "warnings": [],
+    "warnings": [
+     "The external pressure exceeds the propagating buckle pressure: a buckle, once started, will run along the pipe at this depth. Buckle arrestors or a thicker wall are the usual answers."
+    ],
     "references": [
      "API RP 1111 Section 4.3.2 as implemented by digitalmodel api_propagating_buckle_pressure and api_transition_water_depth",
      "API RP 1111 (2009) Section 4.3.2.3, Equation (18) (arrestor limit, factor 0.80), as implemented by digitalmodel api_arrestor_limit"

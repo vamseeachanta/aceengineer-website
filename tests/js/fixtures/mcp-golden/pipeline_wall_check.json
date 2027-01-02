@@ -64,7 +64,9 @@
       }
      ]
     },
-    "warnings": [],
+    "warnings": [
+     "propagating_buckle: The external pressure exceeds the propagating buckle pressure: a buckle, once started, will run along the pipe at this depth. Buckle arrestors or a thicker wall are the usual answers."
+    ],
     "references": [
      "DNV-OS-F101 (October 2013) Section 5 pressure containment factors assumed for burst.",
      "API RP 1111 (2009) equations (9) and (10) and collapse factors assumed for external pressure.",

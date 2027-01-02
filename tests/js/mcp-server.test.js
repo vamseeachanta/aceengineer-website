@@ -139,7 +139,10 @@ describe('golden parity with the documented reference calculations', () => {
     if (tool === 'pipe_burst') expect(envelope.result.d_over_t).toBe(c.outcome.result.d_over_t);
     expect(envelope.warnings).toEqual(c.outcome.warnings);
     expect(envelope.method.references).toEqual(c.outcome.references);
-    expect(JSON.parse(result.content[0].text)).toEqual(envelope);
+    // A tool with replyText (write_report) gives that text; every other tool gives the envelope as JSON.
+    const source = TOOLS.find(t => t.name === c.tool);
+    if (source.replyText) expect(result.content[0].text).toBe(source.replyText(envelope));
+    else expect(JSON.parse(result.content[0].text)).toEqual(envelope);
   });
 });
 

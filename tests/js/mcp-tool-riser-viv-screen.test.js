@@ -86,3 +86,29 @@ describe('riser_viv_screen', () => {
     expect(reply.result.long_riser_pass_fail_at_5_percent).toBe('CHECK_UNITS');
   });
 });
+
+// NUMBERS CHANGE, 31 Dec 2026: the in-line band is that of digitalmodel main, DNV-RP-C205 (October 2010) Sec. 9.6.3.2,
+// Vr 1.0 to 4.5 for Ks <= 1.8 (viv_lock_in_bands, #5718). The tool had 1.0 to 3.5 with no Ks limit, which missed it.
+describe('riser_viv_screen in-line lock-in band', () => {
+  const run = args => server().call('riser_viv_screen', args).structuredContent.result;
+  // Mode 1 of the cantilever at Vr 4.2: U = 0.477 x 4.2 / 6.00007 = 0.3339 m/s (Vr 6.00007 at 0.477 m/s, hand check).
+  const atVr42 = { ...CANTILEVER, current_speed_m_s: 0.3339 };
+
+  test('a mode at Vr 4.2 with Ks 1.78 is in-line locked in and escalates by T6; the 1 to 3.5 band passed it', () => {
+    const r = run({ ...atVr42, damping: 0.12 });
+    expect(r.stability_parameter_ks).toBeCloseTo(Math.PI ** 2 * 1.5 * 0.12, 12);
+    expect(r.modes[0].vr_high).toBeGreaterThan(3.5);
+    expect(r.modes[0].vr_high).toBeLessThan(4.5);
+    expect(r.modes[0].il_lock_in).toBe(true);
+    expect(r.il_lock_in_count).toBe(1);
+    expect(r.screening_pass_fail).toBe('escalate');
+    expect(r.escalation_rules).toEqual(['T6']);
+  });
+
+  test('above Ks 1.8 the steady-current in-line band does not apply', () => {
+    const r = run(atVr42); // damping 0.15: Ks = 2.22
+    expect(r.stability_parameter_ks).toBeGreaterThan(1.8);
+    expect(r.modes[0].il_lock_in).toBe(false);
+    expect(r.screening_pass_fail).toBe('pass');
+  });
+});

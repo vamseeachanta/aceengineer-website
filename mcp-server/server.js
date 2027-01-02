@@ -41,7 +41,8 @@ const SERVER_INFO = {
 };
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
 const INSTRUCTIONS = `${SERVER_INFO.title} provides read-only engineering screens. See tools/list. Units appear in field titles. `
-  + 'Missing inputs: call tool_details or code_values_needed, then ask for all in one question. Never guess. Only stated defaults apply. '
+  + 'Run now what the given inputs allow. Name every missing input together in one question. Never guess a value. '
+  + 'Only stated defaults apply. '
   + 'Report sensitivity, warnings, assumptions, method references and edition basis with results. '
   + 'Give oil, gas and water totals together with the source file and retrieval date. '
   + 'Leave review to a person. Never fill in the review block. '
@@ -279,7 +280,8 @@ function calculate(params, env, statusAllowance) {
     return {
       state: 'ok',
       result: {
-        content: [{ type: 'text', text: JSON.stringify(envelope) }],
+        // A tool may give a shorter text than the envelope as JSON (write_report gives its Markdown).
+        content: [{ type: 'text', text: tool.replyText ? tool.replyText(envelope) : JSON.stringify(envelope) }],
         structuredContent: envelope,
         isError: false,
         // The envelope and its review digest are those of the same call with real numbers; only _meta says so.

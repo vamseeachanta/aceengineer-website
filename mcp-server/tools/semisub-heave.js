@@ -94,7 +94,10 @@ function crossCheck(args) {
   // digitalmodel shares added mass among the fully submerged members only and drops it without a message when there
   // are none (review of #454); the tool refuses that input instead.
   if (args.added_mass_t > 0 && args.members.every(m => m.z_top_m >= 0)) {
-    return 'added_mass_t: no member is fully submerged, so there is no pontoon or plate to carry the added mass. Add the submerged members, or give 0';
+    return 'added_mass_t: no member is fully submerged, so there is no pontoon or plate to carry the added mass, and dropping it would make '
+      + 'the natural period read short. For a barge or another hull whose members all pierce the surface, give the hull bottom as a '
+      + 'separate fully submerged member (for example its lowest 0.5 m, sharing a face with the member above), which then carries the '
+      + 'added mass; or give 0 and read the natural period as a lower bound';
   }
   return null;
 }

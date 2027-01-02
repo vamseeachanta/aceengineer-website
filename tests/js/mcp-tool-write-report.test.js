@@ -2,7 +2,7 @@
  * write_report: tests specific to this tool. Shared checks run in mcp-server.test.js.
  * The step results come from live calls of other Deckhand tools in the same server, never from this tool.
  */
-const { server, TOOLS, NOTICE } = require('./mcp-tools/_helpers');
+const { server, TOOLS, NOTICE, golden } = require('./mcp-tools/_helpers');
 const { resultDigest } = require('../../mcp-server/digest');
 
 const toolNamed = name => TOOLS.find(t => t.name === name);
@@ -16,8 +16,20 @@ describe('write_report', () => {
   };
   const report = args => call('write_report', args);
 
+  test('direct report calls enforce the same step and option types as tools/call', () => {
+    const { compute } = toolNamed('write_report');
+    const results = [envelopeOf('slack_tank_free_surface')];
+    for (const args of [
+      { results: [] }, { results: [null] }, { results: [{}] }, { results, include_html: 'yes' },
+      { results, title: NaN }, { results, project: false }, { results, include_html: null },
+    ]) {
+      expect(() => compute(args)).toThrow(/Input refused/);
+    }
+    expect(compute({ results }).result).toEqual(report({ results }).structuredContent.result);
+  });
+
   const answers = results => {
-    const { markdown, html } = report({ results }).structuredContent.result;
+    const { markdown, html } = report({ results, include_html: true }).structuredContent.result;
     return [markdown.split('## Answer')[1].split('## Inputs')[0], html.split('<h2>Answer</h2>')[1].split('<h2>Inputs</h2>')[0]];
   };
 
@@ -304,6 +316,30 @@ describe('write_report', () => {
     }
   });
 
+  test.each([
+    // GM loss = (0.85 × 20 × 16³ / 12) / (20000 × 1.025) < 1 m.
+    ['slack_tank_free_surface', {}, 'gm_effective_positive', true, { solid_gm_m: 0 }],
+    // Peak = (6.05 × 15 + 3 × 80 × 3 / 12) × 36π kN, between 10,000 and 30,000 kN.
+    ['spudcan_clay_crust_punch_through', { preload_kn: 10000 }, 'punch_through_flag', false, {}],
+  ])('%s reports a warning condition but cannot establish a pass alone', (name, safe, field, value, adverse) => {
+    const step = envelopeOf(name, safe);
+    const { result } = report({ results: [step] }).structuredContent;
+    expect(result.verdict).toBe('none');
+    expect(result.failed_flags).toEqual([]);
+    expect(result.not_established).toEqual([]);
+    const fatigue = envelopeOf('fatigue_margin_screen', { stress_amplitude_mpa: 50 });
+    for (const answer of [...answers([step]), ...answers([step, fatigue])]) {
+      expect(answer).toContain(`Step 1 (${name}): ${field} = ${value}.`);
+      expect(answer).not.toMatch(/every pass\/fail flag passed|demand within capacity/i);
+    }
+    const mixed = report({ results: [step, fatigue] }).structuredContent.result;
+    expect(mixed.verdict).toBe('met');
+    expect(mixed.markdown).toContain('Every reported factor of safety is 1.0 or more.');
+    const failed = report({ results: [step, envelopeOf(name, adverse)] }).structuredContent.result;
+    expect(failed.verdict).toBe('not met');
+    expect(failed.failed_flags).toEqual([{ step: 2, tool: name, field, value: !value }]);
+  });
+
   test('a clay-crust punch-through flag blocks the passing spudcan utilisation', () => {
     const crust = envelopeOf('spudcan_clay_crust_punch_through');
     const spudcan = envelopeOf('spudcan_punch_through');
@@ -390,11 +426,31 @@ describe('write_report', () => {
     expect(missed).toEqual([]);
   });
 
+  test('a pass on flags or factors of safety alone states no demand within capacity', () => {
+    // sn_fatigue_life and weather_window give PASS with no utilisation; an amplitude of 50 MPa gives fatigue_margin_screen
+    // infinite life, whose only flags are factors of safety of 1.0 or more.
+    const fatigue = envelopeOf('fatigue_margin_screen', { stress_amplitude_mpa: 50 });
+    const cases = [
+      [envelopeOf('sn_fatigue_life'), 'Every pass/fail flag passed.'],
+      [envelopeOf('weather_window'), 'Every pass/fail flag passed.'],
+      [fatigue, 'Every reported factor of safety is 1.0 or more.'],
+    ];
+    for (const [envelope, line] of cases) {
+      const { result } = report({ results: [envelope] }).structuredContent;
+      expect([envelope.tool, result.verdict, result.governing]).toEqual([envelope.tool, 'met', null]);
+      for (const answer of answers([envelope])) {
+        expect(answer).toContain(line);
+        expect(answer).not.toContain('demand within capacity');
+      }
+    }
+  });
+
   test('a shoe broken down by the mud reaches the answer, and an unbroken shoe accepts nothing', () => {
     const tool = TOOLS.find(t => t.name === 'surface_pressure_masp');
     const run = args => server().call(tool.name, args).structuredContent;
     const intact = run(tool.example);
     expect(intact.result.shoe_broken_down).toBe(false);
+    expect(report({ results: [intact] }).structuredContent.method.description).toContain('shoe_broken_down');
     for (const answer of answers([intact])) {
       expect(answer).not.toContain('shoe_broken_down');
       expect(answer).not.toContain('demand within capacity');
@@ -434,7 +490,7 @@ describe('write_report', () => {
     ['line_pressure_drop', {}, 'Swamee-Jain and Colebrook-White', 'swamee_jain_spread_percent: 0.57107'],
     ['line_pressure_drop', { flow_m3_h: 0.1 }, 'Laminar: f = 64/Re with no independent check', 'swamee_jain_spread_percent: null'],
   ])('%s identifies the basis of the spread with %j', (name, changes, basis, spread) => {
-    const { markdown, html } = report({ results: [envelopeOf(name, changes)] }).structuredContent.result;
+    const { markdown, html } = report({ results: [envelopeOf(name, changes)], include_html: true }).structuredContent.result;
     for (const text of [markdown, html]) {
       expect(text).not.toContain('Spread between codes');
       expect(text).toContain(basis);
@@ -482,7 +538,10 @@ describe('write_report', () => {
     expect(result.governing).toEqual({ step: 2, tool: 'stability_weight', field: 'lateral_utilisation', utilisation: top });
     const answer = result.markdown.split('## Answer')[1].split('## Inputs')[0];
     expect(answer).toContain(`Governing check: lateral_utilisation = ${Number(top.toPrecision(6))} in step 2 (stability_weight)`);
-    expect(answer).toContain('Overall: 1 reported utilisation(s) exceed 1.0');
+    // stability_weight also fails its own is_stable flag, which the answer names first.
+    expect(answer.trim().split('\n')[0]).toBe('- FAILED: step 2 (stability_weight): is_stable = false; it passes at true.');
+    expect(answer).toContain('Overall: not met. 1 pass/fail flag(s) failed, listed first; 1 reported utilisation(s) exceed 1.0');
+    expect(result.verdict).toBe('not met');
   });
 
   test('a report built from a pipeline_wall_check result states its governing check and overall verdict', () => {
@@ -507,13 +566,14 @@ describe('write_report', () => {
     expect(wall.result.overall).toBe('FAIL');
     const { result } = report({ results: [wall] }).structuredContent;
     const answer = result.markdown.split('## Answer')[1].split('## Inputs')[0];
-    expect(answer).toContain('Step 1 (pipeline_wall_check): overall = FAIL.');
+    expect(answer).toMatch(/^\n*- FAILED: step 1 \(pipeline_wall_check\): checks\[0\]\.pass_fail = FAIL\./);
+    expect(answer).toContain('- FAILED: step 1 (pipeline_wall_check): overall = FAIL; it passes at PASS.');
   });
 
   test('a workflow result brings the assumptions and validity range of each of its step tools', () => {
     const wall = envelopeOf('pipeline_wall_check');
     expect(wall.assumptions).toContain("Each step's own assumptions are in steps.");
-    const { result } = report({ results: [wall] }).structuredContent;
+    const { result } = report({ results: [wall], include_html: true }).structuredContent;
     const section = result.markdown.split('## Assumptions and validity range')[1].split('## Review')[0];
     wall.steps.forEach((step, j) => {
       expect(section).toContain(`### Step 1.${j + 1}: ${step.tool}`);
@@ -546,7 +606,7 @@ describe('write_report', () => {
   });
 
   test('the HTML is one page with no external assets or scripts', () => {
-    const { result } = report({ results: [envelopeOf('hole_stress_concentration')] }).structuredContent;
+    const { result } = report({ results: [envelopeOf('hole_stress_concentration')], include_html: true }).structuredContent;
     const html = result.html;
     expect(html.startsWith('<!DOCTYPE html>')).toBe(true);
     expect(html).not.toMatch(/<script|<link|<img|<iframe|\ssrc=|url\(|@import/i);
@@ -572,4 +632,220 @@ test('workflow report preserves minimum walls and respects strict equality', () 
     for (const row of result.result.checks) expect(markdown).toContain(String(row.required_wall_thickness_m));
     if (result.result.overall === 'FAIL') expect(markdown).not.toContain('demand within capacity');
   }
+});
+
+// The simulated test after PR #925: a report said "every reported utilisation is at or below 1.0" while its own
+// propagating_buckle step showed the pipe at 1,500 m beyond the transition depth (external / propagating 1.04).
+describe('write_report never gives an all-clear over a failed flag', () => {
+  // One handler per call: these tests make more calls than the rate limit of one handler allows.
+  const call = (name, args) => server().call(name, args);
+  const run = (name, args) => {
+    const reply = call(name, args);
+    if (reply.isError) throw new Error(reply.content[0].text);
+    return reply.structuredContent;
+  };
+  const answerOf = markdown => markdown.split('## Answer')[1].split('## Inputs')[0];
+  const ALL_CLEAR = /every reported utilisation is at or below 1\.0|every pass\/fail flag passed/i;
+  // X65, 12.75 in OD with a wall chosen so that 1,500 m is 4 % beyond the transition depth.
+  const deepPipe = { outside_diameter_m: 0.32385, wall_thickness_m: 0.0206, smys_mpa: 448.16, water_depth_m: 1500 };
+
+  test('a propagating buckle beyond its transition depth heads the answer, and no all-clear is given', () => {
+    const berth = run('berthing_energy', toolNamed('berthing_energy').example);
+    expect(berth.result.utilisation).toBeLessThanOrEqual(1);
+    const buckle = run('propagating_buckle', deepPipe);
+    expect(buckle.result.external_to_propagating_ratio).toBeGreaterThan(1);
+    expect(buckle.result.external_to_propagating_ratio).toBeLessThan(1.1);
+    const { result } = call('write_report', { results: [berth, buckle] }).structuredContent;
+    const answer = answerOf(result.markdown);
+    expect(answer).not.toMatch(ALL_CLEAR);
+    expect(answer.trim().split('\n').slice(0, 2)).toEqual([
+      '- FAILED: step 2 (propagating_buckle): depth_exceeds_arrestor_limit = true; it passes at false.',
+      '- FAILED: step 2 (propagating_buckle): depth_exceeds_transition = true; it passes at false.',
+    ]);
+    expect(answer).toContain('Overall: not met. 2 pass/fail flag(s) failed, listed first.');
+    expect(result.verdict).toBe('not met');
+    expect(result.failed_flags.map(f => f.field)).toEqual(['depth_exceeds_arrestor_limit', 'depth_exceeds_transition']);
+  });
+
+  test('every golden case of every tool with a failed declared flag gives no all-clear and names the flag first', () => {
+    const covered = new Set();
+    const withFlags = TOOLS.filter(t => (t.verdicts || []).length && t.name !== 'write_report');
+    for (const tool of withFlags) {
+      for (const c of golden.cases.filter(g => g.tool === tool.name && g.outcome)) {
+        const envelope = run(tool.name, c.arguments);
+        // Failed as the tool declares it: a held value other than the pass value, a withheld verdict excepted.
+        const failed = tool.verdicts.filter(v => {
+          const value = envelope.result[v.field];
+          return value !== undefined && value !== null && value !== 'CHECK_UNITS' && value !== v.pass
+            && (typeof v.pass === 'boolean' || v.fail === value || /fail|exceed/i.test(value));
+        });
+        if (!failed.length) continue;
+        covered.add(tool.name);
+        const reply = call('write_report', { results: [envelope] });
+        expect([tool.name, c.label, reply.isError]).toEqual([tool.name, c.label, false]);
+        const { result } = reply.structuredContent;
+        const answer = answerOf(result.markdown);
+        expect([tool.name, c.label, ALL_CLEAR.test(answer)]).toEqual([tool.name, c.label, false]);
+        expect([tool.name, c.label, result.verdict]).toEqual([tool.name, c.label, 'not met']);
+        const first = answer.trim().split('\n')[0];
+        expect([tool.name, c.label, first.startsWith(`- FAILED: step 1 (${tool.name}): `)]).toEqual([tool.name, c.label, true]);
+        for (const v of failed) expect(answer).toContain(`(${tool.name}): ${v.field} = `);
+      }
+    }
+    // Most tools with flags have a failing golden case; this keeps the cover from shrinking unseen.
+    expect(covered.size).toBeGreaterThanOrEqual(12);
+  });
+
+  test('no golden case of any tool gets an all-clear while a result field reads fail or exceeds', () => {
+    const failing = (value, key = '') => {
+      if (Array.isArray(value)) return value.flatMap((v, i) => failing(v, `${key}[${i}]`));
+      if (value && typeof value === 'object') return Object.entries(value).flatMap(([k, v]) => failing(v, key ? `${key}.${k}` : k));
+      return typeof value === 'string' && /^(fail|exceeds)/i.test(value) ? [key] : [];
+    };
+    let checked = 0;
+    const tooDeep = new Set();
+    for (const c of golden.cases.filter(g => g.outcome && g.tool !== 'write_report')) {
+      const envelope = run(c.tool, c.arguments);
+      const reply = call('write_report', { results: [envelope] });
+      // A result nested deeper than the JSON-RPC limit of 10 levels cannot be sent back as a step (cost_scope_crosscheck).
+      if (!reply) { tooDeep.add(c.tool); continue; }
+      if (reply.isError) continue; // a result that is not a report step (none today)
+      const { result } = reply.structuredContent;
+      const fields = failing(envelope.result);
+      if (!fields.length) continue;
+      checked += 1;
+      expect([c.tool, c.label, fields, result.verdict]).toEqual([c.tool, c.label, fields, 'not met']);
+      expect([c.tool, c.label, ALL_CLEAR.test(answerOf(result.markdown))]).toEqual([c.tool, c.label, false]);
+    }
+    expect(checked).toBeGreaterThanOrEqual(20);
+    expect([...tooDeep]).toEqual(['cost_scope_crosscheck']);
+  });
+
+  test('undeclared flags: a status of fail or a false rating_satisfied is a failed flag', () => {
+    const cover = golden.cases.find(g => g.tool === 'buried_pipe_cover_screen' && g.outcome
+      && JSON.stringify(g.outcome.result).includes('"status":"fail"'));
+    const { result } = call('write_report', { results: [run(cover.tool, cover.arguments)] }).structuredContent;
+    expect(result.verdict).toBe('not met');
+    expect(answerOf(result.markdown).trim().split('\n')[0]).toMatch(/^- FAILED: step 1 \(buried_pipe_cover_screen\): [\w.]*status = fail\.$/);
+    const fault = golden.cases.find(g => g.tool === 'fault_current_point_to_point' && g.outcome && g.outcome.result.rating_satisfied === false);
+    const r2 = call('write_report', { results: [run(fault.tool, fault.arguments)] }).structuredContent.result;
+    expect(r2.failed_flags).toEqual([{ step: 1, tool: 'fault_current_point_to_point', field: 'rating_satisfied', value: false }]);
+  });
+
+  test('a verdict that is neither pass nor fail gives not established, not an all-clear', () => {
+    const viv = run('riser_viv_screen', toolNamed('riser_viv_screen').example);
+    const { result } = call('write_report', { results: [viv] }).structuredContent;
+    if (viv.result.screening_pass_fail === 'pass') {
+      expect(result.verdict).toBe('met');
+    } else {
+      expect(['not met', 'not established']).toContain(result.verdict);
+      expect(answerOf(result.markdown)).not.toMatch(ALL_CLEAR);
+    }
+    const noDepth = run('propagating_buckle', { ...deepPipe, water_depth_m: undefined });
+    const plain = call('write_report', { results: [run('berthing_energy', toolNamed('berthing_energy').example), noDepth] });
+    const { result: r2 } = plain.structuredContent;
+    expect(r2.verdict).toBe('not established');
+    expect(answerOf(r2.markdown)).toContain('step 2 (propagating_buckle) reports none of its pass/fail flags');
+    expect(answerOf(r2.markdown)).not.toMatch(ALL_CLEAR);
+  });
+
+  test('an all-clear needs every utilisation at or below 1.0 and every flag passed', () => {
+    const shallow = run('propagating_buckle', { ...deepPipe, water_depth_m: 100 });
+    expect(shallow.result.depth_exceeds_transition).toBe(false);
+    const { result } = call('write_report', { results: [run('berthing_energy', toolNamed('berthing_energy').example), shallow] }).structuredContent;
+    expect(result.verdict).toBe('met');
+    expect(answerOf(result.markdown)).toContain('Every reported utilisation is at or below 1.0 and every pass/fail flag passed');
+  });
+
+  test('a status_aft of not established (tug_push_alongside) gives not established, not an all-clear', () => {
+    const pull = golden.cases.find(g => g.tool === 'tug_push_alongside' && g.outcome && g.outcome.result.status_aft === 'not established');
+    const envelope = run(pull.tool, pull.arguments);
+    expect([envelope.result.status_forward, envelope.result.status_aft, envelope.result.utilisation_aft]).toEqual(['pass', 'not established', null]);
+    const { result } = call('write_report', { results: [envelope] }).structuredContent;
+    expect(result.verdict).toBe('not established');
+    expect(answerOf(result.markdown)).not.toMatch(ALL_CLEAR);
+    expect(answerOf(result.markdown)).toContain('status_aft');
+    // sized (no tug count given) describes the result and is no verdict: the example stays met on its utilisations.
+    const sized = run('tug_push_alongside', toolNamed('tug_push_alongside').example);
+    expect([sized.result.status_forward, sized.result.status_aft]).toEqual(['sized', 'sized']);
+    expect(call('write_report', { results: [sized] }).structuredContent.result.verdict).toBe('met');
+  });
+
+  test('a declared redundancy that fails (critical_power_capacity_screen) gives not met while utilisation is below 1.0', () => {
+    const cases = [
+      // [inputs, utilisation in normal operation, declared shortfall kW by hand, verdict]
+      [{ design_it_load_kw: 1500, topology: 'N+1', path_ratings_kw: [475, 475, 475, 475] }, 1500 / 1900, 1500 - 3 * 475, 'not met'],
+      [{ design_it_load_kw: 1000, topology: '2N', path_ratings_kw: [900, 900] }, 500 / 900, 1000 - 900, 'not met'],
+      [{ design_it_load_kw: 1000, topology: 'N+3', path_ratings_kw: [400, 400, 400, 400] }, 1000 / 1600, 1000 - 400, 'not met'],
+      [{ design_it_load_kw: 950, topology: 'N+1', path_ratings_kw: [1000, 300, 300, 300] }, 950 / 1900, 950 - 900, 'not met'],
+      // N declares no redundancy, so declared_redundancy_met is true; but losing either module leaves a shortfall, and
+      // main's concurrently_maintainable decision (#754) fails, so the step is not met.
+      [{ design_it_load_kw: 900, topology: 'N', path_ratings_kw: [500, 450] }, 900 / 950, 0, 'not met'],
+      [{ design_it_load_kw: 1350, topology: 'N+1', path_ratings_kw: [475, 475, 475, 475] }, 1350 / 1900, 0, 'met'],
+    ];
+    for (const [args, util, short, verdict] of cases) {
+      const envelope = run('critical_power_capacity_screen', args);
+      expect(envelope.result.utilisation).toBeCloseTo(util, 12);
+      expect(envelope.result.utilisation).toBeLessThan(1);
+      expect(envelope.result.declared_redundancy_shortfall_kw).toBeCloseTo(short, 9);
+      expect(envelope.result.declared_redundancy_met).toBe(short === 0);
+      const { result } = call('write_report', { results: [envelope] }).structuredContent;
+      expect([args, result.verdict]).toEqual([args, verdict]);
+      // Failed flags head the answer, in result order: concurrently_maintainable (main, #754) comes before
+      // declared_redundancy_met when both fail.
+      const failedLines = answerOf(result.markdown).trim().split('\n').filter(l => l.startsWith('- FAILED: '));
+      expect(answerOf(result.markdown).trim().split('\n').slice(0, failedLines.length)).toEqual(failedLines);
+      const declaredLine = '- FAILED: step 1 (critical_power_capacity_screen): declared_redundancy_met = false; it passes at true.';
+      expect([args, failedLines.includes(declaredLine)]).toEqual([args, short > 0]);
+      if (verdict === 'not met') expect(failedLines.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('write_report takes an unchanged result sent without its warnings', () => {
+  const { call } = server();
+  const buckle = () => call('propagating_buckle', { outside_diameter_m: 0.32385, wall_thickness_m: 0.0127, smys_mpa: 448.16, water_depth_m: 600 }).structuredContent;
+
+  test('the warnings of the recomputation are used, and the report says so', () => {
+    const full = buckle();
+    expect(full.warnings.length).toBeGreaterThan(0);
+    const { warnings, ...sent } = full;
+    const reply = call('write_report', { results: [sent] });
+    expect(reply.isError).toBe(false);
+    const { result, warnings: notes } = reply.structuredContent;
+    for (const w of full.warnings) expect(result.markdown).toContain(`- ${w}`);
+    expect(result.markdown).toContain('Step 1 (propagating_buckle) was sent with its warnings left out; the result matched the recomputation');
+    expect(notes).toEqual([expect.stringMatching(/^Step 1 \(propagating_buckle\): warnings sent left out; /)]);
+    // Changed warnings are replaced too; the result itself is what is checked.
+    const changed = call('write_report', { results: [{ ...full, warnings: [] }] }).structuredContent;
+    expect(changed.result.markdown).toContain('was sent with its warnings changed');
+  });
+
+  test('a changed result is still refused when its warnings are left out', () => {
+    const { warnings, ...sent } = buckle();
+    const edited = { ...sent, result: { ...sent.result, depth_exceeds_transition: false } };
+    delete edited.review;
+    const reply = call('write_report', { results: [edited] });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/results\.0: the result of propagating_buckle does not match a recomputation/);
+  });
+});
+
+describe('write_report reply size', () => {
+  const { call } = server();
+
+  test('the reply text is the Markdown; HTML comes only with include_html', () => {
+    const steps = ['hole_stress_concentration', 'berthing_energy', 'pipeline_wall_check']
+      .map(name => call(name, toolNamed(name).example).structuredContent);
+    const plain = call('write_report', { results: steps });
+    expect(plain.isError).toBe(false);
+    const { result } = plain.structuredContent;
+    expect(result.html).toBeUndefined();
+    expect(plain.content[0].text.startsWith(result.markdown)).toBe(true);
+    expect(plain.content[0].text).toMatch(/\n---\nverdict: \w[\w ]*; input_hash sha256:[0-9a-f]{64}\. /);
+    expect(plain.content[0].text.length).toBeLessThan(result.markdown.length + 300);
+    const withHtml = call('write_report', { results: steps, include_html: true });
+    expect(withHtml.structuredContent.result.html.startsWith('<!DOCTYPE html>')).toBe(true);
+    expect(withHtml.structuredContent.result.markdown).toBe(result.markdown);
+  });
 });

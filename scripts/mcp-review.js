@@ -20,6 +20,7 @@ const path = require('path');
 const readline = require('readline');
 const { isDeepStrictEqual } = require('node:util');
 const { resultDigest, recordDigest, toolVersion } = require('../mcp-server/digest');
+const { replyText } = require('../mcp-server/tools/write-report');
 
 const DECISIONS = ['accepted', 'changed', 'rejected'];
 const USAGE = `Usage:
@@ -35,6 +36,28 @@ const filled = value => typeof value === 'string' && value.trim() !== '';
 // A saved file can hold anything: keep control characters out of the terminal.
 const printable = text => String(text).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '?');
 
+/**
+ * Compare the saved text string with its structured result object. For a Markdown report, use the server's
+ * renderer so the verdict, input hash and the rest of the footer must match too.
+ */
+function sameCopy(copy, structured) {
+  if (typeof copy !== 'string') return false;
+  if (structured.tool === 'write_report' && isObject(structured.result) && filled(structured.result.markdown)) {
+    return copy === replyText(structured);
+  }
+  try {
+    return isDeepStrictEqual(JSON.parse(copy), structured);
+  } catch {
+    return false;
+  }
+}
+
+/** The Markdown text copy of a write_report reply saved alone, as a file or as the content of a reply. */
+function isReportText(text, value) {
+  const copy = isObject(value) && Array.isArray(value.content) ? value.content[0]?.text : value === undefined ? text : undefined;
+  return typeof copy === 'string' && /\n---\nverdict: [^;\n]+; input_hash sha256:[0-9a-f]{64}\./.test(copy);
+}
+
 /** Accepts the result itself, a tools/call result or a whole JSON-RPC reply. */
 function readEnvelope(text) {
   let value;
@@ -48,13 +71,17 @@ function readEnvelope(text) {
     else if (isObject(value) && value.format === 'aceengineer-mcp-local-result/1' && isObject(value.result)) value = value.result;
     if (isObject(value) && isObject(value.structuredContent)) {
       const copy = value.content?.[0]?.text;
-      if (copy !== undefined && !isDeepStrictEqual(JSON.parse(copy), value.structuredContent)) {
+      if (copy !== undefined && !sameCopy(copy, value.structuredContent)) {
         throw new CheckError('The text and structured copies of the tool result differ.');
       }
       value = value.structuredContent;
     } else if (isObject(value) && Array.isArray(value.content) && value.content[0]) value = JSON.parse(value.content[0].text);
   } catch (error) {
     if (error instanceof CheckError) throw error;
+    if (isReportText(text, value)) {
+      throw new CheckError('The file holds only the Markdown text of a write_report reply, which does not carry the result. '
+        + 'Save the whole reply, its tools/call result or its structuredContent.');
+    }
     throw new CheckError('The file does not hold a JSON tool result.');
   }
   if (!isObject(value) || !isObject(value.result) || !isObject(value.review)

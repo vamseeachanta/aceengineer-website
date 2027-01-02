@@ -36,7 +36,9 @@ describe('the review block', () => {
       });
       expect(envelope.review.digest).toMatch(/^sha256:[0-9a-f]{64}$/);
       expect(Object.keys(envelope).pop()).toBe('review');
-      expect(JSON.parse(result.content[0].text)).toEqual(envelope);
+      const tool = TOOLS.find(t => t.name === c.tool);
+      if (tool.replyText) expect(result.content[0].text).toBe(tool.replyText(envelope));
+      else expect(JSON.parse(result.content[0].text)).toEqual(envelope);
     }
   });
 
@@ -140,6 +142,37 @@ describe('the command', () => {
       expect((await run(recordArgs(save(form, `f${i}.json`), 'accepted'), { typed: 'accepted' })).code).toBe(0);
       expect(read(`f${i}.reviewed.json`).result).toEqual(whole.result.structuredContent.result);
     }
+  });
+
+  test('a write_report reply, whose text copy is Markdown, is read whole; its text alone is refused by name', async () => {
+    const sn = TOOLS.find(t => t.name === 'sn_fatigue_life');
+    const whole = reply('write_report', { results: [reply(sn.name, sn.example).result.structuredContent] });
+    const envelope = whole.result.structuredContent;
+    expect(whole.result.content[0].text.startsWith(envelope.result.markdown)).toBe(true);
+    const local = { format: 'aceengineer-mcp-local-result/1', result: envelope };
+    for (const [i, form] of [whole, whole.result, local, envelope].entries()) {
+      expect((await run(recordArgs(save(form, `w${i}.json`), 'accepted'), { typed: 'accepted' })).code).toBe(0);
+      expect(read(`w${i}.reviewed.json`).result).toEqual(envelope.result);
+      expect((await run(['verify', path.join(dir, `w${i}.reviewed.json`)])).code).toBe(0);
+    }
+    for (const form of [{ content: whole.result.content }, whole.result.content[0].text]) {
+      const checked = await run(['verify', save(form, 'text.json')]);
+      expect(checked.code).toBe(1);
+      expect(checked.text).toContain('only the Markdown text of a write_report reply');
+    }
+    const edited = clone(whole);
+    edited.result.content[0].text = edited.result.content[0].text.replace('passed', 'failed');
+    expect((await run(['verify', save(edited, 'edited.json')])).text).toContain('text and structured copies of the tool result differ');
+  });
+
+  test('an edited verdict below unchanged report Markdown is refused before review', async () => {
+    const tank = TOOLS.find(t => t.name === 'slack_tank_free_surface');
+    const whole = reply('write_report', { results: [reply(tank.name, tank.example).result.structuredContent], include_html: true });
+    const text = whole.result.content[0].text;
+    whole.result.content[0].text = text.replace(/\nverdict: [^;]+;/, '\nverdict: not met;');
+    const checked = await run(recordArgs(save(whole), 'accepted'), { typed: 'accepted' });
+    expect(checked.text).toContain('text and structured copies of the tool result differ');
+    expect(checked.asked).toEqual([]);
   });
 
   test('nothing is recorded without a terminal or without the typed decision', async () => {

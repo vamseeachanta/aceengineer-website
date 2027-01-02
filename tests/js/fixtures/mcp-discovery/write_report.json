@@ -47,6 +47,9 @@
   "$.project": {
    "type": "string",
    "maxLength": 80
+  },
+  "$.include_html": {
+   "type": "boolean"
   }
  }
 }

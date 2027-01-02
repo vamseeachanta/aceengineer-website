@@ -41,7 +41,12 @@ function answer(name, args) {
   const reply = server().call(name, args);
   expect(reply.isError).toBe(false);
   const envelope = reply.structuredContent;
-  expect(JSON.parse(reply.content[0].text)).toEqual(envelope);
+  // write_report gives its Markdown as text (simulated test, 31 Dec 2026: the JSON text doubled a 55 to 86 KB reply).
+  const tool = TOOLS.find(t => t.name === name);
+  if (tool.replyText) {
+    expect(reply.content[0].text).toBe(tool.replyText(envelope));
+    expect(reply.content[0].text).toContain(`\n${envelope.sensitivity}\n`);
+  } else expect(JSON.parse(reply.content[0].text)).toEqual(envelope);
   expect(envelope.review.digest).toBe(resultDigest(envelope));
   expect(envelope.sensitivity).toMatch(/^Sensitivity: [^\r\n]+$/);
   return envelope.sensitivity;

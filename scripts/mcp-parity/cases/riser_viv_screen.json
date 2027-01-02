@@ -344,6 +344,29 @@
    }
   },
   {
+   "label": "the cantilever at Vr 4.2 with Ks 1.78: in-line lock-in in the steady-current band 1 to 4.5 (T6); the 1 to 3.5 band passed it",
+   "arguments": {
+    "length_m": 30,
+    "od_m": 0.3239,
+    "bore_m": 0.2985,
+    "youngs_modulus_mpa": 207000,
+    "mass_kg_m": 200,
+    "tension_kn": 0,
+    "boundary": "fixed_free",
+    "current_speed_m_s": 0.3339,
+    "nu_m2_s": 1.19e-06,
+    "mass_ratio": 1.5,
+    "damping": 0.12,
+    "exposure": 0.2,
+    "design_life_years": 25,
+    "dff": 10,
+    "n_modes": 2,
+    "modal_stress_mpa": 10,
+    "sn_class": "D",
+    "sn_env": "seawater_cp"
+   }
+  },
+  {
    "label": "the cantilever with 100 years and DFF 50: life below 5,000 years",
    "arguments": {
     "length_m": 30,

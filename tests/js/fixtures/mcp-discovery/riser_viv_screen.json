@@ -20,7 +20,7 @@
     "$.damping": {"type":"number","minimum":0,"maximum":1,"unit":"-"},
     "$.exposure": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
     "$.design_life_years": {"type":"number","exclusiveMinimum":0,"unit":"years"},
-    "$.dff": {"type":"number","exclusiveMinimum":0,"unit":"-"},
+    "$.dff": {"type":"number","minimum":1,"unit":"-"},
     "$.n_modes": {"type":"integer","minimum":1,"maximum":200,"unit":"count"},
     "$.modal_stress_mpa": {"type":"number","exclusiveMinimum":0,"unit":"MPa"},
     "$.sn_class": {"enum":["B1","B2","C","C1","C2","D","E","F","F1","F3","G","W1","W2","W3"]},

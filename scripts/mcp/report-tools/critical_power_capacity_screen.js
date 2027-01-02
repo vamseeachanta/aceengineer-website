@@ -18,6 +18,8 @@ module.exports = {
     remaining_kw: ['Capacity left after the failure', 'P_rem', 'kW'],
     shortfall_kw: ['Load not carried after the failure', 'ΔP', 'kW'],
     fault_tolerant: ['Fault tolerant (capacity view)', 'FT', '—'],
+    declared_redundancy_shortfall_kw: ['Load not carried after the losses the topology declares', 'ΔP_decl', 'kW'],
+    declared_redundancy_met: ['Declared redundancy holds (capacity view)', 'decl', '—'],
     single_points_of_failure: ['Single points of failure', 'SPOF', '—'],
   },
   plot: ({ q }) => ({

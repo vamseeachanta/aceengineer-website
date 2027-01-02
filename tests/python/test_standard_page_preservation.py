@@ -131,6 +131,17 @@ def sandbox(tmp_path, monkeypatch):
         assert_source_hash(source, hashes[source])
 
 
+def test_known_authored_pages_remain_protected():
+    # A missing flag would also remove the page from the parametrized tests.
+    assert {
+        "dnv-rp-f105-free-span-viv",
+        "dnv-rp-b401-cathodic-protection",
+        "mooring-line-fatigue",
+        "arps-decline-curve",
+        "dynacard-diagnostics",
+    } <= set(PROTECTED_SLUGS)
+
+
 def test_generator_preserves_authored_pages(sandbox):
     # Independently enumerate flags again: no historical slug list or fixed count.
     expected = [

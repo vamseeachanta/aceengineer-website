@@ -169,7 +169,7 @@ const lengths = new Set(['outside_diameter_m', 'wall_thickness_m', 'corrosion_al
   'coating_thickness_m', 'coated_diameter_m', 't1_m', 'outside_diameter_in', 'wall_thickness_in', 'pipe_diameter_in']);
 const counts = new Set(['anodes', 'windows', 'records', 'holdings', 'wells', 'trees', 'manifolds', 'risers']);
 
-// A label scoped to the tool (report-tools/<tool>.js `toolLabels`) comes before the shared one:
+// A label scoped to the tool ('<tool>.<key>' in report-tools/<tool>.js) comes before the shared one:
 // first by the dotted path of the field, then by its key.
 function fields(data, failed = false, group = '', tool = '', path = '') {
   return Object.entries(data).flatMap(([key, value]) => {

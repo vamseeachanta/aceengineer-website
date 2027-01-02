@@ -10,6 +10,7 @@ const { RefusedInput } = require('./common');
 const ZERO_RATE = -1e-9; // a root this close below zero breaks even (finance._ZERO_RATE)
 const SAME_ROOT = 1e-7; // relative spacing below which two roots are one rate (finance._SAME_ROOT)
 const SCAN_POINTS = 4000;
+const DEPTH = 4; // derivatives of P used to separate its sign changes; pairs of zeros of P^(4) in one interval are not seen
 const MAX_FLOWS = 600;
 
 const inputSchema = {
@@ -37,18 +38,29 @@ function poly(flows, x) {
   return v;
 }
 
-/** P scaled as in poly() but with |CF|: the size of the terms that cancel at a root. */
-function polyAbs(flows, x) {
-  return poly(flows.map(Math.abs), x);
+// Express the supplied decimals in a common unit without assuming two currency places.
+function decimalUnits(values) {
+  const parts = values.map(value => {
+    const [mantissa, exponent] = value.toExponential().split('e');
+    const [whole, fraction = ''] = mantissa.split('.');
+    return [BigInt(whole + fraction), Number(exponent) - fraction.length];
+  });
+  const unit = Math.min(...parts.map(([, exponent]) => exponent));
+  return parts.map(([integer, exponent]) => integer * 10n ** BigInt(exponent - unit));
 }
 
-/** Sign of P'(x) for x > 0, scaled as in poly() (x^-(n-1) P'(x) when x > 1). */
-function dpoly(flows, x) {
-  return poly(flows.slice(1).map((v, i) => (i + 1) * v), x);
+// Sign of P(x) at x = a/b using integers, multiplying through by b^degree.
+function preciseSign(coefficients, x) {
+  const [a, b] = decimalUnits([x, 1]);
+  let value = 0n, power = 1n;
+  for (let t = coefficients.length - 1; t >= 0; t--) {
+    value = value * a + coefficients[t] * power;
+    power *= b;
+  }
+  return value < 0n ? -1 : value > 0n ? 1 : 0;
 }
 
-function bisect(f, a, b) {
-  let fa = f(a);
+function bisect(f, a, b, fa) {
   for (let i = 0; i < 200; i++) {
     const m = 0.5 * (a + b);
     if (m <= a || m >= b) break;
@@ -59,37 +71,169 @@ function bisect(f, a, b) {
   return 0.5 * (a + b);
 }
 
-// A root of even multiplicity touches zero without a sign change. It is taken where P' changes
-// sign and |P| there is below this share of the cancelling terms; np.roots in the reference keeps
-// such a double root as one real rate (review of #468).
-const TOUCH = 1e-12;
+// Integer polynomials, lowest power first. For x > 0, dropping zero coefficients at either end
+// changes no sign and no positive root, and keeps the floating evaluation in poly from underflowing.
+const trim = c => {
+  let first = 0, last = c.length - 1;
+  while (first <= last && c[first] === 0n) first++;
+  while (last >= first && c[last] === 0n) last--;
+  return c.slice(first, last + 1);
+};
+const derivative = c => c.slice(1).map((v, i) => BigInt(i + 1) * v);
+const absBig = v => (v < 0n ? -v : v);
+const gcdBig = (a, b) => { while (b) [a, b] = [b, a % b]; return absBig(a); };
 
-/** Every rate above -100 % per period at which the NPV is zero, ascending (finance.internal_rates_of_return). */
-function internalRates(cashFlows) {
-  if (!(cashFlows.some(v => v > 0) && cashFlows.some(v => v < 0))) return [];
-  // Zero flows at either end give roots x = 0 or none, which are not rates (np.roots strips them);
-  // left in, P underflows to zero far from any root (review of #468).
-  let first = 0, last = cashFlows.length - 1;
-  while (cashFlows[first] === 0) first++;
-  while (cashFlows[last] === 0) last--;
-  const flows = cashFlows.slice(first, last + 1);
-  const P = x => poly(flows, x);
-  const dP = x => dpoly(flows, x);
-  // Roots x = 1 / (1 + rate) of P on (0, inf): sign changes on a log grid, refined by bisection.
-  const roots = [];
-  const lo = Math.log(1e-6), hi = Math.log(1e6);
-  let xPrev = Math.exp(lo), fPrev = P(xPrev), dPrev = dP(xPrev);
-  for (let i = 1; i <= SCAN_POINTS; i++) {
-    const x = Math.exp(lo + (hi - lo) * i / SCAN_POINTS);
-    const f = P(x);
-    const d = dP(x);
-    if (f === 0) roots.push(x);
-    else if (fPrev !== 0 && (f < 0) !== (fPrev < 0)) roots.push(bisect(P, xPrev, x));
-    else if (d !== 0 && dPrev !== 0 && (d < 0) !== (dPrev < 0)) {
-      const xt = bisect(dP, xPrev, x);
-      if (Math.abs(P(xt)) <= TOUCH * polyAbs(flows, xt)) roots.push(xt);
+const bitLength = v => absBig(v).toString(2).length;
+// Floating copies for poly, all divided by one power of two 2^shift so that none overflows. Each is
+// rounded from its own top 53 bits, so a small coefficient keeps its value instead of being cut to 0.
+function toFloats(c) {
+  const shift = Math.max(0, Math.max(...c.map(bitLength)) - 900);
+  return c.map(v => {
+    const k = Math.max(0, bitLength(v) - 53);
+    return Number(v >> BigInt(k)) * 2 ** (k - shift);
+  });
+}
+
+// Monic gcd(P, P') modulo a prime p < 2^26, so that products of residues are exact in floats.
+function gcdModPrime(c, p) {
+  const P = BigInt(p);
+  const mod = q => {
+    const r = q.map(v => Number(((v % P) + P) % P));
+    while (r.length && r[r.length - 1] === 0) r.pop();
+    return r;
+  };
+  const inverse = v => { // v^(p - 2) mod p
+    let result = 1, base = v, e = p - 2;
+    while (e > 0) { if (e % 2) result = (result * base) % p; base = (base * base) % p; e = Math.floor(e / 2); }
+    return result;
+  };
+  let a = mod(c), b = mod(derivative(c));
+  while (b.length) {
+    const inv = inverse(b[b.length - 1]), shift = b.length - 1;
+    for (let i = a.length - 1; i >= shift; i--) {
+      const q = (a[i] * inv) % p;
+      if (q) for (let j = 0; j < b.length; j++) a[i - shift + j] = (a[i - shift + j] + p - (q * b[j]) % p) % p;
     }
-    xPrev = x; fPrev = f; dPrev = d;
+    while (a.length && a[a.length - 1] === 0) a.pop();
+    [a, b] = [b, a];
+  }
+  const inv = inverse(a[a.length - 1]);
+  return a.map(v => (v * inv) % p);
+}
+
+// True when the integer polynomial d (primitive) divides c. By Gauss's lemma the quotient then has
+// integer coefficients, so every step of the long division must divide exactly.
+function divides(d, c) {
+  const r = c.slice(), lead = d[d.length - 1], shift = d.length - 1;
+  for (let i = r.length - 1; i >= shift; i--) {
+    if (r[i] % lead !== 0n) return false;
+    const q = r[i] / lead;
+    for (let j = 0; j < d.length; j++) r[i - shift + j] -= q * d[j];
+  }
+  return r.every(v => v === 0n);
+}
+
+function* primesBelow(n) {
+  for (let p = n - 1; p > 2; p -= 2) {
+    let prime = p % 2 === 1;
+    for (let f = 3; prime && f * f <= p; f += 2) if (p % f === 0) prime = false;
+    if (prime) yield p;
+  }
+}
+
+// G = gcd(P, P') over the integers; its roots are the repeated roots of P, and G = 1 when there are none.
+// The images of G modulo primes that do not divide the leading coefficient L of P are combined by the
+// Chinese remainder theorem, scaled by L so that the coefficients are integers. A prime whose image has
+// higher degree is unlucky and is skipped. The result is returned only once it divides P and P' exactly:
+// it then divides G, and its degree is not below that of G, so it is G. Degree 0 modulo one such prime
+// proves G = 1 at once.
+function repeatedPart(c) {
+  const lead = c[c.length - 1], dc = derivative(c);
+  let degree = Infinity, combined = null, modulus = 1n;
+  for (const p of primesBelow(2 ** 26)) {
+    const P = BigInt(p);
+    if (lead % P === 0n) continue;
+    const g = gcdModPrime(c, p);
+    if (g.length === 1) return [1n];
+    if (g.length - 1 > degree) continue;
+    if (g.length - 1 < degree) { degree = g.length - 1; combined = null; modulus = 1n; }
+    const l = Number(((lead % P) + P) % P);
+    const image = g.map(v => BigInt((v * l) % p));
+    if (!combined) combined = image;
+    else {
+      const m = modulus % P;
+      let inv = 1n; // modulus^(p - 2) mod p
+      for (let base = m, e = P - 2n; e > 0n; e >>= 1n, base = (base * base) % P) if (e & 1n) inv = (inv * base) % P;
+      combined = combined.map((v, i) => v + modulus * ((((image[i] - v) % P + P) * inv) % P));
+    }
+    modulus *= P;
+    const half = modulus / 2n;
+    const symmetric = combined.map(v => (v > half ? v - modulus : v));
+    const content = symmetric.reduce(gcdBig, 0n);
+    const candidate = symmetric.map(v => v / content);
+    if (divides(candidate, c) && divides(candidate, dc)) return candidate;
+  }
+  throw new Error('no prime left for gcd(P, P\')');
+}
+
+/** Distinct roots x > 0 of the integer polynomial c, in ascending order. */
+function positiveRoots(c) {
+  const exact = trim(c);
+  if (!(exact.some(v => v > 0n) && exact.some(v => v < 0n))) return [];
+  // Level k holds P^(k): its integer coefficients, floats and magnitudes.
+  const levels = [];
+  for (let q = exact, k = 0; k <= DEPTH && q.length > 1; k++, q = derivative(q)) {
+    const e = trim(q), f = toFloats(e);
+    levels.push({ exact: e, f, abs: f.map(Math.abs) });
+  }
+  // Sign of P^(k)(x), from the integers where the floats cancel. Near a repeated root, cancellation
+  // can reverse the sign of a derivative and put a stationary point in the wrong interval.
+  const S = (k, x) => {
+    const { f, exact: e, abs } = levels[k];
+    const v = poly(f, x);
+    return Math.abs(v) <= 1e-12 * poly(abs, x) ? preciseSign(e, x) : v;
+  };
+  // Zeros of P^(k) strictly inside (a, b) where P^(k) changes sign. Between consecutive such zeros
+  // of P^(k+1), P^(k) is monotone and so changes sign at most once. At the last level only a sign
+  // change between a and b is seen. A zero without a sign change is a repeated root, found below.
+  // Where P^(k)(x) = 0 exactly, its sign just to the right (side 1) or left (side -1) of x is that
+  // of side^j P^(k+j)(x) for the lowest j whose derivative does not vanish there, found exactly.
+  const near = (k, x, side) => {
+    for (let q = derivative(levels[k].exact), j = 1; q.length; q = derivative(q), j++) {
+      const s = preciseSign(q, x);
+      if (s) return j % 2 && side < 0 ? -s : s;
+    }
+    throw new Error('constant polynomial has no zero');
+  };
+  function zerosInside(k, a, b) {
+    const knots = k + 1 < levels.length ? zerosInside(k + 1, a, b) : [];
+    const zeros = [];
+    let x0 = a, s0 = S(k, a);
+    if (s0 === 0) s0 = near(k, a, 1);
+    for (const x1 of [...knots, b]) {
+      let s1 = S(k, x1);
+      const zero = s1 === 0;
+      if (zero) s1 = near(k, x1, -1);
+      if ((s0 < 0) !== (s1 < 0)) zeros.push(bisect(x => S(k, x), x0, x1, s0));
+      if (zero && x1 !== b) zeros.push(x1);
+      x0 = x1;
+      s0 = zero ? near(k, x1, 1) : s1;
+    }
+    return zeros;
+  }
+  // Sign changes on a log grid of x = 1 / (1 + rate), refined by bisection.
+  const lo = Math.log(1e-6), hi = Math.log(1e6);
+  const grid = [];
+  for (let i = 0; i <= SCAN_POINTS; i++) grid.push(i === 0 ? 1e-6 : i === SCAN_POINTS ? 1e6 : Math.exp(lo + (hi - lo) * i / SCAN_POINTS));
+  const roots = [];
+  grid.forEach((x, i) => {
+    if (S(0, x) === 0) roots.push(x);
+    if (i > 0) roots.push(...zerosInside(0, grid[i - 1], x));
+  });
+  // A root where P touches zero is a root of gcd(P, P'), which has lower degree: search it the same way.
+  if (exact.length > 2) {
+    const g = repeatedPart(exact);
+    if (g.length > 1) roots.push(...positiveRoots(g));
   }
   const distinct = [];
   for (const root of roots.sort((p, q) => p - q)) {
@@ -97,7 +241,12 @@ function internalRates(cashFlows) {
     if (group && root - group[group.length - 1] <= SAME_ROOT * root) group.push(root);
     else distinct.push([root]);
   }
-  return distinct.map(g => 1 / (g.reduce((s, r) => s + r, 0) / g.length) - 1).sort((p, q) => p - q);
+  return distinct.map(g => g.reduce((s, r) => s + r, 0) / g.length);
+}
+
+/** Return the IRRs found, in ascending order, from decimalUnits(cash flows). */
+function internalRates(amounts) {
+  return positiveRoots(amounts).map(x => 1 / x - 1).sort((p, q) => p - q);
 }
 
 /** finance.select_internal_rate: the single rate, or the only one at or above zero; otherwise none. */
@@ -111,7 +260,15 @@ function selectRate(rates) {
 /** financial.payback_analysis. */
 function payback(flows, perYear) {
   const cumulative = [];
-  flows.reduce((s, v, i) => (cumulative[i] = s + v), 0);
+  let balance = 0n;
+  let magnitude = 0n;
+  for (const flow of flows) {
+    balance += flow;
+    magnitude += flow < 0n ? -flow : flow;
+    // Allow Number.EPSILON times the absolute flows for rounded inputs such as 1000 / 12.
+    // Keep the exact balance for subsequent periods.
+    cumulative.push(balance < 0n && -balance * (1n << 52n) <= magnitude ? 0n : balance);
+  }
   const firstNegative = cumulative.findIndex(c => c < 0);
   if (firstNegative < 0) {
     return { status: 'not_applicable', periods: null, years: null, falls_below_zero_again_at: null,
@@ -143,10 +300,13 @@ function compute(args) {
   let npv = 0;
   flows.forEach((cf, t) => { npv += cf / (1 + periodRate) ** t; });
   if (!Number.isFinite(npv)) throw new RefusedInput('the net present value falls outside the numeric range of this screen');
-  const rates = internalRates(flows);
-  const { rate, reason } = selectRate(rates);
+  const amounts = decimalUnits(flows);
+  const rates = internalRates(amounts);
+  const { rate, reason } = flows.every(v => v === 0)
+    ? { rate: null, reason: 'indeterminate IRR because NPV is zero at every rate above -100 % per period' }
+    : selectRate(rates);
   const irrAnnual = rate === null ? null : (monthly ? (1 + rate) ** 12 - 1 : rate);
-  const pb = payback(flows, perYear);
+  const pb = payback(amounts, perYear);
   const warnings = [];
   if (rate === null) warnings.push(`No rate of return is given: ${reason}.`);
   if (pb.falls_below_zero_again_at !== null) warnings.push(`The cumulative cash flow falls below zero again at period ${pb.falls_below_zero_again_at}.`);
@@ -188,7 +348,7 @@ const EXAMPLE = { cash_flows: [-1000, 300, 400, 500, 200], discount_rate_percent
 module.exports = {
   name: 'cash_flow_value',
   title: 'Cash flow value, rate of return and payback',
-  description: 'NPV, IRR and payback of equally spaced cash flows; no IRR if none or several. Arithmetic, not investment advice.',
+  description: 'NPV, IRR (unique or sole nonnegative) and payback of equally spaced flows. Arithmetic, not investment advice.',
   inputSchema,
   crossCheck: () => null,
   compute,
@@ -212,7 +372,7 @@ module.exports = {
     known_limits: [
       'Flows are equally spaced and end-of-period after the first; mid-period or irregular timing shifts the NPV, upward for flows that arrive earlier.',
       'A monthly rate is the annual rate compounded to the month, (1 + r)^(1/12) - 1; a nominal rate r / 12 is higher and gives a lower NPV for a cost followed by returns.',
-      'No IRR is given when the flows have no rate or several; the NPV still holds, and payback ignores the time value of money.',
+      'The scan can miss closely spaced roots. Of the rates found, the tool selects a unique rate or the sole nonnegative rate. Payback ignores the time value of money.',
       'Arithmetic on the numbers given: no tax, inflation, financing or risk is added, and it is not investment advice.',
     ],
   },
@@ -223,7 +383,7 @@ module.exports = {
     page: {
       rank: 42,
       summary: 'Net present value, internal rate of return and payback period of equally spaced annual or monthly cash flows, '
-        + 'with the rate, its period and the timing stated. No rate is given when none or several exist.',
+        + 'with the rate, its period and the timing stated. The tool selects a rate only if it is unique or is the sole nonnegative rate.',
       basis: 'NumPy Financial 1.0.0 npv and irr conventions',
       example: 'An invented project costs one thousand now and returns 300, 400, 500 and 200 over the next four years. What are its NPV at '
         + '10 % a year, its rate of return and its payback?',

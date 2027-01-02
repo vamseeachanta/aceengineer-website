@@ -1476,7 +1476,7 @@
       "name": "cash_flow_value",
       "title": "Cash flow value, rate of return and payback",
       "domain": "economics",
-      "purpose": "NPV, IRR and payback of equally spaced cash flows; no IRR if none or several. Arithmetic, not investment advice.",
+      "purpose": "NPV, IRR (unique or sole nonnegative) and payback of equally spaced flows. Arithmetic, not investment advice.",
       "inputs": [
         {
           "name": "cash_flows",
@@ -1520,7 +1520,7 @@
       "known_limits": [
         "Flows are equally spaced and end-of-period after the first; mid-period or irregular timing shifts the NPV, upward for flows that arrive earlier.",
         "A monthly rate is the annual rate compounded to the month, (1 + r)^(1/12) - 1; a nominal rate r / 12 is higher and gives a lower NPV for a cost followed by returns.",
-        "No IRR is given when the flows have no rate or several; the NPV still holds, and payback ignores the time value of money.",
+        "The scan can miss closely spaced roots. Of the rates found, the tool selects a unique rate or the sole nonnegative rate. Payback ignores the time value of money.",
         "Arithmetic on the numbers given: no tax, inflation, financing or risk is added, and it is not investment advice."
       ]
     },

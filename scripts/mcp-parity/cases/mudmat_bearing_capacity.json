@@ -249,6 +249,32 @@
     "vertical_load_kn": 800,
     "horizontal_load_kn": 320
    }
+  },
+  {
+   "label": "drained sand embedded below one width, D/B' = 1.25 (arctan depth factor, #620)",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 5,
+    "condition": "drained",
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 30,
+    "effective_cohesion_kpa": 5,
+    "vertical_load_kn": 2000,
+    "horizontal_load_kn": 300
+   }
+  },
+  {
+   "label": "undrained clay with D/B' exactly 1 (linear depth factor)",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 4,
+    "condition": "undrained",
+    "submerged_unit_weight_kn_m3": 6,
+    "undrained_shear_strength_kpa": 10,
+    "vertical_load_kn": 800
+   }
   }
  ]
 }

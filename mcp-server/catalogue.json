@@ -5058,7 +5058,7 @@
       "name": "mudmat_bearing_capacity",
       "title": "Mudmat bearing capacity and sliding (Brinch Hansen)",
       "domain": "geotechnical",
-      "purpose": "Brinch Hansen (1970) unfactored bearing and sliding (kN). Rectangle, one layer, no skirts or settlement.",
+      "purpose": "Brinch Hansen (1970) variant. Unfactored capacities (kN). Rectangle, one layer, no skirts or settlement.",
       "inputs": [
         {
           "name": "width_b_m",
@@ -5179,7 +5179,7 @@
         "Capacities are ultimate and unfactored: a utilisation below 1 is not an acceptance against any code.",
         "One uniform soil: strength that increases with depth or a layered seabed is not modelled, and a weak layer below the base can make the real capacity lower than this result.",
         "Side friction, skirts and base suction are left out, so the real capacity of a skirted or keyed mudmat can be higher than this result.",
-        "Above D/B' = 1 the depth factors are held at their D/B' = 1 value, whereas digitalmodel keeps increasing them (website issue #620): for deep embedment this result is lower than the engine's.",
+        "Above D/B' = 1 this tool and digitalmodel use k = arctan(D/B'). Attribution of this depth rule to Brinch Hansen (1970), DGI Bulletin No. 28, is assumed.",
         "Settlement, cyclic loading, punch-through and scour are not covered."
       ]
     },

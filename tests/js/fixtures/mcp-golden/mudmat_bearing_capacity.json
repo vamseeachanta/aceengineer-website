@@ -1,6 +1,6 @@
 {
  "tool": "mudmat_bearing_capacity",
- "review_basis": "Generated 2026-12-19 from digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 a3418918f6caeb0e5ca1781f24dd34a01949c541541ee0f3aa8059485e0a9144). Capacities, effective dimensions and factors come from Python. The generator calculated each utilisation as load over ultimate capacity and the governing check as the larger one, or sliding when the base slides. The drained case is the hand calculation in digitalmodel tests/geotechnical/test_mudmat_published_checks.py (147.07 + 162.75 + 133.77 = 443.59 kPa). The same file compares the NAVFAC SP-2209-OCN (2012) Problem 1 inputs with the printed capacity (within 3 %, after removing the side friction the function does not have). The overturning, condition and friction angle refusals are tool checks.",
+ "review_basis": "Generated 2026-12-19 from digitalmodel.geotechnical.mudmat.mudmat_bearing_capacity at 5f209c11fb7975d1d98811203e86c48f1b913d36 (module SHA-256 a3418918f6caeb0e5ca1781f24dd34a01949c541541ee0f3aa8059485e0a9144). Capacities, effective dimensions and factors come from Python. The generator calculated each utilisation as load over ultimate capacity and the governing check as the larger one, or sliding when the base slides. The drained case is the hand calculation in digitalmodel tests/geotechnical/test_mudmat_published_checks.py (147.07 + 162.75 + 133.77 = 443.59 kPa). The same file compares the NAVFAC SP-2209-OCN (2012) Problem 1 inputs with the printed capacity (within 3 %, after removing the side friction the function does not have). The case with D/B' = 1.25 was generated 2026-12-26 from the same function at beab8cd4cff4b2f5d3e4fa4ba65b4fa120bcdc59, which has k = arctan(D/B') for D/B' > 1 (digitalmodel #6027); the other cases have D/B' at most 1 and are unchanged at that commit. Hand check: k = atan(1.25) = 0.896055, dq = 1 + 2 tan 30 (1 - sin 30)^2 k = 1.258669. The overturning, condition and friction angle refusals are tool checks.",
  "cases": [
   {
    "label": "undrained clay with horizontal load and moment",
@@ -100,6 +100,60 @@
      }
     },
     "warnings": [],
+    "references": [
+     "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
+     "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"
+    ]
+   }
+  },
+  {
+   "label": "drained sand embedded below one width, D/B' = 1.25 (arctan depth factor, #620)",
+   "arguments": {
+    "width_b_m": 4,
+    "length_l_m": 8,
+    "embedment_depth_m": 5,
+    "condition": "drained",
+    "submerged_unit_weight_kn_m3": 9,
+    "friction_angle_deg": 30,
+    "effective_cohesion_kpa": 5,
+    "vertical_load_kn": 2000,
+    "horizontal_load_kn": 300
+   },
+   "outcome": {
+    "result": {
+     "vertical_capacity_kn": 40419.15927555262,
+     "bearing_utilisation": 0.04948148442092146,
+     "sliding_capacity_kn": 1314.7005383792514,
+     "sliding_utilisation": 0.2281888469976872,
+     "governing_check": "sliding",
+     "ultimate_bearing_pressure_kpa": 1263.0987273610194,
+     "effective_width_m": 4,
+     "effective_length_m": 8,
+     "effective_area_m2": 32,
+     "bearing_factors": {
+      "nc": 30.139627791519086,
+      "nq": 18.401122218708668,
+      "ngamma": 15.069813895759541
+     },
+     "shape_factors": {
+      "sc": 1.305264589629181,
+      "sq": 1.2886751345948129,
+      "sgamma": 0.8
+     },
+     "depth_factors": {
+      "dc": 1.2735339792561893,
+      "dq": 1.2586689087455394,
+      "dgamma": 1
+     },
+     "inclination_factors": {
+      "ic": 0.6946711948296502,
+      "iq": 0.7112641396262408,
+      "igamma": 0.6164525359496442
+     }
+    },
+    "warnings": [
+     "The embedment exceeds the shorter effective plan dimension. The depth factors use k = arctan(D/B') in place of D/B'."
+    ],
     "references": [
      "Brinch Hansen J. (1970), A revised and extended formula for bearing capacity (as implemented by digitalmodel mudmat_bearing_capacity)",
      "DNV-RP-C212, Offshore soil mechanics and geotechnical engineering (as cited by digitalmodel)"

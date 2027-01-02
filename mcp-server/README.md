@@ -110,7 +110,10 @@ Public page with client set-up: `content/mcp/index.html` (https://www.aceenginee
   main. `data/bsee_lease_history.jsonl.gz` holds the BOEM records of `bsee_lease_history` for a subset of blocks, pinned by the sha256 in
   `data/bsee_lease_history.json`, which states the rule; `scripts/mcp/build_bsee_lease_history_snapshot.py` writes both from one retrieval of
   the BOEM archives and checks them against the full archives. `lease-holders.js` works out the owners on a date from those records;
-  `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives. No outbound calls are made.
+  `scripts/mcp/build_bsee_lease_history_golden.py` writes the tool's reference cases from the full archives.
+  `data/marine_incident_snapshot.csv.gz` is a gzipped, unchanged copy (`gzip -n -9`) of the worldenergydata MAIB snapshot of
+  `marine_incident_query`; `data/marine_incident_query.json` pins it by sha256, holds the worldenergydata sidecar unchanged and names
+  the worldenergydata commit. Refresh both from worldenergydata main after its snapshot is rebuilt. No outbound calls are made.
 - Dependencies: none beyond Node's standard library.
 - Local mode: `npm run mcp:local` (`local.js`) serves the same handler over stdio with no network connection, no usage log
   and no file written unless `--results-dir` is given. It states the commit and a digest of `mcp-server/` at start.

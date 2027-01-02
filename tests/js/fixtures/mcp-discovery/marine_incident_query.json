@@ -1,0 +1,82 @@
+{
+  "guidance": [
+    "Counts only",
+    "MAIB",
+    "casualties and incidents",
+    "near misses",
+    "newest month first"
+  ],
+  "fields": {
+    "$": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "start_year",
+        "end_year"
+      ]
+    },
+    "$.source": {
+      "type": "string",
+      "enum": [
+        "maib",
+        "ntsb",
+        "uscg",
+        "tsb"
+      ]
+    },
+    "$.start_year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "$.end_year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "$.vessel_type": {
+      "type": "string",
+      "enum": [
+        "tanker",
+        "fishing",
+        "passenger",
+        "bulk_carrier",
+        "general_cargo",
+        "container",
+        "offshore",
+        "tug",
+        "other"
+      ]
+    },
+    "$.incident_type": {
+      "type": "string",
+      "enum": [
+        "collision",
+        "grounding",
+        "fire",
+        "flooding",
+        "capsizing",
+        "man_overboard",
+        "personnel_injury",
+        "machinery_failure",
+        "structural",
+        "explosion",
+        "other"
+      ]
+    },
+    "$.region": {
+      "type": "string",
+      "enum": [
+        "north_sea",
+        "atlantic",
+        "mediterranean",
+        "pacific",
+        "indian_ocean",
+        "gulf_of_mexico",
+        "arctic",
+        "other"
+      ]
+    }
+  }
+}

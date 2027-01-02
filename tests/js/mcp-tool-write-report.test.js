@@ -363,6 +363,8 @@ describe('write_report', () => {
     'spudcan_stiff_over_soft_zheng_2016 peak_in_crust', 'spudcan_stiff_over_soft_zheng_2016 in_calibration_range',
     // Recorded in the answer only when the shoe is broken down (tested below); the mud column flag is a well state.
     'surface_pressure_masp mud_column_holds_well', 'surface_pressure_masp shoe_broken_down',
+    // A listing flag: more records match than the 50 listed; the counts cover all of them.
+    'marine_incident_query records_truncated',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
     // Whether the most-thrust row is also the worst-heel row: a property of the table, not a decision.

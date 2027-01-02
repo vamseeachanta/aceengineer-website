@@ -1,0 +1,2271 @@
+{
+ "tool": "marine_incident_query",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_marine_incident_query_golden.py runs worldenergydata.marine_safety.incident_query_mcp.mcp_tool at 60f501b47463 on its snapshot and recounts every case with Python's csv module: MAIB groundings 2021 = 190, 2022 = 124; all occurrences 2020 to 2026 = 9,042; fishing vessels 2024 = 134. Warning, reference and refusal texts are this server's wording of the limits and refusals listed in issue #920.",
+ "cases": [
+  {
+   "label": "MAIB groundings 2021 to 2022 (the tool example: 190 and 124)",
+   "arguments": {
+    "source": "maib",
+    "start_year": 2021,
+    "end_year": 2022,
+    "incident_type": "grounding"
+   },
+   "outcome": {
+    "result": {
+     "query": {
+      "source": "maib",
+      "start_year": 2021,
+      "end_year": 2022,
+      "incident_type": "grounding"
+     },
+     "count_unit": "reported occurrences",
+     "occurrence_count": 314,
+     "count_by_year": [
+      {
+       "year": 2021,
+       "count": 190
+      },
+      {
+       "year": 2022,
+       "count": 124
+      }
+     ],
+     "count_by_year_and_type": [
+      {
+       "year": 2021,
+       "incident_type": "grounding",
+       "count": 190
+      },
+      {
+       "year": 2022,
+       "incident_type": "grounding",
+       "count": 124
+      }
+     ],
+     "records": [
+      {
+       "source_id": "ed59ed36-0476-ed11-81ac-0022481b50d1",
+       "date": "2022-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "cc81d3e6-9186-ed11-81ad-0022481b5519",
+       "date": "2022-12-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "a2d5a7c0-1e81-ed11-81ad-0022481b5e4e",
+       "date": "2022-12-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "868925a8-927c-ed11-81ad-0022481b5e4e",
+       "date": "2022-12-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "3ed1c30a-8c74-ed11-81ac-0022481b5519",
+       "date": "2022-12-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "cf275eda-4167-ed11-9561-0022481b50d1",
+       "date": "2022-11-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "c8130215-216f-ed11-81ac-0022481b5fc8",
+       "date": "2022-11-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "b061b250-2164-ed11-9561-0022481b5ab5",
+       "date": "2022-11-01",
+       "vessel_type": "passenger",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "a5739293-dd61-ed11-9562-0022481b5fc8",
+       "date": "2022-11-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "a33ed581-3e5f-ed11-9562-0022481b5e4e",
+       "date": "2022-11-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "787af3e3-e16c-ed11-81ac-0022481b5ab5",
+       "date": "2022-11-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "6c696fc4-7b71-ed11-81ac-0022481b5e4e",
+       "date": "2022-11-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "64715eb9-476a-ed11-81ac-0022481b5e4e",
+       "date": "2022-11-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "5e16988a-8f69-ed11-81ac-0022481b5519",
+       "date": "2022-11-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "f71d2eea-d44b-ed11-bba1-0022481b5519",
+       "date": "2022-10-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "99c90b8e-dc4a-ed11-bba1-0022481b5a3b",
+       "date": "2022-10-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "791c5efe-7253-ed11-9562-0022481b50d1",
+       "date": "2022-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "77f1f548-c344-ed11-bba2-0022481b5dcf",
+       "date": "2022-10-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "69c44c84-4e49-ed11-bba1-0022481b5108",
+       "date": "2022-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "25e52ac9-1143-ed11-bba2-0022481b5dcf",
+       "date": "2022-10-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "21d82030-575b-ed11-9562-0022481b50d1",
+       "date": "2022-10-01",
+       "vessel_type": "tug",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "0c74acfd-6345-ed11-bba2-0022481b5519",
+       "date": "2022-10-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "0589ad9a-ec4e-ed11-bba2-0022481b5e4e",
+       "date": "2022-10-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "f11a157a-853d-ed11-bba2-0022481b5519",
+       "date": "2022-09-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "d3ae6d5d-f043-ed11-bba2-0022481b5a3b",
+       "date": "2022-09-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "cb59a75f-e134-ed11-9db1-0022481b5108",
+       "date": "2022-09-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "abaabbbd-b52d-ed11-9db1-0022481b5519",
+       "date": "2022-09-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "a10f3603-cd2a-ed11-9db2-0022481b14f2",
+       "date": "2022-09-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "96f97135-c435-ed11-9db1-0022481b5dcf",
+       "date": "2022-09-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "61a44b51-e72d-ed11-9db1-0022481b5519",
+       "date": "2022-09-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "58d0da0d-b72e-ed11-9db1-0022481b50d1",
+       "date": "2022-09-01",
+       "vessel_type": "passenger",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "41748d42-4c2f-ed11-9db1-0022481b5ab5",
+       "date": "2022-09-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "23932fdf-f63f-ed11-bba2-0022481b5108",
+       "date": "2022-09-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "180cc7a2-c235-ed11-9db1-0022481b5dcf",
+       "date": "2022-09-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "ed23cf3b-be1f-ed11-b83d-0022481b1890",
+       "date": "2022-08-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "e792ba18-4728-ed11-9db1-0022481b1890",
+       "date": "2022-08-01",
+       "vessel_type": "container",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "dfb7f6e8-c314-ed11-b83e-0022481b14f2",
+       "date": "2022-08-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "de062a44-8218-ed11-b83f-0022481b1aac",
+       "date": "2022-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "c8a17b71-4825-ed11-9db2-0022481b19c1",
+       "date": "2022-08-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "a9dfe895-1a25-ed11-9db2-0022481b11f3",
+       "date": "2022-08-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "9e4b5a87-cd1f-ed11-b83d-0022481b1890",
+       "date": "2022-08-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "99402de9-3a29-ed11-9db2-0022481b1aca",
+       "date": "2022-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "966f5be7-9d2a-ed11-9db2-0022481b14f2",
+       "date": "2022-08-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "93606317-151a-ed11-b83e-0022481b1890",
+       "date": "2022-08-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "8f7cdf18-1529-ed11-9db2-0022481b1aca",
+       "date": "2022-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "8bd81465-f31e-ed11-b83e-0022481b19c1",
+       "date": "2022-08-01",
+       "vessel_type": "container",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "8982fa93-cb14-ed11-b83e-0022481b14f2",
+       "date": "2022-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "52d98e63-7a1d-ed11-b83e-0022481b14f2",
+       "date": "2022-08-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "47e1f49c-4b19-ed11-b83f-0022481b14f2",
+       "date": "2022-08-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "2ff9369e-4f24-ed11-9db2-0022481b19c1",
+       "date": "2022-08-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      }
+     ],
+     "records_truncated": true,
+     "records_order": "newest month first, then source ID descending, at most 50",
+     "data_kind": "live",
+     "notes": [
+      "Incident, vessel and region codes are normalised from the source classification by cross_database; the mapping is approximate.",
+      "Rows read from the source file: 9063; not parsed: 0; without a readable date (left out of the snapshot): 0.",
+      "MAIB states that the file covers occurrences reported from 2020-01-01 to 2026-05-14; a year that is not over on the last date is part of a year.",
+      "Occurrences dated before 2020-01-01 (left out): 21.",
+      "machinery_failure includes MAIB 'Damage / Loss Of Equipment' (such as a parted mooring line) and loss of propulsion, steering or electrical power. personnel_injury is MAIB 'Accident to person(s)', which does not separate people overboard. collision includes contact with an object.",
+      "vessel_type is that of the first vessel listed for the occurrence. region is empty: MAIB gives a coastal state, not a sea region.",
+      "Reported marine occurrences (casualties and incidents) are counted together. The snapshot lacks severity, so collision counts include near misses and contact with objects.",
+      "MAIB rounds each occurrence date down to the first day of the month. The event day and order within a month are unknown."
+     ],
+     "source": {
+      "publisher": "UK Marine Accident Investigation Branch (MAIB)",
+      "address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+      "retrieval_date": "2026-12-19",
+      "licence": "Open Government Licence v3.0",
+      "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+      "raw_files": [
+       {
+        "name": "occurrences.csv",
+        "role": "occurrences",
+        "sha256": "029b2b655831ba33314300c0d730efc03a9731a505499f908254b5b787bd5833"
+       },
+       {
+        "name": "vessels.csv",
+        "role": "vessels",
+        "sha256": "a88eaf0cf007bdd7ac9361dc505f5c22c2cbfb112f2c17227d029e702e146954"
+       }
+      ],
+      "snapshot": "marine_incident_snapshot.csv.gz",
+      "snapshot_sha256": "d817d5b8bc3653b32d5e2011d3b511fac4f8a731697ddd619374c2f6f58c3b96",
+      "years_held": {
+       "first_year": 2020,
+       "last_year": 2026
+      },
+      "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
+     }
+    },
+    "warnings": [
+     "All 314 matches are counted. Only 50 are listed, newest month first, then source ID descending.",
+     "These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and the source classification change over time."
+    ],
+    "references": [
+     "UK Marine Accident Investigation Branch (MAIB), occurrence data, https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv (retrieved 2026-12-19). Contains public sector information licensed under the Open Government Licence v3.0.",
+     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at 60f501b47463, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
+    ]
+   }
+  },
+  {
+   "label": "all MAIB occurrences 2020 to 2026 (9,042; part year 2026)",
+   "arguments": {
+    "source": "maib",
+    "start_year": 2020,
+    "end_year": 2026
+   },
+   "outcome": {
+    "result": {
+     "query": {
+      "source": "maib",
+      "start_year": 2020,
+      "end_year": 2026
+     },
+     "count_unit": "reported occurrences",
+     "occurrence_count": 9042,
+     "count_by_year": [
+      {
+       "year": 2020,
+       "count": 1215
+      },
+      {
+       "year": 2021,
+       "count": 1499
+      },
+      {
+       "year": 2022,
+       "count": 1256
+      },
+      {
+       "year": 2023,
+       "count": 1592
+      },
+      {
+       "year": 2024,
+       "count": 1515
+      },
+      {
+       "year": 2025,
+       "count": 1508
+      },
+      {
+       "year": 2026,
+       "count": 457
+      }
+     ],
+     "count_by_year_and_type": [
+      {
+       "year": 2020,
+       "incident_type": "capsizing",
+       "count": 26
+      },
+      {
+       "year": 2020,
+       "incident_type": "collision",
+       "count": 203
+      },
+      {
+       "year": 2020,
+       "incident_type": "explosion",
+       "count": 5
+      },
+      {
+       "year": 2020,
+       "incident_type": "fire",
+       "count": 68
+      },
+      {
+       "year": 2020,
+       "incident_type": "flooding",
+       "count": 68
+      },
+      {
+       "year": 2020,
+       "incident_type": "grounding",
+       "count": 146
+      },
+      {
+       "year": 2020,
+       "incident_type": "machinery_failure",
+       "count": 385
+      },
+      {
+       "year": 2020,
+       "incident_type": "other",
+       "count": 22
+      },
+      {
+       "year": 2020,
+       "incident_type": "personnel_injury",
+       "count": 289
+      },
+      {
+       "year": 2020,
+       "incident_type": "structural",
+       "count": 3
+      },
+      {
+       "year": 2021,
+       "incident_type": "capsizing",
+       "count": 36
+      },
+      {
+       "year": 2021,
+       "incident_type": "collision",
+       "count": 183
+      },
+      {
+       "year": 2021,
+       "incident_type": "explosion",
+       "count": 5
+      },
+      {
+       "year": 2021,
+       "incident_type": "fire",
+       "count": 91
+      },
+      {
+       "year": 2021,
+       "incident_type": "flooding",
+       "count": 75
+      },
+      {
+       "year": 2021,
+       "incident_type": "grounding",
+       "count": 190
+      },
+      {
+       "year": 2021,
+       "incident_type": "machinery_failure",
+       "count": 552
+      },
+      {
+       "year": 2021,
+       "incident_type": "other",
+       "count": 7
+      },
+      {
+       "year": 2021,
+       "incident_type": "personnel_injury",
+       "count": 356
+      },
+      {
+       "year": 2021,
+       "incident_type": "structural",
+       "count": 4
+      },
+      {
+       "year": 2022,
+       "incident_type": "capsizing",
+       "count": 22
+      },
+      {
+       "year": 2022,
+       "incident_type": "collision",
+       "count": 166
+      },
+      {
+       "year": 2022,
+       "incident_type": "explosion",
+       "count": 6
+      },
+      {
+       "year": 2022,
+       "incident_type": "fire",
+       "count": 61
+      },
+      {
+       "year": 2022,
+       "incident_type": "flooding",
+       "count": 43
+      },
+      {
+       "year": 2022,
+       "incident_type": "grounding",
+       "count": 124
+      },
+      {
+       "year": 2022,
+       "incident_type": "machinery_failure",
+       "count": 451
+      },
+      {
+       "year": 2022,
+       "incident_type": "other",
+       "count": 8
+      },
+      {
+       "year": 2022,
+       "incident_type": "personnel_injury",
+       "count": 373
+      },
+      {
+       "year": 2022,
+       "incident_type": "structural",
+       "count": 2
+      },
+      {
+       "year": 2023,
+       "incident_type": "capsizing",
+       "count": 38
+      },
+      {
+       "year": 2023,
+       "incident_type": "collision",
+       "count": 199
+      },
+      {
+       "year": 2023,
+       "incident_type": "explosion",
+       "count": 5
+      },
+      {
+       "year": 2023,
+       "incident_type": "fire",
+       "count": 67
+      },
+      {
+       "year": 2023,
+       "incident_type": "flooding",
+       "count": 32
+      },
+      {
+       "year": 2023,
+       "incident_type": "grounding",
+       "count": 123
+      },
+      {
+       "year": 2023,
+       "incident_type": "machinery_failure",
+       "count": 588
+      },
+      {
+       "year": 2023,
+       "incident_type": "other",
+       "count": 13
+      },
+      {
+       "year": 2023,
+       "incident_type": "personnel_injury",
+       "count": 527
+      },
+      {
+       "year": 2024,
+       "incident_type": "capsizing",
+       "count": 13
+      },
+      {
+       "year": 2024,
+       "incident_type": "collision",
+       "count": 183
+      },
+      {
+       "year": 2024,
+       "incident_type": "explosion",
+       "count": 8
+      },
+      {
+       "year": 2024,
+       "incident_type": "fire",
+       "count": 84
+      },
+      {
+       "year": 2024,
+       "incident_type": "flooding",
+       "count": 39
+      },
+      {
+       "year": 2024,
+       "incident_type": "grounding",
+       "count": 144
+      },
+      {
+       "year": 2024,
+       "incident_type": "machinery_failure",
+       "count": 563
+      },
+      {
+       "year": 2024,
+       "incident_type": "other",
+       "count": 30
+      },
+      {
+       "year": 2024,
+       "incident_type": "personnel_injury",
+       "count": 451
+      },
+      {
+       "year": 2025,
+       "incident_type": "capsizing",
+       "count": 22
+      },
+      {
+       "year": 2025,
+       "incident_type": "collision",
+       "count": 226
+      },
+      {
+       "year": 2025,
+       "incident_type": "explosion",
+       "count": 11
+      },
+      {
+       "year": 2025,
+       "incident_type": "fire",
+       "count": 51
+      },
+      {
+       "year": 2025,
+       "incident_type": "flooding",
+       "count": 39
+      },
+      {
+       "year": 2025,
+       "incident_type": "grounding",
+       "count": 138
+      },
+      {
+       "year": 2025,
+       "incident_type": "machinery_failure",
+       "count": 612
+      },
+      {
+       "year": 2025,
+       "incident_type": "other",
+       "count": 24
+      },
+      {
+       "year": 2025,
+       "incident_type": "personnel_injury",
+       "count": 384
+      },
+      {
+       "year": 2025,
+       "incident_type": "structural",
+       "count": 1
+      },
+      {
+       "year": 2026,
+       "incident_type": "capsizing",
+       "count": 7
+      },
+      {
+       "year": 2026,
+       "incident_type": "collision",
+       "count": 63
+      },
+      {
+       "year": 2026,
+       "incident_type": "fire",
+       "count": 20
+      },
+      {
+       "year": 2026,
+       "incident_type": "flooding",
+       "count": 14
+      },
+      {
+       "year": 2026,
+       "incident_type": "grounding",
+       "count": 48
+      },
+      {
+       "year": 2026,
+       "incident_type": "machinery_failure",
+       "count": 206
+      },
+      {
+       "year": 2026,
+       "incident_type": "other",
+       "count": 8
+      },
+      {
+       "year": 2026,
+       "incident_type": "personnel_injury",
+       "count": 90
+      },
+      {
+       "year": 2026,
+       "incident_type": "structural",
+       "count": 1
+      }
+     ],
+     "records": [
+      {
+       "source_id": "fba1b7b8-e94a-f111-bec7-7ced8d39b0aa",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "f902c6ad-c94a-f111-bec7-7c1e521d4bd3",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "f10593db-d04a-f111-bec7-7c1e5278919c",
+       "date": "2026-05-01",
+       "vessel_type": "tanker",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "f0bdf11f-404d-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "eb7eb8c1-2249-f111-bec6-7c1e527896f9",
+       "date": "2026-05-01",
+       "vessel_type": "fishing",
+       "incident_type": "collision",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "e72a02dd-184e-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "passenger",
+       "incident_type": "fire",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "e624e01e-784f-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "e59a2042-5649-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "offshore",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "e04534dc-104e-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "tanker",
+       "incident_type": "other",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "dffc867b-6548-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "collision",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "db9f04a4-3e4d-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "d6e04895-8f48-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "passenger",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "d62766a7-3d50-f111-bec7-6045bd10330a",
+       "date": "2026-05-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "d5d3dc7f-7145-f111-bec6-7c1e521d4bd3",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "d4ee7946-6f45-f111-bec6-7c1e521d4bd3",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "d34b0937-8c48-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "bulk_carrier",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "d07f6412-424d-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "cbd6fd18-144e-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "container",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "c9d69a94-804f-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "c3cffd63-0d4e-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "c3a23dce-034a-f111-bec7-7c1e5278919c",
+       "date": "2026-05-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "c0f455ea-7e48-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "c01112c5-ec49-f111-bec7-6045bd10330a",
+       "date": "2026-05-01",
+       "vessel_type": "passenger",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "bed6457a-3a4d-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "b7136ef4-f44d-f111-bec7-7c1e5203f38c",
+       "date": "2026-05-01",
+       "vessel_type": "passenger",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "b2109f0f-4c4d-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "aac4c8ef-8a48-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "container",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "aa041fae-9348-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "a0bc4305-c84a-f111-bec7-6045bdd18738",
+       "date": "2026-05-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "9e98f30b-3c50-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "99864ba8-8d48-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "8f802c3a-8448-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "809fc998-2d4d-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "passenger",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "7a724057-d34e-f111-bec7-7ced8d39b0aa",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "777708e3-bd4a-f111-bec7-7c1e5278919c",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "6f26c636-5050-f111-bec7-7c1e521d4bd3",
+       "date": "2026-05-01",
+       "vessel_type": "container",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "6a312891-4a50-f111-bec7-7c1e521d4bd3",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "6794e91f-4049-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "flooding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "5e12a899-3850-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "5ca577d8-4549-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "fire",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "3c60f6f1-e849-f111-bec7-6045bd10330a",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "fire",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "384df041-9948-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "3059b964-364d-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "fire",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "2e45c076-8848-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "tanker",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "2ddd52a2-6b50-f111-bec7-6045bd10330a",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "collision",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "2cc537f6-fe49-f111-bec7-7c1e5278919c",
+       "date": "2026-05-01",
+       "vessel_type": "tanker",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "282b1440-1e4d-f111-bec7-6045bdd18c70",
+       "date": "2026-05-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "2135229c-024a-f111-bec7-7c1e5278919c",
+       "date": "2026-05-01",
+       "vessel_type": "general_cargo",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "1923a78e-004a-f111-bec7-7c1e5278919c",
+       "date": "2026-05-01",
+       "vessel_type": "tanker",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "0ff63f68-dc4d-f111-bec7-7c1e5203f38c",
+       "date": "2026-05-01",
+       "vessel_type": "other",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      }
+     ],
+     "records_truncated": true,
+     "records_order": "newest month first, then source ID descending, at most 50",
+     "data_kind": "live",
+     "notes": [
+      "Incident, vessel and region codes are normalised from the source classification by cross_database; the mapping is approximate.",
+      "Rows read from the source file: 9063; not parsed: 0; without a readable date (left out of the snapshot): 0.",
+      "MAIB states that the file covers occurrences reported from 2020-01-01 to 2026-05-14; a year that is not over on the last date is part of a year.",
+      "Occurrences dated before 2020-01-01 (left out): 21.",
+      "machinery_failure includes MAIB 'Damage / Loss Of Equipment' (such as a parted mooring line) and loss of propulsion, steering or electrical power. personnel_injury is MAIB 'Accident to person(s)', which does not separate people overboard. collision includes contact with an object.",
+      "vessel_type is that of the first vessel listed for the occurrence. region is empty: MAIB gives a coastal state, not a sea region.",
+      "Reported marine occurrences (casualties and incidents) are counted together. The snapshot lacks severity, so collision counts include near misses and contact with objects.",
+      "MAIB rounds each occurrence date down to the first day of the month. The event day and order within a month are unknown."
+     ],
+     "source": {
+      "publisher": "UK Marine Accident Investigation Branch (MAIB)",
+      "address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+      "retrieval_date": "2026-12-19",
+      "licence": "Open Government Licence v3.0",
+      "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+      "raw_files": [
+       {
+        "name": "occurrences.csv",
+        "role": "occurrences",
+        "sha256": "029b2b655831ba33314300c0d730efc03a9731a505499f908254b5b787bd5833"
+       },
+       {
+        "name": "vessels.csv",
+        "role": "vessels",
+        "sha256": "a88eaf0cf007bdd7ac9361dc505f5c22c2cbfb112f2c17227d029e702e146954"
+       }
+      ],
+      "snapshot": "marine_incident_snapshot.csv.gz",
+      "snapshot_sha256": "d817d5b8bc3653b32d5e2011d3b511fac4f8a731697ddd619374c2f6f58c3b96",
+      "years_held": {
+       "first_year": 2020,
+       "last_year": 2026
+      },
+      "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
+     }
+    },
+    "warnings": [
+     "2026 is a part year. The latest occurrence month held is 2026-05. Do not compare its count with full years.",
+     "All 9042 matches are counted. Only 50 are listed, newest month first, then source ID descending.",
+     "These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and the source classification change over time."
+    ],
+    "references": [
+     "UK Marine Accident Investigation Branch (MAIB), occurrence data, https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv (retrieved 2026-12-19). Contains public sector information licensed under the Open Government Licence v3.0.",
+     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at 60f501b47463, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
+    ]
+   }
+  },
+  {
+   "label": "MAIB fishing vessels 2024 (134)",
+   "arguments": {
+    "source": "maib",
+    "start_year": 2024,
+    "end_year": 2024,
+    "vessel_type": "fishing"
+   },
+   "outcome": {
+    "result": {
+     "query": {
+      "source": "maib",
+      "start_year": 2024,
+      "end_year": 2024,
+      "vessel_type": "fishing"
+     },
+     "count_unit": "reported occurrences",
+     "occurrence_count": 134,
+     "count_by_year": [
+      {
+       "year": 2024,
+       "count": 134
+      }
+     ],
+     "count_by_year_and_type": [
+      {
+       "year": 2024,
+       "incident_type": "collision",
+       "count": 15
+      },
+      {
+       "year": 2024,
+       "incident_type": "fire",
+       "count": 8
+      },
+      {
+       "year": 2024,
+       "incident_type": "flooding",
+       "count": 14
+      },
+      {
+       "year": 2024,
+       "incident_type": "grounding",
+       "count": 17
+      },
+      {
+       "year": 2024,
+       "incident_type": "machinery_failure",
+       "count": 50
+      },
+      {
+       "year": 2024,
+       "incident_type": "other",
+       "count": 3
+      },
+      {
+       "year": 2024,
+       "incident_type": "personnel_injury",
+       "count": 27
+      }
+     ],
+     "records": [
+      {
+       "source_id": "cd85b0f9-6fb9-ef11-b8e8-6045bd0e476e",
+       "date": "2024-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "flooding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "9cb0c99a-c0be-ef11-b8e8-002248c6bb22",
+       "date": "2024-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "96ca16e8-4ab6-ef11-b8e8-002248006bd7",
+       "date": "2024-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "collision",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "673d2c0c-c0bb-ef11-b8e8-6045bd0e476e",
+       "date": "2024-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "60d3b2aa-acc6-ef11-b8e8-002248c68c1c",
+       "date": "2024-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "220e4a1c-c4b3-ef11-b8e8-6045bd0dbe09",
+       "date": "2024-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "1c628e11-7bb8-ef11-b8e8-002248006bd7",
+       "date": "2024-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "15202088-62b8-ef11-b8e8-002248006bd7",
+       "date": "2024-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "12e5d1d1-1dbd-ef11-b8e8-002248c6bb22",
+       "date": "2024-12-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "f7d79929-61a2-ef11-8a69-6045bd0ba352",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "de1313c0-67a6-ef11-b8e8-6045bd0e3723",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "9b9f1a7f-b0be-ef11-b8e8-000d3a86e2d0",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "9b4f7484-899b-ef11-8a69-002248007767",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "9a864383-849b-ef11-8a69-002248007767",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "63cc2ed4-dbab-ef11-b8e8-6045bd0e476e",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "collision",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "585f3162-62a6-ef11-b8e8-6045bd0e3723",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "44b1bc43-b6bb-ef11-b8e8-6045bd0c57c5",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "37256982-18ab-ef11-b8e8-002248c7c668",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "1665a9b9-e0ab-ef11-b8e8-6045bd0e476e",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "10cafb07-3cae-ef11-b8e8-002248c7c668",
+       "date": "2024-11-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "b34b86d1-1a92-ef11-8a6a-6045bd0cb55a",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "aa8af5e7-1792-ef11-8a6a-6045bd0cb55a",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "9401806a-228d-ef11-8a69-000d3a0d1194",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "flooding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "8bd3ce43-258a-ef11-8a69-000d3a0d1194",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "8b5ec2be-ce8b-ef11-8a6a-00224800ae17",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "fire",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "8918924c-dc95-ef11-8a68-6045bd0d1231",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "flooding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "83aee053-aa8f-ef11-8a6a-6045bd0cb55a",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "flooding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "6f797a24-828f-ef11-8a6a-6045bd0c61bd",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "collision",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "6adf122a-ac96-ef11-8a68-000d3a0d1194",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "66556472-a897-ef11-8a69-002248c715f0",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "3831cff1-de86-ef11-ac20-6045bd0c61bd",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "0b0464e0-fe8a-ef11-8a6a-6045bd0cb55a",
+       "date": "2024-10-01",
+       "vessel_type": "fishing",
+       "incident_type": "collision",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "db237d94-1c70-ef11-a670-6045bd0e516e",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "fire",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "daca4698-686b-ef11-a670-6045bd0ce93b",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "ce17f9e1-996e-ef11-a670-002248c73738",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "b0f62bf4-7c76-ef11-a670-002248c81132",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "a939fab0-7f79-ef11-ac20-00224800ae17",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "fire",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "963140fb-566b-ef11-a670-6045bd0e516e",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "77a45773-0d74-ef11-a670-002248c7d11f",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "68a95bb3-357f-ef11-ac20-6045bd0c61bd",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "5f7b3c5f-577a-ef11-ac20-00224800ae17",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "597185c9-ac7c-ef11-ac20-002248c73738",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "01e60160-4b6c-ef11-a670-6045bd0ce93b",
+       "date": "2024-09-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "f6d825f1-94a2-ef11-8a69-6045bd0e0ff5",
+       "date": "2024-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "fire",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "e605db5e-af5b-ef11-bfe3-6045bd0ac912",
+       "date": "2024-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "fire",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "bb853993-dc5a-ef11-bfe3-0022481a50b0",
+       "date": "2024-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "flooding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "aed6bce1-db5b-ef11-bfe3-002248c89c9c",
+       "date": "2024-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "grounding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "8b5197d3-0b4a-f111-bec7-7c1e5278919c",
+       "date": "2024-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "personnel_injury",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "81fc8b0d-9e60-ef11-bfe3-6045bd0dd88a",
+       "date": "2024-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "machinery_failure",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      },
+      {
+       "source_id": "80a51b26-9054-ef11-bfe3-000d3a874bdc",
+       "date": "2024-08-01",
+       "vessel_type": "fishing",
+       "incident_type": "flooding",
+       "region": null,
+       "source_address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+       "licence": "Open Government Licence v3.0",
+       "attribution": "Contains public sector information licensed under the Open Government Licence v3.0."
+      }
+     ],
+     "records_truncated": true,
+     "records_order": "newest month first, then source ID descending, at most 50",
+     "data_kind": "live",
+     "notes": [
+      "Incident, vessel and region codes are normalised from the source classification by cross_database; the mapping is approximate.",
+      "Rows read from the source file: 9063; not parsed: 0; without a readable date (left out of the snapshot): 0.",
+      "MAIB states that the file covers occurrences reported from 2020-01-01 to 2026-05-14; a year that is not over on the last date is part of a year.",
+      "Occurrences dated before 2020-01-01 (left out): 21.",
+      "machinery_failure includes MAIB 'Damage / Loss Of Equipment' (such as a parted mooring line) and loss of propulsion, steering or electrical power. personnel_injury is MAIB 'Accident to person(s)', which does not separate people overboard. collision includes contact with an object.",
+      "vessel_type is that of the first vessel listed for the occurrence. region is empty: MAIB gives a coastal state, not a sea region.",
+      "Reported marine occurrences (casualties and incidents) are counted together. The snapshot lacks severity, so collision counts include near misses and contact with objects.",
+      "MAIB rounds each occurrence date down to the first day of the month. The event day and order within a month are unknown."
+     ],
+     "source": {
+      "publisher": "UK Marine Accident Investigation Branch (MAIB)",
+      "address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+      "retrieval_date": "2026-12-19",
+      "licence": "Open Government Licence v3.0",
+      "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+      "raw_files": [
+       {
+        "name": "occurrences.csv",
+        "role": "occurrences",
+        "sha256": "029b2b655831ba33314300c0d730efc03a9731a505499f908254b5b787bd5833"
+       },
+       {
+        "name": "vessels.csv",
+        "role": "vessels",
+        "sha256": "a88eaf0cf007bdd7ac9361dc505f5c22c2cbfb112f2c17227d029e702e146954"
+       }
+      ],
+      "snapshot": "marine_incident_snapshot.csv.gz",
+      "snapshot_sha256": "d817d5b8bc3653b32d5e2011d3b511fac4f8a731697ddd619374c2f6f58c3b96",
+      "years_held": {
+       "first_year": 2020,
+       "last_year": 2026
+      },
+      "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
+     }
+    },
+    "warnings": [
+     "All 134 matches are counted. Only 50 are listed, newest month first, then source ID descending.",
+     "These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and the source classification change over time."
+    ],
+    "references": [
+     "UK Marine Accident Investigation Branch (MAIB), occurrence data, https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv (retrieved 2026-12-19). Contains public sector information licensed under the Open Government Licence v3.0.",
+     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at 60f501b47463, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
+    ]
+   }
+  },
+  {
+   "label": "MAIB fishing-vessel fires 2025, no match",
+   "arguments": {
+    "source": "maib",
+    "start_year": 2025,
+    "end_year": 2025,
+    "incident_type": "fire",
+    "vessel_type": "fishing"
+   },
+   "outcome": {
+    "result": {
+     "query": {
+      "source": "maib",
+      "start_year": 2025,
+      "end_year": 2025,
+      "vessel_type": "fishing",
+      "incident_type": "fire"
+     },
+     "count_unit": "reported occurrences",
+     "occurrence_count": 0,
+     "count_by_year": [
+      {
+       "year": 2025,
+       "count": 0
+      }
+     ],
+     "count_by_year_and_type": [],
+     "records": [],
+     "records_truncated": false,
+     "records_order": "newest month first, then source ID descending, at most 50",
+     "data_kind": "live",
+     "notes": [
+      "Incident, vessel and region codes are normalised from the source classification by cross_database; the mapping is approximate.",
+      "Rows read from the source file: 9063; not parsed: 0; without a readable date (left out of the snapshot): 0.",
+      "MAIB states that the file covers occurrences reported from 2020-01-01 to 2026-05-14; a year that is not over on the last date is part of a year.",
+      "Occurrences dated before 2020-01-01 (left out): 21.",
+      "machinery_failure includes MAIB 'Damage / Loss Of Equipment' (such as a parted mooring line) and loss of propulsion, steering or electrical power. personnel_injury is MAIB 'Accident to person(s)', which does not separate people overboard. collision includes contact with an object.",
+      "vessel_type is that of the first vessel listed for the occurrence. region is empty: MAIB gives a coastal state, not a sea region.",
+      "Reported marine occurrences (casualties and incidents) are counted together. The snapshot lacks severity, so collision counts include near misses and contact with objects.",
+      "MAIB rounds each occurrence date down to the first day of the month. The event day and order within a month are unknown."
+     ],
+     "source": {
+      "publisher": "UK Marine Accident Investigation Branch (MAIB)",
+      "address": "https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv",
+      "retrieval_date": "2026-12-19",
+      "licence": "Open Government Licence v3.0",
+      "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+      "raw_files": [
+       {
+        "name": "occurrences.csv",
+        "role": "occurrences",
+        "sha256": "029b2b655831ba33314300c0d730efc03a9731a505499f908254b5b787bd5833"
+       },
+       {
+        "name": "vessels.csv",
+        "role": "vessels",
+        "sha256": "a88eaf0cf007bdd7ac9361dc505f5c22c2cbfb112f2c17227d029e702e146954"
+       }
+      ],
+      "snapshot": "marine_incident_snapshot.csv.gz",
+      "snapshot_sha256": "d817d5b8bc3653b32d5e2011d3b511fac4f8a731697ddd619374c2f6f58c3b96",
+      "years_held": {
+       "first_year": 2020,
+       "last_year": 2026
+      },
+      "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
+     }
+    },
+    "warnings": [
+     "These are counts of reported occurrences, not rates: no fleet size or exposure is on file. Reporting practice and the source classification change over time."
+    ],
+    "references": [
+     "UK Marine Accident Investigation Branch (MAIB), occurrence data, https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv (retrieved 2026-12-19). Contains public sector information licensed under the Open Government Licence v3.0.",
+     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at 60f501b47463, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
+    ]
+   }
+  },
+  {
+   "label": "refused: a source without a real snapshot",
+   "arguments": {
+    "source": "tsb",
+    "start_year": 2020,
+    "end_year": 2022
+   },
+   "refused": "Input refused. source: tsb is not held in the snapshot (held: maib); refused. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a year before the snapshot",
+   "arguments": {
+    "source": "maib",
+    "start_year": 2019,
+    "end_year": 2021
+   },
+   "refused": "Input refused. start_year: 2019 is outside the maib years held in the snapshot, 2020-2026; refused, not clipped. Received: start_year 2019. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: end before start",
+   "arguments": {
+    "source": "maib",
+    "start_year": 2022,
+    "end_year": 2021
+   },
+   "refused": "Input refused. end_year: must not be before start_year. Received: start_year 2022; end_year 2021. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: MAIB cannot separate people overboard",
+   "arguments": {
+    "source": "maib",
+    "start_year": 2025,
+    "end_year": 2025,
+    "incident_type": "man_overboard"
+   },
+   "refused": "Input refused. incident_type: man_overboard is unavailable because the MAIB snapshot does not identify people overboard separately. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: a sea region for MAIB",
+   "arguments": {
+    "source": "maib",
+    "start_year": 2021,
+    "end_year": 2021,
+    "region": "north_sea"
+   },
+   "refused": "Input refused. region: maib gives a coastal state, not a sea region; refused rather than count all UK waters as one sea. Correct the inputs named above and call again."
+  }
+ ]
+}

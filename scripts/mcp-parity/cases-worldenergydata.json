@@ -5,7 +5,8 @@
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
   "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles.",
-  "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings."
+  "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings.",
+  "marine_incident_query": "The adapter relabels incidents as reported occurrences. The tool adds coverage and month precision notes after the engine notes. The golden cases check these additions, record order text, warnings and snapshot details."
  },
  "known_drift": {},
  "tools": {
@@ -2096,6 +2097,216 @@
         "money_year": 2023
        }
       }
+     }
+    }
+   ]
+  },
+  "marine_incident_query": {
+   "ported_from": [
+    "worldenergydata.marine_safety.incident_query_mcp.mcp_tool"
+   ],
+   "outputs": {
+    "query.source": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "query.start_year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "query.end_year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "query.vessel_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "query.incident_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "count_unit": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "occurrence_count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "count_by_year[].year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "count_by_year[].count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "count_by_year_and_type[].year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "count_by_year_and_type[].incident_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "count_by_year_and_type[].count": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "records[].source_id": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "records[].date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "records[].vessel_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "records[].incident_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "records[].region": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "records[].source_address": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "records[].licence": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "records[].attribution": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "records_truncated": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "data_kind": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "notes[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.publisher": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.address": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.retrieval_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.licence": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.attribution": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.snapshot_sha256": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.years_held.first_year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.years_held.last_year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "the tool example: MAIB groundings 2021 to 2022",
+     "arguments": {
+      "source": "maib",
+      "start_year": 2021,
+      "end_year": 2022,
+      "incident_type": "grounding"
+     }
+    },
+    {
+     "label": "all MAIB occurrences 2020 to 2026, 50 of 9,042 records",
+     "arguments": {
+      "source": "maib",
+      "start_year": 2020,
+      "end_year": 2026
+     }
+    },
+    {
+     "label": "MAIB fishing vessels 2024",
+     "arguments": {
+      "source": "maib",
+      "start_year": 2024,
+      "end_year": 2024,
+      "vessel_type": "fishing"
+     }
+    },
+    {
+     "label": "MAIB fishing-vessel fires 2025, no match",
+     "arguments": {
+      "source": "maib",
+      "start_year": 2025,
+      "end_year": 2025,
+      "incident_type": "fire",
+      "vessel_type": "fishing"
+     }
+    },
+    {
+     "label": "MAIB tanker collisions 2022 to 2024",
+     "arguments": {
+      "source": "maib",
+      "start_year": 2022,
+      "end_year": 2024,
+      "vessel_type": "tanker",
+      "incident_type": "collision"
      }
     }
    ]

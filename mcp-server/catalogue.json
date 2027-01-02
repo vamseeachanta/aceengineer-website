@@ -3645,7 +3645,7 @@
       "name": "fault_current_point_to_point",
       "title": "Fault current at a transformer secondary bus (point-to-point, transformer and source)",
       "domain": "power",
-      "purpose": "Bolted 3-phase fault current at a transformer secondary from kVA, %Z and utility fault current; optional interrupting rating check. X/R is not established without your %R and %X.",
+      "purpose": "Estimate 3-phase bolted fault current at a transformer secondary from kVA, %Z and utility current. Optional interrupting rating check. Transformer X/R is not established without %R and %X.",
       "inputs": [
         {
           "name": "transformer_kva",

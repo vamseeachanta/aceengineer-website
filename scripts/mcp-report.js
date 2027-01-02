@@ -64,7 +64,10 @@ function reportView(envelope, tool) {
     const { code, verdicts = [], ...values } = result.with_supplied_values;
     result = { ...values, ...Object.fromEntries(verdicts.map(v => [v.field, v.value])) };
   }
-  const checks = tool.verdicts || [];
+  const entry = entryFor(envelope.tool);
+  // A saved pass can predate a stricter criterion. Apply it before building the badge and result table.
+  if (entry.savedResult) result = entry.savedResult(envelope.inputs, result);
+  const checks = tool.verdicts || entry.verdicts || [];
   // A reply saved before a tool declared its verdicts, or before a unit check was added, can carry a pass beside a
   // unit warning. Apply today's unit checks to the saved inputs, as a fresh call would; inputs that today's schema
   // refuses leave no pass standing. Failing verdicts and every number stay as saved.
@@ -85,7 +88,7 @@ function reportView(envelope, tool) {
     }
   }
   const doubtful = problem === null
-    ? inDoubtPasses(tool, envelope.inputs, result)
+    ? inDoubtPasses({ ...tool, verdicts: checks }, envelope.inputs, result)
     : checks.filter(v => result[v.field] === v.pass);
   if (doubtful.length) {
     result = withhold(doubtful, result);

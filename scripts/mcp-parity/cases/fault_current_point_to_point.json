@@ -118,7 +118,7 @@
    }
   },
   {
-   "label": "IAEI example, rating one floating-point step below the fault current (within 1e-9 relative: satisfied, digitalmodel#7106 F14)",
+   "label": "IAEI example, rating within rounding of the estimate but below the infinite-bus current: indeterminate",
    "arguments": {
     "transformer_kva": 1500,
     "transformer_percent_z": 5.75,

@@ -71,12 +71,15 @@ function compute(a) {
     shortCircuitKva = ROOT_THREE * a.primary_volts_ll * a.primary_short_circuit_a / 1000.0;
     percentSource = 100.0 * kva / shortCircuitKva;
     total = percentZ + percentSource;
+    warnings.push('The fault current and rating margin assume equal impedance angles. '
+      + 'The utility angle is unknown and the actual current may be higher.');
   }
 
   const fault = 100.0 * fla / total;
   const infinite = 100.0 * fla / percentZ;
 
   let xOverR = null;
+  let stated = null;
   if (a.transformer_percent_r === undefined) {
     warnings.push('X/R not established: percent impedance alone does not give the resistance and '
       + 'reactance split, so no asymmetrical (momentary) current is reported');
@@ -84,7 +87,7 @@ function compute(a) {
     const r = a.transformer_percent_r;
     const x = a.transformer_percent_x;
     xOverR = x / r;
-    const stated = Math.hypot(r, x);
+    stated = Math.hypot(r, x);
     if (Math.abs(stated - percentZ) > 0.05 * percentZ) {
       warnings.push(`the stated %R and %X give |Z| = ${stated.toFixed(3)} %, more than 5 % from the `
         + `${percentZ.toFixed(3)} % entered; X/R is reported, the fault current uses %Z as entered`);
@@ -98,7 +101,17 @@ function compute(a) {
   } else {
     margin = a.equipment_rating_a - fault;
     // digitalmodel#7106 F14: the rating check uses within_limit (equality to 1e-9 relative); atMost is its port.
-    satisfied = atMost(fault, a.equipment_rating_a);
+    if (!atMost(fault, a.equipment_rating_a)) {
+      satisfied = false;
+    } else if (!atMost(infinite, a.equipment_rating_a)) {
+      warnings.push('Rating adequacy is not established below the infinite-bus current.');
+    } else if (stated !== null && !atMost(100.0 * fla / stated, a.equipment_rating_a)) {
+      // Even a small discrepancy can reverse the check. Require both transformer descriptions to pass.
+      warnings.push('Reconcile transformer %Z with %R and %X. The split gives an infinite-bus current '
+        + 'above the rating, so rating adequacy is indeterminate.');
+    } else {
+      satisfied = true;
+    }
   }
 
   warnings.push('screening value from the caller\'s data: motor contribution, transformer impedance '
@@ -117,11 +130,12 @@ function compute(a) {
       rating_margin_a: margin,
       rating_satisfied: satisfied,
     },
-    method: 'Per-unit on the transformer base, with the transformer and the utility source in series. Secondary full-load '
-      + 'current I_FL = kVA / (sqrt(3) V_LL). Utility source impedance on the transformer base %Z_source = 100 kVA / kVA_sc, '
-      + 'with kVA_sc = sqrt(3) V_LL,primary I_SC,primary. Bolted three-phase fault current at the secondary bus '
-      + 'I_SC = 100 I_FL / (%Z_transformer + %Z_source); with an infinite source I_SC = 100 I_FL / %Z_transformer. '
-      + 'The rating margin is the equipment rating less the fault current.',
+    method: 'Per-unit on the transformer base, voltages in V and currents in A. Secondary full-load current '
+      + 'I_FL = 1000 kVA / (sqrt(3) V_LL). Utility source impedance %Z_source = 100 kVA / kVA_sc, '
+      + 'with kVA_sc = sqrt(3) V_LL,primary I_SC,primary / 1000. For equal impedance angles the bolted three-phase '
+      + 'fault current is I_SC = 100 I_FL / (%Z_transformer + %Z_source). The margin is the rating less this estimate. '
+      + 'An adequate rating must cover the infinite-bus current I_SC = 100 I_FL / %Z_transformer '
+      + 'using both entered %Z and the %R and %X split if given. x_over_r is the transformer X/R only.',
     references: [...REFERENCES],
     citations: [{
       code_id: 'IAEI Magazine', publisher: 'International Association of Electrical Inspectors', revision: 'July/August 2018',
@@ -135,7 +149,7 @@ function compute(a) {
     validity_range: [
       'Screening of the available fault current at one secondary bus; not a short-circuit study and no equipment is qualified by it.',
       'Conductor runs (the f-factor step), single-phase, line-to-ground and arcing faults and arc-flash energy are not established here.',
-      'X/R and any asymmetrical current are not established unless the caller gives the transformer %R and %X.',
+      'The infinite-bus bound assumes passive resistive-inductive impedances. Circuit X/R and asymmetrical current are unknown.',
     ],
     warnings,
   };
@@ -148,7 +162,7 @@ module.exports = {
   name: 'fault_current_point_to_point',
   listTitle: 'Fault current',
   title: 'Fault current at a transformer secondary bus (point-to-point, transformer and source)',
-  description: 'Bolted 3-phase fault current at a transformer secondary from kVA, %Z and utility fault current; optional interrupting rating check. X/R is not established without your %R and %X.',
+  description: 'Estimate 3-phase bolted fault current at a transformer secondary from kVA, %Z and utility current. Optional interrupting rating check. Transformer X/R is not established without %R and %X.',
   inputSchema,
   crossCheck,
   compute,

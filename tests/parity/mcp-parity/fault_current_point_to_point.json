@@ -2,10 +2,10 @@
  "tool": "fault_current_point_to_point",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "cca58e5d923e0355d34332d74d5e3d1772460c38",
+  "commit": "f5ca5540cf6efa904c35e0e9e5b4cb1925412363",
   "commit_is_origin_main": true,
-  "generated": "2026-12-27",
-  "python": "3.12.3"
+  "generated": "2026-12-29",
+  "python": "3.12.14"
  },
  "ported_from": [
   "digitalmodel.power.protection.fault_current.fault_current_point_to_point"
@@ -165,7 +165,7 @@
     "short_circuit_kva": 72053.31359486529,
     "x_over_r": 0.3333333333333333,
     "rating_margin_a": 105.97341419118311,
-    "rating_satisfied": true
+    "rating_satisfied": null
    }
   },
   {
@@ -190,7 +190,7 @@
    }
   },
   {
-   "label": "IAEI example, rating one floating-point step below the fault current (within 1e-9 relative: satisfied, digitalmodel#7106 F14)",
+   "label": "IAEI example, rating within rounding of the estimate but below the infinite-bus current: indeterminate",
    "arguments": {
     "transformer_kva": 1500,
     "transformer_percent_z": 5.75,
@@ -208,7 +208,7 @@
     "short_circuit_kva": 154097.09624778785,
     "x_over_r": null,
     "rating_margin_a": -3.637978807091713e-12,
-    "rating_satisfied": true
+    "rating_satisfied": null
    }
   },
   {

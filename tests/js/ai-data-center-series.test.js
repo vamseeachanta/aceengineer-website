@@ -38,8 +38,12 @@ test.each(PARTS.map((file, i) => [file, i + 1]))('%s keeps to the format', (file
   expect(doc.querySelectorAll('table').length).toBeLessThanOrEqual(1);
   const opener = doc.querySelector('.tagline + p.answer + figure.infographic');
   expect(opener).not.toBeNull();
+  // The road map is the shared series map (docs/article-parts.md): its JSON rows carry the part links.
+  const series = JSON.parse(doc.querySelector('#next script[data-article-part="series"]').textContent);
+  expect(series.rows.filter(r => r.current).map(r => r.label)).toHaveLength(1);
+  const mapped = series.rows.filter(r => r.href).map(r => r.href.replace(/^\/blog\//, ''));
   for (const other of [...PARTS.filter(p => p !== file), ...APPENDICES]) {
-    expect({ other, linked: !!doc.querySelector(`#next a[href="${other}"], #deeper a[href="${other}"]`) })
+    expect({ other, linked: mapped.includes(other) || !!doc.querySelector(`#next a[href="${other}"], #deeper a[href="${other}"]`) })
       .toEqual({ other, linked: true });
   }
 });

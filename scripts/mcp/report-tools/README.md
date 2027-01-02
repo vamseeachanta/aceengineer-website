@@ -13,6 +13,10 @@ module.exports = {
   labels: {
     some_input_m: ['Some input', 'x', 'm'],
     some_result_kn: ['Some result', 'F', 'kN'],
+    // A generic result key whose shared entry names another tool's quantity gets an entry for this tool only,
+    // keyed '<tool>.<key>', or '<tool>.<path>.<key>' for one nested object ('<tool>.dominant.name').
+    // The results table reads the path first, then the key, then the shared entry.
+    'some_tool.name': ['Some element'],
   },
   // The plot entry (format at the top of report-plots.js). `n` formats a number, `q(i, key)` gives value and unit,
   // `words` turns snake_case into words.

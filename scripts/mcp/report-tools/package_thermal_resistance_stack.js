@@ -22,6 +22,11 @@ module.exports = {
     resistance_k_w: ['Resistance', 'R', 'K/W'],
     fraction_of_theta_ja: ['Share of theta-JA', 'R / theta-JA', '—'],
     temperature_rise_k: ['Temperature rise', 'P R', 'K'],
+    // The shared entries of these generic result keys name other tools' quantities ("Soil layers from the
+    // mudline", "Line section"), so the results table of this tool reads these instead.
+    'package_thermal_resistance_stack.layers': ['Layers from the junction outward', '—', '—'],
+    'package_thermal_resistance_stack.name': ['Resistance element', '—', '—'],
+    'package_thermal_resistance_stack.dominant.name': ['Largest resistance element', '—', '—'],
   },
   plot: ({ q }) => ({
     checked: i => `Junction temperature of the package stack at ${q(i, 'die_power_w')}`,

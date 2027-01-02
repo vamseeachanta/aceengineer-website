@@ -23,21 +23,23 @@ const inputSchema = {
   },
 };
 
-// An NPV whose size is within this fraction of the summed discounted flows is rounding, and is taken as zero.
+// An NPV whose size is within this fraction of the summed discounted flow sizes is rounding, and is taken as zero.
 // Floating-point addition of n terms errs by at most about n x 2.2e-16 of the summed sizes, 2.2e-14 at 100 years.
+// The sizes are |CF[t]| + E[t] p, not |CF[t] - E[t] p|: the subtraction within a year errs by a fraction of
+// |CF[t]| + E[t] p, and when every year cancels |CF[t] - E[t] p| is that rounding error itself.
 const ZERO_FRACTION = 1e-12;
 
 /**
  * dcf.calculate_npv on the schedule that carbon._schedule_at_price builds at one carbon price. Returns 0 when the
- * sum is within rounding of zero (|NPV| <= 1e-12 x sum |CF[t] - E[t] p| / (1 + r)^t); the engine compares the raw sum.
+ * sum is within rounding of zero (|NPV| <= 1e-12 x sum (|CF[t]| + E[t] p) / (1 + r)^t); the engine compares the raw sum.
  */
 function npvAt(flows, emissions, rate, price) {
   let npv = 0;
   let size = 0;
   flows.forEach((cf, t) => {
-    const term = (cf - emissions[t] * price) / (1 + rate) ** t;
-    npv += term;
-    size += Math.abs(term);
+    const discount = (1 + rate) ** t;
+    npv += (cf - emissions[t] * price) / discount;
+    size += (Math.abs(cf) + emissions[t] * price) / discount;
   });
   return Math.abs(npv) <= ZERO_FRACTION * size ? 0 : npv;
 }
@@ -93,8 +95,9 @@ function compute(args) {
     method: 'NPV(p) = sum (CF[t] - E[t] p) / (1 + r)^t, t = 0 for the first year: the carbon cost of each year is its '
       + 'emissions times the carbon price p, taken from the cash flow before carbon. The break-even price is the p in '
       + '[0, upper] with NPV(p) = 0, given only when NPV(0) and NPV(upper) differ in sign or one of them is zero; NPV is '
-      + 'linear in p, so it is NPV(0) / sum E[t] / (1 + r)^t. An NPV within 1e-12 of sum |CF[t] - E[t] p| / (1 + r)^t '
-      + 'is rounding and is given as 0, so a field whose return equals the discount rate breaks even at 0; the engine '
+      + 'linear in p, so it is NPV(0) / sum E[t] / (1 + r)^t. An NPV within 1e-12 of sum (|CF[t]| + E[t] p) / (1 + r)^t '
+      + 'is rounding and is given as 0, so a field whose return equals the discount rate breaks even at 0, and one whose '
+      + 'flows cancel in every year at the search limit breaks even there; the engine '
       + 'compares the raw floating-point sum and can give none there. With no emissions the NPV does not depend on p: '
       + 'no break-even is given unless the NPV is zero, when every p breaks even and 0 is given.',
     references: ['worldenergydata.economics.carbon: carbon_npv_curve and breakeven_carbon_price (NPV discounted from t = 0)'],

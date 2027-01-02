@@ -93,6 +93,25 @@ describe('carbon_breakeven_price', () => {
     expect(small.result.breakeven_carbon_price).toBe(1);
   });
 
+  test('a break-even on the search limit is found when every year cancels there', () => {
+    // 2.1 - 3 x 0.7 = 0 in each year on paper; in floating point 3 x 0.7 = 2.0999999999999996.
+    const args = { net_cash_flows: [2.1, 2.1], emissions_tco2: [3, 3], discount_rate_percent: 0, carbon_prices: [0.7], search_upper_carbon_price: 0.7 };
+    [0, 10].forEach((rate) => {
+      const r = run({ ...args, discount_rate_percent: rate });
+      expect(r.result.npv_by_carbon_price[0].npv).toBe(0);
+      expect(r.result.breakeven_carbon_price).toBeCloseTo(0.7, 12);
+      expect(r.warnings).toEqual([]);
+    });
+    // The second reader's sweep: flows = emissions x limit in both years (compute directly; the inputs are valid).
+    for (let e = 1; e <= 20; e += 1) {
+      for (let p = 0.01; p <= 100; p *= 1.37) {
+        const r = tool.compute({ net_cash_flows: [e * p, e * p], emissions_tco2: [e, e], discount_rate_percent: 10, carbon_prices: [p], search_upper_carbon_price: p });
+        expect(r.result.breakeven_carbon_price).not.toBeNull();
+        expect(r.result.breakeven_carbon_price).toBeCloseTo(p, 9);
+      }
+    }
+  });
+
   test('very small flows: the sign test does not underflow', () => {
     // NPV(0) = 1e-170 and NPV(2000) = 1e-170 - 2000 x 1e-170 < 0; their product underflows to -0.
     const r = run({ net_cash_flows: [-1e-170, 2e-170], emissions_tco2: [0, 1e-170], discount_rate_percent: 0, carbon_prices: [0] });

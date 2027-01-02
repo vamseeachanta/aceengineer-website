@@ -143,6 +143,29 @@ describe('slack_tank_free_surface', () => {
     expect(env.warnings.some(w => /tank 1: at .* heel the liquid/.test(w))).toBe(true);
   });
 
+  test.each([
+    ['empty', {}, 5], ['empty', { heel_deg: 10 }, 5],
+    ['pressed_full', {}, 5], ['pressed_full', { heel_deg: 10 }, 5],
+    ['slack', {}, 10], ['slack', {}, 11],
+  ])('rejects inconsistent %s filling with %j (depth %s)', (fill_state, mode, fill_height_m) => {
+    const reply = server().call('slack_tank_free_surface', {
+      ...HEEL_SHIP, solid_gm_m: 0.2, ...mode, tanks: [{ ...HEELED, fill_state, fill_height_m }],
+    });
+    expect(reply.isError).toBe(true);
+    expect(reply.content[0].text).toMatch(/fill_height_m/);
+  });
+
+  test('distinguishes a half-full tank from a pressed-full tank at 10 degrees', () => {
+    const { call } = server();
+    const args = { ...HEEL_SHIP, solid_gm_m: 0.2, heel_deg: 10 };
+    const slack = call('slack_tank_free_surface', { ...args, tanks: [HEELED] }).structuredContent.result;
+    expect(slack.effective_gm_m).toBeCloseTo(-0.083057, 6);
+    expect(slack.gm_effective_positive).toBe(false);
+    expect(slack.total_gz_reduction_m).toBeCloseTo(0.049916, 6);
+    const full = { ...HEELED, fill_state: 'pressed_full', fill_height_m: 10 };
+    expect(call('slack_tank_free_surface', { ...args, tanks: [full] }).structuredContent.result.total_gm_loss_m).toBe(0);
+  });
+
   test('heel_deg needs height and fill of each slack tank and skips tanks that are not slack', () => {
     const { call } = server();
     expect(call('slack_tank_free_surface', { tanks: [TANK], ...HEEL_SHIP, heel_deg: 10 }).isError).toBe(true);

@@ -164,7 +164,8 @@ def fig_horns_rev(b: dict) -> str:
     x0, x1, y0, y1, vmin, vmax = 90, 730, 70, 350, 0.3, 1.05
     X = lambda i: x0 + (x1 - x0) * i / 9  # noqa: E731
     Y = lambda v: y1 - (y1 - y0) * (v - vmin) / (vmax - vmin)  # noqa: E731
-    desc = ("Line chart of power normalised by the first turbine for turbines 1 to 10 in a row, wind from 270 degrees at 8 m/s. "
+    desc = ("Power at positions 1 to 10, wind from 270 degrees at 8 m/s. "
+            "Measured power is normalised by reference turbine WT07 and averaged over rows 2 to 7 (UpWind WP8, Table 11). "
             + " ".join(f"{name}: " + ", ".join(f"{v:.3f}" for v in vals) + "." for name, vals, *_ in series))
     out = svg_open("f9", 410, "Figure 2. Horns Rev 1 row efficiency: measured against the two wake models", desc)
     for i, (name, vals, mc, lc, shape, dash) in enumerate(series):

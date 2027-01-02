@@ -377,7 +377,7 @@
    }
   },
   {
-   "label": "The second reader's case: 760 kW at 0.7 power factor on 800 kW / 1000 kVA units with kVA multiplier 0.95",
+   "label": "Synthetic: 760 kW at 0.7 power factor on 800 kW / 1000 kVA units with kVA multiplier 0.95",
    "arguments": {
     "load_profile_kw": [
      760
@@ -415,7 +415,7 @@
    }
   },
   {
-   "label": "The second reader's case: 650 kW at 0.7 power factor, motor start at PF 0.3 on the 1000 kVA nameplate",
+   "label": "Synthetic: 650 kW at 0.7 power factor, motor start at PF 0.3 on the 1000 kVA nameplate",
    "arguments": {
     "load_profile_kw": [
      650
@@ -453,7 +453,7 @@
    }
   },
   {
-   "label": "The second reader's round 3 case: 686 kW at 0.7 power factor on 800 kW / 1000 kVA units, kVA multiplier 0.95 (STAMFORD AGN 113)",
+   "label": "Synthetic: 686 kW at 0.7 power factor on 800 kW / 1000 kVA units, kVA multiplier 0.95 (STAMFORD AGN 113)",
    "arguments": {
     "load_profile_kw": [
      686
@@ -490,7 +490,7 @@
    }
   },
   {
-   "label": "The second reader's round 3 case: a resistive 500 kW step at unity power factor on one 800 kW / 1000 kVA unit",
+   "label": "Synthetic: resistive 500 kW step at unity power factor on one 800 kW / 1000 kVA unit",
    "arguments": {
     "load_profile_kw": [
      0,

@@ -236,7 +236,7 @@
    }
   },
   {
-   "label": "The second reader's case: 686 kW at 0.7 power factor on 800 kW / 1000 kVA units, STAMFORD AGN 113 kVA multiplier 0.95: 980 kVA on 950 kVA needs 2 running",
+   "label": "Synthetic: 686 kW at 0.7 power factor on 800 kW / 1000 kVA units, STAMFORD AGN 113 kVA multiplier 0.95: 980 kVA on 950 kVA needs 2 running",
    "arguments": {
     "load_profile_kw": [
      686
@@ -283,7 +283,7 @@
    }
   },
   {
-   "label": "The second reader's case: a resistive 500 kW step at unity power factor on one 800 kW / 1000 kVA unit, assumed inductive dip on 500 kVA",
+   "label": "Synthetic: resistive 500 kW step at unity power factor on one 800 kW / 1000 kVA unit, assumed inductive dip on 500 kVA",
    "arguments": {
     "load_profile_kw": [
      0,

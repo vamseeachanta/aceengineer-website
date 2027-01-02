@@ -87,7 +87,7 @@ When a calculation uses an API, ASME, DNV, PIANC or other standard, the reply ca
 | `equipment_support_load_screen` | ASCE 7-16; AISC 360-16 | The edition was not established. Do not cite a clause from this result without checking it. |
 | `generator_sizing_screen` | ISO 8528-1 and IEEE 3002.7 by title, no edition | The edition was not established. Do not cite a clause from this result without checking it. |
 
-Table: `method.edition_basis` by tool, last updated 26 Dec 2026. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
+Table: `method.edition_basis` by tool, last updated 2 Jan 2027. An edition named in `citations` records the clause numbering the tool uses. It does not show that a later edition gives the same clause or value.
 
 The table shows the line for the worked example. These tools use the second form for some inputs:
 

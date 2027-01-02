@@ -92,7 +92,7 @@ describe('generator_sizing_screen', () => {
     expect(o.warnings.filter(w => w.includes('not established'))).toHaveLength(4);
   });
 
-  // The second reader's case: 800 kW / 1000 kVA units (rated power factor 0.8) on a 0.7 power factor load, at both
+  // Synthetic case: 800 kW / 1000 kVA units (rated power factor 0.8) on a 0.7 power factor load, at both
   // derating thresholds (factor 1), 600 kVA of motor starting and no kW step.
   const LOW_PF = { ...CASE, load_profile_kw: [760], unit_rating_kw: 800, unit_rating_kva: 1000, power_factor: 0.7,
     altitude_m: 1000, ambient_temp_c: 25, step_load_kw: 0, kva_factor: 0.95, motor_pf: 0.3 };
@@ -185,7 +185,7 @@ describe('generator_sizing_screen', () => {
     expect(ok({ ...CASE, step_load_kw: 0, motor_starting_kva: 0 }).voltage_dip_pct).toBe(0);
   });
 
-  // Round 3, point 1: STAMFORD AGN 113 gives a 0.95 kVA multiplier at 0.7 lagging power factor. 800 kW / 1000 kVA
+  // STAMFORD AGN 113 gives a 0.95 kVA multiplier at 0.7 lagging power factor. 800 kW / 1000 kVA
   // units (rated PF 0.8) at both thresholds carry a 686 kW load at PF 0.7 with no step.
   const AGN113 = { ...LOW_PF, load_profile_kw: [686], motor_starting_kva: 0, motor_pf: 0.3, kva_factor: 0.95 };
 
@@ -302,5 +302,17 @@ describe('generator_sizing_screen', () => {
     expect(reply({ ...CASE, altitude_derate_pct_per_100m: 100 }).content[0].text)
       .toMatch(/altitude derating leaves no capacity at this site/);
     expect(reply({ ...CASE, load_profile_kw: [0, 0] }).content[0].text).toMatch(/must have a positive peak/);
+  });
+
+  test('case labels printed in reports name engineering content, not the review process', () => {
+    // scripts/mcp-report.js similarCases prints golden labels in "Recorded reference cases".
+    const golden = require('./fixtures/mcp-golden/generator_sizing_screen.json');
+    const parityCases = require('../../scripts/mcp-parity/cases/generator_sizing_screen.json');
+    const parityTests = require('../parity/mcp-parity/generator_sizing_screen.json');
+    const labels = o => JSON.stringify(o).match(/"label":"[^"]*"/g) || [];
+    const all = [...labels(golden), ...labels(parityCases), ...labels(parityTests)];
+    expect(all.length).toBeGreaterThan(20);
+    for (const l of all) expect(l).not.toMatch(/second reader|reviewer|\bround \d/i);
+    expect([...new Set(labels(parityTests))]).toEqual([...new Set(labels(parityCases))]);
   });
 });

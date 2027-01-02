@@ -123,12 +123,27 @@ def test_page_structure():
     tail = TEXT.split('<h2 id="improve">')[1]
     assert tail.startswith("Continual improvement</h2>")
     assert "Screening result. Verify with a qualified engineer before use." in TEXT
-    assert "A qualified engineer checks it" in TEXT
-    # Article standard order: summary, what you can do, the tool, trust, Deckhand, folds, limits.
-    order = ['id="summary"', 'id="here"', 'id="tool"', 'id="figure-1"', 'id="use"', 'id="trust"', 'id="deckhand"',
-             'id="method"', "<details", 'id="limits"', 'id="improve"']
+    assert "A qualified engineer checks" in TEXT
+    # Article standard of 1 January 2027: summary and its graphic, what you can do, the tool,
+    # results, trust, limits, continual improvement, series map, lettered appendices, references.
+    order = ['id="summary"', 'data-article-part="schematic"', 'id="here"', 'id="tool"', 'id="figure-1"',
+             'id="tension"', 'id="use"', 'data-article-part="range"', 'id="trust"', 'id="limits"', 'id="improve"',
+             'data-article-part="series"', 'id="method"', "<details", 'id="deckhand"', 'id="references"']
     positions = [TEXT.index(k) for k in order]
     assert positions == sorted(positions)
+    between = TEXT.split("</section>", 1)[1].split('<script type="application/json" data-article-part="schematic"')[0]
+    assert not re.sub(r"<[^>]+>|\s", "", between), "the graphic sits directly under the summary"
+
+
+def test_appendices_are_lettered_folds_with_deckhand_last():
+    appendix = TEXT.split('<h2 id="method">Appendices</h2>')[1].split('<h2 id="references">')[0]
+    folds = re.findall(r'<details class="ap-appendix" id="[\w-]+">\s*<script type="application/json" '
+                       r'data-article-part="appendix">\s*(\{.*?\})\s*</script>', appendix, flags=re.S)
+    letters = [json.loads(f)["letter"] for f in folds]
+    assert letters == list("ABCDEFGHIJ")
+    assert json.loads(folds[-1])["title"] == "Reproduce it with Deckhand"
+    assert appendix.count("<details") == len(folds)
+    assert TEXT.index('<h2 id="references">') > TEXT.rindex("</details>")
 
 
 def test_hand_check_prints_the_corrected_area_and_yield_pressure():
@@ -155,7 +170,8 @@ def test_word_count_metadata_fits_the_text():
 
 def test_main_text_above_the_folds_is_short():
     main = TEXT.split("<h1")[1].split('<h2 id="method">')[0]
-    for block in ("figure", "table", "form", "svg"):
+    main = re.sub(r'<div class="tool">.*?(?=<h2 id="tension">)', " ", main, flags=re.S)
+    for block in ("figure", "table", "form", "svg", "script"):
         main = re.sub(rf"<{block}\b.*?</{block}>", " ", main, flags=re.S)
     words = [w for w in visible(main).split() if re.search(r"\w", w)]
     assert len(words) <= 720, len(words)
@@ -251,5 +267,52 @@ def test_generator_is_current():
 
 
 def test_executive_summary_is_at_most_120_words():
-    summary = TEXT.split('<h2 id="summary">Summary</h2>')[1].split('<p class="notice">')[0]
+    summary = TEXT.split('<h2 id="summary">Executive summary</h2>')[1].split("</section>")[0]
     assert len(visible(summary).split()) <= 120
+
+
+def _records():
+    import csv
+    with (ROOT / "assets/data/riser-wall/existing-risers.csv").open(encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _part(kind):
+    block = TEXT.split(f'data-article-part="{kind}">')[1].split("</script>")[0]
+    return json.loads(block)
+
+
+def test_range_bars_give_the_median_of_the_stated_walls():
+    groups = {
+        "Production riser casings": lambda r: r["riser_type"] in ("single", "dual", "ttr-unknown") and r["pipe"] != "tubing",
+        "Drilling riser pipes": lambda r: r["riser_type"] in ("surface", "marine"),
+    }
+    rows = {r["label"]: r for r in _part("range")["rows"]}
+    for label, keep in groups.items():
+        walls = sorted(float(r["wall_m"]) * 1000 for r in _records() if r["wall_m"] and keep(r))
+        n = len(walls)
+        assert rows[label]["median"] == round((walls[(n - 1) // 2] + walls[n // 2]) / 2, 2)
+        assert (rows[label]["low"], rows[label]["high"]) == (round(walls[0], 2), round(walls[-1], 2))
+    assert rows["Production riser casings"]["median"] == 13.97
+    assert rows["Production riser casings"]["low"] < 17.73 < rows["Production riser casings"]["high"]
+
+
+def test_schematic_carries_the_hoover_record_and_the_worked_case():
+    hoover = {r["pipe"]: r for r in _records() if r["asset"].startswith("Hoover DDCV")}
+    text = " ".join(r["text"] for r in _part("schematic")["rows"])
+    for pipe, od_mm, rating_mpa in (("outer casing", "533.4", "20.7"), ("inner casing", "339.7", "41.4")):
+        r = hoover[pipe]
+        assert f"{float(r['od_m']) * 1000:.1f}" == od_mm and f"({od_mm} mm) OD" in text
+        assert f"{float(r['wall_m']) * 1000:.2f} mm wall" in text
+        psi = int(r["pressure_psi"])
+        assert f"{psi:,} psi ({rating_mpa} MPa)" in text and f"{psi * 0.00689476:.1f}" == rating_mpa
+    assert f"{float(hoover['outer casing']['water_depth_m']):,.0f} m" in text
+    for worked in ("273.05 mm OD", "17.73 mm lightest passing wall", "19.05 mm candidate",
+                   "34.5 MPa project design pressure", "2,121.27 kN"):
+        assert worked in text
+
+
+def test_the_pipeline_article_is_linked_with_the_shared_pressure_label():
+    assert 'Project design pressure (MPa)<input id="rw-pressure"' in TEXT
+    assert TEXT.count("/blog/pipeline-burst-pressure-api-rp-1111.html") == 2  # text link and series map
+    assert "Subsea pipeline wall thickness</a> article sizes a seabed pipe from its Project design pressure" in TEXT

@@ -259,8 +259,38 @@ def tool_default(data):
             f'<tbody id="rw-rows">{rows}</tbody>\n</table></div>\n<p id="rw-lightest" class="tnote">{detail}</p>')
 
 
+# Reported nominal walls by riser pipe, for the shared range bars. Tubing is kept apart
+# from the casings it sits in; records without a stated wall are left out.
+WALL_GROUPS = (
+    ("Production riser casings", lambda r: r["riser_type"] in ("single", "dual", "ttr-unknown") and r["pipe"] != "tubing"),
+    ("Production riser tubing", lambda r: r["riser_type"] in ("single", "dual", "ttr-unknown") and r["pipe"] == "tubing"),
+    ("Drilling riser pipes", lambda r: r["riser_type"] in ("surface", "marine")),
+    ("Steel catenary risers", lambda r: r["riser_type"] in ("scr", "pip", "scr-unknown")),
+)
+
+
+def wall_ranges(data):
+    rows = []
+    for label, keep in WALL_GROUPS:
+        walls = sorted(float(r["wall_m"]) * 1000 for r in data if r["wall_m"] and keep(r))
+        n = len(walls)
+        median = (walls[(n - 1) // 2] + walls[n // 2]) / 2
+        rows.append({"label": label, "low": round(walls[0], 2), "median": round(median, 2),
+                     "high": round(walls[-1], 2), "source": f"{n} records with a stated wall, Appendix A",
+                     "year": max(int(r["date_read"][:4]) for r in data)})
+    return rows
+
+
+def range_walls(data):
+    import json
+    body = json.dumps({"title": "Reported nominal walls by riser pipe", "unit": "mm", "rows": wall_ranges(data)},
+                      ensure_ascii=False, indent=1)
+    return f'<script type="application/json" data-article-part="range">\n{body}\n</script>'
+
+
 def blocks(data):
     yield "tool-default", tool_default(data)
+    yield "range-walls", range_walls(data)
     yield from examples()
     yield "table-fleet", table(data)
 

@@ -121,11 +121,11 @@ test('the chart keeps its Table 2 link with and without plotted records', () => 
 });
 
 test('the first choice, answer, pressure chart and check table follow reading order', () => {
-  const parts = ['Which riser and what is it used for?', 'id="rw-kind"', 'id="rw-od"', 'id="rw-answer"',
+  const parts = ['<h2 id="tool">Riser wall screen</h2>', 'id="rw-kind"', 'id="rw-od"', 'id="rw-answer"',
     'id="figure-1-svg"', 'id="rw-rows"'].map(s => html.indexOf(s));
   expect(parts[0]).toBeGreaterThan(0);
   expect(parts).toEqual([...parts].sort((a, b) => a - b));
-  expect(html).toContain('and the riser as a point among installed risers');
+  expect(html).toContain('<h2 id="use">Reported riser walls</h2>');
   expect($('rw-kind').value).toBe('single');
   expect(visiblePoints().map(p => p.dataset.kind)).toEqual(['single', 'single']);
 });

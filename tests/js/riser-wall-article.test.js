@@ -74,7 +74,8 @@ test('the page links the documentation of each tool it uses', () => {
 });
 
 test('the page states that API RP 1111 and its 0.75 factor are for pipelines, not this riser', () => {
-  const summary = text.slice(text.indexOf(' Summary '), text.indexOf(' What you can do here '));
+  const summary = text.slice(text.indexOf(' Executive summary '), text.indexOf(' What you can do here '));
+  expect(text.indexOf(' Executive summary ')).toBeGreaterThan(0);
   expect(summary).toContain('API RP 1111 is a pipeline practice');
   expect(summary).toContain('outside its scope');
   expect(summary).toContain('borrowed factor');

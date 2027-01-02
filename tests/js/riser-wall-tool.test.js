@@ -365,13 +365,14 @@ test('each worked component index agrees with its local Deckhand call at the pri
   }
 });
 
-test('the page title is a statement, not a question, in every title field', () => {
+test('the page has one short factual title in every title field, the breadcrumb and the blog index', () => {
   const fields = [
     /<h1>([^<]*)<\/h1>/, /<title>([^<]*)<\/title>/, /property="og:title" content="([^"]*)"/,
     /name="twitter:title" content="([^"]*)"/, /"headline": "([^"]*)"/,
   ].map(re => (page.match(re) || [])[1]);
-  for (const t of fields) {
-    expect(t).toMatch(/^The wall a riser casing needs/);
-    expect(t).not.toContain('?');
-  }
+  for (const t of fields) expect(t).toBe('Riser casing wall for burst, collapse and tension');
+  expect(page).toMatch(/"name": "Riser casing wall",\s*"item": "https:\/\/www\.aceengineer\.com\/blog\/riser-wall/);
+  const index = fs.readFileSync(path.join(root, 'content/blog/index.html'), 'utf8');
+  expect(index).toContain('<a href="riser-wall-thickness-pressure-and-tension.html">Riser casing wall for burst, collapse and tension</a>');
+  for (const h of page.match(/<h2 id="[^"]+">[^<]*<\/h2>/g)) expect(h).not.toContain('?');
 });

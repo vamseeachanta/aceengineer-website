@@ -51,6 +51,11 @@ function limitRows(entry, e) {
       if (saved === 'FAIL' || saved === 'fail') row.status = 'fail';
       else if (saved === 'PASS' || saved === 'pass') row.status = 'ok';
       else row.status = 'warn';
+      // The tool states the numbers but no verdict: the report gives no margin for this row.
+      if (saved === 'not established') {
+        row.unsettled = true;
+        row.reason = row.reason?.(e.inputs, e.result) || 'the tool gives no verdict on it';
+      }
     } else if (e.pass === null) row.status = 'warn';
     else if (e.pass === undefined) row.status = 'info'; // the tool gives no verdict on these numbers
     else if (e.pass === true) row.status = 'ok';
@@ -181,6 +186,7 @@ const STATUS_WORDS = {
   ok: [' within limit', ' meets minimum'], fail: [' exceeds limit', ' below minimum'],
   warn: [' verdict withheld', ' verdict withheld'], info: ['', ''],
 };
+const UNSETTLED = ' not established';
 
 // ---------------------------------------------------------------- limit plot
 
@@ -203,7 +209,8 @@ const CHARS = 60; // characters of 10-unit text across the plot width
 function rowText(row) {
   // Extra digits should distinguish an exceedance, not turn strict equality into an apparent pass.
   const failed = row.status === 'fail' && !(row.strict && atMost(row.value, row.limit));
-  const words = row.status === 'fail' && row.strict ? ` must be below ${row.limit}` : STATUS_WORDS[row.status][row.minimum ? 1 : 0];
+  const words = row.unsettled ? UNSETTLED
+    : row.status === 'fail' && row.strict ? ` must be below ${row.limit}` : STATUS_WORDS[row.status][row.minimum ? 1 : 0];
   const value = withUnit(number(row.value, false, failed, row.limit), row.unit);
   const limit = withUnit(number(row.limit, false, failed, row.value), row.unit);
   const against = `${value} against ${row.limitName} ${limit}`;
@@ -390,6 +397,13 @@ function margin(limits, e) {
   if (e.recalculate && e.pass === null) return 'Not stated until recalculation.';
   if (e.pass === null) return 'Not stated while the verdict is withheld; check the input units first.';
   const g = limits.governing;
+  const open = limits.rows.filter(row => row.unsettled && row !== g).map(row => ` ${row.name} is not established.`).join('');
+  if (g.unsettled) return `Not stated. The ${lower(g.name)} check is not established.${open}`;
+  return stated(g) + open;
+}
+
+// The margin of a governing row that carries a verdict or none at all.
+function stated(g) {
   const diff = g.value - g.limit;
   if (g.strict && g.status === 'fail' && atMost(g.value, g.limit)) {
     return `${g.name} is at the limit and must be below ${g.limit}.`;
@@ -406,6 +420,7 @@ function governs(entry, limits, sweep, e) {
   if (e.recalculate && e.pass === null) return 'The governing check depends on recalculation.';
   const own = entry.governs?.(e.inputs, e.result);
   if (own) return own;
+  if (limits.governing?.unsettled) return `Not stated while the ${lower(limits.governing.name)} check is not established.`;
   if (limits.rows?.length > 1) {
     const g = limits.governing;
     return `The ${g.limitName} governs (ratio ${number(g.ratio, false, g.status === 'fail')}).`;

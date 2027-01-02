@@ -72,15 +72,16 @@ module.exports = {
       + 'and layered covers, sinking depth for a heavier pipe, required download and the as-built cover survey',
     limit: [
       { name: 'Water utilisation', value: (i, r) => r.vertical_stability_in_water?.utilisation,
-        verdict: (i, r) => r.vertical_stability_in_water.status,
+        verdict: (i, r) => r.vertical_stability_in_water.status, reason: (i, r) => r.vertical_stability_in_water.reason,
         limitName: 'maximum', limit: () => 1, unit: '' },
       { name: 'Pipe to soil SG ratio', value: (i, r) => r.liquefied_backfill.ratio,
         limitName: 'minimum', limit: (i, r) => Math.max(r.liquefied_backfill.f109_minimum_ratio ?? 0, i.flotation_safety_factor ?? 0),
         verdict: (i, r) => i.flotation_safety_factor >= (r.liquefied_backfill.f109_minimum_ratio ?? 0)
           ? r.liquefied_backfill.status : r.liquefied_backfill.f109_status,
+        reason: (i, r) => r.liquefied_backfill.reason,
         unit: '', minimum: true },
       { name: 'Available download', value: (i, r) => r.download.available_n_per_m,
-        verdict: (i, r) => r.download.status,
+        verdict: (i, r) => r.download.status, reason: (i, r) => r.download.reason,
         limitName: 'demand', limit: i => i.required_download_n_per_m, unit: 'N/m', minimum: true },
     ],
     sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m',

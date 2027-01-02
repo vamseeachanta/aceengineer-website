@@ -826,6 +826,42 @@ describe('a reply saved before a tool declared its verdict', () => {
     expect(e.result.liquefied_backfill.f109_status).toBe('pass');
   });
 
+  // SG 1.9 / 1.895361 = 1.002448, but the weight implies 1.895287 / 1.895361 = 0.999961. SG 1.89 gives
+  // 0.997172 while 1772.4 N/m implies 1.898023 / 1.895361 = 1.001405. The two readings disagree either way.
+  test.each([[1.9, 1767, '1.002'], [1.89, 1772.4, '0.9972']])(
+    'page one states no soil margin when flotation is not established (SG %s, %s N/m)', (sg, weight, ratio) => {
+      const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+      const e = reply(tool.name, { ...tool.example, pipe_specific_gravity: sg,
+        pipe_submerged_weight_n_per_m: weight }).result.structuredContent;
+      expect(e.result.liquefied_backfill.status).toBe('not established');
+      expect(e.result.liquefied_backfill.f109_status).toBe('not established');
+      const d = doc(e);
+      const terms = Object.fromEntries([...d.querySelectorAll('.summary dl div')]
+        .map(div => [div.querySelector('dt').textContent, div.querySelector('dd').textContent]));
+      expect(terms.Result).toContain(`The pipe to soil SG ratio is ${ratio}.`);
+      expect(terms.Margin).not.toMatch(/above|below|%/);
+      expect(terms.Margin).toMatch(/pipe to soil SG ratio check is not established/i);
+      expect(terms.Governs).not.toMatch(/minimum governs/);
+      expect(terms.Governs).toMatch(/not established/);
+      const attention = d.querySelector('.attention').textContent;
+      expect(attention).not.toMatch(/Small margin/);
+      expect(attention).toMatch(/Not established\s*Pipe to soil SG ratio is not established\. Pipe specific gravity and the SG implied by pipe submerged weight \(1\.89\d+\) give different verdicts/);
+      expect(d.querySelector('.page-one').textContent).toMatch(/ratio \S+, not established/);
+      expect(d.querySelector('.verdict').textContent).toBe('No verdict given');
+    });
+
+  test('a settled governing check keeps its margin and names the check that is not established', () => {
+    // SG 1.101 with 196 N/m: water reads not established, soil 1.101 / 1.895361 = 0.580892 fails.
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, { ...tool.example, pipe_specific_gravity: 1.101,
+      pipe_submerged_weight_n_per_m: 196 }).result.structuredContent;
+    expect(e.result.vertical_stability_in_water.status).toBe('not established');
+    const d = doc(e);
+    const margin = [...d.querySelectorAll('.summary dl div')].find(div => div.querySelector('dt').textContent === 'Margin');
+    expect(margin.textContent).toMatch(/below the minimum\. Water utilisation is not established\./);
+    expect(d.querySelector('.attention').textContent).toMatch(/Not established\s*Water utilisation is not established/);
+  });
+
   test('a saved reply with the former inconsistent pipe weights renders without any passes', () => {
     const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
     const e = reply(tool.name, tool.example).result.structuredContent;

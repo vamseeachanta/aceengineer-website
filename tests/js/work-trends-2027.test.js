@@ -109,12 +109,33 @@ describe('AI and U.S. jobs by industry draft', () => {
     expect(fin.indicators.pay_rel).toBeNull();
     const row = [...doc.querySelectorAll('#table-c1 tbody tr')].find(r => clean(r.querySelector('th')) === 'Financials');
     expect(clean(row.querySelector('[data-label="Hourly pay"]'))).toMatch(/^Missing/);
-    for (const s of DATA.sectors) {
-      expect(s.indicators.market_value).toBeNull();
-      expect(s.missing).toContain('market_value');
-      expect(s.strength_confidence).toBeLessThanOrEqual(100);
-    }
+    for (const s of DATA.sectors) expect(s.strength_confidence).toBeLessThanOrEqual(100);
     expect(doc.querySelector('.notice').textContent).toMatch(/not a forecast or investment advice/);
+  });
+
+  test('market value per sector: dated source, shown beside the score, kept out of it', () => {
+    const mv = DATA.market_value;
+    expect(mv.url).toBe('https://pages.stern.nyu.edu/~adamodar/pc/datasets/DollarUS.xls');
+    expect(mv.file_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(mv.retrieved).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const total = Object.values(mv.values).reduce((a, b) => a + b, 0);
+    expect(Math.abs(total - mv.total_busd)).toBeLessThan(1);
+    expect(new Set(mv.mapping.map(m => m.sector))).toEqual(new Set(GICS));
+    const rows = [...doc.querySelectorAll('#table-2 tbody tr')];
+    for (const r of rows) {
+      const s = DATA.sectors.find(x => x.name === clean(r.querySelector('th')));
+      expect(s.indicators.market_value).toBe(mv.values[s.name]);
+      expect(s.missing).not.toContain('market_value');
+      expect(Object.keys(s.normalised)).not.toContain('market_value');
+      const cell = r.querySelector('[data-label="Market value (not scored)"]');
+      expect(clean(cell)).toContain(`$${(s.indicators.market_value / 1000).toFixed(1)} tn`);
+      expect(cell.querySelector('.mv-bar span').getAttribute('style')).toMatch(/^width:[\d.]+%$/);
+    }
+    expect(doc.querySelectorAll('#table-b2 tbody tr')).toHaveLength(11);
+    expect(doc.querySelector('#ref-10 a[href$="DollarUS.xls"]')).not.toBeNull();
+    let text = '', n = doc.querySelector('#ranking').nextElementSibling;
+    while (n && n.tagName !== 'H2') { text += ' ' + clean(n); n = n.nextElementSibling; }
+    expect(text).toMatch(/not part of it: it says how large a sector is on the stock market, not how AI affects it/);
   });
 
   test('a 20-year history chart per sector with 10- and 5-year windows', () => {

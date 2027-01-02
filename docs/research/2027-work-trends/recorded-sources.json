@@ -10,7 +10,7 @@
     "insured_unemployment_rate_sa": 1.1,
     "insured_unemployment_rate_sa_prior_year": 1.2,
     "history": null,
-    "history_note": "The yearly series (oui.doleta.gov claims data) refused automated reading on 1 January 2027."
+    "history_note": "The yearly series (oui.doleta.gov claims data) refused automated reading on 1 January 2027. FRED (fred.stlouisfed.org, which republishes the DOL claims series) reset every scripted request on 1 January 2027, and its API needs a key we do not hold."
   },
   "contractors": {
     "source": "BLS, Contingent and Alternative Employment Arrangements, July 2023 (USDL-24-2267, released 8 November 2024)",
@@ -26,13 +26,13 @@
     "source": "Social Security Administration, disabled-worker beneficiaries",
     "url": "https://www.ssa.gov/oact/STATS/dibStat.html",
     "history": null,
-    "history_note": "ssa.gov refused automated reading on 1 January 2027; the series is left out until it can be read."
+    "history_note": "ssa.gov refused automated reading on 1 January 2027, and fred.stlouisfed.org reset every scripted request the same day; the series is left out until it can be read."
   },
   "market_value": {
     "source": "S&P Dow Jones Indices, S&P 500 sector weights",
     "url": "https://www.spglobal.com/spdji/en/indices/equity/sp-500/",
     "values": null,
-    "note": "spglobal.com refused automated reading of the index page, factsheet and sector dashboard on 1 January 2027. No official series gives market value by sector."
+    "note": "spglobal.com refused automated reading of the index page, factsheet and sector dashboard on 1 January 2027. No official series gives market value by sector. Fallback only: when the Damodaran files are cached, ai_work_market.py replaces this entry in official-data.json."
   },
   "samples": {
     "CES": {"n": 119000, "unit": "businesses and government agencies", "url": "https://www.bls.gov/web/empsit/cestn.htm"},

@@ -1,6 +1,6 @@
 """Download the official series for the AI and work article into a cache folder.
 
-  python3 scripts/articles/ai_work_fetch.py CACHE_DIR [--only bls|matrix|btos|exposure|snap|other]
+  python3 scripts/articles/ai_work_fetch.py CACHE_DIR [--only bls|matrix|btos|exposure|snap|other|market]
 
 BLS API v2: without a key it returns 10 years and 25 series per request, 25 requests a day.
 Set BLS_API_KEY to fetch 20 years at once. Sources that refuse scripts (SSA, DOL, BLS news
@@ -82,3 +82,6 @@ if __name__ == "__main__":
         matrix(cache)
     if only in (None, "bls"):
         bls(cache)
+    if only in (None, "market"):
+        import ai_work_market
+        ai_work_market.fetch(cache)

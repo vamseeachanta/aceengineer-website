@@ -179,7 +179,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 2035.0,
     "payroll_latest": 488.2,
     "payroll_change": 0.99,
     "payroll_rel": -3.14,
@@ -285,9 +285,7 @@
    "speed": 17.9,
    "speed_confidence": 58,
    "combined": 9.1,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 11
   },
   {
@@ -385,7 +383,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 1174.5,
     "payroll_latest": 1872.6,
     "payroll_change": -0.48,
     "payroll_rel": -4.61,
@@ -489,9 +487,7 @@
    "speed": 83.5,
    "speed_confidence": 58,
    "combined": 49.0,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 5
   },
   {
@@ -661,7 +657,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 7288.3,
     "payroll_latest": 30611.8,
     "payroll_change": 1.15,
     "payroll_rel": -2.98,
@@ -822,9 +818,7 @@
    "speed": 41.4,
    "speed_confidence": 58,
    "combined": 29.3,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 7
   },
   {
@@ -887,7 +881,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 8848.8,
     "payroll_latest": 27453.3,
     "payroll_change": 2.32,
     "payroll_rel": -1.81,
@@ -1010,9 +1004,7 @@
    "speed": 37.8,
    "speed_confidence": 58,
    "combined": 22.8,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 8
   },
   {
@@ -1056,7 +1048,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 2291.6,
     "payroll_latest": 5023.5,
     "payroll_change": 2.77,
     "payroll_rel": -1.36,
@@ -1160,9 +1152,7 @@
    "speed": 61.4,
    "speed_confidence": 58,
    "combined": 37.5,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 6
   },
   {
@@ -1226,7 +1216,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 6925.5,
     "payroll_latest": 19121.2,
     "payroll_change": 12.55,
     "payroll_rel": 8.42,
@@ -1330,9 +1320,7 @@
    "speed": 12.6,
    "speed_confidence": 58,
    "combined": 18.4,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 10
   },
   {
@@ -1358,7 +1346,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 8749.0,
     "payroll_latest": 6674.6,
     "payroll_change": -0.04,
     "payroll_rel": -4.17,
@@ -1446,7 +1434,6 @@
    "speed_confidence": 100,
    "combined": 63.5,
    "missing": [
-    "market_value",
     "pay_rel"
    ],
    "rank": 3
@@ -1528,7 +1515,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 21818.5,
     "payroll_latest": 4482.7,
     "payroll_change": -2.64,
     "payroll_rel": -6.77,
@@ -1651,9 +1638,7 @@
    "speed": 69.7,
    "speed_confidence": 58,
    "combined": 79.1,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 2
   },
   {
@@ -1751,7 +1736,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 7547.9,
     "payroll_latest": 1663.1,
     "payroll_change": -14.99,
     "payroll_rel": -19.12,
@@ -1836,9 +1821,7 @@
    "speed": 90.3,
    "speed_confidence": 75,
    "combined": 84.2,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 1
   },
   {
@@ -1864,7 +1847,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 1494.7,
     "payroll_latest": 607.9,
     "payroll_change": 8.72,
     "payroll_rel": 4.59,
@@ -1949,9 +1932,7 @@
    "speed": 26.1,
    "speed_confidence": 83,
    "combined": 21.7,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 9
   },
   {
@@ -1977,7 +1958,7 @@
     }
    ],
    "indicators": {
-    "market_value": null,
+    "market_value": 1599.1,
     "payroll_latest": 1849.6,
     "payroll_change": 1.66,
     "payroll_rel": -2.47,
@@ -2062,9 +2043,7 @@
    "speed": 59.3,
    "speed_confidence": 75,
    "combined": 51.5,
-   "missing": [
-    "market_value"
-   ],
+   "missing": [],
    "rank": 4
   }
  ],
@@ -2320,7 +2299,7 @@
   "insured_unemployment_rate_sa": 1.1,
   "insured_unemployment_rate_sa_prior_year": 1.2,
   "history": null,
-  "history_note": "The yearly series (oui.doleta.gov claims data) refused automated reading on 1 January 2027."
+  "history_note": "The yearly series (oui.doleta.gov claims data) refused automated reading on 1 January 2027. FRED (fred.stlouisfed.org, which republishes the DOL claims series) reset every scripted request on 1 January 2027, and its API needs a key we do not hold."
  },
  "contractors": {
   "source": "BLS, Contingent and Alternative Employment Arrangements, July 2023 (USDL-24-2267, released 8 November 2024)",
@@ -2344,13 +2323,736 @@
   "source": "Social Security Administration, disabled-worker beneficiaries",
   "url": "https://www.ssa.gov/oact/STATS/dibStat.html",
   "history": null,
-  "history_note": "ssa.gov refused automated reading on 1 January 2027; the series is left out until it can be read."
+  "history_note": "ssa.gov refused automated reading on 1 January 2027, and fred.stlouisfed.org reset every scripted request the same day; the series is left out until it can be read."
  },
  "market_value": {
-  "source": "S&P Dow Jones Indices, S&P 500 sector weights",
-  "url": "https://www.spglobal.com/spdji/en/indices/equity/sp-500/",
-  "values": null,
-  "note": "spglobal.com refused automated reading of the index page, factsheet and sector dashboard on 1 January 2027. No official series gives market value by sector."
+  "source": "Aswath Damodaran, NYU Stern, Dollar value measures by industry, US companies (DollarUS.xls)",
+  "url": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/DollarUS.xls",
+  "companies_url": "https://pages.stern.nyu.edu/~adamodar/pc/datasets/indname.xls",
+  "page": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datacurrent.html",
+  "file_date": "2026-01-05",
+  "file_last_modified": "2026-01-08",
+  "retrieved": "2027-01-01",
+  "unit": "US$ billion, market capitalization of US-listed US companies",
+  "total_busd": 69772.8,
+  "rule": "Each Damodaran industry goes to the sector most of its US companies carry in indname.xls.",
+  "note": "Kept out of the score: market value says how large a sector is on the stock market, not how AI affects it.",
+  "values": {
+   "Energy": 2035.0,
+   "Materials": 1174.5,
+   "Industrials": 7288.3,
+   "Consumer discretionary": 8848.8,
+   "Consumer staples": 2291.6,
+   "Health care": 6925.5,
+   "Financials": 8749.0,
+   "Information technology": 21818.5,
+   "Communication services": 7547.9,
+   "Utilities": 1494.7,
+   "Real estate": 1599.1
+  },
+  "shares": {
+   "Energy": 2.9,
+   "Materials": 1.7,
+   "Industrials": 10.4,
+   "Consumer discretionary": 12.7,
+   "Consumer staples": 3.3,
+   "Health care": 9.9,
+   "Financials": 12.5,
+   "Information technology": 31.3,
+   "Communication services": 10.8,
+   "Utilities": 2.1,
+   "Real estate": 2.3
+  },
+  "mapping": [
+   {
+    "industry": "Advertising",
+    "sector": "Communication services",
+    "firms": 52,
+    "market_cap_musd": 60588.0,
+    "split": null
+   },
+   {
+    "industry": "Broadcasting",
+    "sector": "Communication services",
+    "firms": 24,
+    "market_cap_musd": 59031.3,
+    "split": null
+   },
+   {
+    "industry": "Cable TV",
+    "sector": "Communication services",
+    "firms": 9,
+    "market_cap_musd": 188902.6,
+    "split": null
+   },
+   {
+    "industry": "Entertainment",
+    "sector": "Communication services",
+    "firms": 92,
+    "market_cap_musd": 1001343.2,
+    "split": null
+   },
+   {
+    "industry": "Publishing & Newspapers",
+    "sector": "Communication services",
+    "firms": 19,
+    "market_cap_musd": 35331.8,
+    "split": {
+     "Communication services": 10,
+     "Industrials": 9
+    }
+   },
+   {
+    "industry": "Software (Entertainment)",
+    "sector": "Communication services",
+    "firms": 77,
+    "market_cap_musd": 5562520.8,
+    "split": null
+   },
+   {
+    "industry": "Telecom (Wireless)",
+    "sector": "Communication services",
+    "firms": 12,
+    "market_cap_musd": 237489.0,
+    "split": null
+   },
+   {
+    "industry": "Telecom. Services",
+    "sector": "Communication services",
+    "firms": 39,
+    "market_cap_musd": 402663.0,
+    "split": null
+   },
+   {
+    "industry": "Apparel",
+    "sector": "Consumer discretionary",
+    "firms": 35,
+    "market_cap_musd": 80477.9,
+    "split": null
+   },
+   {
+    "industry": "Auto & Truck",
+    "sector": "Consumer discretionary",
+    "firms": 33,
+    "market_cap_musd": 1662402.4,
+    "split": null
+   },
+   {
+    "industry": "Auto Parts",
+    "sector": "Consumer discretionary",
+    "firms": 35,
+    "market_cap_musd": 56497.0,
+    "split": null
+   },
+   {
+    "industry": "Education",
+    "sector": "Consumer discretionary",
+    "firms": 32,
+    "market_cap_musd": 48661.2,
+    "split": null
+   },
+   {
+    "industry": "Electronics (Consumer & Office)",
+    "sector": "Consumer discretionary",
+    "firms": 8,
+    "market_cap_musd": 2434.9,
+    "split": null
+   },
+   {
+    "industry": "Furn/Home Furnishings",
+    "sector": "Consumer discretionary",
+    "firms": 27,
+    "market_cap_musd": 52491.8,
+    "split": null
+   },
+   {
+    "industry": "Homebuilding",
+    "sector": "Consumer discretionary",
+    "firms": 30,
+    "market_cap_musd": 180618.9,
+    "split": null
+   },
+   {
+    "industry": "Hotel/Gaming",
+    "sector": "Consumer discretionary",
+    "firms": 63,
+    "market_cap_musd": 767051.4,
+    "split": null
+   },
+   {
+    "industry": "Recreation",
+    "sector": "Consumer discretionary",
+    "firms": 49,
+    "market_cap_musd": 69621.0,
+    "split": null
+   },
+   {
+    "industry": "Restaurant/Dining",
+    "sector": "Consumer discretionary",
+    "firms": 64,
+    "market_cap_musd": 627015.9,
+    "split": null
+   },
+   {
+    "industry": "Retail (Automotive)",
+    "sector": "Consumer discretionary",
+    "firms": 34,
+    "market_cap_musd": 252456.5,
+    "split": null
+   },
+   {
+    "industry": "Retail (Building Supply)",
+    "sector": "Consumer discretionary",
+    "firms": 14,
+    "market_cap_musd": 524963.9,
+    "split": null
+   },
+   {
+    "industry": "Retail (General)",
+    "sector": "Consumer discretionary",
+    "firms": 23,
+    "market_cap_musd": 3968753.6,
+    "split": {
+     "Consumer discretionary": 16,
+     "Consumer staples": 7
+    }
+   },
+   {
+    "industry": "Retail (Special Lines)",
+    "sector": "Consumer discretionary",
+    "firms": 94,
+    "market_cap_musd": 434128.3,
+    "split": {
+     "Consumer discretionary": 87,
+     "Consumer staples": 7
+    }
+   },
+   {
+    "industry": "Rubber& Tires",
+    "sector": "Consumer discretionary",
+    "firms": 3,
+    "market_cap_musd": 2528.1,
+    "split": null
+   },
+   {
+    "industry": "Shoe",
+    "sector": "Consumer discretionary",
+    "firms": 11,
+    "market_cap_musd": 118732.8,
+    "split": null
+   },
+   {
+    "industry": "Beverage (Alcoholic)",
+    "sector": "Consumer staples",
+    "firms": 14,
+    "market_cap_musd": 48057.0,
+    "split": null
+   },
+   {
+    "industry": "Beverage (Soft)",
+    "sector": "Consumer staples",
+    "firms": 27,
+    "market_cap_musd": 649310.7,
+    "split": null
+   },
+   {
+    "industry": "Farming/Agriculture",
+    "sector": "Consumer staples",
+    "firms": 35,
+    "market_cap_musd": 204285.5,
+    "split": {
+     "Consumer staples": 20,
+     "Industrials": 15
+    }
+   },
+   {
+    "industry": "Food Processing",
+    "sector": "Consumer staples",
+    "firms": 78,
+    "market_cap_musd": 302436.1,
+    "split": null
+   },
+   {
+    "industry": "Food Wholesalers",
+    "sector": "Consumer staples",
+    "firms": 13,
+    "market_cap_musd": 72915.7,
+    "split": null
+   },
+   {
+    "industry": "Household Products",
+    "sector": "Consumer staples",
+    "firms": 110,
+    "market_cap_musd": 570380.1,
+    "split": {
+     "Consumer staples": 106,
+     "Consumer discretionary": 4
+    }
+   },
+   {
+    "industry": "Retail (Grocery and Food)",
+    "sector": "Consumer staples",
+    "firms": 15,
+    "market_cap_musd": 94026.3,
+    "split": null
+   },
+   {
+    "industry": "Tobacco",
+    "sector": "Consumer staples",
+    "firms": 10,
+    "market_cap_musd": 350172.4,
+    "split": null
+   },
+   {
+    "industry": "Coal & Related Energy",
+    "sector": "Energy",
+    "firms": 16,
+    "market_cap_musd": 23824.3,
+    "split": null
+   },
+   {
+    "industry": "Oil/Gas (Integrated)",
+    "sector": "Energy",
+    "firms": 4,
+    "market_cap_musd": 855194.8,
+    "split": null
+   },
+   {
+    "industry": "Oil/Gas (Production and Exploration)",
+    "sector": "Energy",
+    "firms": 142,
+    "market_cap_musd": 485812.6,
+    "split": null
+   },
+   {
+    "industry": "Oil/Gas Distribution",
+    "sector": "Energy",
+    "firms": 23,
+    "market_cap_musd": 296353.4,
+    "split": null
+   },
+   {
+    "industry": "Oilfield Svcs/Equip.",
+    "sector": "Energy",
+    "firms": 97,
+    "market_cap_musd": 373803.4,
+    "split": null
+   },
+   {
+    "industry": "Bank (Money Center)",
+    "sector": "Financials",
+    "firms": 15,
+    "market_cap_musd": 2036628.5,
+    "split": null
+   },
+   {
+    "industry": "Banks (Regional)",
+    "sector": "Financials",
+    "firms": 568,
+    "market_cap_musd": 673932.6,
+    "split": null
+   },
+   {
+    "industry": "Brokerage & Investment Banking",
+    "sector": "Financials",
+    "firms": 32,
+    "market_cap_musd": 1022392.3,
+    "split": null
+   },
+   {
+    "industry": "Financial Svcs. (Non-bank & Insurance)",
+    "sector": "Financials",
+    "firms": 176,
+    "market_cap_musd": 3053411.6,
+    "split": null
+   },
+   {
+    "industry": "Insurance (General)",
+    "sector": "Financials",
+    "firms": 21,
+    "market_cap_musd": 201157.1,
+    "split": null
+   },
+   {
+    "industry": "Insurance (Life)",
+    "sector": "Financials",
+    "firms": 20,
+    "market_cap_musd": 229732.6,
+    "split": null
+   },
+   {
+    "industry": "Insurance (Prop/Cas.)",
+    "sector": "Financials",
+    "firms": 57,
+    "market_cap_musd": 594922.7,
+    "split": null
+   },
+   {
+    "industry": "Investments & Asset Management",
+    "sector": "Financials",
+    "firms": 283,
+    "market_cap_musd": 923408.8,
+    "split": null
+   },
+   {
+    "industry": "Reinsurance",
+    "sector": "Financials",
+    "firms": 1,
+    "market_cap_musd": 13370.1,
+    "split": null
+   },
+   {
+    "industry": "Drugs (Biotechnology)",
+    "sector": "Health care",
+    "firms": 496,
+    "market_cap_musd": 1600484.0,
+    "split": null
+   },
+   {
+    "industry": "Drugs (Pharmaceutical)",
+    "sector": "Health care",
+    "firms": 228,
+    "market_cap_musd": 2186138.7,
+    "split": null
+   },
+   {
+    "industry": "Healthcare Products",
+    "sector": "Health care",
+    "firms": 204,
+    "market_cap_musd": 1246583.3,
+    "split": null
+   },
+   {
+    "industry": "Healthcare Support Services",
+    "sector": "Health care",
+    "firms": 104,
+    "market_cap_musd": 988250.0,
+    "split": null
+   },
+   {
+    "industry": "Heathcare Information and Technology",
+    "sector": "Health care",
+    "firms": 115,
+    "market_cap_musd": 722216.0,
+    "split": null
+   },
+   {
+    "industry": "Hospitals/Healthcare Facilities",
+    "sector": "Health care",
+    "firms": 31,
+    "market_cap_musd": 181828.0,
+    "split": null
+   },
+   {
+    "industry": "Aerospace/Defense",
+    "sector": "Industrials",
+    "firms": 79,
+    "market_cap_musd": 1588348.5,
+    "split": null
+   },
+   {
+    "industry": "Air Transport",
+    "sector": "Industrials",
+    "firms": 23,
+    "market_cap_musd": 141607.0,
+    "split": null
+   },
+   {
+    "industry": "Building Materials",
+    "sector": "Industrials",
+    "firms": 41,
+    "market_cap_musd": 209523.0,
+    "split": null
+   },
+   {
+    "industry": "Business & Consumer Services",
+    "sector": "Industrials",
+    "firms": 155,
+    "market_cap_musd": 593493.8,
+    "split": {
+     "Industrials": 137,
+     "Consumer discretionary": 18
+    }
+   },
+   {
+    "industry": "Construction Supplies",
+    "sector": "Industrials",
+    "firms": 40,
+    "market_cap_musd": 566257.1,
+    "split": {
+     "Industrials": 32,
+     "Materials": 8
+    }
+   },
+   {
+    "industry": "Diversified",
+    "sector": "Industrials",
+    "firms": 20,
+    "market_cap_musd": 1301997.8,
+    "split": {
+     "Industrials": 12,
+     "Financials": 8
+    }
+   },
+   {
+    "industry": "Electrical Equipment",
+    "sector": "Industrials",
+    "firms": 112,
+    "market_cap_musd": 550055.0,
+    "split": null
+   },
+   {
+    "industry": "Engineering/Construction",
+    "sector": "Industrials",
+    "firms": 48,
+    "market_cap_musd": 264036.5,
+    "split": null
+   },
+   {
+    "industry": "Environmental & Waste Services",
+    "sector": "Industrials",
+    "firms": 53,
+    "market_cap_musd": 242996.6,
+    "split": null
+   },
+   {
+    "industry": "Information Services",
+    "sector": "Industrials",
+    "firms": 15,
+    "market_cap_musd": 69058.0,
+    "split": null
+   },
+   {
+    "industry": "Machinery",
+    "sector": "Industrials",
+    "firms": 105,
+    "market_cap_musd": 605113.3,
+    "split": null
+   },
+   {
+    "industry": "Office Equipment & Services",
+    "sector": "Industrials",
+    "firms": 14,
+    "market_cap_musd": 13922.0,
+    "split": null
+   },
+   {
+    "industry": "Retail (Distributors)",
+    "sector": "Industrials",
+    "firms": 62,
+    "market_cap_musd": 356397.9,
+    "split": {
+     "Industrials": 44,
+     "Consumer discretionary": 18
+    }
+   },
+   {
+    "industry": "Shipbuilding & Marine",
+    "sector": "Industrials",
+    "firms": 8,
+    "market_cap_musd": 11113.9,
+    "split": null
+   },
+   {
+    "industry": "Transportation",
+    "sector": "Industrials",
+    "firms": 19,
+    "market_cap_musd": 384535.8,
+    "split": null
+   },
+   {
+    "industry": "Transportation (Railroads)",
+    "sector": "Industrials",
+    "firms": 4,
+    "market_cap_musd": 270029.2,
+    "split": null
+   },
+   {
+    "industry": "Trucking",
+    "sector": "Industrials",
+    "firms": 26,
+    "market_cap_musd": 119792.0,
+    "split": null
+   },
+   {
+    "industry": "Computer Services",
+    "sector": "Information technology",
+    "firms": 64,
+    "market_cap_musd": 423943.8,
+    "split": null
+   },
+   {
+    "industry": "Computers/Peripherals",
+    "sector": "Information technology",
+    "firms": 36,
+    "market_cap_musd": 4333660.8,
+    "split": null
+   },
+   {
+    "industry": "Electronics (General)",
+    "sector": "Information technology",
+    "firms": 114,
+    "market_cap_musd": 518763.9,
+    "split": null
+   },
+   {
+    "industry": "Semiconductor",
+    "sector": "Information technology",
+    "firms": 66,
+    "market_cap_musd": 7857941.5,
+    "split": null
+   },
+   {
+    "industry": "Semiconductor Equip",
+    "sector": "Information technology",
+    "firms": 31,
+    "market_cap_musd": 690400.7,
+    "split": null
+   },
+   {
+    "industry": "Software (Internet)",
+    "sector": "Information technology",
+    "firms": 29,
+    "market_cap_musd": 318435.5,
+    "split": null
+   },
+   {
+    "industry": "Software (System & Application)",
+    "sector": "Information technology",
+    "firms": 309,
+    "market_cap_musd": 7001467.2,
+    "split": null
+   },
+   {
+    "industry": "Telecom. Equipment",
+    "sector": "Information technology",
+    "firms": 57,
+    "market_cap_musd": 673903.4,
+    "split": null
+   },
+   {
+    "industry": "Chemical (Basic)",
+    "sector": "Materials",
+    "firms": 29,
+    "market_cap_musd": 53676.2,
+    "split": null
+   },
+   {
+    "industry": "Chemical (Diversified)",
+    "sector": "Materials",
+    "firms": 4,
+    "market_cap_musd": 4122.8,
+    "split": null
+   },
+   {
+    "industry": "Chemical (Specialty)",
+    "sector": "Materials",
+    "firms": 59,
+    "market_cap_musd": 441623.0,
+    "split": null
+   },
+   {
+    "industry": "Metals & Mining",
+    "sector": "Materials",
+    "firms": 73,
+    "market_cap_musd": 232490.8,
+    "split": null
+   },
+   {
+    "industry": "Packaging & Container",
+    "sector": "Materials",
+    "firms": 19,
+    "market_cap_musd": 115023.7,
+    "split": null
+   },
+   {
+    "industry": "Paper/Forest Products",
+    "sector": "Materials",
+    "firms": 6,
+    "market_cap_musd": 8341.8,
+    "split": null
+   },
+   {
+    "industry": "Precious Metals",
+    "sector": "Materials",
+    "firms": 56,
+    "market_cap_musd": 212091.1,
+    "split": null
+   },
+   {
+    "industry": "Steel",
+    "sector": "Materials",
+    "firms": 19,
+    "market_cap_musd": 107159.2,
+    "split": null
+   },
+   {
+    "industry": "R.E.I.T.",
+    "sector": "Real estate",
+    "firms": 190,
+    "market_cap_musd": 1242113.5,
+    "split": {
+     "Real estate": 147,
+     "Financials": 43
+    }
+   },
+   {
+    "industry": "Real Estate (Development)",
+    "sector": "Real estate",
+    "firms": 14,
+    "market_cap_musd": 6579.5,
+    "split": null
+   },
+   {
+    "industry": "Real Estate (General/Diversified)",
+    "sector": "Real estate",
+    "firms": 12,
+    "market_cap_musd": 4734.2,
+    "split": null
+   },
+   {
+    "industry": "Real Estate (Operations & Services)",
+    "sector": "Real estate",
+    "firms": 54,
+    "market_cap_musd": 138042.2,
+    "split": null
+   },
+   {
+    "industry": "Retail (REITs)",
+    "sector": "Real estate",
+    "firms": 26,
+    "market_cap_musd": 207644.5,
+    "split": null
+   },
+   {
+    "industry": "Green & Renewable Energy",
+    "sector": "Utilities",
+    "firms": 15,
+    "market_cap_musd": 24208.1,
+    "split": null
+   },
+   {
+    "industry": "Power",
+    "sector": "Utilities",
+    "firms": 46,
+    "market_cap_musd": 1073277.7,
+    "split": null
+   },
+   {
+    "industry": "Utility (General)",
+    "sector": "Utilities",
+    "firms": 14,
+    "market_cap_musd": 350969.4,
+    "split": null
+   },
+   {
+    "industry": "Utility (Water)",
+    "sector": "Utilities",
+    "firms": 14,
+    "market_cap_musd": 46224.4,
+    "split": null
+   }
+  ]
  },
  "claims": [
   {

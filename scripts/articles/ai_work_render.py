@@ -93,7 +93,7 @@ def stance_word(s):
 
 def ranking_table(d):
     out = ['<div class="tablewrap"><table id="table-2"><caption>Table 2. Sector ranking (our score, 0 to 100; not a forecast or investment advice)</caption>',
-           '<thead><tr><th scope="col">Rank</th><th scope="col">Sector</th><th scope="col">How strongly</th><th scope="col">How fast</th><th scope="col">Confidence</th><th scope="col">Missing</th></tr></thead><tbody>']
+           '<thead><tr><th scope="col">Rank</th><th scope="col">Sector</th><th scope="col">How strongly</th><th scope="col">How fast</th><th scope="col">Market value (not scored)</th><th scope="col">Confidence</th><th scope="col">Missing</th></tr></thead><tbody>']
     names = {"exposure": "task exposure", "ai_use": "AI use", "ai_use_change": "AI use change", "payroll_rel": "payrolls",
              "openings_rel": "openings", "hires_rel": "hires", "market_value": "market value", "pay_rel": "pay"}
     for s in ranked(d):
@@ -101,9 +101,54 @@ def ranking_table(d):
         miss = ", ".join(names[m] for m in s["missing"]) or "None"
         out.append(f'<tr><td data-label="Rank">{s["rank"]}</td><th scope="row"><a href="#history-{slug(s["name"])}">{e(s["name"])}</a></th>'
                    f'<td data-label="How strongly">{num(s["strength"], nd=0)}</td><td data-label="How fast">{num(s["speed"], nd=0)}</td>'
+                   f'<td data-label="Market value (not scored)">{market_cell(d, s)}</td>'
                    f'<td data-label="Confidence">{conf}% ({level(conf)})</td><td data-label="Missing">{e(miss)}</td></tr>')
     out.append("</tbody></table></div>")
     return "\n".join(out)
+
+
+def tn(busd):
+    return "$" + num(busd / 1000) + " tn"
+
+
+def market_cell(d, s):
+    """Market value in US$ trillion and share, with a bar scaled to the largest sector."""
+    v = s["indicators"].get("market_value")
+    if v is None:
+        return num(None)
+    mv = d["market_value"]
+    top = max(mv["values"].values())
+    width = float(Decimal(str(100 * v / top)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+    return (f'<span class="mv-bar" aria-hidden="true"><span style="width:{width}%"></span></span>'
+            f'{tn(v)} ({num(mv["shares"][s["name"]], "%")}) <a href="#ref-10">[10]</a>')
+
+
+def market_mapping(d):
+    mv = d["market_value"]
+    if not mv.get("mapping"):
+        return '<p><span class="miss">Missing</span>: no readable source gave market value by sector.</p>'
+    out = [f'<p>Market value is the market capitalization of U.S. companies in Aswath Damodaran’s yearly industry file, dated {e(day(mv["file_date"]))} and retrieved {e(day(mv["retrieved"]))} <a href="#ref-10">[10]</a>. '
+           f'His company list gives each firm a primary sector. Each of his industries goes to the sector most of its U.S. firms carry. '
+           f'Where firms split, the counts are shown. The 11 sectors add up to his total of ${num(mv["total_busd"] / 1000)} trillion. '
+           f'Market value is not part of the score: it says how large a sector is on the stock market, not how AI affects it.</p>',
+           '<div class="tablewrap"><table id="table-b2"><caption>Table B2. Damodaran industries in each sector (market value, US$ billion)</caption>',
+           '<thead><tr><th scope="col">Sector</th><th scope="col">Market value</th><th scope="col">Damodaran industries</th></tr></thead><tbody>']
+    for s in ranked(d):
+        items = []
+        for m in mv["mapping"]:
+            if m["sector"] != s["name"]:
+                continue
+            split = "" if not m["split"] else " (U.S. firms: " + ", ".join(f"{n} {k.lower()}" for k, n in m["split"].items()) + ")"
+            items.append(f'{e(m["industry"])} {num(m["market_cap_musd"] / 1000, nd=0)}{e(split)}')
+        out.append(f'<tr><th scope="row">{e(s["name"])}</th><td data-label="Market value">{num(mv["values"][s["name"]], nd=0)} ({num(mv["shares"][s["name"]], "%")})</td>'
+                   f'<td data-label="Damodaran industries">{"; ".join(items)}</td></tr>')
+    out.append("</tbody></table></div>")
+    return "\n".join(out)
+
+
+def day(iso):
+    y, m, dd = iso.split("-")
+    return f"{int(dd)} {MONTHS[int(m) - 1]} {y}"
 
 
 def level(c):
@@ -152,7 +197,7 @@ def people_table(d):
                f'<td data-label="Latest against 2022">{dol["insured_unemployment_sa"] / 1000:,.0f} thousand (week to {e(dol["week_ending"])}) against {dol["insured_unemployment_sa_prior_year"] / 1000:,.0f} thousand a year earlier</td>'
                f'<td data-label="What moves it">Layoffs and benefit rules. The yearly series could not be read; no chart.</td></tr>')
     out.append('<tr><th scope="row">Disability insurance (SSDI)</th><td data-label="What it measures">Disabled workers receiving Social Security benefits.</td>'
-               '<td data-label="What misses">People waiting for a decision.</td><td data-label="Latest against 2022"><span class="miss">Missing</span>: the SSA page could not be read.</td>'
+               '<td data-label="What misses">People waiting for a decision.</td><td data-label="Latest against 2022"><span class="miss">Missing</span>: the SSA and FRED pages could not be read.</td>'
                '<td data-label="What moves it">Age of the population and approval rules.</td></tr>')
     out.append("</tbody></table></div>")
     return "\n".join(out).replace('data-label="What misses"', 'data-label="What it misses"')
@@ -247,12 +292,12 @@ def appendix_matrix(d):
     for s in ranked(d):
         i = s["indicators"]
         rel = lambda k, a: f'{num(i[a], "%", True)} ({num(i[k], " pt", True)} against all)'
-        out.append(f'<tr><th scope="row">{e(s["name"])}</th><td data-label="Market value"><span class="miss">Missing</span></td>'
+        out.append(f'<tr><th scope="row">{e(s["name"])}</th><td data-label="Market value">{num(None) if i.get("market_value") is None else tn(i["market_value"])}</td>'
                    f'<td data-label="Payroll jobs">{num(i["payroll_latest"], nd=0)}</td><td data-label="Task exposure">{num(i["exposure"], "%")}</td>'
                    f'<td data-label="Openings">{rel("openings_rel", "openings_change")}</td><td data-label="Hires">{rel("hires_rel", "hires_change")}</td>'
                    f'<td data-label="Payrolls">{rel("payroll_rel", "payroll_change")}</td><td data-label="Hourly pay">{rel("pay_rel", "pay_change")}</td>'
                    f'<td data-label="Firms using AI">{num(i["ai_use"], "%")}</td><td data-label="AI use change">{num(i["ai_use_change"], " pt a year", True)}</td></tr>')
-    out.append(f'<tr><th scope="row">All industries</th><td data-label="Market value">—</td><td data-label="Payroll jobs">—</td><td data-label="Task exposure">{num(100 * d["national_exposure"]["mean"], "%")}</td>'
+    out.append(f'<tr><th scope="row">All industries</th><td data-label="Market value">{"—" if not d["market_value"].get("total_busd") else tn(d["market_value"]["total_busd"])}</td><td data-label="Payroll jobs">—</td><td data-label="Task exposure">{num(100 * d["national_exposure"]["mean"], "%")}</td>'
                f'<td data-label="Openings">{num(t["openings_change"], "%", True)}</td><td data-label="Hires">{num(t["hires_change"], "%", True)}</td>'
                f'<td data-label="Payrolls">{num(t["payroll_change"], "%", True)}</td><td data-label="Hourly pay">{num(t["private_pay_change"], "%", True)}</td><td data-label="Firms using AI">—</td><td data-label="AI use change">—</td></tr>')
     out.append("</tbody></table></div>")
@@ -290,7 +335,7 @@ def first_period(d):
 BLOCKS = {
     "summary": summary, "summary-graphic": summary_graphic, "claims": claims_table, "ranking": ranking_table,
     "industry-history": industry_history, "people-table": people_table, "people-charts": people_charts,
-    "ratings": appendix_ratings, "sensitivity": appendix_sensitivity, "mapping": appendix_mapping,
+    "ratings": appendix_ratings, "sensitivity": appendix_sensitivity, "mapping": appendix_mapping, "market-mapping": market_mapping,
     "matrix": appendix_matrix, "scores": appendix_scores, "series": appendix_series,
 }
 

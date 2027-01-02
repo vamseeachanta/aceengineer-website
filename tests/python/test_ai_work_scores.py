@@ -54,3 +54,25 @@ def test_data_file_covers_all_sectors_and_ranks_them():
     for s in DATA["sectors"]:
         assert len(s["history"]) == 20
         assert 0 <= s["strength"] <= 100 and 0 <= s["speed"] <= 100
+
+
+def test_market_value_industry_goes_to_majority_sector_and_stays_out_of_the_score():
+    import copy
+    import ai_work_market as M
+
+    industries = {"Retail (General)": {"firms": 23, "market_cap_musd": 3969000.0},
+                  "Tobacco": {"firms": 10, "market_cap_musd": 350000.0},
+                  "Total Market": {"firms": 33, "market_cap_musd": 4319000.0}}
+    counts = {"Retail (General)": {"Consumer Discretionary": 16, "Consumer Staples": 7}, "Tobacco": {"Consumer Staples": 10}}
+    got = {m["industry"]: m for m in M.map_industries(industries, counts)}
+    assert got["Retail (General)"]["sector"] == "Consumer discretionary"
+    assert got["Retail (General)"]["split"] == {"Consumer discretionary": 16, "Consumer staples": 7}
+    assert got["Tobacco"]["sector"] == "Consumer staples" and got["Tobacco"]["split"] is None
+    assert "Total Market" not in got
+
+    data = copy.deepcopy(DATA)
+    mv = dict(DATA["market_value"], values={s["name"]: 1000.0 + i for i, s in enumerate(DATA["sectors"])})
+    out = M.apply(data, mv)
+    for before, after in zip(DATA["sectors"], out["sectors"]):
+        assert (after["strength"], after["speed"], after["rank"]) == (before["strength"], before["speed"], before["rank"])
+        assert "market_value" not in after["missing"]

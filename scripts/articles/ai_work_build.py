@@ -2,6 +2,7 @@
 
   python3 scripts/articles/ai_work_fetch.py CACHE_DIR     # download (see that file)
   python3 scripts/articles/ai_work_build.py CACHE_DIR     # build the data file
+      (with the market value files cached: uv run --with xlrd python3 scripts/articles/ai_work_build.py CACHE_DIR)
   python3 scripts/articles/ai_work_render.py              # write the page blocks
 
 Scores, source ratings and verdicts follow the rules in RULES below; the page prints the same rules.
@@ -513,6 +514,10 @@ def build(cache):
             "snap": "https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-annualsummary-12.pdf",
         },
     }
+    if os.path.exists(os.path.join(cache, "DollarUS.xls")):
+        # Market value (Damodaran, NYU Stern): shown beside the score, never part of it.
+        import ai_work_market
+        ai_work_market.apply(out, ai_work_market.market(cache))
     json.dump(out, open(OUT, "w"), indent=1)
     return out
 

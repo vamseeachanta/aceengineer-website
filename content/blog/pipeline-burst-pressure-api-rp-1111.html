@@ -1,0 +1,1004 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Compare subsea pipeline walls for NPS 2 to 48 under API RP 1111, DNV-ST-F101 and ASME B31.4 and B31.8. Check pressure, collapse and buckle propagation on two Mossel Bay lines.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Subsea pipeline wall thickness">
+    <meta property="og:description" content="Compare subsea pipeline walls for NPS 2 to 48 under API RP 1111, DNV-ST-F101 and ASME B31.4 and B31.8. Check pressure, collapse and buckle propagation on two Mossel Bay lines.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Subsea pipeline wall thickness">
+    <meta name="twitter:description" content="Compare subsea pipeline walls for NPS 2 to 48 under API RP 1111, DNV-ST-F101 and ASME B31.4 and B31.8. Check pressure, collapse and buckle propagation on two Mossel Bay lines.">
+
+    <title>Subsea pipeline wall thickness</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html#article",
+    "headline": "Subsea pipeline wall thickness",
+    "description": "Compare subsea pipeline walls for NPS 2 to 48 under API RP 1111, DNV-ST-F101 and ASME B31.4 and B31.8. Check pressure, collapse and buckle propagation on two Mossel Bay lines.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2027-01-01",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html",
+    "articleSection": "The Deckhand Chronicles · Pipeline engineering",
+    "wordCount": "7814"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Subsea pipeline wall thickness",
+            "item": "https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html"
+        }
+    ]
+}
+    </script>
+
+
+<style>
+#ae-pipe-burst{font:16px/1.55 'Segoe UI',Arial,sans-serif;max-width:884px;margin:24px auto 42px;padding:0 16px;color:#1d2430}
+#ae-pipe-burst,#ae-pipe-burst *{box-sizing:border-box}
+#ae-pipe-burst .mast{color:#2f5d8a;font-size:14px;font-weight:650}
+#ae-pipe-burst h1{font-size:clamp(28px,4vw,40px);margin:5px 0 8px;line-height:1.2}
+#ae-pipe-burst :is(h1,h2,h3){color:var(--navy);font-weight:700;letter-spacing:normal;text-transform:none}
+#ae-pipe-burst :is(main,article,header,section){background:none;margin:0;padding:0;max-width:none;box-shadow:none;border:0}
+#ae-pipe-burst [id]{scroll-margin-top:88px}
+#ae-pipe-burst article{overflow-wrap:anywhere}
+#ae-pipe-burst .ap figcaption{color:var(--navy);font-size:20px;font-weight:bold}
+#ae-pipe-burst .ap :is(ul,ol){padding:0;margin:0;list-style:none}
+#ae-pipe-burst .ap .ap-key{margin-top:14px}
+#ae-pipe-burst .ap .ap-key li{margin:0}
+#ae-pipe-burst .ap-series a{height:100%}
+#ae-pipe-burst #lp-range .ap-source{display:block;width:100%;margin-top:4px}
+#ae-pipe-burst .fa-lines th,#ae-pipe-burst .fa-lines td{white-space:normal;overflow-wrap:normal}
+#ae-pipe-burst .fa-lines td:nth-child(2){background:#e4f3ee;font-weight:bold}
+#ae-pipe-burst .fa-lines button{display:block;font-size:14px;min-height:34px;margin-top:4px;padding:4px 8px}
+#ae-pipe-burst #basis + ol{padding-left:24px}
+#ae-pipe-burst .tbl-wrap:focus-visible{outline:3px solid #245582}
+#ae-pipe-burst .ap-schematic{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:8px 24px}
+#ae-pipe-burst .ap-schematic figcaption{grid-column:1/-1;margin-bottom:4px}
+#ae-pipe-burst .ap-schematic .ap-key{grid-template-columns:1fr;margin:0}
+#ae-pipe-burst .ap-schematic svg{border-radius:6px}
+#ae-pipe-burst .ap-range{margin-top:12px}
+#ae-pipe-burst h2{font-size:22px;margin:25px 0 8px;padding-bottom:3px;border-bottom:2px solid #2f5d8a}
+#ae-pipe-burst p{margin:8px 0 12px}
+#ae-pipe-burst a{color:#245582}
+#ae-pipe-burst code{background:#f2f4f7;padding:0 3px;overflow-wrap:anywhere}
+#ae-pipe-burst pre{background:#f2f4f7;padding:12px;overflow-x:auto;font-size:14px}
+#ae-pipe-burst pre code{padding:0}
+#ae-pipe-burst .equation{border-left:3px solid #2f5d8a;padding:6px 12px;background:#f7f9fb;font-size:17px}
+#ae-pipe-burst figure{margin:12px 0 0;break-inside:avoid}
+#ae-pipe-burst figcaption,#ae-pipe-burst caption{color:#405268;font-size:14px;text-align:left;padding:6px 0}
+#ae-pipe-burst .tbl-wrap{overflow-x:auto}
+#ae-pipe-burst blockquote{margin:12px 0;padding:6px 12px;border-left:3px solid #2f5d8a;overflow-wrap:anywhere;background:#f7f9fb}
+#ae-pipe-burst table{border-collapse:collapse;margin:8px 0;width:100%;font-variant-numeric:tabular-nums}
+#ae-pipe-burst th,#ae-pipe-burst td{border:1px solid #cfd6e0;padding:5px 8px;text-align:right}
+#ae-pipe-burst th{background:#eef2f7}
+#ae-pipe-burst th:first-child,#ae-pipe-burst td:first-child{text-align:left}
+#ae-pipe-burst h3{font-size:16px;margin:18px 0 6px}
+#ae-pipe-burst ul{margin:6px 0 12px;padding-left:22px}
+#ae-pipe-burst li{margin:3px 0}
+#ae-pipe-burst li ul{margin:3px 0 4px}
+#ae-pipe-burst section.summary{background:#f7f9fb;border:1px solid #cfd6e0;border-left:4px solid #2f5d8a;padding:4px 16px 8px;margin-top:14px}
+#ae-pipe-burst .summary h2{border-bottom:0;margin-top:10px}
+#ae-pipe-burst .note{color:#405268;font-size:14px}
+#ae-pipe-burst ol.refs{padding-left:24px}
+#ae-pipe-burst td{white-space:nowrap}
+#ae-pipe-burst [hidden]{display:none!important}
+#ae-pipe-burst details{border:1px solid #cfd6e0;border-radius:4px;padding:6px 12px;margin:10px 0}
+#ae-pipe-burst details[open]{padding-bottom:10px}
+#ae-pipe-burst summary{cursor:pointer;font-weight:600;color:#245582;min-height:32px;padding:4px 0}
+#ae-pipe-burst .ap-appendix{border:0;padding:4px 15px;margin:8px 0}
+#ae-pipe-burst .ap-appendix>summary{padding:9px 0;font-size:16px}
+#ae-pipe-burst .lp-notice{background:#fff4e5;border-left:4px solid #ab5814;color:#753a12;padding:8px 12px;font-weight:650}
+#ae-pipe-burst .lp-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:end;margin:12px 0 0}
+#ae-pipe-burst .lp-picks label{display:block;font-weight:600;font-size:14px}
+#ae-pipe-burst .lp-picks select,#ae-pipe-burst .lp-picks input{display:block;width:100%;margin-top:4px;font:inherit;color:#153956;background:white;border:1px solid #8299ac;border-radius:4px;padding:6px;min-height:40px}
+#ae-pipe-burst [aria-invalid="true"]{border:2px solid #b3261e}
+#ae-pipe-burst button{font:inherit;color:#215988;background:white;border:1px solid #8299ac;border-radius:4px;padding:6px 12px;min-height:40px;cursor:pointer}
+#ae-pipe-burst button:hover{background:#eef5fb}
+#ae-pipe-burst button:focus-visible,#ae-pipe-burst input:focus-visible,#ae-pipe-burst select:focus-visible,#ae-pipe-burst summary:focus-visible,#ae-pipe-burst textarea:focus-visible{outline:3px solid #f0b400;outline-offset:2px}
+#ae-pipe-burst .lp-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+#ae-pipe-burst .lp-problem{color:#b3261e;font-weight:600;min-height:1em;margin:4px 0}
+#ae-pipe-burst .lp-mark{display:inline-block;font-size:14px;font-weight:700;padding:2px 10px;border-radius:12px;background:#e4f3ee;color:#104e44;border:1px solid #187763}
+#ae-pipe-burst .lp-mark.lp-interpolated{background:#fff4e5;color:#753a12;border-color:#ab5814}
+#ae-pipe-burst .lp-mark.lp-outside,#ae-pipe-burst .lp-mark.lp-invalid{background:#fdecea;color:#7f1d17;border-color:#b3261e}
+#ae-pipe-burst #lp-answer{background:#eef4fa;color:#163450;border-left:4px solid #245582;padding:10px 14px}
+#ae-pipe-burst .lp-plot{font-size:14px;background:#f7f9fb;border:1px solid #cfdae4;border-radius:5px;padding:10px 12px;font-variant-numeric:tabular-nums}
+#ae-pipe-burst .lp-group{padding:4px 0}
+#ae-pipe-burst .lp-group+.lp-group{border-top:1px solid #d5e0ea}
+#ae-pipe-burst .lp-code{font-size:13px;font-weight:650}
+#ae-pipe-burst .lp-bar-row{display:grid;grid-template-columns:96px 1fr 64px;align-items:center;gap:6px}
+#ae-pipe-burst .lp-val{text-align:right}
+#ae-pipe-burst .lp-track{position:relative;background:#e1e8ed;height:14px;display:block}
+#ae-pipe-burst .lp-fill{display:block;height:100%;background:#2f65a1}
+#ae-pipe-burst .lp-fill.lp-collapse{background:#bd5c24}
+#ae-pipe-burst .lp-fill.lp-propagation{background:#14796e}
+#ae-pipe-burst .lp-lightest>*{background:#e4f3ee;font-weight:650;color:#104e44}
+#ae-pipe-burst textarea{width:100%;font:13px/1.4 ui-monospace,Consolas,monospace;padding:8px;border:1px solid #8299ac;border-radius:4px}
+#ae-pipe-burst .lp-exact{border:1px solid #ab5814;border-radius:5px;padding:4px 12px 8px;margin:12px 0;background:#fffaf2}
+#ae-pipe-burst .lp-use{display:grid;grid-template-columns:minmax(230px,1fr) 1.5fr;gap:12px;align-items:center;background:#edf4fa;border-top:3px solid #245582;padding:12px 16px}
+#ae-pipe-burst .lp-use label{font-size:16px}
+#ae-pipe-burst .lp-use p{margin:0}
+#ae-pipe-burst #lp-retry{grid-column:1/-1;color:#763b15;font-weight:bold}
+#ae-pipe-burst #lp-decision{font-size:18px;font-weight:650;line-height:1.4;margin-bottom:8px}
+#ae-pipe-burst #lp-limits{border-left:3px solid #ab5814;padding-left:10px}
+#ae-pipe-burst #lp-answer:empty,#ae-pipe-burst #lp-problem:empty,#ae-pipe-burst #lp-probe:empty{display:none}
+#ae-pipe-burst #lp-map{max-width:675px;margin:auto;cursor:crosshair}
+#ae-pipe-burst #lp-map:focus-visible{outline:3px solid #f0b400}
+#ae-pipe-burst #lp-map svg{display:block;width:100%;height:auto;overflow:visible}
+#ae-pipe-burst #lp-legend{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:5px;margin:6px 0 8px}
+#ae-pipe-burst #lp-legend span{padding-left:5px;font-size:14px;line-height:1.15}
+#ae-pipe-burst #lp-map-title{font-weight:650;font-size:17px;text-transform:none}
+#ae-pipe-burst #lp-map-title:first-letter{text-transform:uppercase}
+#ae-pipe-burst #lp-probe{color:#143b62;font-weight:650}
+#ae-pipe-burst #lp-sample{background:#fff}
+#ae-pipe-burst #lp-sample :is(th,td):first-child{position:sticky;left:0;background:#eef2f7}
+#ae-pipe-burst #lp-sample td{padding:5px 7px}
+#ae-pipe-burst .lp-use .note{font-size:15px}
+#ae-pipe-burst .lp-picks .lp-extra{grid-column:span 2}
+#ae-pipe-burst .lp-picks small{font-size:12px;font-weight:400}
+@media(max-width:760px){
+#ae-pipe-burst .ap-schematic{display:block}
+#ae-pipe-burst .ap-schematic .ap-key{margin-top:12px}
+#ae-pipe-burst .ap-schematic svg{max-width:440px}
+#ae-pipe-burst .fa-lines{table-layout:fixed}
+#ae-pipe-burst .fa-lines th:first-child{width:25%}
+#ae-pipe-burst .fa-lines :is(td,th){padding:5px 2px;text-align:center;font-size:clamp(11px,3.25vw,14px)}
+#ae-pipe-burst .fa-lines button{margin:5px auto;padding:4px 6px}
+#ae-pipe-burst .lp-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ae-pipe-burst .lp-bar-row{grid-template-columns:84px 1fr 58px;font-size:13px}
+}
+@media(max-width:520px){
+#ae-pipe-burst{margin-top:14px;padding:0 11px}
+#ae-pipe-burst .lp-picks{grid-template-columns:1fr}
+#ae-pipe-burst table{font-size:13px}
+#ae-pipe-burst #lp-settings .lp-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ae-pipe-burst .lp-picks label[for="lp-grade"],#ae-pipe-burst .lp-picks label[for="lp-rating"]{grid-column:1/-1}
+#ae-pipe-burst #lp-map [data-axes] text:not([transform]){font-size:18px}
+#ae-pipe-burst .lp-picks label{font-size:13px}
+#ae-pipe-burst .lp-picks input,#ae-pipe-burst .lp-picks select{font-size:16px}
+#ae-pipe-burst .lp-plot{padding:8px}
+#ae-pipe-burst #lp-map{margin:0 -6px}
+#ae-pipe-burst th,#ae-pipe-burst td{padding:4px}
+}
+@media print{
+#ae-pipe-burst{font-size:10pt;margin:0;max-width:none}
+#ae-pipe-burst h2{break-after:avoid}
+#ae-pipe-burst pre{white-space:pre-wrap}
+#ae-pipe-burst form,#ae-pipe-burst .lp-exact{display:none}
+}
+</style>
+<script defer src="../assets/js/calculator-inputs.js"></script>
+<script defer src="../assets/js/line-pipe-table-v1.js"></script>
+<script defer src="../assets/js/line-pipe-exact-v1.js"></script>
+<script defer src="../assets/js/line-pipe-service-v1.js"></script>
+<script defer src="../assets/js/line-pipe-map-v1.js"></script>
+<script defer src="../assets/js/line-pipe-tool-v1.js"></script>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-pipe-burst">
+<main id="main" class="art">
+<article>
+<header>
+<div class="mast">The Deckhand Chronicles · Pipeline engineering · 1 January 2027</div>
+<h1>Subsea pipeline wall thickness</h1>
+</header>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Executive summary</h2>
+<p>A single NPS 12 X65 pipe at 30 MPa in 1,500 m of water needs <strong>14.622 to 15.417 mm of wall</strong> for pressure (original example strengths), but <strong>23.009 mm under API RP 1111</strong> to stop a running buckle when empty. Pipeline engineers need a buckle control plan before comparing wall costs. With separate arrestors, the 15.875 mm wall is the lightest listed wall meeting pressure and collapse. At 25.400 mm, the first listed wall above 23.009 mm, DNV propagation is out of range. This example assumes zero corrosion loss. It cannot establish a final rating or size arrestors.</p>
+</section>
+<script type="application/json" data-article-part="schematic">
+{
+  "title":"PetroSA · FA platform to Mossel Bay, South Africa",
+  "path":"M6 55h12l5 -2 5 2h9 M79 55h31l5 -2 5 2h53l5 -2 5 2h40 M9 127H160Q190 127 210 98L238 52H312 M17 34h62v7H17z M24 34V21h14v13 M43 34l7 -27 8 27 M47 22h8 M44 28h13 M27 41l-5 86 M65 41l5 86 M27 45l40 37 -44 40 M65 45L25 82l44 40 M18 13v8 M75 34V23h-9 M77 40V89Q77 103 90 103H155Q179 103 189 86L218 40H249 M70 40V95Q70 114 90 114H158Q184 114 197 92L225 47H264 M157 99l6 4 -6 4 M157 110l6 4 -6 4 M249 51V26l13 6V22l15 7V18h8v33 M290 51V27q10 -7 20 0v24 M290 31h20",
+  "rows":[
+    {"x":80,"y":19,"text":"FA separates water from the well stream in about 90 m of water."},
+    {"x":112,"y":93,"text":"Gas · 18 in X42 · 14.3 mm wall · 93.1 bar design pressure."},
+    {"x":138,"y":124,"text":"Condensate · 8 in X65 · 9.5 mm wall · 128.0 bar design pressure."},
+    {"x":266,"y":14,"text":"Both lines were built to carry gas and condensate to the Mossel Bay refinery. PetroSA reported production suspended from 2020."}
+  ]
+}
+</script>
+<p class="note">PetroSA lists the pipe diameter and wall thickness of each line and reports production suspended from 2020 <a href="#ref17">[17]</a>. The <a href="#project">four-code comparison</a> uses the platform depth. Not to scale.</p>
+
+<section aria-labelledby="can-do">
+<h2 id="can-do">What you can do here</h2>
+<ul>
+<li>Compare 28 sizes from NPS 2 to 48 with 300 listed walls and nine grades.</li>
+<li>Enter diameter in mm, design pressure 1 to 50 MPa and water depth 10 to 3,000 m.</li>
+<li>See which check sets the wall and compare installed Gulf lines by service.</li>
+</ul>
+</section>
+
+<section aria-labelledby="tool-h">
+<h2 id="tool-h">Project wall calculation</h2>
+<p class="lp-notice" role="note">Screening result. Verify with a qualified engineer before use.</p>
+<p id="lp-nojs" class="note">The <a href="#lp-out">generic example</a> is shown below. Enable JavaScript to choose a use or change inputs.</p>
+<form id="lp-form" hidden novalidate aria-label="Pipe, grade and loads">
+<div class="lp-picks lp-use">
+<label for="lp-use">What is the line used for?
+<select id="lp-use">
+<option value="" disabled>Choose a use</option>
+<option value="production">Production flowline</option>
+<option value="gas">Gas export line</option>
+<option value="oil">Oil export line</option>
+<option value="water">Water injection</option>
+<option value="lift">Gas lift or gas injection</option>
+<option value="inner">Pipe-in-pipe · inner pipe</option>
+<option value="carrier">Pipe-in-pipe · carrier pipe</option>
+<option value="generic" selected>Generic single pipe · example</option>
+<option value="unknown">I do not know</option>
+</select></label>
+<p class="note" id="lp-context" aria-live="polite"></p>
+<p id="lp-retry" hidden role="status">Check the line list or pressure schedule. Choose again, or choose “I do not know” once more for the generic case.</p>
+</div>
+<div id="lp-settings">
+<p class="note">Each service loads an example. Replace the assumptions with local conditions.</p>
+<div class="lp-picks">
+<label for="lp-size">Standard size
+<select id="lp-size">
+<option value="2" data-od="60.325">NPS 2</option>
+<option value="2.5" data-od="73.025">NPS 2½</option>
+<option value="3" data-od="88.9">NPS 3</option>
+<option value="3.5" data-od="101.6">NPS 3½</option>
+<option value="4" data-od="114.3">NPS 4</option>
+<option value="5" data-od="141.3002">NPS 5</option>
+<option value="6" data-od="168.275">NPS 6</option>
+<option value="8" data-od="219.075">NPS 8</option>
+<option value="10" data-od="273.05">NPS 10</option>
+<option value="12" data-od="323.85" selected>NPS 12</option>
+<option value="14" data-od="355.6">NPS 14</option>
+<option value="16" data-od="406.4">NPS 16</option>
+<option value="18" data-od="457.2">NPS 18</option>
+<option value="20" data-od="508">NPS 20</option>
+<option value="22" data-od="558.8">NPS 22</option>
+<option value="24" data-od="609.6">NPS 24</option>
+<option value="26" data-od="660.4">NPS 26</option>
+<option value="28" data-od="711.2">NPS 28</option>
+<option value="30" data-od="762">NPS 30</option>
+<option value="32" data-od="812.8">NPS 32</option>
+<option value="34" data-od="863.6">NPS 34</option>
+<option value="36" data-od="914.4">NPS 36</option>
+<option value="38" data-od="965.2">NPS 38</option>
+<option value="40" data-od="1016">NPS 40</option>
+<option value="42" data-od="1066.8">NPS 42</option>
+<option value="44" data-od="1117.6">NPS 44</option>
+<option value="46" data-od="1168.4">NPS 46</option>
+<option value="48" data-od="1219.2">NPS 48</option>
+<option value="other">Other outside diameter</option>
+</select></label>
+<label for="lp-od">Outside diameter (mm)
+<input id="lp-od" type="text" inputmode="decimal" autocomplete="off" value="323.85" aria-describedby="lp-problem"></label>
+<label for="lp-grade">Grade
+<select id="lp-grade">
+<option value="B">B (SMYS 245 MPa)</option>
+<option value="X42">X42 (290 MPa)</option>
+<option value="X46">X46 (320 MPa)</option>
+<option value="X52">X52 (360 MPa)</option>
+<option value="X56">X56 (390 MPa)</option>
+<option value="X60">X60 (415 MPa)</option>
+<option value="X65">X65 (450 MPa)</option>
+<option value="X70">X70 (485 MPa)</option>
+<option value="X80">X80 (555 MPa)</option>
+<option value="X65 (worked)" selected>X65 · worked</option>
+</select></label>
+<label for="lp-pressure"><span id="lp-pressure-label">Project design pressure (MPa)</span>
+<input id="lp-pressure" type="text" inputmode="decimal" autocomplete="off" value="30" aria-describedby="lp-problem"></label>
+<label for="lp-depth">Water depth (m)
+<input id="lp-depth" type="text" inputmode="decimal" autocomplete="off" value="1500" aria-describedby="lp-problem"></label>
+</div>
+<div class="lp-picks">
+<label for="lp-density">Fluid density kg/m³ <small>(assumed)</small>
+<input id="lp-density" type="text" inputmode="decimal" value="0" aria-describedby="lp-problem"></label>
+<label for="lp-ca">Corrosion allowance mm <small>(assumed)</small>
+<input id="lp-ca" type="text" inputmode="decimal" value="0" aria-describedby="lp-problem"></label>
+<label for="lp-safety">DNV safety class <small>(assumed)</small>
+<select id="lp-safety"><option value="normal">Normal</option><option value="high">High</option></select></label>
+<label for="lp-arrestors">Buckle control <small>(assumed)</small>
+<select id="lp-arrestors"><option value="wall">Wall alone</option><option value="separate">Arrestors</option></select></label>
+<label for="lp-rating">Pressure rating (MPa) <small>if known</small>
+<input id="lp-rating" type="text" inputmode="decimal" placeholder="Unknown" aria-describedby="lp-problem"></label>
+<label for="lp-annulus" hidden>Annulus <small>(assumed)</small>
+<select id="lp-annulus"><option value="dry">Dry</option><option value="flooded">Flooded or coupled</option></select></label>
+</div>
+<div id="lp-lay" class="lp-picks">
+<label for="lp-tension">Lay tension kN <small>(assumed)</small>
+<input id="lp-tension" type="text" inputmode="decimal" value="0" aria-describedby="lp-problem"></label>
+<label for="lp-moment">Lay moment kN·m <small>(assumed)</small>
+<input id="lp-moment" type="text" inputmode="decimal" value="0" aria-describedby="lp-problem"></label>
+<label for="lp-weight" class="lp-extra">Minimum submerged mass kg/m <small>(assumed)</small>
+<input id="lp-weight" type="text" inputmode="decimal" value="0" aria-describedby="lp-problem"></label>
+</div>
+</div>
+<div class="lp-actions"><button type="button" id="lp-reset">Reset to the worked pipe</button><span id="lp-load" class="note" role="status"></span></div>
+<p id="lp-problem" class="lp-problem" aria-live="polite"></p>
+</form>
+<!-- lp-static:start (generated by scripts/articles/line_pipe_tool_static.js) -->
+<div id="lp-out">
+<p><span id="lp-mark" class="lp-mark lp-listed">Listed size</span></p>
+<p id="lp-answer" role="status" aria-live="polite" aria-atomic="true"></p>
+<div id="lp-results">
+<p id="lp-decision" role="status">For the generic single pipe at 30 MPa and 1500 m, buckle propagation (API RP 1111) requires 23.009 mm, the largest available result (open).</p>
+<figure class="lp-plot">
+<div id="lp-map-title">generic single pipe · 323.85 mm · X65 (worked)</div>
+<div id="lp-legend"><span style="border-left: 13px solid rgb(53, 100, 152);">pressure containment</span><span style="border-left: 13px solid rgb(18, 114, 105);">buckle propagation</span><span style="border-left: 13px solid rgb(201, 151, 37);">on-bottom weight</span></div>
+<div id="lp-map" tabindex="0" role="group" aria-label="Explore the wall map with arrow keys" aria-describedby="lp-key"><svg viewBox="0 0 554 306" role="img" aria-label="generic single pipe. Largest available wall requirement by depth and project design pressure. Stripes indicate incomplete checks."><defs><pattern id="lp-stripe" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="white" stroke-opacity="0.65" stroke-width="1.5"></path></pattern></defs><rect x="48" y="12" width="478" height="237" fill="#e3e9ef"></rect><path d="M48 96.26H57.11V87.34H48ZM48 87.34H57.11V78.42H48ZM48 78.42H57.11V69.58H48ZM48 69.58H57.11V60.82H48ZM48 60.82H57.11V52.05H48ZM48 52.05H57.11V47.67H48ZM57.11 96.26H75.32V87.34H57.11ZM57.11 87.34H75.32V78.42H57.11ZM57.11 78.42H75.32V69.58H57.11ZM57.11 69.58H75.32V60.82H57.11ZM57.11 60.82H75.32V52.05H57.11ZM57.11 52.05H75.32V47.67H57.11ZM75.32 96.26H93.51V87.34H75.32ZM75.32 87.34H93.51V78.42H75.32ZM75.32 78.42H93.51V69.58H75.32ZM75.32 69.58H93.51V60.82H75.32ZM75.32 60.82H93.51V52.05H75.32ZM75.32 52.05H93.51V47.67H75.32ZM93.51 96.26H111.73V87.34H93.51ZM93.51 87.34H111.73V78.42H93.51ZM93.51 78.42H111.73V69.58H93.51ZM93.51 69.58H111.73V60.82H93.51ZM93.51 60.82H111.73V52.05H93.51ZM93.51 52.05H111.73V47.67H93.51ZM111.73 96.26H129.95V87.34H111.73ZM111.73 87.34H129.95V78.42H111.73ZM111.73 78.42H129.95V69.58H111.73ZM111.73 69.58H129.95V60.82H111.73ZM111.73 60.82H129.95V52.05H111.73ZM111.73 52.05H129.95V47.67H111.73ZM129.95 96.26H148.17V87.34H129.95ZM129.95 87.34H148.17V78.42H129.95ZM129.95 78.42H148.17V69.58H129.95ZM129.95 69.58H148.17V60.82H129.95ZM129.95 60.82H148.17V52.05H129.95ZM129.95 52.05H148.17V47.67H129.95ZM148.17 96.26H166.38V87.34H148.17ZM148.17 87.34H166.38V78.42H148.17ZM148.17 78.42H166.38V69.58H148.17ZM148.17 69.58H166.38V60.82H148.17ZM148.17 60.82H166.38V52.05H148.17ZM148.17 52.05H166.38V47.67H148.17ZM166.38 96.26H184.6V87.34H166.38ZM166.38 87.34H184.6V78.42H166.38ZM166.38 78.42H184.6V69.58H166.38ZM166.38 69.58H184.6V60.82H166.38ZM166.38 60.82H184.6V52.05H166.38ZM166.38 52.05H184.6V47.67H166.38ZM184.6 96.26H202.82V87.34H184.6ZM184.6 87.34H202.82V78.42H184.6ZM184.6 78.42H202.82V69.58H184.6ZM184.6 69.58H202.82V60.82H184.6ZM184.6 60.82H202.82V52.05H184.6ZM184.6 52.05H202.82V47.67H184.6ZM202.82 96.26H221.03V87.34H202.82ZM202.82 87.34H221.03V78.42H202.82ZM202.82 78.42H221.03V69.58H202.82ZM202.82 69.58H221.03V60.82H202.82ZM202.82 60.82H221.03V52.05H202.82ZM202.82 52.05H221.03V47.67H202.82ZM221.03 96.26H239.24V87.34H221.03ZM221.03 87.34H239.24V78.42H221.03ZM221.03 78.42H239.24V69.58H221.03ZM221.03 69.58H239.24V60.82H221.03ZM221.03 60.82H239.24V52.05H221.03ZM221.03 52.05H239.24V47.67H221.03ZM239.24 96.26H257.45V87.34H239.24ZM239.24 87.34H257.45V78.42H239.24ZM239.24 78.42H257.45V69.58H239.24ZM239.24 69.58H257.45V60.82H239.24ZM239.24 60.82H257.45V52.05H239.24ZM239.24 52.05H257.45V47.67H239.24ZM257.45 96.26H275.67V87.34H257.45ZM257.45 87.34H275.67V78.42H257.45ZM257.45 78.42H275.67V69.58H257.45ZM257.45 69.58H275.67V60.82H257.45ZM257.45 60.82H275.67V52.05H257.45ZM257.45 52.05H275.67V47.67H257.45ZM275.67 96.26H293.89V87.34H275.67ZM275.67 87.34H293.89V78.42H275.67ZM275.67 78.42H293.89V69.58H275.67ZM275.67 69.58H293.89V60.82H275.67ZM275.67 60.82H293.89V52.05H275.67ZM275.67 52.05H293.89V47.67H275.67ZM293.89 96.26H312.09V87.34H293.89ZM293.89 87.34H312.09V78.42H293.89ZM293.89 78.42H312.09V69.58H293.89ZM293.89 69.58H312.09V60.82H293.89ZM293.89 60.82H312.09V52.05H293.89ZM293.89 52.05H312.09V47.67H293.89ZM312.09 87.34H330.3V78.42H312.09ZM312.09 78.42H330.3V69.58H312.09ZM312.09 69.58H330.3V60.82H312.09ZM312.09 60.82H330.3V52.05H312.09ZM312.09 52.05H330.3V47.67H312.09ZM330.3 87.34H348.51V78.42H330.3ZM330.3 78.42H348.51V69.58H330.3ZM330.3 69.58H348.51V60.82H330.3ZM330.3 60.82H348.51V52.05H330.3ZM330.3 52.05H348.51V47.67H330.3ZM348.51 78.42H366.73V69.58H348.51ZM348.51 69.58H366.73V60.82H348.51ZM348.51 60.82H366.73V52.05H348.51ZM348.51 52.05H366.73V47.67H348.51ZM366.73 78.42H385.05V69.58H366.73ZM366.73 69.58H385.05V60.82H366.73ZM366.73 60.82H385.05V52.05H366.73ZM366.73 52.05H385.05V47.67H366.73ZM385.05 69.58H403.46V60.82H385.05ZM385.05 60.82H403.46V52.05H385.05ZM385.05 52.05H403.46V47.67H385.05ZM403.46 69.58H421.88V60.82H403.46ZM403.46 60.82H421.88V52.05H403.46ZM403.46 52.05H421.88V47.67H403.46ZM421.88 60.82H440.29V52.05H421.88ZM421.88 52.05H440.29V47.67H421.88ZM440.29 60.82H458.7V52.05H440.29ZM440.29 52.05H458.7V47.67H440.29ZM458.7 52.05H475.18V47.67H458.7ZM475.18 52.05H489.69V47.67H475.18Z" fill="#356498" data-driver="pressure"></path><path d="M312.09 249H330.3V243.82H312.09ZM312.09 243.82H330.3V233.47H312.09ZM312.09 233.47H330.3V223.12H312.09ZM312.09 223.12H330.3V212.76H312.09ZM312.09 212.76H330.3V202.41H312.09ZM312.09 202.41H330.3V192.06H312.09ZM312.09 192.06H330.3V181.7H312.09ZM312.09 181.7H330.3V171.35H312.09ZM312.09 171.35H330.3V160.52H312.09ZM312.09 160.52H330.3V149.21H312.09ZM312.09 149.21H330.3V137.9H312.09ZM312.09 137.9H330.3V126.6H312.09ZM312.09 126.6H330.3V115.29H312.09ZM312.09 115.29H330.3V105.17H312.09ZM312.09 105.17H330.3V96.26H312.09ZM312.09 96.26H330.3V87.34H312.09ZM330.3 249H348.51V243.82H330.3ZM330.3 243.82H348.51V233.47H330.3ZM330.3 233.47H348.51V223.12H330.3ZM330.3 223.12H348.51V212.76H330.3ZM330.3 212.76H348.51V202.41H330.3ZM330.3 202.41H348.51V192.06H330.3ZM330.3 192.06H348.51V181.7H330.3ZM330.3 181.7H348.51V171.35H330.3ZM330.3 171.35H348.51V160.52H330.3ZM330.3 160.52H348.51V149.21H330.3ZM330.3 149.21H348.51V137.9H330.3ZM330.3 137.9H348.51V126.6H330.3ZM330.3 126.6H348.51V115.29H330.3ZM330.3 115.29H348.51V105.17H330.3ZM330.3 105.17H348.51V96.26H330.3ZM330.3 96.26H348.51V87.34H330.3ZM348.51 249H366.73V243.82H348.51ZM348.51 243.82H366.73V233.47H348.51ZM348.51 233.47H366.73V223.12H348.51ZM348.51 223.12H366.73V212.76H348.51ZM348.51 212.76H366.73V202.41H348.51ZM348.51 202.41H366.73V192.06H348.51ZM348.51 192.06H366.73V181.7H348.51ZM348.51 181.7H366.73V171.35H348.51ZM348.51 171.35H366.73V160.52H348.51ZM348.51 160.52H366.73V149.21H348.51ZM348.51 149.21H366.73V137.9H348.51ZM348.51 137.9H366.73V126.6H348.51ZM348.51 126.6H366.73V115.29H348.51ZM348.51 115.29H366.73V105.17H348.51ZM348.51 105.17H366.73V96.26H348.51ZM348.51 96.26H366.73V87.34H348.51ZM348.51 87.34H366.73V78.42H348.51ZM366.73 249H385.05V243.82H366.73ZM366.73 243.82H385.05V233.47H366.73ZM366.73 233.47H385.05V223.12H366.73ZM366.73 223.12H385.05V212.76H366.73ZM366.73 212.76H385.05V202.41H366.73ZM366.73 202.41H385.05V192.06H366.73ZM366.73 192.06H385.05V181.7H366.73ZM366.73 181.7H385.05V171.35H366.73ZM366.73 171.35H385.05V160.52H366.73ZM366.73 160.52H385.05V149.21H366.73ZM366.73 149.21H385.05V137.9H366.73ZM366.73 137.9H385.05V126.6H366.73ZM366.73 126.6H385.05V115.29H366.73ZM366.73 115.29H385.05V105.17H366.73ZM366.73 105.17H385.05V96.26H366.73ZM366.73 96.26H385.05V87.34H366.73ZM366.73 87.34H385.05V78.42H366.73ZM385.05 249H403.46V243.82H385.05ZM385.05 243.82H403.46V233.47H385.05ZM385.05 233.47H403.46V223.12H385.05ZM385.05 223.12H403.46V212.76H385.05ZM385.05 212.76H403.46V202.41H385.05ZM385.05 202.41H403.46V192.06H385.05ZM385.05 192.06H403.46V181.7H385.05ZM385.05 181.7H403.46V171.35H385.05ZM385.05 171.35H403.46V160.52H385.05ZM385.05 160.52H403.46V149.21H385.05ZM385.05 149.21H403.46V137.9H385.05ZM385.05 137.9H403.46V126.6H385.05ZM385.05 126.6H403.46V115.29H385.05ZM385.05 115.29H403.46V105.17H385.05ZM385.05 105.17H403.46V96.26H385.05ZM385.05 96.26H403.46V87.34H385.05ZM385.05 87.34H403.46V78.42H385.05ZM385.05 78.42H403.46V69.58H385.05ZM403.46 249H421.88V243.82H403.46ZM403.46 243.82H421.88V233.47H403.46ZM403.46 233.47H421.88V223.12H403.46ZM403.46 223.12H421.88V212.76H403.46ZM403.46 212.76H421.88V202.41H403.46ZM403.46 202.41H421.88V192.06H403.46ZM403.46 192.06H421.88V181.7H403.46ZM403.46 181.7H421.88V171.35H403.46ZM403.46 171.35H421.88V160.52H403.46ZM403.46 160.52H421.88V149.21H403.46ZM403.46 149.21H421.88V137.9H403.46ZM403.46 137.9H421.88V126.6H403.46ZM403.46 126.6H421.88V115.29H403.46ZM403.46 115.29H421.88V105.17H403.46ZM403.46 105.17H421.88V96.26H403.46ZM403.46 96.26H421.88V87.34H403.46ZM403.46 87.34H421.88V78.42H403.46ZM403.46 78.42H421.88V69.58H403.46ZM421.88 249H440.29V243.82H421.88ZM421.88 243.82H440.29V233.47H421.88ZM421.88 233.47H440.29V223.12H421.88ZM421.88 223.12H440.29V212.76H421.88ZM421.88 212.76H440.29V202.41H421.88ZM421.88 202.41H440.29V192.06H421.88ZM421.88 192.06H440.29V181.7H421.88ZM421.88 181.7H440.29V171.35H421.88ZM421.88 171.35H440.29V160.52H421.88ZM421.88 160.52H440.29V149.21H421.88ZM421.88 149.21H440.29V137.9H421.88ZM421.88 137.9H440.29V126.6H421.88ZM421.88 126.6H440.29V115.29H421.88ZM421.88 115.29H440.29V105.17H421.88ZM421.88 105.17H440.29V96.26H421.88ZM421.88 96.26H440.29V87.34H421.88ZM421.88 87.34H440.29V78.42H421.88ZM421.88 78.42H440.29V69.58H421.88ZM421.88 69.58H440.29V60.82H421.88ZM440.29 249H458.7V243.82H440.29ZM440.29 243.82H458.7V233.47H440.29ZM440.29 233.47H458.7V223.12H440.29ZM440.29 223.12H458.7V212.76H440.29ZM440.29 212.76H458.7V202.41H440.29ZM440.29 202.41H458.7V192.06H440.29ZM440.29 192.06H458.7V181.7H440.29ZM440.29 181.7H458.7V171.35H440.29ZM440.29 171.35H458.7V160.52H440.29ZM440.29 160.52H458.7V149.21H440.29ZM440.29 149.21H458.7V137.9H440.29ZM440.29 137.9H458.7V126.6H440.29ZM440.29 126.6H458.7V115.29H440.29ZM440.29 115.29H458.7V105.17H440.29ZM440.29 105.17H458.7V96.26H440.29ZM440.29 96.26H458.7V87.34H440.29ZM440.29 87.34H458.7V78.42H440.29ZM440.29 78.42H458.7V69.58H440.29ZM440.29 69.58H458.7V60.82H440.29ZM458.7 249H475.18V243.82H458.7ZM458.7 243.82H475.18V233.47H458.7ZM458.7 233.47H475.18V223.12H458.7ZM458.7 223.12H475.18V212.76H458.7ZM458.7 212.76H475.18V202.41H458.7ZM458.7 202.41H475.18V192.06H458.7ZM458.7 192.06H475.18V181.7H458.7ZM458.7 181.7H475.18V171.35H458.7ZM458.7 171.35H475.18V160.52H458.7ZM458.7 160.52H475.18V149.21H458.7ZM458.7 149.21H475.18V137.9H458.7ZM458.7 137.9H475.18V126.6H458.7ZM458.7 126.6H475.18V115.29H458.7ZM458.7 115.29H475.18V105.17H458.7ZM458.7 105.17H475.18V96.26H458.7ZM458.7 96.26H475.18V87.34H458.7ZM458.7 87.34H475.18V78.42H458.7ZM458.7 78.42H475.18V69.58H458.7ZM458.7 69.58H475.18V60.82H458.7ZM458.7 60.82H475.18V52.05H458.7ZM475.18 249H489.69V243.82H475.18ZM475.18 243.82H489.69V233.47H475.18ZM475.18 233.47H489.69V223.12H475.18ZM475.18 223.12H489.69V212.76H475.18ZM475.18 212.76H489.69V202.41H475.18ZM475.18 202.41H489.69V192.06H475.18ZM475.18 192.06H489.69V181.7H475.18ZM475.18 181.7H489.69V171.35H475.18ZM475.18 171.35H489.69V160.52H475.18ZM475.18 160.52H489.69V149.21H475.18ZM475.18 149.21H489.69V137.9H475.18ZM475.18 137.9H489.69V126.6H475.18ZM475.18 126.6H489.69V115.29H475.18ZM475.18 115.29H489.69V105.17H475.18ZM475.18 105.17H489.69V96.26H475.18ZM475.18 96.26H489.69V87.34H475.18ZM475.18 87.34H489.69V78.42H475.18ZM475.18 78.42H489.69V69.58H475.18ZM475.18 69.58H489.69V60.82H475.18ZM475.18 60.82H489.69V52.05H475.18ZM489.69 249H504.22V243.82H489.69ZM489.69 243.82H504.22V233.47H489.69ZM489.69 233.47H504.22V223.12H489.69ZM489.69 223.12H504.22V212.76H489.69ZM489.69 212.76H504.22V202.41H489.69ZM489.69 202.41H504.22V192.06H489.69ZM489.69 192.06H504.22V181.7H489.69ZM489.69 181.7H504.22V171.35H489.69ZM489.69 171.35H504.22V160.52H489.69ZM489.69 160.52H504.22V149.21H489.69ZM489.69 149.21H504.22V137.9H489.69ZM489.69 137.9H504.22V126.6H489.69ZM489.69 126.6H504.22V115.29H489.69ZM489.69 115.29H504.22V105.17H489.69ZM489.69 105.17H504.22V96.26H489.69ZM489.69 96.26H504.22V87.34H489.69ZM489.69 87.34H504.22V78.42H489.69ZM489.69 78.42H504.22V69.58H489.69ZM489.69 69.58H504.22V60.82H489.69ZM489.69 60.82H504.22V52.05H489.69ZM489.69 52.05H504.22V47.67H489.69ZM504.22 249H518.74V243.82H504.22ZM504.22 243.82H518.74V233.47H504.22ZM504.22 233.47H518.74V223.12H504.22ZM504.22 223.12H518.74V212.76H504.22ZM504.22 212.76H518.74V202.41H504.22ZM504.22 202.41H518.74V192.06H504.22ZM504.22 192.06H518.74V181.7H504.22ZM504.22 181.7H518.74V171.35H504.22ZM504.22 171.35H518.74V160.52H504.22ZM504.22 160.52H518.74V149.21H504.22ZM504.22 149.21H518.74V137.9H504.22ZM504.22 137.9H518.74V126.6H504.22ZM504.22 126.6H518.74V115.29H504.22ZM504.22 115.29H518.74V105.17H504.22ZM504.22 105.17H518.74V96.26H504.22ZM504.22 96.26H518.74V87.34H504.22ZM504.22 87.34H518.74V78.42H504.22ZM504.22 78.42H518.74V69.58H504.22ZM504.22 69.58H518.74V60.82H504.22ZM504.22 60.82H518.74V52.05H504.22ZM504.22 52.05H518.74V47.67H504.22ZM518.74 249H526V243.82H518.74ZM518.74 243.82H526V233.47H518.74ZM518.74 233.47H526V223.12H518.74ZM518.74 223.12H526V212.76H518.74ZM518.74 212.76H526V202.41H518.74ZM518.74 202.41H526V192.06H518.74ZM518.74 192.06H526V181.7H518.74ZM518.74 181.7H526V171.35H518.74ZM518.74 171.35H526V160.52H518.74ZM518.74 160.52H526V149.21H518.74ZM518.74 149.21H526V137.9H518.74ZM518.74 137.9H526V126.6H518.74ZM518.74 126.6H526V115.29H518.74ZM518.74 115.29H526V105.17H518.74ZM518.74 105.17H526V96.26H518.74ZM518.74 96.26H526V87.34H518.74ZM518.74 87.34H526V78.42H518.74ZM518.74 78.42H526V69.58H518.74ZM518.74 69.58H526V60.82H518.74ZM518.74 60.82H526V52.05H518.74ZM518.74 52.05H526V47.67H518.74Z" fill="#127269" data-driver="propagation"></path><path d="M48 249H57.11V243.82H48ZM48 243.82H57.11V233.47H48ZM48 233.47H57.11V223.12H48ZM48 223.12H57.11V212.76H48ZM48 212.76H57.11V202.41H48ZM48 202.41H57.11V192.06H48ZM48 192.06H57.11V181.7H48ZM48 181.7H57.11V171.35H48ZM48 171.35H57.11V160.52H48ZM48 160.52H57.11V149.21H48ZM48 149.21H57.11V137.9H48ZM48 137.9H57.11V126.6H48ZM48 126.6H57.11V115.29H48ZM48 115.29H57.11V105.17H48ZM48 105.17H57.11V96.26H48ZM57.11 249H75.32V243.82H57.11ZM57.11 243.82H75.32V233.47H57.11ZM57.11 233.47H75.32V223.12H57.11ZM57.11 223.12H75.32V212.76H57.11ZM57.11 212.76H75.32V202.41H57.11ZM57.11 202.41H75.32V192.06H57.11ZM57.11 192.06H75.32V181.7H57.11ZM57.11 181.7H75.32V171.35H57.11ZM57.11 171.35H75.32V160.52H57.11ZM57.11 160.52H75.32V149.21H57.11ZM57.11 149.21H75.32V137.9H57.11ZM57.11 137.9H75.32V126.6H57.11ZM57.11 126.6H75.32V115.29H57.11ZM57.11 115.29H75.32V105.17H57.11ZM57.11 105.17H75.32V96.26H57.11ZM75.32 249H93.51V243.82H75.32ZM75.32 243.82H93.51V233.47H75.32ZM75.32 233.47H93.51V223.12H75.32ZM75.32 223.12H93.51V212.76H75.32ZM75.32 212.76H93.51V202.41H75.32ZM75.32 202.41H93.51V192.06H75.32ZM75.32 192.06H93.51V181.7H75.32ZM75.32 181.7H93.51V171.35H75.32ZM75.32 171.35H93.51V160.52H75.32ZM75.32 160.52H93.51V149.21H75.32ZM75.32 149.21H93.51V137.9H75.32ZM75.32 137.9H93.51V126.6H75.32ZM75.32 126.6H93.51V115.29H75.32ZM75.32 115.29H93.51V105.17H75.32ZM75.32 105.17H93.51V96.26H75.32ZM93.51 249H111.73V243.82H93.51ZM93.51 243.82H111.73V233.47H93.51ZM93.51 233.47H111.73V223.12H93.51ZM93.51 223.12H111.73V212.76H93.51ZM93.51 212.76H111.73V202.41H93.51ZM93.51 202.41H111.73V192.06H93.51ZM93.51 192.06H111.73V181.7H93.51ZM93.51 181.7H111.73V171.35H93.51ZM93.51 171.35H111.73V160.52H93.51ZM93.51 160.52H111.73V149.21H93.51ZM93.51 149.21H111.73V137.9H93.51ZM93.51 137.9H111.73V126.6H93.51ZM93.51 126.6H111.73V115.29H93.51ZM93.51 115.29H111.73V105.17H93.51ZM93.51 105.17H111.73V96.26H93.51ZM111.73 249H129.95V243.82H111.73ZM111.73 243.82H129.95V233.47H111.73ZM111.73 233.47H129.95V223.12H111.73ZM111.73 223.12H129.95V212.76H111.73ZM111.73 212.76H129.95V202.41H111.73ZM111.73 202.41H129.95V192.06H111.73ZM111.73 192.06H129.95V181.7H111.73ZM111.73 181.7H129.95V171.35H111.73ZM111.73 171.35H129.95V160.52H111.73ZM111.73 160.52H129.95V149.21H111.73ZM111.73 149.21H129.95V137.9H111.73ZM111.73 137.9H129.95V126.6H111.73ZM111.73 126.6H129.95V115.29H111.73ZM111.73 115.29H129.95V105.17H111.73ZM111.73 105.17H129.95V96.26H111.73ZM129.95 249H148.17V243.82H129.95ZM129.95 243.82H148.17V233.47H129.95ZM129.95 233.47H148.17V223.12H129.95ZM129.95 223.12H148.17V212.76H129.95ZM129.95 212.76H148.17V202.41H129.95ZM129.95 202.41H148.17V192.06H129.95ZM129.95 192.06H148.17V181.7H129.95ZM129.95 181.7H148.17V171.35H129.95ZM129.95 171.35H148.17V160.52H129.95ZM129.95 160.52H148.17V149.21H129.95ZM129.95 149.21H148.17V137.9H129.95ZM129.95 137.9H148.17V126.6H129.95ZM129.95 126.6H148.17V115.29H129.95ZM129.95 115.29H148.17V105.17H129.95ZM129.95 105.17H148.17V96.26H129.95ZM148.17 249H166.38V243.82H148.17ZM148.17 243.82H166.38V233.47H148.17ZM148.17 233.47H166.38V223.12H148.17ZM148.17 223.12H166.38V212.76H148.17ZM148.17 212.76H166.38V202.41H148.17ZM148.17 202.41H166.38V192.06H148.17ZM148.17 192.06H166.38V181.7H148.17ZM148.17 181.7H166.38V171.35H148.17ZM148.17 171.35H166.38V160.52H148.17ZM148.17 160.52H166.38V149.21H148.17ZM148.17 149.21H166.38V137.9H148.17ZM148.17 137.9H166.38V126.6H148.17ZM148.17 126.6H166.38V115.29H148.17ZM148.17 115.29H166.38V105.17H148.17ZM148.17 105.17H166.38V96.26H148.17ZM166.38 249H184.6V243.82H166.38ZM166.38 243.82H184.6V233.47H166.38ZM166.38 233.47H184.6V223.12H166.38ZM166.38 223.12H184.6V212.76H166.38ZM166.38 212.76H184.6V202.41H166.38ZM166.38 202.41H184.6V192.06H166.38ZM166.38 192.06H184.6V181.7H166.38ZM166.38 181.7H184.6V171.35H166.38ZM166.38 171.35H184.6V160.52H166.38ZM166.38 160.52H184.6V149.21H166.38ZM166.38 149.21H184.6V137.9H166.38ZM166.38 137.9H184.6V126.6H166.38ZM166.38 126.6H184.6V115.29H166.38ZM166.38 115.29H184.6V105.17H166.38ZM166.38 105.17H184.6V96.26H166.38ZM184.6 249H202.82V243.82H184.6ZM184.6 243.82H202.82V233.47H184.6ZM184.6 233.47H202.82V223.12H184.6ZM184.6 223.12H202.82V212.76H184.6ZM184.6 212.76H202.82V202.41H184.6ZM184.6 202.41H202.82V192.06H184.6ZM184.6 192.06H202.82V181.7H184.6ZM184.6 181.7H202.82V171.35H184.6ZM184.6 171.35H202.82V160.52H184.6ZM184.6 160.52H202.82V149.21H184.6ZM184.6 149.21H202.82V137.9H184.6ZM184.6 137.9H202.82V126.6H184.6ZM184.6 126.6H202.82V115.29H184.6ZM184.6 115.29H202.82V105.17H184.6ZM184.6 105.17H202.82V96.26H184.6ZM202.82 249H221.03V243.82H202.82ZM202.82 243.82H221.03V233.47H202.82ZM202.82 233.47H221.03V223.12H202.82ZM202.82 223.12H221.03V212.76H202.82ZM202.82 212.76H221.03V202.41H202.82ZM202.82 202.41H221.03V192.06H202.82ZM202.82 192.06H221.03V181.7H202.82ZM202.82 181.7H221.03V171.35H202.82ZM202.82 171.35H221.03V160.52H202.82ZM202.82 160.52H221.03V149.21H202.82ZM202.82 149.21H221.03V137.9H202.82ZM202.82 137.9H221.03V126.6H202.82ZM202.82 126.6H221.03V115.29H202.82ZM202.82 115.29H221.03V105.17H202.82ZM202.82 105.17H221.03V96.26H202.82ZM221.03 249H239.24V243.82H221.03ZM221.03 243.82H239.24V233.47H221.03ZM221.03 233.47H239.24V223.12H221.03ZM221.03 223.12H239.24V212.76H221.03ZM221.03 212.76H239.24V202.41H221.03ZM221.03 202.41H239.24V192.06H221.03ZM221.03 192.06H239.24V181.7H221.03ZM221.03 181.7H239.24V171.35H221.03ZM221.03 171.35H239.24V160.52H221.03ZM221.03 160.52H239.24V149.21H221.03ZM221.03 149.21H239.24V137.9H221.03ZM221.03 137.9H239.24V126.6H221.03ZM221.03 126.6H239.24V115.29H221.03ZM221.03 115.29H239.24V105.17H221.03ZM221.03 105.17H239.24V96.26H221.03ZM239.24 249H257.45V243.82H239.24ZM239.24 243.82H257.45V233.47H239.24ZM239.24 233.47H257.45V223.12H239.24ZM239.24 223.12H257.45V212.76H239.24ZM239.24 212.76H257.45V202.41H239.24ZM239.24 202.41H257.45V192.06H239.24ZM239.24 192.06H257.45V181.7H239.24ZM239.24 181.7H257.45V171.35H239.24ZM239.24 171.35H257.45V160.52H239.24ZM239.24 160.52H257.45V149.21H239.24ZM239.24 149.21H257.45V137.9H239.24ZM239.24 137.9H257.45V126.6H239.24ZM239.24 126.6H257.45V115.29H239.24ZM239.24 115.29H257.45V105.17H239.24ZM239.24 105.17H257.45V96.26H239.24ZM257.45 249H275.67V243.82H257.45ZM257.45 243.82H275.67V233.47H257.45ZM257.45 233.47H275.67V223.12H257.45ZM257.45 223.12H275.67V212.76H257.45ZM257.45 212.76H275.67V202.41H257.45ZM257.45 202.41H275.67V192.06H257.45ZM257.45 192.06H275.67V181.7H257.45ZM257.45 181.7H275.67V171.35H257.45ZM257.45 171.35H275.67V160.52H257.45ZM257.45 160.52H275.67V149.21H257.45ZM257.45 149.21H275.67V137.9H257.45ZM257.45 137.9H275.67V126.6H257.45ZM257.45 126.6H275.67V115.29H257.45ZM257.45 115.29H275.67V105.17H257.45ZM257.45 105.17H275.67V96.26H257.45ZM275.67 249H293.89V243.82H275.67ZM275.67 243.82H293.89V233.47H275.67ZM275.67 233.47H293.89V223.12H275.67ZM275.67 223.12H293.89V212.76H275.67ZM275.67 212.76H293.89V202.41H275.67ZM275.67 202.41H293.89V192.06H275.67ZM275.67 192.06H293.89V181.7H275.67ZM275.67 181.7H293.89V171.35H275.67ZM275.67 171.35H293.89V160.52H275.67ZM275.67 160.52H293.89V149.21H275.67ZM275.67 149.21H293.89V137.9H275.67ZM275.67 137.9H293.89V126.6H275.67ZM275.67 126.6H293.89V115.29H275.67ZM275.67 115.29H293.89V105.17H275.67ZM275.67 105.17H293.89V96.26H275.67ZM293.89 249H312.09V243.82H293.89ZM293.89 243.82H312.09V233.47H293.89ZM293.89 233.47H312.09V223.12H293.89ZM293.89 223.12H312.09V212.76H293.89ZM293.89 212.76H312.09V202.41H293.89ZM293.89 202.41H312.09V192.06H293.89ZM293.89 192.06H312.09V181.7H293.89ZM293.89 181.7H312.09V171.35H293.89ZM293.89 171.35H312.09V160.52H293.89ZM293.89 160.52H312.09V149.21H293.89ZM293.89 149.21H312.09V137.9H293.89ZM293.89 137.9H312.09V126.6H293.89ZM293.89 126.6H312.09V115.29H293.89ZM293.89 115.29H312.09V105.17H293.89ZM293.89 105.17H312.09V96.26H293.89Z" fill="#c99725" data-driver="weight"></path><path d="M48 249H57.11V243.82H48ZM48 243.82H57.11V233.47H48ZM48 233.47H57.11V223.12H48ZM48 223.12H57.11V212.76H48ZM48 212.76H57.11V202.41H48ZM48 202.41H57.11V192.06H48ZM48 192.06H57.11V181.7H48ZM48 181.7H57.11V171.35H48ZM48 171.35H57.11V160.52H48ZM48 160.52H57.11V149.21H48ZM48 149.21H57.11V137.9H48ZM48 137.9H57.11V126.6H48ZM48 126.6H57.11V115.29H48ZM48 115.29H57.11V105.17H48ZM48 105.17H57.11V96.26H48ZM48 96.26H57.11V87.34H48ZM48 87.34H57.11V78.42H48ZM48 78.42H57.11V69.58H48ZM48 69.58H57.11V60.82H48ZM48 60.82H57.11V52.05H48ZM48 52.05H57.11V47.67H48ZM57.11 249H75.32V243.82H57.11ZM57.11 243.82H75.32V233.47H57.11ZM57.11 233.47H75.32V223.12H57.11ZM57.11 223.12H75.32V212.76H57.11ZM57.11 212.76H75.32V202.41H57.11ZM57.11 202.41H75.32V192.06H57.11ZM57.11 192.06H75.32V181.7H57.11ZM57.11 181.7H75.32V171.35H57.11ZM57.11 171.35H75.32V160.52H57.11ZM57.11 160.52H75.32V149.21H57.11ZM57.11 149.21H75.32V137.9H57.11ZM57.11 137.9H75.32V126.6H57.11ZM57.11 126.6H75.32V115.29H57.11ZM57.11 115.29H75.32V105.17H57.11ZM57.11 105.17H75.32V96.26H57.11ZM57.11 96.26H75.32V87.34H57.11ZM57.11 87.34H75.32V78.42H57.11ZM57.11 78.42H75.32V69.58H57.11ZM57.11 69.58H75.32V60.82H57.11ZM57.11 60.82H75.32V52.05H57.11ZM57.11 52.05H75.32V47.67H57.11ZM75.32 249H93.51V243.82H75.32ZM75.32 243.82H93.51V233.47H75.32ZM75.32 233.47H93.51V223.12H75.32ZM75.32 223.12H93.51V212.76H75.32ZM75.32 212.76H93.51V202.41H75.32ZM75.32 202.41H93.51V192.06H75.32ZM75.32 192.06H93.51V181.7H75.32ZM75.32 181.7H93.51V171.35H75.32ZM75.32 171.35H93.51V160.52H75.32ZM75.32 160.52H93.51V149.21H75.32ZM75.32 149.21H93.51V137.9H75.32ZM75.32 137.9H93.51V126.6H75.32ZM75.32 126.6H93.51V115.29H75.32ZM75.32 115.29H93.51V105.17H75.32ZM75.32 105.17H93.51V96.26H75.32ZM75.32 96.26H93.51V87.34H75.32ZM75.32 87.34H93.51V78.42H75.32ZM75.32 78.42H93.51V69.58H75.32ZM75.32 69.58H93.51V60.82H75.32ZM75.32 60.82H93.51V52.05H75.32ZM75.32 52.05H93.51V47.67H75.32ZM93.51 249H111.73V243.82H93.51ZM93.51 243.82H111.73V233.47H93.51ZM93.51 233.47H111.73V223.12H93.51ZM93.51 223.12H111.73V212.76H93.51ZM93.51 212.76H111.73V202.41H93.51ZM93.51 202.41H111.73V192.06H93.51ZM93.51 192.06H111.73V181.7H93.51ZM93.51 181.7H111.73V171.35H93.51ZM93.51 171.35H111.73V160.52H93.51ZM93.51 160.52H111.73V149.21H93.51ZM93.51 149.21H111.73V137.9H93.51ZM93.51 137.9H111.73V126.6H93.51ZM93.51 126.6H111.73V115.29H93.51ZM93.51 115.29H111.73V105.17H93.51ZM93.51 105.17H111.73V96.26H93.51ZM93.51 96.26H111.73V87.34H93.51ZM93.51 87.34H111.73V78.42H93.51ZM93.51 78.42H111.73V69.58H93.51ZM93.51 69.58H111.73V60.82H93.51ZM93.51 60.82H111.73V52.05H93.51ZM93.51 52.05H111.73V47.67H93.51ZM111.73 249H129.95V243.82H111.73ZM111.73 243.82H129.95V233.47H111.73ZM111.73 233.47H129.95V223.12H111.73ZM111.73 223.12H129.95V212.76H111.73ZM111.73 212.76H129.95V202.41H111.73ZM111.73 202.41H129.95V192.06H111.73ZM111.73 192.06H129.95V181.7H111.73ZM111.73 181.7H129.95V171.35H111.73ZM111.73 171.35H129.95V160.52H111.73ZM111.73 160.52H129.95V149.21H111.73ZM111.73 149.21H129.95V137.9H111.73ZM111.73 137.9H129.95V126.6H111.73ZM111.73 126.6H129.95V115.29H111.73ZM111.73 115.29H129.95V105.17H111.73ZM111.73 105.17H129.95V96.26H111.73ZM111.73 96.26H129.95V87.34H111.73ZM111.73 87.34H129.95V78.42H111.73ZM111.73 78.42H129.95V69.58H111.73ZM111.73 69.58H129.95V60.82H111.73ZM111.73 60.82H129.95V52.05H111.73ZM111.73 52.05H129.95V47.67H111.73ZM129.95 249H148.17V243.82H129.95ZM129.95 243.82H148.17V233.47H129.95ZM129.95 233.47H148.17V223.12H129.95ZM129.95 223.12H148.17V212.76H129.95ZM129.95 212.76H148.17V202.41H129.95ZM129.95 202.41H148.17V192.06H129.95ZM129.95 192.06H148.17V181.7H129.95ZM129.95 181.7H148.17V171.35H129.95ZM129.95 171.35H148.17V160.52H129.95ZM129.95 160.52H148.17V149.21H129.95ZM129.95 149.21H148.17V137.9H129.95ZM129.95 137.9H148.17V126.6H129.95ZM129.95 126.6H148.17V115.29H129.95ZM129.95 115.29H148.17V105.17H129.95ZM129.95 105.17H148.17V96.26H129.95ZM129.95 96.26H148.17V87.34H129.95ZM129.95 87.34H148.17V78.42H129.95ZM129.95 78.42H148.17V69.58H129.95ZM129.95 69.58H148.17V60.82H129.95ZM129.95 60.82H148.17V52.05H129.95ZM129.95 52.05H148.17V47.67H129.95ZM148.17 249H166.38V243.82H148.17ZM148.17 243.82H166.38V233.47H148.17ZM148.17 233.47H166.38V223.12H148.17ZM148.17 223.12H166.38V212.76H148.17ZM148.17 212.76H166.38V202.41H148.17ZM148.17 202.41H166.38V192.06H148.17ZM148.17 192.06H166.38V181.7H148.17ZM148.17 181.7H166.38V171.35H148.17ZM148.17 171.35H166.38V160.52H148.17ZM148.17 160.52H166.38V149.21H148.17ZM148.17 149.21H166.38V137.9H148.17ZM148.17 137.9H166.38V126.6H148.17ZM148.17 126.6H166.38V115.29H148.17ZM148.17 115.29H166.38V105.17H148.17ZM148.17 105.17H166.38V96.26H148.17ZM148.17 96.26H166.38V87.34H148.17ZM148.17 87.34H166.38V78.42H148.17ZM148.17 78.42H166.38V69.58H148.17ZM148.17 69.58H166.38V60.82H148.17ZM148.17 60.82H166.38V52.05H148.17ZM148.17 52.05H166.38V47.67H148.17ZM166.38 249H184.6V243.82H166.38ZM166.38 243.82H184.6V233.47H166.38ZM166.38 233.47H184.6V223.12H166.38ZM166.38 223.12H184.6V212.76H166.38ZM166.38 212.76H184.6V202.41H166.38ZM166.38 202.41H184.6V192.06H166.38ZM166.38 192.06H184.6V181.7H166.38ZM166.38 181.7H184.6V171.35H166.38ZM166.38 171.35H184.6V160.52H166.38ZM166.38 160.52H184.6V149.21H166.38ZM166.38 149.21H184.6V137.9H166.38ZM166.38 137.9H184.6V126.6H166.38ZM166.38 126.6H184.6V115.29H166.38ZM166.38 115.29H184.6V105.17H166.38ZM166.38 105.17H184.6V96.26H166.38ZM166.38 96.26H184.6V87.34H166.38ZM166.38 87.34H184.6V78.42H166.38ZM166.38 78.42H184.6V69.58H166.38ZM166.38 69.58H184.6V60.82H166.38ZM166.38 60.82H184.6V52.05H166.38ZM166.38 52.05H184.6V47.67H166.38ZM184.6 249H202.82V243.82H184.6ZM184.6 243.82H202.82V233.47H184.6ZM184.6 233.47H202.82V223.12H184.6ZM184.6 223.12H202.82V212.76H184.6ZM184.6 212.76H202.82V202.41H184.6ZM184.6 202.41H202.82V192.06H184.6ZM184.6 192.06H202.82V181.7H184.6ZM184.6 181.7H202.82V171.35H184.6ZM184.6 171.35H202.82V160.52H184.6ZM184.6 160.52H202.82V149.21H184.6ZM184.6 149.21H202.82V137.9H184.6ZM184.6 137.9H202.82V126.6H184.6ZM184.6 126.6H202.82V115.29H184.6ZM184.6 115.29H202.82V105.17H184.6ZM184.6 105.17H202.82V96.26H184.6ZM184.6 96.26H202.82V87.34H184.6ZM184.6 87.34H202.82V78.42H184.6ZM184.6 78.42H202.82V69.58H184.6ZM184.6 69.58H202.82V60.82H184.6ZM184.6 60.82H202.82V52.05H184.6ZM184.6 52.05H202.82V47.67H184.6ZM202.82 249H221.03V243.82H202.82ZM202.82 243.82H221.03V233.47H202.82ZM202.82 233.47H221.03V223.12H202.82ZM202.82 223.12H221.03V212.76H202.82ZM202.82 212.76H221.03V202.41H202.82ZM202.82 202.41H221.03V192.06H202.82ZM202.82 192.06H221.03V181.7H202.82ZM202.82 181.7H221.03V171.35H202.82ZM202.82 171.35H221.03V160.52H202.82ZM202.82 160.52H221.03V149.21H202.82ZM202.82 149.21H221.03V137.9H202.82ZM202.82 137.9H221.03V126.6H202.82ZM202.82 126.6H221.03V115.29H202.82ZM202.82 115.29H221.03V105.17H202.82ZM202.82 105.17H221.03V96.26H202.82ZM202.82 96.26H221.03V87.34H202.82ZM202.82 87.34H221.03V78.42H202.82ZM202.82 78.42H221.03V69.58H202.82ZM202.82 69.58H221.03V60.82H202.82ZM202.82 60.82H221.03V52.05H202.82ZM202.82 52.05H221.03V47.67H202.82ZM221.03 52.05H239.24V47.67H221.03ZM239.24 52.05H257.45V47.67H239.24ZM257.45 52.05H275.67V47.67H257.45ZM275.67 52.05H293.89V47.67H275.67ZM293.89 52.05H312.09V47.67H293.89ZM312.09 52.05H330.3V47.67H312.09ZM330.3 52.05H348.51V47.67H330.3ZM348.51 52.05H366.73V47.67H348.51ZM366.73 52.05H385.05V47.67H366.73ZM385.05 52.05H403.46V47.67H385.05ZM403.46 52.05H421.88V47.67H403.46ZM421.88 52.05H440.29V47.67H421.88ZM440.29 52.05H458.7V47.67H440.29ZM458.7 249H475.18V243.82H458.7ZM458.7 243.82H475.18V233.47H458.7ZM458.7 233.47H475.18V223.12H458.7ZM458.7 223.12H475.18V212.76H458.7ZM458.7 212.76H475.18V202.41H458.7ZM458.7 202.41H475.18V192.06H458.7ZM458.7 192.06H475.18V181.7H458.7ZM458.7 181.7H475.18V171.35H458.7ZM458.7 171.35H475.18V160.52H458.7ZM458.7 160.52H475.18V149.21H458.7ZM458.7 149.21H475.18V137.9H458.7ZM458.7 137.9H475.18V126.6H458.7ZM458.7 126.6H475.18V115.29H458.7ZM458.7 115.29H475.18V105.17H458.7ZM458.7 105.17H475.18V96.26H458.7ZM458.7 96.26H475.18V87.34H458.7ZM458.7 87.34H475.18V78.42H458.7ZM458.7 78.42H475.18V69.58H458.7ZM458.7 69.58H475.18V60.82H458.7ZM458.7 60.82H475.18V52.05H458.7ZM458.7 52.05H475.18V47.67H458.7ZM475.18 249H489.69V243.82H475.18ZM475.18 243.82H489.69V233.47H475.18ZM475.18 233.47H489.69V223.12H475.18ZM475.18 223.12H489.69V212.76H475.18ZM475.18 212.76H489.69V202.41H475.18ZM475.18 202.41H489.69V192.06H475.18ZM475.18 192.06H489.69V181.7H475.18ZM475.18 181.7H489.69V171.35H475.18ZM475.18 171.35H489.69V160.52H475.18ZM475.18 160.52H489.69V149.21H475.18ZM475.18 149.21H489.69V137.9H475.18ZM475.18 137.9H489.69V126.6H475.18ZM475.18 126.6H489.69V115.29H475.18ZM475.18 115.29H489.69V105.17H475.18ZM475.18 105.17H489.69V96.26H475.18ZM475.18 96.26H489.69V87.34H475.18ZM475.18 87.34H489.69V78.42H475.18ZM475.18 78.42H489.69V69.58H475.18ZM475.18 69.58H489.69V60.82H475.18ZM475.18 60.82H489.69V52.05H475.18ZM475.18 52.05H489.69V47.67H475.18ZM489.69 249H504.22V243.82H489.69ZM489.69 243.82H504.22V233.47H489.69ZM489.69 233.47H504.22V223.12H489.69ZM489.69 223.12H504.22V212.76H489.69ZM489.69 212.76H504.22V202.41H489.69ZM489.69 202.41H504.22V192.06H489.69ZM489.69 192.06H504.22V181.7H489.69ZM489.69 181.7H504.22V171.35H489.69ZM489.69 171.35H504.22V160.52H489.69ZM489.69 160.52H504.22V149.21H489.69ZM489.69 149.21H504.22V137.9H489.69ZM489.69 137.9H504.22V126.6H489.69ZM489.69 126.6H504.22V115.29H489.69ZM489.69 115.29H504.22V105.17H489.69ZM489.69 105.17H504.22V96.26H489.69ZM489.69 96.26H504.22V87.34H489.69ZM489.69 87.34H504.22V78.42H489.69ZM489.69 78.42H504.22V69.58H489.69ZM489.69 69.58H504.22V60.82H489.69ZM489.69 60.82H504.22V52.05H489.69ZM489.69 52.05H504.22V47.67H489.69ZM504.22 249H518.74V243.82H504.22ZM504.22 243.82H518.74V233.47H504.22ZM504.22 233.47H518.74V223.12H504.22ZM504.22 223.12H518.74V212.76H504.22ZM504.22 212.76H518.74V202.41H504.22ZM504.22 202.41H518.74V192.06H504.22ZM504.22 192.06H518.74V181.7H504.22ZM504.22 181.7H518.74V171.35H504.22ZM504.22 171.35H518.74V160.52H504.22ZM504.22 160.52H518.74V149.21H504.22ZM504.22 149.21H518.74V137.9H504.22ZM504.22 137.9H518.74V126.6H504.22ZM504.22 126.6H518.74V115.29H504.22ZM504.22 115.29H518.74V105.17H504.22ZM504.22 105.17H518.74V96.26H504.22ZM504.22 96.26H518.74V87.34H504.22ZM504.22 87.34H518.74V78.42H504.22ZM504.22 78.42H518.74V69.58H504.22ZM504.22 69.58H518.74V60.82H504.22ZM504.22 60.82H518.74V52.05H504.22ZM504.22 52.05H518.74V47.67H504.22ZM518.74 249H526V243.82H518.74ZM518.74 243.82H526V233.47H518.74ZM518.74 233.47H526V223.12H518.74ZM518.74 223.12H526V212.76H518.74ZM518.74 212.76H526V202.41H518.74ZM518.74 202.41H526V192.06H518.74ZM518.74 192.06H526V181.7H518.74ZM518.74 181.7H526V171.35H518.74ZM518.74 171.35H526V160.52H518.74ZM518.74 160.52H526V149.21H518.74ZM518.74 149.21H526V137.9H518.74ZM518.74 137.9H526V126.6H518.74ZM518.74 126.6H526V115.29H518.74ZM518.74 115.29H526V105.17H518.74ZM518.74 105.17H526V96.26H518.74ZM518.74 96.26H526V87.34H518.74ZM518.74 87.34H526V78.42H518.74ZM518.74 78.42H526V69.58H518.74ZM518.74 69.58H526V60.82H518.74ZM518.74 60.82H526V52.05H518.74ZM518.74 52.05H526V47.67H518.74Z" fill="url(#lp-stripe)"></path><g data-axes="" font-size="16" fill="#173454" text-anchor="middle"><text x="287" y="298">Water depth (m)</text><text x="14" y="135" transform="rotate(-90 14 135)" font-size="14">Project design pressure (MPa)</text><text x="268" y="35" font-size="14">Above 50 MPa · records only</text><text x="48" y="269">10</text><path d="M48 12V249" stroke="#fff" opacity="0.34"></path><text x="140.0681453608571" y="269">30</text><path d="M140.0681453608571 12V249" stroke="#fff" opacity="0.34"></path><text x="240.96592731957148" y="269">100</text><path d="M240.96592731957148 12V249" stroke="#fff" opacity="0.34"></path><text x="333.0340726804286" y="269">300</text><path d="M333.0340726804286 12V249" stroke="#fff" opacity="0.34"></path><text x="433.93185463914295" y="269">1000</text><path d="M433.93185463914295 12V249" stroke="#fff" opacity="0.34"></path><text x="526" y="269">3000</text><path d="M526 12V249" stroke="#fff" opacity="0.34"></path><text x="44" y="254" text-anchor="end" font-size="15">1</text><path d="M48 249H526" stroke="#fff" opacity="0.34"></path><text x="44" y="218.32794551381824" text-anchor="end" font-size="15">2</text><path d="M48 213.32794551381824H526" stroke="#fff" opacity="0.34"></path><text x="44" y="171.1720544861818" text-anchor="end" font-size="15">5</text><path d="M48 166.1720544861818H526" stroke="#fff" opacity="0.34"></path><text x="44" y="135.5" text-anchor="end" font-size="15">10</text><path d="M48 130.5H526" stroke="#fff" opacity="0.34"></path><text x="44" y="99.82794551381826" text-anchor="end" font-size="15">20</text><path d="M48 94.82794551381826H526" stroke="#fff" opacity="0.34"></path><text x="44" y="52.67205448618179" text-anchor="end" font-size="15">50</text><path d="M48 47.67205448618179H526" stroke="#fff" opacity="0.34"></path><text x="44" y="17.00000000000003" text-anchor="end" font-size="15">100</text><path d="M48 12.000000000000028H526" stroke="#fff" opacity="0.34"></path></g><path transform="translate(467.9114677356933 73.96113131572002)" d="M0 -9L9 0L0 9L-9 0Z" fill="#fff" stroke="#11263e" stroke-width="2.5"></path></svg></div>
+<p id="lp-probe" role="status"></p>
+<figcaption id="lp-key">◇ Project design pressure. ● Installed segment at maximum allowable operating pressure (MAOP). Stripes mean a required check is open. Colours rank available checks on the nearest grid point. Both axes are logarithmic. Tap a point for its record. Explore cells by touch or with arrow keys.</figcaption>
+</figure>
+<p id="lp-limits" role="status">Pressure rating unknown. Combined pressure, tension and depth are unverified. No final wall can be selected.</p>
+<p><a href="#basis">Compare codes</a> · <a href="#table1">Table 1</a> · <a href="#lp-details">Details</a></p>
+</div>
+<div id="lp-exact" class="lp-exact" hidden="">
+<p id="lp-ask"><strong>Want the exact calculation for this size?</strong></p>
+<p class="note">Send the inputs to Deckhand to solve the supported checks. DNV propagation and installation loads remain separate.</p>
+<div class="lp-actions"><button type="button" id="lp-run">Run the exact calculation</button></div>
+<div id="lp-exact-out" aria-live="polite"></div>
+<details><summary>Or copy a prompt for your AI assistant</summary>
+<label for="lp-prompt" class="note">Paste the project inputs into an assistant connected to Deckhand.</label>
+<textarea id="lp-prompt" rows="7" readonly=""></textarea>
+<div class="lp-actions"><button type="button" id="lp-copy">Copy the prompt</button><span id="lp-copied" class="note" role="status"></span></div>
+</details>
+</div>
+</div>
+<!-- lp-static:end -->
+</section>
+
+<section aria-labelledby="basis">
+<h2 id="basis">Code selection</h2>
+<ol>
+<li><b>Region and regulator.</b> Check the regulator’s requirements along the route. Match the service to the code scope, including liquids under B31.4 and gas under B31.8 [<a href="#ref3">3</a>, <a href="#ref4">4</a>].</li>
+<li><b>Approval body.</b> Confirm the edition and safety class with DNV, BV, ABS or another appointed certifier.</li>
+<li><b>Client.</b> Confirm load cases, factors, corrosion allowance and mill tolerance.</li>
+</ol>
+<div id="lp-range">
+<script type="application/json" data-article-part="range">
+{"title":"Pressure containment · current inputs","unit":"mm","rows":[
+  {"label":"Four codes","low":14.622,"median":15.055,"high":15.417,"source":"API RP 1111 14.622 · DNV-ST-F101 15.417 · ASME B31.4 15.055 · ASME B31.8 15.055 mm · digitalmodel","year":2027}
+]}
+</script>
+</div>
+<p>The median describes the four results. <a href="#table1">Table 1</a> separates pressure, collapse and propagation.</p>
+</section>
+
+<section aria-labelledby="project">
+<h2 id="project">Mossel Bay installed and calculated walls</h2>
+<p>At 90 m, <strong>buckle propagation</strong> controls both screens without separate arrestors. PetroSA’s table omits the original governing checks <a href="#ref17">[17]</a>.</p>
+<table class="fa-lines">
+<caption>Walls in mm. Load a line to compare interpolated and exact results.</caption>
+<thead><tr><th scope="col">Line</th><th scope="col">Installed</th><th scope="col">API RP 1111</th><th scope="col">DNV-ST-F101</th><th scope="col">ASME B31.4*</th><th scope="col">ASME B31.8*</th></tr></thead>
+<tbody>
+<tr id="fa-gas"><th scope="row">Gas<button type="button" hidden data-fa-size="18" data-grade="X42" data-pressure="9.31" aria-label="Load FA gas pipe">Load</button></th><td>14.3</td><td>12.060</td><td>12.425</td><td>12.060*</td><td>12.060*</td></tr>
+<tr id="fa-condensate"><th scope="row">Condensate<button type="button" hidden data-fa-size="8" data-grade="X65" data-pressure="12.8" aria-label="Load FA condensate pipe">Load</button></th><td>9.5</td><td>4.812</td><td>4.994</td><td>4.812*</td><td>4.812*</td></tr>
+</tbody>
+</table>
+<p class="note">* Both ASME columns reuse API for external checks. Assumptions include seamless pipe, zero loss and normal DNV class. The map adds a bare-pipe flotation check. See the <a href="#fa-basis">project assumptions</a>.</p>
+</section>
+
+<section aria-labelledby="effects">
+<h2 id="effects">Code differences</h2>
+<script type="application/json" data-article-part="schematic">
+{
+  "title":"Worked X65 pipe · 30 MPa at 1,500 m",
+  "path":"M32 36a21 21 0 1 0 42 0a21 21 0 1 0 -42 0 M37 36a16 16 0 1 0 32 0a16 16 0 1 0 -32 0 M42 36h22 M46 32l-4 4 4 4 M60 32l4 4 -4 4 M136 36a24 12 0 1 0 48 0a24 12 0 1 0 -48 0 M141 36a19 8 0 1 0 38 0a19 8 0 1 0 -38 0 M160 8v13l-4 -4 M160 21l4 -4 M160 64V51l4 4 M160 51l-4 4 M226 24h22q12 15 24 0h24 M226 48h22q12 -15 24 0h24 M277 36h24l-6 -5 M301 36l-6 5 M296 24a6 12 0 0 1 0 24 M29 119h48 M33 116V99h13v17 M55 116V87h13v29 M40 93l20 -14 -6 -1 M60 79l-1 6 M135 93h50v25h-50z M135 99l7 0 5 4 5 -5 7 5 6 -5 8 2 6 -3 6 1 M153 120v9m-5 -5 5 -5 5 5 M235 92h63 M235 99h63v19h-63z M267 76v14l-4 -4 M267 90l4 -4 M267 132v-12l4 4 M267 120l-4 4",
+  "rows":[
+    {"x":18,"y":18,"text":"Pressure containment · API uses yield and tensile strength. ASME uses yield. The four walls span 0.795 mm."},
+    {"x":123,"y":18,"text":"Collapse · DNV includes ovality and reduced wall. It needs 0.992 mm more than API."},
+    {"x":224,"y":18,"text":"Buckle propagation · API needs 23.009 mm. DNV is out of range at its solution."},
+    {"x":18,"y":88,"text":"Pressure factor · raising DNV demand from 30 to 33 MPa adds 1.348 mm."},
+    {"x":123,"y":88,"text":"Corrosion · 1 mm loss adds 1 mm to API and ASME, 1.143 mm to DNV pressure and collapse."},
+    {"x":222,"y":88,"text":"Tolerance · deducting 12.5% raises DNV nominal wall for pressure from 13.490 to 15.417 mm."}
+  ]
+}
+</script>
+<p class="note">Differences use unrounded results. See the <a href="#table4">worked pipe</a> and <a href="#table3">catalogue counts</a>.</p>
+</section>
+
+<section aria-labelledby="trust">
+<h2 id="trust">Why you can trust it</h2>
+<p>The lookup matched Python at 265 points. Across 163,800 interpolation trials the largest difference from direct calculation was 0.39%. It withheld 1,602 results near equation boundaries. <a href="#appendix">Developer detail</a> gives the checks.</p>
+</section>
+
+<section aria-labelledby="limits">
+<h2 id="limits">Limits</h2>
+<p>This screen cannot rate combined pressure, tension and depth. Verify the fabrication route, arrestors and code edition. Clauses marked <span class="assumed">(assumed)</span> need confirmation against the specified edition.</p>
+</section>
+
+<section aria-labelledby="s11">
+<h2 id="s11">Continual improvement</h2>
+<p>Add a DNV propagation buckling tool with range checks. Validate combined lay loads and pipe-in-pipe interaction against independent cases. Extend the catalogue with sourced walls and verify current editions.</p>
+</section>
+
+<script type="application/json" data-article-part="series">
+{"title":"Pipeline wall thickness","rows":[
+  {"label":"Subsea pipeline wall thickness","current":true},
+  {"label":"Multi-code comparison","href":"/case-studies/multi-code-wall-thickness-comparison.html"},
+  {"label":"Wall thickness calculator","href":"/calculators/wall-thickness.html"}
+]}
+</script>
+
+<section aria-labelledby="method">
+<h2 id="method">Appendices</h2>
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"A","title":"Project results by code and listed wall"}
+</script>
+<p>Results follow the <a href="#tool-h">project inputs</a>. The four pressure checks use the same project design pressure. The two ASME columns use the API external checks. A missing pressure result leaves the four-code range unavailable.</p>
+<!-- lp-tables:start -->
+<div id="lp-details">
+<details id="lp-sample" hidden=""><summary><span id="lp-count">0 installed BSEE segments</span> · inspect the records</summary>
+<p class="note" id="lp-record-basis">BSEE Pipeline Permits and Locations, 31 December 2026 <a href="#ref12">[12]</a>. Size codes are as filed. Wall and grade are proposed sections in two permit applications [<a href="#ref13">13</a>, <a href="#ref14">14</a>]. A dash means unavailable. Points can coincide. Scroll across for MAOP and depth.</p>
+<div class="tbl-wrap" tabindex="0" role="region" aria-label="BSEE records for this use">
+<table aria-describedby="lp-record-basis">
+<thead><tr><th>Segment</th><th>Product</th><th>Size code</th><th>Filed wall (in)</th><th>Filed grade</th><th>Max depth (ft)</th><th>MAOP (psi)</th><th>Submittal</th></tr></thead>
+<tbody id="lp-observations"></tbody>
+</table></div>
+<p class="note">These are service examples, including mixed construction. A segment can include a riser. Its MAOP and maximum depth need not occur together. Neither establishes the design pressure, material or wall at a particular point.</p>
+</details>
+<p id="lp-floors">Installation loads omitted. The submerged weight target needs 10.941 mm.</p>
+
+<figure id="figure1">
+<div class="lp-plot" id="lp-bars"><div class="lp-group"><div class="lp-code">API RP 1111</div><div class="lp-bar-row"><span class="lp-state">Pressure</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-pressure" style="width: 41.78%;"></span></span><span class="lp-val">14.622</span></div><div class="lp-bar-row"><span class="lp-state">Collapse</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-collapse" style="width: 36.22%;"></span></span><span class="lp-val">12.679</span></div><div class="lp-bar-row"><span class="lp-state">Propagation</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-propagation" style="width: 65.74%;"></span></span><span class="lp-val">23.009</span></div></div><div class="lp-group"><div class="lp-code">DNV-ST-F101</div><div class="lp-bar-row"><span class="lp-state">Pressure</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-pressure" style="width: 44.05%;"></span></span><span class="lp-val">15.417</span></div><div class="lp-bar-row"><span class="lp-state">Collapse</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-collapse" style="width: 39.06%;"></span></span><span class="lp-val">13.670</span></div><div class="lp-bar-row"><span class="lp-state">Propagation</span><span class="lp-track" aria-hidden="true"></span><span class="lp-val">none</span></div></div><div class="lp-group"><div class="lp-code">ASME B31.4*</div><div class="lp-bar-row"><span class="lp-state">Pressure</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-pressure" style="width: 43.01%;"></span></span><span class="lp-val">15.055</span></div><div class="lp-bar-row"><span class="lp-state">Collapse</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-collapse" style="width: 36.22%;"></span></span><span class="lp-val">12.679</span></div><div class="lp-bar-row"><span class="lp-state">Propagation</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-propagation" style="width: 65.74%;"></span></span><span class="lp-val">23.009</span></div></div><div class="lp-group"><div class="lp-code">ASME B31.8*</div><div class="lp-bar-row"><span class="lp-state">Pressure</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-pressure" style="width: 43.01%;"></span></span><span class="lp-val">15.055</span></div><div class="lp-bar-row"><span class="lp-state">Collapse</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-collapse" style="width: 36.22%;"></span></span><span class="lp-val">12.679</span></div><div class="lp-bar-row"><span class="lp-state">Propagation</span><span class="lp-track" aria-hidden="true"><span class="lp-fill lp-propagation" style="width: 65.74%;"></span></span><span class="lp-val">23.009</span></div></div></div>
+<figcaption><strong><a href="#figure1">Figure 1</a>.</strong> Required wall by code and check. * The ASME collapse and propagation checks repeat the API RP 1111 equation. "none" marks a check without a result; <a href="#table1">Table 1</a> gives the reason. <span id="lp-scale">Bar length: required wall, full width 35 mm.</span></figcaption>
+</figure>
+<div class="tbl-wrap" tabindex="0" role="region" aria-label="Table 1, required wall by code and check">
+<table id="table1">
+<caption><a href="#table1">Table 1</a>. Screened wall (mm) including the selected loss reserve. * ASME repeats API for external checks.</caption>
+<thead><tr><th scope="col">Code</th><th scope="col">Pressure containment</th><th scope="col">Collapse</th><th scope="col">Buckle propagation</th></tr></thead>
+<tbody id="lp-req"><tr><th scope="row">API RP 1111</th><td>14.622</td><td>12.679</td><td>23.009</td></tr><tr><th scope="row">DNV-ST-F101</th><td>15.417</td><td>13.670</td><td title="outside the range of its equation (15 < D/t2 < 45)">—</td></tr><tr><th scope="row">ASME B31.4</th><td>15.055</td><td>12.679*</td><td>23.009*</td></tr><tr><th scope="row">ASME B31.8</th><td>15.055</td><td>12.679*</td><td>23.009*</td></tr></tbody>
+</table>
+</div>
+<p id="lp-req-notes" class="note">DNV-ST-F101 buckle propagation: outside the range of its equation (15 &lt; D/t2 &lt; 45).</p>
+<details id="lp-walls-box"><summary>Generic catalogue · pressure, collapse and propagation only</summary><p id="lp-catalogue">For 323.85 mm, X65 (worked), 30 MPa and 1500 m: Governing check not established: DNV-ST-F101 buckle propagation has no result. Of the others, buckle propagation under API RP 1111 needs the most wall, 23.009 mm. No listed wall can be recommended: 25.400 mm passes the pressure, collapse and propagation checks that have a result, but a check there is outside its range.</p>
+
+<div class="tbl-wrap" tabindex="0" role="region" aria-label="Table 2, listed walls for this size">
+<table id="table2">
+<caption><a href="#table2">Table 2</a>. Generic single pipe only. The pressure limit is the lowest of the four pressure capacities at this wall (design pressure divided by the highest pressure utilisation). It excludes tension and external loads. The four code columns give the highest utilisation across their three checks. A wall fails if any check exceeds 1. "Open" means a check has no result at that wall, so the wall is neither recommended nor rejected. Where one check has no result and another exceeds 1, the cell gives the highest of the checks with a result. The highlighted row is the lightest wall that passes.</caption>
+<thead><tr><th scope="col">Wall (mm)</th><th scope="col">Schedule</th><th scope="col">Pressure limit (MPa)</th><th scope="col">API RP 1111</th><th scope="col">DNV-ST-F101</th><th scope="col">ASME B31.4</th><th scope="col">ASME B31.8</th><th scope="col">All checks</th></tr></thead>
+<tbody id="lp-walls"><tr><th scope="row">6.350</th><td>SCH 20</td><td data-capacity="">12.048</td><td>21.974</td><td>9.005</td><td>21.974</td><td>21.974</td><td>Fails</td></tr><tr><th scope="row">7.137</th><td>no schedule name</td><td data-capacity="">13.572</td><td>16.599</td><td>6.381</td><td>16.599</td><td>16.599</td><td>Fails</td></tr><tr><th scope="row">7.925</th><td>no schedule name</td><td data-capacity="">15.102</td><td>12.912</td><td>14.019</td><td>12.912</td><td>12.912</td><td>Fails</td></tr><tr><th scope="row">8.382</th><td>SCH 30</td><td data-capacity="">15.993</td><td>11.286</td><td>12.184</td><td>11.286</td><td>11.286</td><td>Fails</td></tr><tr><th scope="row">8.738</th><td>no schedule name</td><td data-capacity="">16.688</td><td>10.215</td><td>10.982</td><td>10.215</td><td>10.215</td><td>Fails</td></tr><tr><th scope="row">9.525</th><td>STD</td><td data-capacity="">18.232</td><td>8.304</td><td>8.851</td><td>8.304</td><td>8.304</td><td>Fails</td></tr><tr><th scope="row">10.312</th><td>SCH 40</td><td data-capacity="">19.782</td><td>6.863</td><td>7.257</td><td>6.863</td><td>6.863</td><td>Fails</td></tr><tr><th scope="row">11.125</th><td>no schedule name</td><td data-capacity="">21.389</td><td>5.721</td><td>6.004</td><td>5.721</td><td>5.721</td><td>Fails</td></tr><tr><th scope="row">12.700</th><td>XS</td><td data-capacity="">24.525</td><td>4.163</td><td>4.312</td><td>4.163</td><td>4.163</td><td>Fails</td></tr><tr><th scope="row">14.275</th><td>SCH 60</td><td data-capacity="">27.688</td><td>3.145</td><td>3.219</td><td>3.145</td><td>3.145</td><td>Fails</td></tr><tr><th scope="row">15.875</th><td>no schedule name</td><td data-capacity="">30.931</td><td>2.437</td><td>2.468</td><td>2.437</td><td>2.437</td><td>Fails</td></tr><tr><th scope="row">17.475</th><td>SCH 80</td><td data-capacity="">34.203</td><td>1.935</td><td>1.941</td><td>1.935</td><td>1.935</td><td>Fails</td></tr><tr><th scope="row">19.050</th><td>no schedule name</td><td data-capacity="">37.452</td><td>1.573</td><td>1.565</td><td>1.573</td><td>1.573</td><td>Fails</td></tr><tr><th scope="row">21.438</th><td>SCH 100</td><td data-capacity="">42.435</td><td>1.185</td><td>1.165</td><td>1.185</td><td>1.185</td><td>Fails</td></tr><tr><th scope="row">25.400</th><td>SCH 120 / XXS</td><td data-capacity="">50.616</td><td>0.789</td><td>open</td><td>0.789</td><td>0.789</td><td>Open</td></tr><tr><th scope="row">28.575</th><td>SCH 140</td><td data-capacity="">56.943</td><td>0.595</td><td>open</td><td>0.595</td><td>0.595</td><td>Open</td></tr><tr><th scope="row">33.325</th><td>SCH 160</td><td data-capacity="">66.408</td><td>0.411</td><td>open</td><td>0.452</td><td>0.452</td><td>Open</td></tr></tbody>
+</table>
+</div>
+</details>
+</div>
+<!-- lp-tables:end -->
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"B","title":"Mossel Bay inputs and checks"}
+</script>
+<div id="fa-basis">
+<p>PetroSA places FA about 90 km south of Mossel Bay in roughly 90 m of water <a href="#ref17">[17]</a>. Its table gives the sizes, API 5L grades, walls and design pressures of the two lines. PetroSA suspended production in 2020 for lack of feedstock, and the refinery is offline under preservation maintenance. The table does not give the measured remaining wall, pressure datum, route depth profile, corrosion allowance, mill tolerance, buckle control or governing code.</p>
+<p>For comparison, treat the inch sizes as nominal pipe sizes and the quoted bar values as differential pressure against zero gauge pressure. Divide bar by 10 to obtain MPa. Use the catalogue strengths and diameters [<a href="#ref6">6</a>, <a href="#ref7">7</a>]. Assume the same factors as the <a href="#s7-1">worked example</a>. Apply seawater pressure only to the empty line. At 90 m that pressure is 0.905 MPa.</p>
+<div class="tbl-wrap" tabindex="0" role="region" aria-label="Mossel Bay comparison inputs">
+<table><caption>Screening inputs from the catalogue and the platform record</caption>
+<thead><tr><th scope="col">Line</th><th scope="col">OD (mm)</th><th scope="col">SMYS / SMTS (MPa)</th><th scope="col">Project design pressure (MPa)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Gas, X42</th><td>457.2</td><td>290 / 415</td><td>9.31</td></tr>
+<tr><th scope="row">Condensate, X65</th><td>219.075</td><td>450 / 535</td><td>12.8</td></tr>
+</tbody></table></div>
+<div class="tbl-wrap" tabindex="0" role="region" aria-label="Mossel Bay calculated walls">
+<table><caption>Interpolated walls in mm, before installation or weight checks</caption>
+<thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">Pressure</th><th scope="col">Collapse</th><th scope="col">Propagation</th></tr></thead>
+<tbody id="fa-checks">
+<tr><th scope="row">Gas</th><td>API RP 1111</td><td>9.131</td><td>6.503</td><td>12.060</td></tr>
+<tr><th scope="row">Gas</th><td>DNV-ST-F101</td><td>10.669</td><td>7.330</td><td>12.425</td></tr>
+<tr><th scope="row">Gas</th><td>ASME B31.4 and B31.8</td><td>10.193</td><td>6.503*</td><td>12.060*</td></tr>
+<tr><th scope="row">Condensate</th><td>API RP 1111</td><td>4.307</td><td>3.108</td><td>4.812</td></tr>
+<tr><th scope="row">Condensate</th><td>DNV-ST-F101</td><td>4.540</td><td>3.488</td><td>4.994</td></tr>
+<tr><th scope="row">Condensate</th><td>ASME B31.4 and B31.8</td><td>4.327</td><td>3.108*</td><td>4.812*</td></tr>
+</tbody></table></div>
+<p>* The ASME pressure checks coincide under these assumptions. External checks repeat API. Direct calculation gives the same propagation walls to three decimals. The DNV diameter-to-wall ratios are 36.80 and 43.87, both within the equation’s range. The largest difference from the direct checks is under 0.001 mm.</p>
+<p>The <a href="#project">load buttons</a> use the generic pipe settings. The <a href="#lp-map">map</a> also checks the weight of empty bare steel against buoyancy. That separate check can set a larger wall. No inference about the installed lines’ ballast, stability or fitness for service follows from this comparison.</p>
+</div>
+</details>
+
+<details class="ap-appendix" id="d-services">
+<script type="application/json" data-article-part="appendix">
+{"letter":"C","title":"Service examples, allowances and installation"}
+</script>
+<div class="tbl-wrap" tabindex="0" role="region" aria-label="Worked examples by use">
+<table><caption>Largest calculated wall in each starting example. All use X65, with the original strengths for the generic pipe. Open means a required check is unresolved. The export examples assume separate arrestors. The pipe-in-pipe rows cover separate components.</caption>
+<thead><tr><th>Pipe</th><th>NPS</th><th>Project design pressure (MPa)</th><th>Depth m</th><th>Loss mm</th><th>Driver</th><th>Wall mm</th></tr></thead>
+<tbody id="lp-cases">
+<tr><th scope="row">generic single pipe</th><td>12</td><td>30</td><td>1500</td><td>0</td><td>buckle propagation</td><td>23.009 (open)</td></tr>
+<tr><th scope="row">production flowline (single pipe)</th><td>8</td><td>30</td><td>1500</td><td>3</td><td>buckle propagation</td><td>18.539 (open)</td></tr>
+<tr><th scope="row">gas export line (single pipe)</th><td>20</td><td>15</td><td>500</td><td>1</td><td>on-bottom weight</td><td>18.390</td></tr>
+<tr><th scope="row">oil export line (single pipe)</th><td>16</td><td>15</td><td>1500</td><td>2</td><td>collapse</td><td>19.433</td></tr>
+<tr><th scope="row">water injection line (single pipe)</th><td>10</td><td>35.57</td><td>500</td><td>3</td><td>pressure containment</td><td>20.810</td></tr>
+<tr><th scope="row">gas lift or gas injection line (single pipe)</th><td>6</td><td>30</td><td>500</td><td>1</td><td>installation bending and tension</td><td>10.728</td></tr>
+<tr><th scope="row">pipe-in-pipe inner pipe</th><td>8</td><td>30</td><td>1500</td><td>3</td><td>pressure containment</td><td>13.817</td></tr>
+<tr><th scope="row">pipe-in-pipe carrier pipe</th><td>12</td><td>5</td><td>1500</td><td>1</td><td>buckle propagation</td><td>23.970 (open)</td></tr>
+</tbody>
+</table></div>
+<p>Each choice loads an assumed example. The same four strategies run at each point. The <a href="#lp-map">map</a> takes the largest calculated thickness across the independent checks and two separate section screens. A stripe means at least one requested equation has no result. Separate arrestors remove propagation from the comparison only. Their capacity and spacing still need a design.</p>
+<ul>
+<li>For production, compare shut-in pressure with the empty flowline at depth. Include loss from the well stream. For gas export the light contents can make ballast decisive. For oil export the filled line is heavier, but it may be empty during lay.</li>
+<li>For water injection, check local peak pressure and the treatment-dependent loss allowance. Gas lift or injection can combine high pressure with large installation stress in a small section.</li>
+<li>For pipe-in-pipe, select the inner pipe for bore pressure or the outer carrier for annulus pressure and external water. The inner example assumes the annulus stays dry at zero gauge pressure. Its wall is independent of sea depth in this case. The carrier sees seawater with the annulus empty. Enter its maximum annulus design pressure separately for containment. No method here covers flooding, transfer through spacers, thermal loads, composite bending or the weight of the assembly. Component density is descriptive only.</li>
+</ul>
+<p>Enter the local design pressure directly. Density affects submerged mass only. Use a pressure rating on the same basis as the design pressure and confirm the allowable combination of pressure, effective tension and depth. The comparison flags a rating shortfall. A rating alone cannot establish combined capacity.</p>
+<p><b>Loss and class.</b> The base table uses zero loss and normal class. To screen a remaining wall after internal loss c, add c to each base wall, or c/0.875 for DNV pressure and collapse where t₁ = 0.875t − c. This common reserve is an assumption for comparison, including on B31.8. It is not an additional code rule. High class rescales DNV demand by 1.308/1.138 for pressure and 1.26/1.14 for external checks <a href="#ref2">[2, Table 5-3]</a> (assumed for the current edition). A scaled load outside the stored range stays open.</p>
+<p><b>Installation.</b> Solve T/A + M/Z ≤ 0.60 SMYS on the new steel section, with T in N, M in N·mm, A = π(D² − d²)/4, Z = π(D⁴ − d⁴)/(32D), bore d = D − 2t, lengths in mm. The elastic stress limit is assumed. Use concurrent tensile force and bending moment magnitudes. Zero omits that load. This separate estimate omits pressure interaction, compression, ovalisation, strain limits and vessel dynamics.</p>
+<p><b>On-bottom weight.</b> Solve [7850A + ρπd²/4 − 1025πD²/4] / 10⁶ ≥ the target in kg/m. Densities in kg/m³ are assumed. This compares bare steel and contents with displaced seawater on the new section. A zero target checks flotation. Concrete or ballast can supply weight instead. No waves, currents, lift, soil resistance or lateral stability calculation is included.</p>
+<p>Both section screens bisect from zero wall to the solid section. If no hollow pipe meets the assumed load, no solution is given. The allowance affects the code checks. It is not added to the new-section floors. All displayed walls are rounded for comparison. Never order a rounded result.</p>
+</details>
+
+<details class="ap-appendix" id="d-bsee">
+<script type="application/json" data-article-part="appendix">
+{"letter":"D","title":"Installed Gulf segments and jumper records"}
+</script>
+<p>The BSEE sample <a href="#ref12">[12]</a> joins Gulf segments by number to an as-built location (flag Y), requires active status ACT, a first hydrotest date, positive maximum depth and MAOP. The sample illustrates service and is not a census. BLKO is the oil well stream. Gas and oil exports need an explicit export description, and H2O needs an injection description. LIFT and INJ are gas lift and gas injection. Submittal 16489357 pairs inner 18295 with casing 18296 and inner 18735 with casing 18736 [<a href="#ref15">15</a>, <a href="#ref16">16</a>]. The inner points coincide.</p>
+<p>Each record keeps the original size code, including ranges. Neither bulk file gives segment steel grade or wall. The two filed specifications [<a href="#ref13">13</a>, <a href="#ref14">14</a>] show different walls along each export route. They are design values, not measured wall at the plotted depth. For component data see <a href="#jumpers">jumpers</a>. The <a href="#lp-map">plot</a> uses 0.3048 m/ft and 0.006894757293 MPa/psi. See segment 16124, submittal 16442837, for the pressure unit. The point is independent of the calculated field. The extraction script <code>scripts/articles/line_pipe_records.py</code> lists the reviewed pairs and source archive checksums.</p>
+<p><b>Why the rating matters.</b> The application for oil export segment 19658 records a pipeline design pressure of 3,705 psi. Surface piping limited the permitted MAOP to 3,630 psi <a href="#ref13">[13, PDF page 37]</a>. That lower figure sets the height of its point on the <a href="#lp-map">chart</a>. Confirm the rating of every connected component.</p>
+<h3 id="jumpers-heading">Jumper data</h3>
+<p id="jumpers">The public digitalmodel <a href="https://github.com/vamseeachanta/digitalmodel/tree/main/data/rigid_jumpers">rigid jumpers</a> describe four centreline shapes with user-supplied dimensions. The <a href="https://github.com/vamseeachanta/digitalmodel/tree/main/data/flexible_jumpers">flexible jumpers</a> give model diameters for five lines of one Orcina example <a href="#ref18">[18]</a>. Its contents pressure is zero, so it gives no design pressure. Neither collection pairs steel wall, size and design pressure. The model diameters alone cannot establish the thickness of any steel layer.</p>
+</details>
+
+<details class="ap-appendix" id="d-catalogue">
+<script type="application/json" data-article-part="appendix">
+{"letter":"E","title":"Generic catalogue by depth, grade and size"}
+</script>
+<div id="s2">
+<div class="tbl-wrap" tabindex="0">
+<table id="table3">
+<caption><a href="#table3">Table 3</a>. Governing checks and wall recommendations by depth for the nine catalogue grades. Each row covers nine grades, the 24 sizes with listed walls and design pressures of 5, 15 and 30 MPa: 648 cases. "Open" means the answer depends on the DNV-ST-F101 propagation equation outside its range.</caption>
+<thead><tr><th scope="col">Depth (m)</th><th scope="col">Pressure governs</th><th scope="col">Propagation governs</th><th scope="col">Governing open</th><th scope="col">Wall recommended</th><th scope="col">None passes</th><th scope="col">Recommendation open</th></tr></thead>
+<tbody id="t3-body">
+<tr><th scope="row">10</th><td>0</td><td>0</td><td>648</td><td>308</td><td>117</td><td>223</td></tr>
+<tr><th scope="row">500</th><td>192</td><td>456</td><td>0</td><td>355</td><td>216</td><td>77</td></tr>
+<tr><th scope="row">1,500</th><td>0</td><td>72</td><td>576</td><td>6</td><td>216</td><td>426</td></tr>
+<tr><th scope="row">Total</th><td>192</td><td>528</td><td>1,224</td><td>669</td><td>549</td><td>726</td></tr>
+</tbody>
+</table>
+</div>
+<p>Across the 1,944 catalogue cases of <a href="#table3">Table 3</a>, a listed wall can be recommended in 669. Across every grid load of the table (21 design pressures and 28 depths), it can be recommended in 48,542 of 127,008 catalogue cases.</p>
+<ul>
+<li><b>Pressure and depth act in separate load cases.</b>
+<ul>
+<li>The internal case sees the design pressure with zero external pressure. DNV uses 1.1 times design pressure.</li>
+<li>The empty pipe sees seawater pressure at the water depth. Increasing the design pressure leaves the empty pipe checks unchanged.</li>
+<li>Collapse never sets the largest wall in <a href="#table3">Table 3</a>, including the cases where the governing check is open. It still matters if a separate system arrests a running buckle.</li>
+<li>Where the governing check is open, the other checks still rank. At 10 m, DNV pressure containment requires the most wall in 528 cases, ASME pressure in 24 and API propagation in 96. At 1,500 m, API propagation requires the most wall in all 648 cases, open or not.</li>
+</ul></li>
+<li><b>Grade can change which code governs.</b>
+<ul>
+<li>Try NPS 12 at 30 MPa and 10 m. Of the checks with a result, ASME B31.4 and B31.8 tie at 27.538 mm for grade B. For X80, DNV pressure containment requires 12.807 mm and SCH 60 (14.275 mm) is the lightest passing wall.</li>
+<li>API 5L grades B, X42, X46, X52, X56, X60, X65, X70 and X80 use the catalogue minimum yield and tensile strengths for product specification level 2 (PSL 2) <a href="#ref6">[6]</a> <span class="assumed">(assumed)</span>. The extra worked profile is excluded from <a href="#table3">Table 3</a>.</li>
+</ul></li>
+<li><b>Wall availability depends on size.</b>
+<ul>
+<li>The digitalmodel catalogue <a href="#ref7">[7]</a> lists 300 size and wall pairs for the 28 sizes from NPS 2 to 48. Schedule names with the same thickness share a row. 153 walls carry a schedule or weight class name. The others are walls that two pipe suppliers list without a schedule name, for NPS 2 to 36 only.</li>
+<li>NPS 38, 40, 44 and 46 have no listed walls, so the tool gives their required walls only. NPS 42 and 48 have only the STD and XS walls.</li>
+<li>The outside diameters and the 153 named walls come from the ASME B36.10M schedules in that catalogue <span class="assumed">(assumed)</span>. The catalogue attributes its other 147 walls to two unconfirmed supplier charts [<a href="#ref10">10</a>, <a href="#ref11">11</a>]. They are not confirmed against an edition of B36.10M. The grade comes from API 5L. A listed combination does not establish mill availability or qualification for seamless production.</li>
+<li>For each size the lightest passing wall is the thinnest listed wall with every utilisation at or below 1, provided every thinner wall fails a check that has a result. A wall that fails any check fails. A check outside its range, or a failed calculation, leaves the wall open. Decisions use unrounded results.</li>
+</ul></li>
+<li><b>How the table answers.</b> At listed sizes and grid loads it gives the stored direct results. Between grid loads it interpolates the required wall log-linearly in load; listed wall utilisations are exact at any load, because utilisation is linear in load for all 12 checks. Between sizes it interpolates the ratio of wall to diameter linearly. It never interpolates across the API RP 1111 burst switch at D/t = 15 or the DNV propagation range 15 &lt; D/t<sub>2</sub> &lt; 45, and it gives no number outside the table.</li>
+</ul>
+</div>
+</details>
+
+<details class="ap-appendix" id="d-worked">
+<script type="application/json" data-article-part="appendix">
+{"letter":"F","title":"Worked pipe at 30 MPa and 1,500 m"}
+</script>
+<div id="s3">
+<ul>
+<li><b>NPS 12, XS, seamless X65.</b> Outside diameter is 323.850 mm (12.75 in). The trial wall is 12.700 mm.
+<ul>
+<li>The original example uses SMYS of 448.16 MPa and SMTS of 530.9 MPa. The catalogue X65 values are 450 and 535 MPa. They reduce the API propagation wall from 23.009 to 22.970 mm and leave the outcome unchanged.</li>
+<li>The generic runs use a Young's modulus of 207 GPa, Poisson's ratio of 0.3, seamless fabrication and zero corrosion allowance.</li>
+</ul></li>
+<li><b>Two loads.</b> DNV checks 33 MPa incidental pressure in the internal case. The empty pipe sees (1,025 &times; 9.81 &times; 1,500) / 1,000,000 = 15.083 MPa.</li>
+<li><b>Pressure containment spreads by 5%.</b> API RP 1111 asks for 14.622 mm, ASME B31.4 and B31.8 for 15.055 mm and DNV-ST-F101 for 15.417 mm. DNV is highest because it removes 12.5% fabrication tolerance and adds 10% incidental pressure.</li>
+<li><b>Buckle propagation governs.</b> API RP 1111 asks for 23.009 mm. The DNV propagation equation solves to 22.786 mm, but D/t<sub>2</sub> = 14.21 there, below the 15 &lt; D/t<sub>2</sub> &lt; 45 range of the equation, so DNV gives no result.</li>
+<li><b>No listed wall closes the case.</b> The 25.400 mm wall (SCH 120 and XXS) passes the API propagation check at 0.789. At that wall D/t<sub>2</sub> = 12.75, so the DNV check has no result.</li>
+<li><b>With arrestors, 15.875 mm is the lightest listed wall.</b> It has no schedule name; SCH 80 (17.475 mm) is the lightest named wall. Both pass pressure containment under all four codes and collapse under API RP 1111 and DNV-ST-F101, but fail API propagation, so the arrestors must stop a running buckle.</li>
+</ul>
+<div class="tbl-wrap" tabindex="0">
+<table id="table4">
+<caption><a href="#table4">Table 4</a>. Required nominal wall thickness (mm) and utilisation of the 12.700 mm wall, by code and limit state. Bold marks the governing value when propagation is excluded and when the wall alone resists it.</caption>
+<thead><tr><th scope="col">Code (edition)</th><th scope="col">Pressure containment</th><th scope="col">Collapse</th><th scope="col">Propagating buckle</th><th scope="col">Excluding propagation</th><th scope="col">All three checks</th></tr></thead>
+<tbody>
+<tr><th scope="row">API RP 1111 (2015) <span class="assumed">(assumed)</span></th><td>14.622 (1.159)</td><td>12.679 (0.996)</td><td>23.009 (4.163)</td><td><strong>14.622</strong></td><td><strong>23.009</strong></td></tr>
+<tr><th scope="row">DNV-ST-F101 (2021) <span class="assumed">(assumed)</span></th><td>15.417 (1.223)</td><td>13.670 (1.216)</td><td>Out of range&dagger; (4.312)</td><td><strong>15.417</strong></td><td>Open&dagger;</td></tr>
+<tr><th scope="row">ASME B31.4 (2019) <span class="assumed">(assumed)</span></th><td>15.055 (1.185)</td><td>12.679* (0.996)</td><td>23.009* (4.163)</td><td><strong>15.055</strong></td><td><strong>23.009</strong></td></tr>
+<tr><th scope="row">ASME B31.8 (2020) <span class="assumed">(assumed)</span></th><td>15.055 (1.185)</td><td>12.679* (0.996)</td><td>23.009* (4.163)</td><td><strong>15.055</strong></td><td><strong>23.009</strong></td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">* The same equation and factor as the API RP 1111 strategy (see <a href="#s5">External pressure on the empty pipe</a>).<br>&dagger; The DNV propagation equation solves to 22.786 mm, where D/t<sub>2</sub> = 14.21 is below its range. The 12.700 mm wall (D/t<sub>2</sub> = 25.5) is inside the range and fails.</p>
+</div>
+</details>
+
+<details class="ap-appendix" id="d-pressure">
+<script type="application/json" data-article-part="appendix">
+{"letter":"G","title":"Pressure containment equations"}
+</script>
+<div id="s4">
+<h3 id="s3-1">API RP 1111 burst pressure</h3>
+<p class="equation"><i>p</i><sub>b</sub> = 0.90 (SMYS + SMTS) <i>t</i> / (<i>D</i> &minus; <i>t</i>) &nbsp;for D/t &gt; 15<br>
+<i>p</i><sub>b</sub> = 0.45 (SMYS + SMTS) ln[<i>D</i> / (<i>D</i> &minus; 2<i>t</i>)] &nbsp;for D/t &le; 15 (equality as implemented in digitalmodel)<br>
+<i>p</i><sub>i</sub> &minus; <i>p</i><sub>e</sub> &le; 0.72 <i>p</i><sub>b</sub> &nbsp;<span class="assumed">(assumed)</span></p>
+<ul>
+<li><b>At 12.700 mm the check fails.</b> D/t = 25.5, <i>p</i><sub>b</sub> = 35.965 MPa and the allowable is 25.895 MPa. Utilisation is 30 / 25.895 = 1.159.</li>
+<li><b>The required wall is 14.622 mm.</b> D/t = 22.1, still on the thin-wall form.</li>
+<li><b>Strength basis.</b> API adds tensile strength to yield strength.</li>
+</ul>
+<h3 id="s3-2">The step at D/t = 15</h3>
+<p>The burst equation switches form at D/t = 15. For the same steel, the thin-wall term depends only on 1 / (D/t &minus; 1) and the thick-wall term only on ln[(D/t) / (D/t &minus; 2)]. The form used at exactly D/t = 15 is a choice of the digitalmodel implementation, which the <a href="#burst-example">MCP tool below</a> shares: it applies the thick-wall form there. At this ratio, 0.45 &times; 979.06 &times; ln(15/13) = <strong>63.04694 MPa</strong>. Just above 15 the thin-wall form gives 0.90 &times; 979.06 / 14 = <strong>62.93957 MPa</strong>, 0.17% lower. Switching equations creates this step, whichever side takes the boundary. If two calculations disagree near 15, check the stored ratio and the form before the pressure. The <a href="#tool-h">tool on this page</a> never interpolates across this step.</p>
+<blockquote id="burst-example">Use <code>pipe_burst</code> on the Deckhand MCP server with <code>outside_diameter_m</code> = 0.46875, <code>wall_thickness_m</code> = 0.03125, <code>smys_mpa</code> = 448.16 and <code>smts_mpa</code> = 530.9. Show the ratio, form and burst pressure in MPa.</blockquote>
+<p>Look for <code>d_over_t</code> = 15, <code>form</code> = <code>thick_wall</code> and <code>burst_pressure_mpa</code> &asymp; 63.04694. Without the optional <code>burst_design_factor</code>, <code>net_internal_pressure_mpa</code> and <code>pressure_type</code> inputs, the tool returns the unfactored burst pressure. With all three it also checks the allowable pressure.</p>
+<h3 id="s3-3">DNV-ST-F101 partial safety factors</h3>
+<p class="equation"><i>t</i><sub>2</sub> = <i>t</i> &minus; <i>t</i><sub>corr</sub>, &nbsp; <i>t</i><sub>1</sub> = <i>t</i> (1 &minus; 0.125) &minus; <i>t</i><sub>corr</sub><br>
+<i>f</i><sub>cb</sub> = min(0.96 SMYS, 0.96 SMTS / 1.15)<br>
+<i>p</i><sub>b</sub> = [2 <i>t</i><sub>1</sub> / (<i>D</i> &minus; <i>t</i><sub>1</sub>)] (2 / &radic;3) <i>f</i><sub>cb</sub><br>
+<i>p</i><sub>li</sub> &minus; <i>p</i><sub>e</sub> &le; <i>p</i><sub>b</sub> / (&gamma;<sub>SC</sub> &gamma;<sub>m</sub>)</p>
+<ul>
+<li><b>At 12.700 mm the check fails.</b> <i>t</i><sub>1</sub> = 11.113 mm, <i>f</i><sub>cb</sub> = 430.234 MPa, <i>p</i><sub>b</sub> = 35.305 MPa and the design resistance is 26.977 MPa. Utilisation is 33 / 26.977 = 1.223.</li>
+<li><b>The required wall is 15.417 mm</b>, the largest of the four pressure results.
+<ul>
+<li>The fabrication tolerance removes 12.5% of the wall before the check.</li>
+<li>The incidental pressure adds 10% to the demand.</li>
+<li>The 2/&radic;3 term credits the biaxial (von Mises) strength of a closed pipe, which partly offsets the two.</li>
+</ul></li>
+</ul>
+<h3 id="s3-4">Barlow hoop stress under ASME B31.4 and B31.8</h3>
+<p class="equation"><i>p</i> = 2 SMYS <i>t</i> <i>F</i> <i>E</i> <i>T</i> / <i>D</i>, &nbsp; <i>F</i> = 0.72, <i>E</i> = 1.0, <i>T</i> = 1.0 &nbsp;<span class="assumed">(assumed)</span></p>
+<ul>
+<li><b>At 12.700 mm the check fails.</b> The allowable pressure is 25.308 MPa. Utilisation is 30 / 25.308 = 1.185.</li>
+<li><b>The required wall is 15.055 mm</b> under both codes for this case.</li>
+<li><b>How the two strategies differ.</b> The equation is the same. The inputs differ.
+<ul>
+<li>B31.4 compares gross internal pressure and deducts corrosion allowance from the wall <span class="assumed">(assumed)</span>.</li>
+<li>B31.8 compares net pressure (internal minus external) on the nominal wall <span class="assumed">(assumed)</span>.</li>
+<li>With no external pressure and no corrosion allowance in this case, both give 15.055 mm.</li>
+</ul></li>
+</ul>
+</div>
+</details>
+
+<details class="ap-appendix" id="d-external">
+<script type="application/json" data-article-part="appendix">
+{"letter":"H","title":"External pressure on the empty pipe"}
+</script>
+<div id="s5">
+<h3 id="collapse">Collapse</h3>
+<ul>
+<li><b>API RP 1111, ASME B31.4 and ASME B31.8 strategies.</b> One equation and one factor for all three.
+<ul>
+<li>Elastic collapse <i>p</i><sub>el</sub> = 2<i>E</i>(<i>t</i>/<i>D</i>)<sup>3</sup> / (1 &minus; &nu;<sup>2</sup>) = 27.437 MPa and yield collapse <i>p</i><sub>y</sub> = 2 SMYS <i>t</i>/<i>D</i> = 35.150 MPa at 12.700 mm.</li>
+<li><i>p</i><sub>c</sub> = <i>p</i><sub>el</sub> <i>p</i><sub>y</sub> / &radic;(<i>p</i><sub>el</sub><sup>2</sup> + <i>p</i><sub>y</sub><sup>2</sup>) = 21.628 MPa. API RP 1111 sets the collapse factor <i>f</i><sub>o</sub> at 0.7 for seamless or electric resistance welded pipe and 0.6 for cold expanded pipe <a href="#ref1">[1, 4.3.2]</a> <span class="assumed">(assumed)</span>. The design value is 0.70 &times; 21.628 = 15.140 MPa.</li>
+<li>Utilisation 15.083 / 15.140 = 0.996. The required wall is <strong>12.679 mm</strong>.</li>
+<li>The digitalmodel API RP 1111 strategy uses 0.70 for seamless pipe. The B31.4 and B31.8 strategies use 0.80, so the sweep rescales their collapse results to 0.70 (see <a href="#appendix">Developer detail</a>).</li>
+<li>The B31.4 and B31.8 modules label this check "API-like". Whether these clauses exist in the ASME editions cited is not verified in the code base <a href="#ref8">[8]</a>.</li>
+</ul></li>
+<li><b>DNV-ST-F101.</b> A cubic that blends elastic and plastic collapse with an initial ovality <i>f</i><sub>0</sub> = 0.5%. System collapse is checked on <i>t</i><sub>1</sub>, the wall less fabrication tolerance and corrosion <a href="#ref2">[2, Sec. 5 D401 to D402]</a>.
+<ul>
+<li>(<i>p</i><sub>c</sub> &minus; <i>p</i><sub>el</sub>)(<i>p</i><sub>c</sub><sup>2</sup> &minus; <i>p</i><sub>p</sub><sup>2</sup>) = <i>p</i><sub>c</sub> <i>p</i><sub>el</sub> <i>p</i><sub>p</sub> <i>f</i><sub>0</sub> <i>D</i>/<i>t</i><sub>1</sub>, with <i>p</i><sub>el</sub> = 2<i>E</i>(<i>t</i><sub>1</sub>/<i>D</i>)<sup>3</sup> / (1 &minus; &nu;<sup>2</sup>), <i>p</i><sub>p</sub> = <i>f</i><sub>y</sub> &alpha;<sub>fab</sub> 2<i>t</i><sub>1</sub>/<i>D</i> and &alpha;<sub>fab</sub> = 1.00 for seamless pipe.</li>
+<li>The characteristic yield strength is <i>f</i><sub>y</sub> = &alpha;<sub>U</sub> SMYS = 0.96 &times; 448.16 = 430.234 MPa, the same basis as pressure containment.</li>
+<li>At 12.700 mm, <i>t</i><sub>1</sub> = 11.113 mm, <i>p</i><sub>el</sub> = 18.381 MPa, <i>p</i><sub>p</sub> = 29.526 MPa and <i>p</i><sub>c</sub> = 16.263 MPa. The design value is 16.263 / (1.14 &times; 1.15) = 12.405 MPa.</li>
+<li>Medium safety class uses &gamma;<sub>SC</sub> = 1.14 for collapse and propagation. The value 1.138 applies to pressure containment only (DNV-OS-F101, October 2013, Table 5-3).</li>
+<li>Utilisation 15.083 / 12.405 = 1.216, a fail. The required wall is <strong>13.670 mm</strong>.</li>
+<li>The digitalmodel DNV strategy applies <i>t</i><sub>1</sub>, <i>f</i><sub>y</sub> and both factors itself. On <i>t</i><sub>2</sub> with SMYS, the check would give 0.849 at this wall and pass.</li>
+</ul></li>
+<li><b>Collapse does not govern.</b> Every code's collapse wall sits about 2 mm below its pressure containment wall.</li>
+</ul>
+<h3>Buckle propagation</h3>
+<ul>
+<li><b>What it checks.</b> Once a local buckle forms, it runs along the line if external pressure exceeds the propagation pressure, which is far below the collapse pressure.</li>
+<li><b>API RP 1111, ASME B31.4 and ASME B31.8 strategies.</b> <i>p</i><sub>pr</sub> = 24 SMYS (<i>t</i>/<i>D</i>)<sup>2.4</sup> with a factor of 0.80 <span class="assumed">(assumed)</span>.
+<ul>
+<li>At 12.700 mm, <i>p</i><sub>pr</sub> = 4.528 MPa and the design value is 3.623 MPa. Utilisation is 4.163.</li>
+<li>The required wall is <strong>23.009 mm</strong>.</li>
+</ul></li>
+<li><b>DNV-ST-F101.</b> <i>p</i><sub>pr</sub> = 35 <i>f</i><sub>y</sub> &alpha;<sub>fab</sub> (<i>t</i><sub>2</sub>/<i>D</i>)<sup>2.5</sup> with <i>f</i><sub>y</sub> = &alpha;<sub>U</sub> SMYS, divided by &gamma;<sub>SC</sub>&gamma;<sub>m</sub> = 1.14 &times; 1.15. The equation applies only for 15 &lt; D/t<sub>2</sub> &lt; 45 <a href="#ref2">[2, Sec. 5 D501, Eq. 5.15 and 5.16]</a>.
+<ul>
+<li>At 12.700 mm (D/t<sub>2</sub> = 25.5), <i>p</i><sub>pr</sub> = 4.586 MPa and the design value is 3.498 MPa. Utilisation is 4.312.</li>
+<li>The equation solves to 22.786 mm, where D/t<sub>2</sub> = 14.21. That is outside the range, so the comparison reports no DNV propagation wall for this case.</li>
+<li>The 4% strength reduction from &alpha;<sub>U</sub> turns some passes into fails. For NPS 10 X60 at 500 m, the 12.700 mm wall (SCH 60 and XS) gives 1.013, a fail. With SMYS in place of <i>f</i><sub>y</sub> it would give 0.973 and pass.</li>
+<li>Using 1.14 in place of 1.138 changes the answer for NPS 12 X42 at 500 m, at 5 and 15 MPa. The 17.475 mm SCH 80 wall gives 1.00008 and fails, so the next listed wall, 19.050 mm (no schedule name), is the lightest passing wall.</li>
+</ul></li>
+<li><b>This is the governing limit state for API and ASME.</b> The trial wall fails DNV collapse and every propagation check. The 21.438 mm SCH 100 wall still fails the API propagation check at 1.185. The next listed wall, 25.400 mm, passes at 0.789, but D/t<sub>2</sub> = 12.75 leaves the DNV check without a result. The tool therefore recommends no wall at 1,500 m.</li>
+</ul>
+</div>
+</details>
+
+<details class="ap-appendix" id="d-use">
+<script type="application/json" data-article-part="appendix">
+{"letter":"I","title":"Design basis and screening limits"}
+</script>
+<div id="s6">
+<ul>
+<li><b>Check the governing design basis.</b> The tool takes the largest requirement across the four strategies to compare their results. The applicable pipeline code depends on service and jurisdiction.
+<ul>
+<li>API identifies the September 2015 publication as its fifth edition <a href="#ref1">[1]</a>. The software labels it the fifth edition too. This comparison uses 0.72 for burst, 0.70 for collapse of seamless pipe and 0.80 for propagation.</li>
+<li>API and DNV give separate external checks. For the two ASME strategies, only the pressure checks have an independent basis here <a href="#ref8">[8]</a>.</li>
+<li>Combined bending, tension and pressure remain outside this screen. The DNV strategy has a simplified interaction that has not been shown to match the standard. The other three strategies have no combined check.</li>
+</ul></li>
+<li><b>Check the range of each equation.</b>
+<ul>
+<li>The DNV propagation equation applies only for 15 &lt; D/t<sub>2</sub> &lt; 45. Outside it the tool gives no result, and it recommends no wall whose verdict depends on that check.</li>
+<li>Thick-walled deepwater pipe below D/t<sub>2</sub> = 15 needs another basis for propagation, such as testing or a qualified numerical model.</li>
+</ul></li>
+<li><b>Check how the calculation treats propagation.</b>
+<ul>
+<li>If a separate arrestor design justifies excluding propagation, the worked pipe needs 15.417 mm across pressure and collapse. The 15.875 mm wall is the first listed wall above that value, and SCH 80 the first with a schedule name.</li>
+<li>The generic catalogue includes propagation. The <a href="#lp-map">service map</a> can assume separate arrestors. It does not size arrestors, specify their spacing or check installation loads.</li>
+</ul></li>
+<li><b>Keep the calculation method with the result.</b> The <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/docs/domains/pipelines/roadmaps/wall-thickness.md">implementation notes</a> document other functions with different factors. For example, the separate API subsea workflow gives 23.389 mm for propagation on the worked pipe. The table uses the strategy engine with one correction: the ASME collapse factor (see <a href="#appendix">Developer detail</a>).</li>
+</ul>
+</div><h3>Worked sensitivities</h3>
+<p>Hold every other input fixed. With the <a href="#s3-3">DNV pressure equation</a>, 30 MPa instead of 33 MPa gives 14.069 mm. Removing the 12.5% tolerance at 33 MPa gives 13.490 mm. A 1 mm corrosion allowance increases the required nominal wall by 1/0.875 mm for checks using the reduced wall. The <a href="#effects">code differences</a> use unrounded values.</p>
+<h3>Screening limits</h3>
+<ul>
+<li>A screening comparison of the checks implemented in digitalmodel <a href="#ref5">[5]</a>. It cannot rate combined pressure, tension and depth. The installation, corrosion and weight assumptions need independent verification. It cannot size arrestors. All cases use seamless pipe, E = 207 GPa and &nu; = 0.3.</li>
+<li>The ASME collapse and propagation checks repeat the API RP 1111 equation; only the ASME pressure checks are independent.</li>
+<li>The table covers NPS 2 to 48 only. NPS 38, 40, 44 and 46 have no listed walls, and NPS 42 and 48 only STD and XS. Walls without a schedule name cover NPS 2 to 36.</li>
+<li>Interpolation of the base walls stayed within 0.39% in the grid test. The lookup stops at changes of equation. Use the exact calculation for a decision.</li>
+<li>A qualified engineer must confirm the applicable code, load cases, manufacturing route and design factors before use.</li>
+</ul>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"J","title":"Reproduce it with Deckhand"}
+</script>
+<section aria-labelledby="reproduce">
+<h3 id="reproduce">Worked prompt</h3>
+<p>Use this prompt in an assistant connected to Deckhand.</p>
+<blockquote id="reproduce-prompt">Use Deckhand for seamless X65, OD 323.85 mm, wall 12.7 mm, SMYS/SMTS 448.16/530.9 MPa. Check 30 MPa against zero external pressure and the empty pipe at 1,500 m. Report API burst (design factor 0.90) and propagation, DNV containment (normal, 12.5% tolerance) and both ASME walls (F 0.72, zero loss).</blockquote>
+<p>The tools returned these results when called on 31 December 2026, server commit 5af7ff3b.</p>
+<ul id="reproduce-numbers">
+<li><code>pipe_burst</code>: utilisation 1.159, FAIL.</li>
+<li><code>propagating_buckle</code>: water pressure 4.163 times the arrestor limit.</li>
+<li><code>pipe_pressure_containment_dnv</code>: design pressure 1.223 times the MAOP.</li>
+<li><code>pipe_wall_thickness</code>: 15.055 mm under both ASME codes.</li>
+</ul>
+<p>To connect an assistant, see the <a href="/mcp/">Deckhand MCP server</a> page.</p>
+<p class="note">In digitalmodel pull request #9696, <code>build_line_pipe_table.py --direct --od-mm 323.85 --grade 'X65 (worked)' --pressure-mpa 30 --depth-m 1500</code> runs all 12 checks; <code>line_pipe_table.lookup()</code> answers from the table.</p>
+</section>
+</details>
+
+<details class="ap-appendix" id="d-tools">
+<script type="application/json" data-article-part="appendix">
+{"letter":"K","title":"Deckhand calls and tool limits"}
+</script>
+<div id="s7">
+<p>The Deckhand server at <code>https://www.aceengineer.com/api/mcp</code> exposes the API and ASME equations of <a href="#table4">Table 4</a>, the DNV pressure containment check and the unfactored DNV collapse pressure as read-only tools. A user asks an AI assistant (ChatGPT, Claude or Codex) a question and the assistant calls the tool. <a href="#table5">Table 5</a> lists the five calls for the worked pipe, in order, with the question, the inputs and the result. The calls were made on 31 December 2026 against server commit 5af7ff3b <a href="#ref9">[9]</a>.</p>
+<h3 id="s7-1">Inputs and their sources</h3>
+<ul>
+<li>Outside diameter 323.850 mm (NPS 12) and the 11 named walls, from the ASME B36.10M schedules in the digitalmodel catalogue <a href="#ref7">[7]</a> <span class="assumed">(assumed)</span>. The other 6 listed walls, including 15.875 mm, come from the suppliers' charts [<a href="#ref10">10</a>, <a href="#ref11">11</a>] and are not confirmed against B36.10M.</li>
+<li>SMYS 448.16 MPa and SMTS 530.9 MPa (65 and 77 ksi), the strengths of the original example <span class="assumed">(assumed)</span>. The catalogue X65 minimums are 450 and 535 MPa <a href="#ref6">[6]</a>.</li>
+<li>Project design pressure 30 MPa and water depth 1,500 m <span class="assumed">(assumed)</span>.</li>
+<li>Seawater 1,025 kg/m<sup>3</sup> and g = 9.81 m/s<sup>2</sup>, so the empty pipe sees 15.083 MPa. Young's modulus 207 GPa, Poisson's ratio 0.3, seamless pipe, no corrosion allowance.</li>
+<li>The DNV-OS-F101 (2013) medium safety class is called "normal" in the tools. Design factors are inputs the user supplies: 0.90 burst test factor for API RP 1111 (0.72 overall on design pressure), F = 0.72 and joint factor 1.0 for both ASME codes, and the normal safety class with 12.5% fabrication tolerance for DNV.</li>
+</ul>
+<h3 id="s7-2">Tool calls in order</h3>
+<div class="tbl-wrap" tabindex="0"><table id="table5">
+<caption><a href="#table5">Table 5</a>. Tool calls for the worked pipe. <a href="#step1">Steps 1 to 4</a> and the <a href="#step5">step 5</a> collapse and propagation results agree with the digitalmodel engine in <a href="#table4">Table 4</a> to the three decimals shown. The <a href="#step5">step 5</a> burst result differs (<a href="#table6">Table 6</a>).</caption>
+<thead><tr><th>Step and tool</th><th>Question typed</th><th>Inputs beyond the pipe and steel</th><th>Result</th></tr></thead>
+<tbody>
+<tr id="step1"><td style="white-space:normal">1. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_burst.md"><code>pipe_burst</code></a></td><td style="white-space:normal;text-align:left">Check API RP 1111 burst for a 323.85 mm by 12.7 mm X65 pipe at 30 MPa design pressure with a burst design factor of 0.90.</td><td style="white-space:normal;text-align:left">burst_design_factor 0.90, net_internal_pressure_mpa 30, pressure_type design_pressure</td><td style="white-space:normal;text-align:left">p<sub>b</sub> = 35.965 MPa, limit 25.895 MPa, utilisation 1.159, FAIL. At 14.622 mm the limit is 29.999 MPa.</td></tr>
+<tr id="step2"><td style="white-space:normal">2. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_pressure_containment_dnv.md"><code>pipe_pressure_containment_dnv</code></a></td><td style="white-space:normal;text-align:left">Check DNV pressure containment for the same pipe, normal safety class, 12.5% fabrication tolerance, 30 MPa design pressure.</td><td style="white-space:normal;text-align:left">safety_class normal, fabrication_tolerance_pct 12.5, design_pressure_mpa 30</td><td style="white-space:normal;text-align:left">t<sub>1</sub> = 11.113 mm, p<sub>b</sub> = 35.305 MPa, MAOP 24.525 MPa (26.977 / 1.1), ratio 1.223, FAIL. At 15.417 mm the ratio is 1.000.</td></tr>
+<tr id="step3"><td style="white-space:normal">3. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_wall_thickness.md"><code>pipe_wall_thickness</code></a></td><td style="white-space:normal;text-align:left">What wall do ASME B31.4 and B31.8 need for 30 MPa in a 323.85 mm X65 pipe with F = 0.72 and no corrosion allowance?</td><td style="white-space:normal;text-align:left">b31_4 and b31_8 design_factor 0.72, joint_factor 1, temperature_derating_factor 1</td><td style="white-space:normal;text-align:left">15.055 mm under both codes.</td></tr>
+<tr id="step4"><td style="white-space:normal">4. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/propagating_buckle.md"><code>propagating_buckle</code></a></td><td style="white-space:normal;text-align:left">Can a buckle propagate along this empty pipe at 1,500 m? Repeat for the 17.475 and 25.400 mm walls.</td><td style="white-space:normal;text-align:left">water_depth_m 1500, seawater_density_kg_m3 1025</td><td style="white-space:normal;text-align:left">p<sub>p</sub> = 4.528 MPa, arrestor limit 3.623 MPa, ratio 4.163. Ratio 1.935 at 17.475 mm and 0.789 at 25.400 mm.</td></tr>
+<tr id="step5"><td style="white-space:normal">5. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipeline_wall_check.md"><code>pipeline_wall_check</code></a></td><td style="white-space:normal;text-align:left">Run the combined wall check for this empty, uncoated pipe at 30 MPa and 1,500 m and tell me which check governs.</td><td style="white-space:normal;text-align:left">safety_class normal, manufacturing seamless, steel 7,850 kg/m<sup>3</sup>, no coating, no contents</td><td style="white-space:normal;text-align:left">Propagating buckle governs at 23.009 mm. Collapse 0.996. Burst 1.065 with a 13.490 mm wall needed (<a href="#table6">Table 6</a>).</td></tr>
+</tbody>
+</table></div>
+<p>The live tool <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/ovality_collapse.md"><code>ovality_collapse</code></a> gives the unfactored DNV collapse pressure. Called with the 11.113 mm t<sub>1</sub> wall, 0.5% ovality, E = 207 GPa and &nu; = 0.3, it returns p<sub>el</sub> = 18.381 MPa, p<sub>p</sub> = 29.526 MPa and p<sub>c</sub> = 16.263 MPa, the values of the <a href="#collapse">collapse fold</a>. The user applies the factors: 16.263 / (1.14 &times; 1.15) = 12.405 MPa, and 15.083 / 12.405 = 1.216, as in <a href="#table4">Table 4</a>. The live tool <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_collapse.md"><code>pipe_collapse</code></a> gives the API RP 1111 collapse check. Only the DNV propagation result in <a href="#table4">Table 4</a> comes from the engine alone; no live tool gives it yet (<a href="#s11">Continual improvement</a>).</p>
+<p>The walls 14.622, 15.417 and 23.009 mm are rounded down to three decimals, so the live tools return FAIL at each of them by a ratio of up to 1.00005. A ratio shown as 1.000 is not a pass: order the next listed wall. The <a href="#tool-h">exact calculation on this page</a> rounds up for that reason.</p>
+<div class="tbl-wrap" tabindex="0"><table id="table6">
+<caption><a href="#table6">Table 6</a>. Known limits of the five tools in <a href="#table5">Table 5</a>, from each tool's reply and documentation. Read it before using a result for a decision.</caption>
+<thead><tr><th>Tool</th><th>Known limits</th></tr></thead>
+<tbody id="s10">
+<tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_burst.md"><code>pipe_burst</code></a></td><td style="white-space:normal;text-align:left">Equations checked against API RP 1111 (2009). The 2015 edition <a href="#ref1">[1]</a> was not checked, so the tool and <a href="#table4">Table 4</a> assume the two give the same equations and factors. Joint and temperature factors are 1.0. No corrosion deduction and no combined loads. Uses the thick-wall form at D/t = 15.</td></tr>
+<tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_pressure_containment_dnv.md"><code>pipe_pressure_containment_dnv</code></a></td><td style="white-space:normal;text-align:left">Checked against DNV-OS-F101 (October 2013); DNV-ST-F101 (2021) was not checked. The tool's "normal" class is "medium" in that edition. No external pressure credit. Other editions only through <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/code_values_needed.md"><code>code_values_needed</code></a> with values the user confirms. Pressure containment only.</td></tr>
+<tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipe_wall_thickness.md"><code>pipe_wall_thickness</code></a></td><td style="white-space:normal;text-align:left">Edition not established. Design, joint and temperature factors are the user's inputs. The B31.4 and B31.8 walls exclude mill undertolerance. Internal pressure only.</td></tr>
+<tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/propagating_buckle.md"><code>propagating_buckle</code></a></td><td style="white-space:normal;text-align:left">API RP 1111 (2009) equation and 0.80 arrestor factor. Empty pipe, no tolerance deduction. Does not give arrestor spacing or design, nor the collapse (initiation) pressure.</td></tr>
+<tr><td><a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/pipeline_wall_check.md"><code>pipeline_wall_check</code></a></td><td style="white-space:normal;text-align:left">Its burst check uses DNV pressure containment with no fabrication tolerance, so it asks for 13.490 mm where <a href="#table4">Table 4</a> asks for 15.417 mm. Collapse and propagation use the API equations only. No combined loading.</td></tr>
+</tbody>
+</table></div>
+</div>
+</details>
+
+<details class="ap-appendix" id="d-hand">
+<script type="application/json" data-article-part="appendix">
+{"letter":"L","title":"Hand check"}
+</script>
+<div id="s8">
+<p>Three lines check the results that decide the case, using the <a href="#s7-1">inputs above</a>.</p>
+<ul>
+<li><b>ASME pressure.</b> t = p D / (2 F SMYS) = 30 &times; 323.85 / (2 &times; 0.72 &times; 448.16) = 15.055 mm. This agrees with <a href="#step3">step 3</a>.</li>
+<li><b>API propagation.</b> 0.80 &times; 24 SMYS (t/D)<sup>2.4</sup> = 15.083 MPa gives t/D = (15.083 / 8,604.67)<sup>1/2.4</sup> = 0.07105 and t = 23.009 mm. This agrees with <a href="#step5">step 5</a>. <a href="#step4">Step 4</a> repeated at 23.009 mm returns a ratio of 1.000.</li>
+<li><b>DNV pressure.</b> At 12.700 mm, p<sub>b</sub> / (&gamma;<sub>SC</sub> &gamma;<sub>m</sub>) = 35.305 / 1.3087 = 26.977 MPa, with &gamma;<sub>SC</sub> = 1.138 for pressure containment and &gamma;<sub>m</sub> = 1.15. Against 33 MPa incidental pressure this gives 1.223. This agrees with <a href="#step2">step 2</a>.</li>
+</ul>
+</div>
+</details>
+
+<details class="ap-appendix" id="d-decision">
+<script type="application/json" data-article-part="appendix">
+{"letter":"M","title":"Wall selection with and without arrestors"}
+</script>
+<div id="s9">
+<ul>
+<li>The pressure codes disagree by less than 1 mm (14.622 to 15.417 mm). For internal pressure alone, the choice of code does not change the listed wall: the 15.875 mm wall passes all four, and SCH 60 at 14.275 mm fails all four.</li>
+<li><a href="#s5">External pressure on the empty pipe</a> changes the answer. API propagation needs 23.009 mm, which no listed wall below 25.400 mm meets. At 25.400 mm the DNV equation is out of range.</li>
+<li>The decision is therefore between buckle arrestors on a 15.875 mm (or SCH 80) line and a 25.400 mm wall with a propagation basis other than the DNV equation, such as testing or a qualified numerical model. A qualified engineer makes that choice with the governing code, load cases, installation method and pipe supply.</li>
+</ul>
+</div>
+</details>
+
+<details class="ap-appendix" id="d-dev">
+<script type="application/json" data-article-part="appendix">
+{"letter":"N","title":"Developer detail and lookup validation"}
+</script>
+<div id="appendix">
+<h3 id="a1">N.1 The sweep and the table</h3>
+<p>The table comes from digitalmodel <a href="https://github.com/vamseeachanta/digitalmodel/pull/9696">pull request #9696</a> at commit 97fd5cd8 <a href="#ref5">[5]</a>. Its <a href="https://github.com/vamseeachanta/digitalmodel/blob/97fd5cd8303ff2681409158c3bbe344cf8d4f898/scripts/capabilities/build_line_pipe_table.py">table builder</a> runs the <a href="https://github.com/vamseeachanta/digitalmodel/blob/97fd5cd8303ff2681409158c3bbe344cf8d4f898/scripts/capabilities/build_line_pipe_sweep.py">sweep calculation</a> for every size, grade and grid load, and calls <code>WallThicknessAnalyzer.perform_analysis()</code> for each load case. Utilisation is demand divided by design resistance. Bisection finds the thinnest passing wall within a bracket from 0.1 mm to half the outside diameter less 0.1 mm. A separate run checks each listed wall directly.</p>
+<pre><code>PYTHONPATH=src:. python scripts/capabilities/build_line_pipe_table.py</code></pre>
+<ul>
+<li>The table holds 164,640 cases: 28 sizes, 10 grade profiles, 21 design pressures from 1 to 50 MPa and 28 water depths from 10 to 3,000 m. The grids include the earlier loads (5, 15 and 30 MPa; 10, 500 and 1,500 m), so the earlier 1,620 cases sit on grid points.</li>
+<li>For each listed wall it stores one utilisation per unit load for each check; utilisation is exactly linear in load for all 12 checks, so a wall's utilisation at any load is the load times that number.</li>
+<li>At NPS 2 and 2&frac12; near 1 MPa, 24 required walls lie below the 0.1 mm search floor and are stored as failed. The tool shows no number for them.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/97fd5cd8303ff2681409158c3bbe344cf8d4f898/src/digitalmodel/structural/analysis/line_pipe_table.py"><code>line_pipe_table.lookup()</code></a> answers from the table. This page's <code>assets/js/line-pipe-table-v1.js</code> is a direct port of it, checked against it at 265 points by <code>tests/js/line-pipe-table-parity.test.js</code>. The page splits the table into one file per grade with <code>scripts/articles/line_pipe_web_table.py</code>, without changing a value.</li>
+</ul>
+<p id="asme-correction">The strategy engine already evaluates DNV collapse on <i>t</i><sub>1</sub> with <i>f</i><sub>y</sub> = 0.96 SMYS, uses <i>f</i><sub>y</sub> for DNV propagation, applies &gamma;<sub>SC</sub> = 1.14 to both and uses <i>f</i><sub>o</sub> = 0.70 for API collapse. The script applies none of these again. It changes one engine default: the ASME collapse checks, which repeat the API equation, use <i>f</i><sub>o</sub> = 0.70 in place of 0.80. The <code>basis</code> entry in the JSON records four of these values: the API collapse factor 0.70, &alpha;<sub>U</sub> = 0.96, collapse on <i>t</i><sub>1</sub> and the propagation range 15 to 45. It does not record &gamma;<sub>SC</sub>, which the engine sets for each limit state.</p>
+<p>A DNV propagation result outside 15 &lt; D/t<sub>2</sub> &lt; 45 is stored as unsupported. A wall is false if any check with a result fails, true if every check passes, and null otherwise. The lightest wall is the first that is not false, if it is true. The governing check is null when any independent required wall has no result; the checks that have one are still ranked.</p>
+<h3 id="a2">N.2 Worked pipe</h3>
+<p>The <a href="#python-checks">standalone calculation below</a> repeats <a href="#table4">Table 4</a> at the original strengths. It uses medium safety class for DNV: γ<sub>m</sub> = 1.15, with γ<sub>SC</sub> = 1.138 for pressure containment and 1.14 for collapse and propagation. The engine applies these factors, <i>t</i><sub>1</sub> and α<sub>U</sub> itself. The code applies only the <a href="#asme-correction">ASME collapse correction above</a>. It runs on digitalmodel main or on the pull request branch. Main also warns that DNV propagation is extrapolated while the bisection tries walls outside 15 &lt; D/t<sub>2</sub> &lt; 45.</p>
+<details id="python-checks"><summary>Show the Python calculation and output for all 12 checks</summary>
+<pre><code>from digitalmodel.structural.analysis.wall_thickness import (
+    DesignCode, DesignFactors, DesignLoads, PipeGeometry, PipeMaterial,
+    SafetyClass, WallThicknessAnalyzer,
+)
+from digitalmodel.subsea.pipeline.pipeline_pressure import GAMMA_INC, api_water_pressure
+
+D = 0.32385                                     # m, 12.75 in outside diameter
+steel = PipeMaterial(grade=&quot;X65&quot;, smys=448.16e6, smts=530.9e6)   # seamless
+F_O = 0.70                                      # API f_o, seamless pipe
+factors = DesignFactors(safety_class=SafetyClass.MEDIUM)
+p_d = 30.0e6                                    # Pa, design pressure
+p_e = api_water_pressure(1500.0) * 1e6          # Pa, 1,500 m, pipe empty
+loads = {
+    &quot;internal&quot;: DesignLoads(internal_pressure=p_d),
+    &quot;incidental&quot;: DesignLoads(internal_pressure=GAMMA_INC * p_d),  # DNV p_li
+    &quot;external&quot;: DesignLoads(external_pressure=p_e),
+}
+checks = {
+    DesignCode.API_RP_1111: [(&quot;burst&quot;, &quot;internal&quot;), (&quot;collapse&quot;, &quot;external&quot;),
+                             (&quot;propagation&quot;, &quot;external&quot;)],
+    DesignCode.DNV_ST_F101: [(&quot;pressure_containment&quot;, &quot;incidental&quot;),
+                             (&quot;collapse&quot;, &quot;external&quot;),
+                             (&quot;propagation_buckling&quot;, &quot;external&quot;)],
+    DesignCode.ASME_B31_4: [(&quot;burst&quot;, &quot;internal&quot;), (&quot;collapse&quot;, &quot;external&quot;),
+                            (&quot;propagation&quot;, &quot;external&quot;)],
+    DesignCode.ASME_B31_8: [(&quot;burst&quot;, &quot;internal&quot;), (&quot;collapse&quot;, &quot;external&quot;),
+                            (&quot;propagation&quot;, &quot;external&quot;)],
+}
+
+def utilisation(code, check, case, t):
+    result = WallThicknessAnalyzer(PipeGeometry(D, t), steel, loads[case],
+                                   factors, code).perform_analysis()
+    u = result.checks[check]
+    if check == &quot;collapse&quot; and code != DesignCode.DNV_ST_F101:
+        u *= result.details[check][&quot;f_c&quot;] / F_O   # ASME strategies use 0.80
+    return u
+
+def required_wall(code, check, case):            # bisection on utilisation = 1
+    lo, hi = 1e-4, D / 2 - 1e-4
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if utilisation(code, check, case, mid) &lt;= 1 else (mid, hi)
+    return hi
+
+for code, items in checks.items():
+    for check, case in items:
+        print(f&quot;{code.value:12} {check:21} &quot;
+              f&quot;u(12.700 mm) = {utilisation(code, check, case, 0.0127):.3f}  &quot;
+              f&quot;t_req = {required_wall(code, check, case) * 1e3:.3f} mm&quot;)</code></pre>
+<p>Expected output</p>
+<pre><code>API-RP-1111  burst                 u(12.700 mm) = 1.159  t_req = 14.622 mm
+API-RP-1111  collapse              u(12.700 mm) = 0.996  t_req = 12.679 mm
+API-RP-1111  propagation           u(12.700 mm) = 4.163  t_req = 23.009 mm
+DNV-ST-F101  pressure_containment  u(12.700 mm) = 1.223  t_req = 15.417 mm
+DNV-ST-F101  collapse              u(12.700 mm) = 1.216  t_req = 13.670 mm
+DNV-ST-F101  propagation_buckling  u(12.700 mm) = 4.312  t_req = 22.786 mm
+ASME-B31.4   burst                 u(12.700 mm) = 1.185  t_req = 15.055 mm
+ASME-B31.4   collapse              u(12.700 mm) = 0.996  t_req = 12.679 mm
+ASME-B31.4   propagation           u(12.700 mm) = 4.163  t_req = 23.009 mm
+ASME-B31.8   burst                 u(12.700 mm) = 1.185  t_req = 15.055 mm
+ASME-B31.8   collapse              u(12.700 mm) = 0.996  t_req = 12.679 mm
+ASME-B31.8   propagation           u(12.700 mm) = 4.163  t_req = 23.009 mm</code></pre>
+<p>The DNV propagation wall of 22.786 mm has D/t<sub>2</sub> = 14.21, below the range of its equation. The table therefore reports it as unsupported.</p>
+</details>
+</div><ul>
+<li><b>Listed sizes give the direct results.</b> The table holds the digitalmodel results for every listed size, grade and grid load, to 0.0000001 mm, and matches the 1,620 cases of the earlier version of this page.</li>
+<li><b>Base interpolation was within 0.39% in testing.</b> Each original grid interval was also solved directly at its quarter points, 163,800 points in all. The largest difference was 0.39%. Where an answer would cross a change of equation, the tool gives none: 1,602 of those points (1%).</li>
+<li><b>The page and the live tools agree with the table.</b> The base lookup matches Python at all 265 test points. The new weight and lay screens use separate section calculations with assumed criteria. At listed sizes the live Deckhand tools return the table's walls of 1 mm and more to 0.00001 mm.</li>
+<li><b>Limits.</b> Clauses marked <span class="assumed">(assumed)</span> are not checked against the paywalled edition text; the DNV ones were checked against DNV-OS-F101 (2013) <a href="#ref2">[2]</a>. See <a href="#limits">Limits</a> in the main text.</li>
+</ul>
+<p>For the worked pipe the exact calculation takes 6 calls, because each check starts from its table wall. It can make up to 31 calls. The recorded service limit was 300 per minute. Deckhand covers API RP 1111 burst, collapse and propagation, DNV-ST-F101 pressure and collapse, and both ASME pressure checks. The page adds the selected loss reserve. Weight, lay loads and coupled behaviour remain separate.</p>
+</details>
+
+</section>
+
+<section aria-labelledby="refs">
+<h2 id="refs">References</h2>
+<ol class="refs">
+<li id="ref1">API RP 1111, <i>Design, Construction, Operation and Maintenance of Offshore Hydrocarbon Pipelines (Limit State Design)</i>, <a href="https://www.api.org/~/media/files/publications/whats%20new/1111_e5%20pa.pdf">5th edition, 2015</a>.</li>
+<li id="ref2">DNV-OS-F101, <i>Submarine Pipeline Systems</i>, October 2013. Section 5: system collapse on <i>t</i><sub>1</sub> (D401, D402, Eq. 5.11 to 5.14), propagation buckling for 15 &lt; D/t<sub>2</sub> &lt; 45 (D501, Eq. 5.15 and 5.16) and safety class resistance factors (Table 5-3). Its successor, <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-f101-submarine-pipeline-systems/">DNV-ST-F101, edition 2021-08</a>, is assumed to keep these equations and factors. Its clause numbers have not been checked.</li>
+<li id="ref3">ASME B31.4, <a href="https://www.asme.org/codes-standards/find-codes-standards/b31-4-pipeline-transportation-systems-liquids-slurries"><i>Pipeline Transportation Systems for Liquids and Slurries</i></a>, 2019.</li>
+<li id="ref4">ASME B31.8, <a href="https://www.asme.org/codes-standards/find-codes-standards/b31-8-gas-transmission-distribution-piping-systems"><i>Gas Transmission and Distribution Piping Systems</i></a>, 2020.</li>
+<li id="ref5">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/tree/main/src/digitalmodel/structural/analysis/wall_thickness_codes">wall thickness code strategies</a>, <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/subsea/pipeline/pipeline_pressure.py">subsea pipeline pressure functions</a> and the line pipe wall table of <a href="https://github.com/vamseeachanta/digitalmodel/pull/9696">pull request #9696</a> at commit 97fd5cd8.</li>
+<li id="ref6">API Specification 5L, <a href="https://www.api.org/products-and-services/standards/important-standards-announcements/standard-5l"><i>Line Pipe</i></a>, 46th edition, Table 7 <span class="assumed">(assumed)</span>. See the <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/materials/grades.py">grade matrix</a>.</li>
+<li id="ref7">ASME B36.10M, <a href="https://www.asme.org/codes-standards/find-codes-standards/b36-10m-welded-seamless-wrought-steel-pipe"><i>Welded and Seamless Wrought Steel Pipe</i></a>. See the <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/materials/line_pipe.py">line pipe catalogue</a>.</li>
+<li id="ref8">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/docs/domains/pipelines/roadmaps/wall-thickness.md">Pipeline wall thickness across codes, road map</a>, December 2026.</li>
+<li id="ref9">AceEngineer, Deckhand MCP server (see <a href="#reproduce">Reproduce it with Deckhand</a>), and the <a href="https://github.com/vamseeachanta/aceengineer-website/tree/main/docs/mcp/tools">tool documentation</a>, server commit 5af7ff3b, called 31 December 2026.</li>
+<li id="ref10">ENIPROM, <i>Dimensions and weights of steel pipe</i> (PDF), read for digitalmodel on 20 December 2026 <span class="assumed">(unconfirmed on 31 December 2026)</span>.</li>
+<li id="ref11">Southwest Pipe Services, <i>Pipe Size Chart</i> (PDF), read for digitalmodel on 20 December 2026 <span class="assumed">(unconfirmed on 31 December 2026)</span>.</li>
+<li id="ref12">Bureau of Safety and Environmental Enforcement, <a href="https://www.data.bsee.gov/Main/RawData.aspx">Pipeline Permits and Pipeline Locations raw files</a>, 31 December 2026. See <a href="https://www.data.bsee.gov/Pipeline/PipelinePermits/Default.aspx">permit segments and submittals</a>, <a href="https://www.data.bsee.gov/Pipeline/PipelineLocation/Default.aspx">as-built locations</a> and <a href="https://www.data.bsee.gov/Main/HtmlPage.aspx?page=pipelineMastersFields">product, size and status codes</a>.</li>
+<li id="ref13">BSEE, <a href="https://www.data.bsee.gov/PDFDocs/Scan/ROW/26/26047.pdf#page=21">oil export segment 19658</a>, Table 11 and PDF page 37.</li>
+<li id="ref14">BSEE, <a href="https://www.data.bsee.gov/PDFDocs/Scan/ROW/26/26048.pdf#page=19">gas export segment 19659</a>, Table 11.</li>
+<li id="ref15">BSEE, <a href="https://www.data.bsee.gov/PDFDocs/Scan/PIPEMAPS/19/19738.pdf">east flowline as-built plan</a>, sheet 1, segments 18295 and 18296.</li>
+<li id="ref16">BSEE, <a href="https://www.data.bsee.gov/PDFDocs/Scan/PIPEMAPS/19/19737.pdf">west flowline as-built plan</a>, sheet 1, segments 18735 and 18736.</li>
+<li id="ref17">PetroSA, <a href="https://www.etenders.gov.za/home/Download/?blobName=c31d1b0c-3611-40b9-9b9e-ea4e532377f0.pdf&amp;downloadedFileName=Request+for+Proposals_for+PetroSA++Mosselbay+Production+Reinstatement+Final+Rev+2.pdf#page=6">Mossel Bay production reinstatement, request for proposals</a>, RFP 0001/2023, pages 1, 6 and 7: production suspended in 2020 (page 1), §§3.2–3.3 pipelines table (page 6), refinery offline (page 7). South African National Treasury eTenders.</li>
+<li id="ref18">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/data/rigid_jumpers/sources.yml">rigid jumper geometry sources</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/data/flexible_jumpers/sources.yml">flexible jumper model sources</a>. The flexible examples come from Orcina’s <a href="https://www.orcina.com/resources/examples/">A03 Jumper to high tower</a>.</li>
+</ol>
+</section>
+
+</article>
+</main>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

@@ -1,0 +1,266 @@
+{
+  "production": [
+    {
+      "segment": 17229,
+      "product": "BLKO",
+      "size": "08",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 4380,
+      "maop_psi": 7000,
+      "submittal": 16327117
+    },
+    {
+      "segment": 17230,
+      "product": "BLKO",
+      "size": "08",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 4380,
+      "maop_psi": 7000,
+      "submittal": 16327117
+    },
+    {
+      "segment": 17139,
+      "product": "BLKO",
+      "size": "09",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 4300,
+      "maop_psi": 10900,
+      "submittal": 16321470
+    },
+    {
+      "segment": 20170,
+      "product": "BLKO",
+      "size": "10",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 4250,
+      "maop_psi": 14500,
+      "submittal": 14722562
+    }
+  ],
+  "gas": [
+    {
+      "segment": 16124,
+      "product": "GAS",
+      "size": "08-12",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 2150,
+      "maop_psi": 2160,
+      "submittal": 16337634
+    },
+    {
+      "segment": 13632,
+      "product": "GAS",
+      "size": "20",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 6040,
+      "maop_psi": 3250,
+      "submittal": 16632099
+    },
+    {
+      "segment": 19659,
+      "product": "GAS",
+      "size": "16",
+      "wall": "0.875 / 0.752",
+      "grade": "X65",
+      "depth_ft": 7427,
+      "maop_psi": 3705,
+      "submittal": 16653043
+    },
+    {
+      "segment": 13359,
+      "product": "GAS",
+      "size": "10",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 5420,
+      "maop_psi": 2220,
+      "submittal": 581691740
+    }
+  ],
+  "oil": [
+    {
+      "segment": 16123,
+      "product": "OIL",
+      "size": "08",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 2140,
+      "maop_psi": 2160,
+      "submittal": 16328572
+    },
+    {
+      "segment": 19658,
+      "product": "OIL",
+      "size": "24",
+      "wall": "1.219 / 1.125 / 1.000",
+      "grade": "X65",
+      "depth_ft": 7300,
+      "maop_psi": 3630,
+      "submittal": 16653102
+    },
+    {
+      "segment": 13943,
+      "product": "OIL",
+      "size": "08",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 2812,
+      "maop_psi": 1440,
+      "submittal": 547319082
+    },
+    {
+      "segment": 16329,
+      "product": "OIL",
+      "size": "20-24",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 7020,
+      "maop_psi": 4500,
+      "submittal": 16421276
+    }
+  ],
+  "water": [
+    {
+      "segment": 14691,
+      "product": "H2O",
+      "size": "10-12",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 6026,
+      "maop_psi": 2595,
+      "submittal": 16335620
+    },
+    {
+      "segment": 16134,
+      "product": "H2O",
+      "size": "10",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 8100,
+      "maop_psi": 5076,
+      "submittal": 16370112
+    },
+    {
+      "segment": 16091,
+      "product": "H2O",
+      "size": "10",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 3940,
+      "maop_psi": 8540,
+      "submittal": 16310482
+    },
+    {
+      "segment": 15279,
+      "product": "H2O",
+      "size": "10",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 7020,
+      "maop_psi": 7817,
+      "submittal": 16243529
+    }
+  ],
+  "lift": [
+    {
+      "segment": 6802,
+      "product": "INJ",
+      "size": "04",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 50,
+      "maop_psi": 4956,
+      "submittal": null
+    },
+    {
+      "segment": 12615,
+      "product": "LIFT",
+      "size": "04",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 50,
+      "maop_psi": 1480,
+      "submittal": 15926844
+    },
+    {
+      "segment": 11682,
+      "product": "LIFT",
+      "size": "04",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 51,
+      "maop_psi": 1440,
+      "submittal": 16014281
+    },
+    {
+      "segment": 11692,
+      "product": "LIFT",
+      "size": "10",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 60,
+      "maop_psi": 2107,
+      "submittal": 16154111
+    },
+    {
+      "segment": 17231,
+      "product": "LIFT",
+      "size": "06",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 4375,
+      "maop_psi": 7000,
+      "submittal": 16327117
+    }
+  ],
+  "inner": [
+    {
+      "segment": 18295,
+      "product": "BLKO",
+      "size": "06-08",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 3230,
+      "maop_psi": 13750,
+      "submittal": 16489357
+    },
+    {
+      "segment": 18735,
+      "product": "BLKO",
+      "size": "06-08",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 3230,
+      "maop_psi": 13750,
+      "submittal": 16489357
+    }
+  ],
+  "carrier": [
+    {
+      "segment": 18296,
+      "product": "CSNG",
+      "size": "12",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 3230,
+      "maop_psi": 4580,
+      "submittal": 16489357
+    },
+    {
+      "segment": 18736,
+      "product": "CSNG",
+      "size": "12",
+      "wall": null,
+      "grade": null,
+      "depth_ft": 3230,
+      "maop_psi": 4716,
+      "submittal": 16489357
+    }
+  ]
+}

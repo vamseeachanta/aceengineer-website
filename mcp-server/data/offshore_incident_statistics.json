@@ -1,0 +1,33 @@
+{
+  "schema": "offshore_incident_statistics.v1",
+  "about": "Copies of worldenergydata data/modules/hse/incident_statistics/annual_counts.csv and data/modules/hse/uk_offshore/annual_counts.csv, unchanged, pinned by sha256 (issue #916).",
+  "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd",
+  "us_ocs": {
+    "csv": "offshore_incident_statistics_us.csv",
+    "csv_sha256": "b9b7e491ccc4896648862de4b5140c0b5b6818670438a90b8510cf487d8684b0",
+    "rows": 200,
+    "derived_from": "data/modules/hse/incident_statistics/annual_counts.csv",
+    "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",
+    "title": "Offshore Incident Statistics",
+    "url": "https://www.bsee.gov/stats-facts/offshore-incident-statistics",
+    "terms": "US federal government work; no licence statement found on the page (opened 30 Dec 2026)",
+    "retrieved": "2026-12-18"
+  },
+  "uk": {
+    "csv": "offshore_incident_statistics_uk.csv",
+    "csv_sha256": "bb242c47f38544c0e2a707a26a55593287f26f057b39cb5f7a580093dabe8aa4",
+    "rows": 100,
+    "derived_from": "data/modules/hse/uk_offshore/annual_counts.csv",
+    "publisher": "UK Health and Safety Executive",
+    "title": "Offshore Statistics and Regulatory Activity Report 2025",
+    "url": "https://www.hse.gov.uk/offshore/assets/docs/hsr2025.pdf",
+    "licence": "Open Government Licence v3.0",
+    "terms": "https://www.hse.gov.uk/help/copyright.htm",
+    "attribution": "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence.",
+    "retrieved": "2026-12-21",
+    "provisional_years": [
+      2025
+    ],
+    "method": "Manual transcription of the published count rows below each chart. Rate rows excluded."
+  }
+}

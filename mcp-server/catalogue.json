@@ -5688,6 +5688,90 @@
       ]
     },
     {
+      "name": "offshore_incident_statistics",
+      "title": "Offshore incident counts by year and type (BSEE US OCS, UK HSE)",
+      "domain": "hse",
+      "purpose": "Published counts of offshore incidents, injuries and fatalities by year: US outer continental shelf as BSEE publishes them (FY2007 to CY2025) and UK offshore from the HSE 2025 report (2016 to 2025). Counts only, no rates.",
+      "inputs": [
+        {
+          "name": "region",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "us_ocs",
+            "uk"
+          ],
+          "description": "us_ocs: US outer continental shelf (BSEE); uk: UK offshore (HSE)"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "fatalities",
+            "injuries",
+            "collisions",
+            "explosions",
+            "fires",
+            "gas_releases",
+            "lifting",
+            "loss_of_well_control",
+            "musters",
+            "spills_1_bbl_or_more",
+            "dangerous_occurrences_hydrocarbon_releases",
+            "dangerous_occurrences_wells",
+            "dangerous_occurrences_pipelines",
+            "dangerous_occurrences_other",
+            "releases_major",
+            "releases_significant",
+            "releases_minor",
+            "releases_non_process",
+            "injuries_fatal",
+            "injuries_non_fatal"
+          ],
+          "description": "us_ocs: the BSEE categories; uk: the series of HSE report figures 8 to 10. A category of the other region is refused"
+        },
+        {
+          "name": "start_year",
+          "type": "integer",
+          "unit": null,
+          "required": true,
+          "description": "First year, inclusive. us_ocs: years to 2017 are BSEE fiscal years (October to September); 2017 also selects the separate October to December 2017 quarter, so 2017 alone returns two periods covering 15 months; years from 2018 are calendar years. uk: calendar years"
+        },
+        {
+          "name": "end_year",
+          "type": "integer",
+          "unit": null,
+          "required": true,
+          "description": "Last year, inclusive. us_ocs: years to 2017 are BSEE fiscal years (October to September); 2017 also selects the separate October to December 2017 quarter, so 2017 alone returns two periods covering 15 months; years from 2018 are calendar years. uk: calendar years"
+        }
+      ],
+      "method_references": [
+        "Bureau of Safety and Environmental Enforcement (BSEE), Offshore Incident Statistics, https://www.bsee.gov/stats-facts/offshore-incident-statistics (retrieved 2026-12-18)",
+        "Table: worldenergydata data/modules/hse/incident_statistics/annual_counts.csv, built by worldenergydata.hse.incident_statistics"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.hse.incident_statistics.parse_listing",
+        "worldenergydata.hse.incident_statistics.count_workbook"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "scripts/mcp/build_offshore_incident_statistics_golden.py, which reads with Python csv the worldenergydata tables (issue 916 golden rows): US lifting FY2007 = 153, CY2018 = 111, CY2024 = 388; fatalities FY2008 = 10 (helicopter note), CY2024 = 1; injuries CY2024 = 223, CY2025 = 192; UK hydrocarbon releases (dangerous occurrences) 2016 = 61."
+      },
+      "known_limits": [
+        "Counts, not rates: no work-hours are on file.",
+        "BSEE reports fiscal years to FY2017, then the 2017 fourth quarter, then calendar years; the year 2017 returns both.",
+        "The counts are those BSEE publishes, not all under BSEE jurisdiction (2019 fatalities: two BSEE, two FAA, two USCG).",
+        "US and UK categories differ and are not added together.",
+        "The snapshot ends at the last year retrieved (BSEE 18 Dec 2026, HSE 21 Dec 2026); later revisions are not on file."
+      ]
+    },
+    {
       "name": "ovality_collapse",
       "title": "Collapse pressure with ovality (cubic interaction root)",
       "domain": "subsea",

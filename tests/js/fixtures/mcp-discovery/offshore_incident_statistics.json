@@ -1,0 +1,60 @@
+{
+  "guidance": [
+    "Counts only",
+    "BSEE"
+  ],
+  "fields": {
+    "$": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "region",
+        "category",
+        "start_year",
+        "end_year"
+      ]
+    },
+    "$.region": {
+      "type": "string",
+      "enum": [
+        "us_ocs",
+        "uk"
+      ]
+    },
+    "$.category": {
+      "type": "string",
+      "enum": [
+        "fatalities",
+        "injuries",
+        "collisions",
+        "explosions",
+        "fires",
+        "gas_releases",
+        "lifting",
+        "loss_of_well_control",
+        "musters",
+        "spills_1_bbl_or_more",
+        "dangerous_occurrences_hydrocarbon_releases",
+        "dangerous_occurrences_wells",
+        "dangerous_occurrences_pipelines",
+        "dangerous_occurrences_other",
+        "releases_major",
+        "releases_significant",
+        "releases_minor",
+        "releases_non_process",
+        "injuries_fatal",
+        "injuries_non_fatal"
+      ]
+    },
+    "$.start_year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "$.end_year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    }
+  }
+}

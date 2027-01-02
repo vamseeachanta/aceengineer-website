@@ -99,6 +99,18 @@ test('comparison helpers', () => {
   assert.equal(lookup({ a: 1 }, 'a.b').found, false);
 });
 
+test('worldenergydata parity and lease holder fixtures come from the same generation', () => {
+  const holders = require('../js/fixtures/bsee-lease-holder-cases.json');
+  const { tools } = require('../../scripts/mcp-parity/cases-worldenergydata.json');
+  assert.equal(holders.worldenergydata_commit, worldenergydata.worldenergydata.commit,
+    'regenerate both fixtures with generate_worldenergydata.py');
+  assert.deepEqual(Object.keys(worldenergydata.tools), Object.keys(tools));
+  for (const [tool, spec] of Object.entries(tools)) {
+    assert.deepEqual(worldenergydata.tools[tool].cases.map(c => c.arguments), spec.cases.map(c => c.arguments),
+      `${tool}: regenerate the expected values from cases-worldenergydata.json`);
+  }
+});
+
 test('tools ported from worldenergydata match the values from its main branch', () => {
   const source = worldenergydata.worldenergydata;
   assert.match(source.commit, /^[0-9a-f]{40}$/);

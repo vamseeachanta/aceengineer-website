@@ -88,6 +88,24 @@ function cashFlows(args) {
   };
 }
 
+/**
+ * field_valuation.payback_years on the exact net flows: the first year k whose end
+ * cumulative is not negative after a negative one gives k + (-C[k-1]) / net[k].
+ * 0 when the cumulative is never negative; null for an all-zero stream or no recovery.
+ * Also returns the first later year whose cumulative is negative again (not in the engine).
+ */
+function payback(flows) {
+  if (!flows.some(v => v !== 0n)) return { years: null, negativeAgain: null };
+  let sum = 0n;
+  const cumulative = flows.map(v => (sum += v));
+  const first = cumulative.findIndex(v => v < 0n);
+  if (first < 0) return { years: 0, negativeAgain: null };
+  const k = cumulative.findIndex((v, i) => i > first && v >= 0n);
+  if (k < 0) return { years: null, negativeAgain: null };
+  const again = cumulative.findIndex((v, i) => i > k && v < 0n);
+  return { years: k + Number(-cumulative[k - 1]) / Number(flows[k]), negativeAgain: again < 0 ? null : again };
+}
+
 /** field_valuation.mid_year_npv: flow i at first_year_offset + i + 0.5 years. */
 function midYearNpv(flows, rate, offset) {
   return flows.reduce((s, c, i) => s + c / (1 + rate) ** (offset + i + 0.5), 0);
@@ -192,11 +210,19 @@ function compute(args) {
   const rates = internalRates(coefficients);
   const irr = rates?.length === 1 ? rates[0] : null;
   const life = cash.economic_life_years;
+  const pay = payback(coefficients);
   const warnings = [
     'Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. '
       + 'Loss carry-forward is not offered, because the engine has none.',
-    'Payback and break-even price are not given: the engine has neither.',
+    'Break-even price is not given: the engine has none.',
   ];
+  if (pay.years === null && coefficients.some(c => c !== 0n)) {
+    warnings.push('Payback is not given: the undiscounted net cash flow does not recover the spend by the last year.');
+  }
+  if (pay.negativeAgain !== null) {
+    warnings.push(`Payback is the first recovery only: the cumulative net cash flow falls below zero again in year ${pay.negativeAgain} `
+      + '(years counted from 0).');
+  }
   if (rates === null) {
     warnings.push('No rate of return is given. The calculation cannot establish a unique rate between 0 % and 500 % '
       + 'because closely spaced rates or a stationary zero may lie in an unresolved interval.');
@@ -214,6 +240,7 @@ function compute(args) {
       ...cash,
       npv_usd_million: npv,
       irr_percent: irr === null ? null : irr * 100,
+      payback_years: pay.years,
     },
     method: 'Revenue = production x price. Taxable = revenue - opex - abandonment - deductions, where the deductions take '
       + 'the expensed share of each year\'s capex at once and the rest straight-line over the amortisation years from that '
@@ -221,8 +248,9 @@ function compute(args) {
       + '- abandonment - tax. NPV discounts flow i from mid-year, at offset + i + 0.5 years. IRR: the single rate on 0 % to 500 % '
       + 'with NPV = 0. Descartes’ rule of signs and bisection isolate distinct roots using exact cash flows from the decimal inputs. '
       + 'The engine can select one of several rates. This tool withholds the IRR unless it can establish uniqueness. '
-      + 'Economic life ends at the last year with revenue above opex.',
-    references: ['worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)'],
+      + 'Economic life ends at the last year with revenue above opex. Payback: undiscounted years from the start of year 0 '
+      + 'to the first recovery of the cumulative net cash flow, each year\'s flow spread evenly over that year.',
+    references: ['worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life, payback_years)'],
     assumptions: [
       'All money in USD million of the owner\'s net share, as entered; no royalty, inflation or financing is added.',
       `Flows are annual and taken at mid-year; the first year starts ${offset} years after the valuation date.`,
@@ -252,7 +280,7 @@ const EXAMPLE = {
 module.exports = {
   name: 'after_tax_field_value',
   title: 'After-tax field value',
-  description: 'After-tax cash flow by year, NPV, IRR, economic life. Not investment advice.',
+  description: 'After-tax cash flow by year, NPV, IRR, payback, economic life. Not investment advice.',
   listDescription: 'After-tax cash flow by year, NPV, IRR, life. Not investment advice.',
   inputSchema,
   crossCheck: () => null,
@@ -264,6 +292,7 @@ module.exports = {
     'worldenergydata.economics.field_valuation.economic_life',
     'worldenergydata.economics.field_valuation.mid_year_npv',
     'worldenergydata.economics.field_valuation.internal_rate_of_return',
+    'worldenergydata.economics.field_valuation.payback_years',
   ],
   portedPackage: 'worldenergydata',
   source: 'mcp-server/tools/after-tax-field-value.js',
@@ -272,7 +301,8 @@ module.exports = {
     checked_against: {
       check_kind: 'hand calculation only',
       comparator: 'Hand check of the tool example: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, '
-        + '1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection. '
+        + '1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815, IRR 40.04 % by bisection; '
+        + 'payback 2 + 26.535 / 69.675 = 2.381 years. '
         + 'At zero tax, divide annual cash_flow_value NPV by (1 + r)^(first_year_offset_years + 0.5). '
         + 'For IRR agreement, cash_flow_value must find only one nonnegative rate across its full search range '
         + 'and that rate must be the unique rate here (0 % to 500 %). If it finds another rate above 500 %, cash_flow_value '
@@ -280,7 +310,7 @@ module.exports = {
     },
     known_limits: [
       'Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.',
-      'Payback and break-even price are not given.',
+      'Break-even price is not given. Payback is undiscounted and is the first recovery only.',
       'Annual flows at mid-year. Only distinct rates from 0 % to 500 % a year count, including both endpoints.',
       'The engine can select one of several rates. This tool withholds the IRR for multiple rates or if it cannot '
         + 'resolve a stationary zero or separate close roots of the cash flows before rounding for display.',

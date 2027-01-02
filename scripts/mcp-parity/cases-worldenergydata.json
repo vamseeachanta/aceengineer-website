@@ -426,7 +426,8 @@
     "worldenergydata.economics.field_valuation.after_tax_cash_flow",
     "worldenergydata.economics.field_valuation.economic_life",
     "worldenergydata.economics.field_valuation.mid_year_npv",
-    "worldenergydata.economics.field_valuation.internal_rate_of_return"
+    "worldenergydata.economics.field_valuation.internal_rate_of_return",
+    "worldenergydata.economics.field_valuation.payback_years"
    ],
    "outputs": {
     "revenue_usd_million[]": {
@@ -473,6 +474,11 @@
      "rel": 0,
      "abs": 0,
      "basis": "exact: integer, string, boolean or null"
+    },
+    "payback_years": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same first-recovery interpolation. Node finds the recovery year from exact decimal cash flows; Python uses floating-point cumulative sums."
     }
    },
    "cases": [
@@ -754,6 +760,94 @@
       "expensed_fraction": 0.3,
       "amortisation_years": 4,
       "discount_rate_percent": 12
+     }
+    },
+    {
+     "label": "payback not reached: capex 400 is not recovered by year 4",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       400,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     }
+    },
+    {
+     "label": "payback is the first recovery: abandonment 200 turns the cumulative negative again in year 4",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       200
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
      }
     }
    ]

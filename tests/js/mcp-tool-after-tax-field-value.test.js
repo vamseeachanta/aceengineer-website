@@ -263,3 +263,35 @@ test('a missing year in any direct-call series is refused by name', () => {
     }
   }
 });
+
+test('payback is the first recovery of the undiscounted net flow, interpolated in its year (worldenergydata#3038)', () => {
+  // Hand check of the tool example: cumulative net -122.28, -26.535, 43.14 at the ends of years 0 to 2,
+  // so payback = 2 + 26.535 / 69.675 years.
+  const { result: r, warnings } = call(FIELD).structuredContent;
+  expect(r.payback_years).toBeCloseTo(2 + 26.535 / 69.675, 9);
+  expect(r.payback_years).toBeCloseTo(2.38084, 5);
+  expect(warnings.join(' ')).not.toMatch(/payback/i);
+  // The engine docstring case: flows -100, 60, 60 give 2 + 40 / 60 years. At zero tax, zero opex
+  // and all capex expensed, the net flow is revenue - capex.
+  const simple = {
+    production_mmbbl: [0, 1, 1], price_usd_per_bbl: [60, 60, 60], opex_usd_million: [0, 0, 0],
+    capex_usd_million: [100, 0, 0], abandonment_usd_million: [0, 0, 0],
+    tax_rate_percent: 0, expensed_fraction: 1, amortisation_years: 1, discount_rate_percent: 10,
+  };
+  expect(call(simple).structuredContent.result.payback_years).toBeCloseTo(2 + 40 / 60, 12);
+});
+
+test('payback is null when the spend is not recovered, and 0 when the cumulative is never negative', () => {
+  const lost = call({ ...FIELD, capex_usd_million: [400, 0, 0, 0, 0] }).structuredContent;
+  expect(lost.result.payback_years).toBeNull();
+  expect(lost.warnings.join(' ')).toMatch(/payback is not given: the undiscounted net cash flow does not recover/i);
+  const none = call({ ...FIELD, capex_usd_million: [0, 0, 0, 0, 0], opex_usd_million: [0, 0, 0, 0, 0],
+    abandonment_usd_million: [0, 0, 0, 0, 0] }).structuredContent.result;
+  expect(none.payback_years).toBe(0);
+});
+
+test('payback warns when late spend turns the cumulative negative again after the first recovery', () => {
+  const { result: r, warnings } = call({ ...FIELD, abandonment_usd_million: [0, 0, 0, 0, 200] }).structuredContent;
+  expect(r.payback_years).toBeCloseTo(2 + 26.535 / 69.675, 9);
+  expect(warnings.join(' ')).toMatch(/cumulative net cash flow falls below zero again in year 4/i);
+});

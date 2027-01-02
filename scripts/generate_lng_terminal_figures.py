@@ -1449,25 +1449,20 @@ def relabel(html: str, page: str) -> str:
     return "".join(out)
 
 
-ICON = '<svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g">{}</g></svg>'
-DOT, ARROW = '<circle class="ic-fill" cx="22" cy="22" r="9"/>', '<path d="M14 22h15M24 17l5 5-5 5"/>'
-
-
 def road_map(page: str) -> str:
-    """The series road map at the foot of each part."""
-    def cell(cls, icon, head, items):
-        return (f'<li class="rm-c {cls}"><div class="rm-h">{ICON.format(icon)}<p class="rm-k"><strong>{head}</strong></p></div>\n<ul>'
-                + "\n".join(items) + "</ul></li>")
-    now = [f'<li aria-current="page">Part {n}: {title}{"" if title.endswith("?") else "."}</li>' for n, title in PARTS if n == page]
-    others = [f'<li><a href="{PAGES[n][0]}.html">Part {n}: {title}</a></li>' for n, title in PARTS if n != page]
-    later = [f"<li>Part {n}: {title}; {state}.</li>" for n, title, state in LATER]
+    """The series road map at the foot of each part: the shared series map (docs/article-parts.md),
+    then the parts still to come and the appendix pages."""
+    rows = [{"label": title, **({"current": True} if n == page else {"href": f"/blog/{PAGES[n][0]}.html"})}
+            for n, title in PARTS]
+    head = "Next in this series" if page == "1" else "LNG export terminals: the series"
+    data = json.dumps({"title": head, "rows": rows}, ensure_ascii=False)
+    later = "\n".join(f"<li>Part {n}: {title}; {state}.</li>" for n, title, state in LATER)
     apps = " · ".join(f'<a href="{PAGES[k][0]}.html">Appendix {k}: {title}</a>' for k, title in APPENDICES)
-    head = "Next in this series" if page == "1" else "The other parts"
     return (
-        '<section class="rm smap" id="road" aria-labelledby="road-h">\n'
-        f'<h2 id="road-h">{"Next in this series" if page == "1" else "LNG export terminals: the series"}</h2>\n<ol class="rm-row">\n'
-        + "\n".join((cell("rm-now", DOT, "This part", now), cell("rm-next", ARROW, head, others), cell("rm-next", ARROW, "Later", later)))
-        + f'\n</ol>\n<p class="rm-cat"><strong>The details.</strong> {apps}</p>\n</section>'
+        '<section class="rm smap" id="road">\n'
+        f'<script type="application/json" data-article-part="series">\n{data}\n</script>\n'
+        f'<p class="rm-cat"><strong>Later.</strong></p>\n<ul class="rm-later">\n{later}\n</ul>\n'
+        f'<p class="rm-cat"><strong>The details.</strong> {apps}</p>\n</section>'
     )
 
 

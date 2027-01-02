@@ -1,0 +1,43 @@
+'use strict';
+
+// Report entries for nodal_analysis (format in README.md).
+module.exports = {
+  labels: {
+    ipr_model: ['Inflow performance model', 'IPR', '—'],
+    c_coeff: ['Fetkovich coefficient', 'C', 'bbl/d/psi^2n'],
+    n_exponent: ['Fetkovich exponent', 'n', '—'],
+    test_quality_score: ['Well test quality score', 'S', '—'],
+    confidence: ['Confidence', '—', '—'],
+    pr_psi: ['Reservoir pressure', 'P_r', 'psi'],
+    pi_bopd_psi: ['Productivity index', 'PI', 'bbl/d/psi'],
+    qmax_bopd: ['Vogel absolute open flow', 'q_max', 'bbl/d'],
+    depth_ft: ['Tubing true vertical depth', 'D', 'ft'],
+    tubing_id_in: ['Tubing inside diameter', 'd', 'in'],
+    roughness_in: ['Tubing roughness', 'ε', 'in'],
+    oil_api: ['Oil gravity', 'API', '°API'],
+    gas_gravity: ['Gas specific gravity (air = 1)', 'γ_g', '—'],
+    temp_f: ['Mean tubing temperature', 'T', '°F'],
+    watercut: ['Water cut', 'WC', '—'],
+    gor_scf_bbl: ['Producing gas-oil ratio', 'GOR', 'scf/STB'],
+    whp_psi: ['Flowing wellhead pressure', 'p_wh', 'psia'],
+    q_bopd: ['Operating rate', 'q', 'bbl/d'],
+    pwf_psi: ['Flowing bottom-hole pressure', 'p_wf', 'psi'],
+    q_low_bopd: ['Rate, low end of the band', 'q_low', 'bbl/d'],
+    q_high_bopd: ['Rate, high end of the band', 'q_high', 'bbl/d'],
+    q_uncertainty_fraction: ['Rate band', '±', '—'],
+    q_liquid_bopd: ['Gross liquid rate in the tubing', 'q_L', 'bbl/d'],
+    aof_bopd: ['Absolute open flow of the IPR', 'AOF', 'bbl/d'],
+    drawdown_psi: ['Drawdown', 'P_r − p_wf', 'psi'],
+    mixture_density_lb_ft3: ['Mixture density at the average pressure', 'ρ_m', 'lb/ft³'],
+    liquid_holdup: ['Liquid holdup', 'H_L', '—'],
+    mixture_velocity_ft_s: ['Mixture velocity', 'v_m', 'ft/s'],
+    friction_factor: ['Darcy friction factor', 'f', '—'],
+  },
+  plot: ({ q }) => ({
+    checked: i => `Operating point of a well with ${q(i, 'depth_ft')} of ${q(i, 'tubing_id_in')} tubing at ${q(i, 'whp_psi')}`,
+    still: 'a published multiphase correlation for the tubing, the composite IPR, and a well test',
+    limit: { none: 'No limit is an input: the tool returns the operating point, not a check.' },
+    sweep: { input: 'whp_psi', span: [0.5, 1.5], y: 'q_bopd' },
+  }),
+  answer: (i, r, n) => `The well flows ${n(r.q_bopd)} bbl/d at a flowing bottom-hole pressure of ${n(r.pwf_psi)} psi.`,
+};

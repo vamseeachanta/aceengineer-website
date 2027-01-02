@@ -1,0 +1,157 @@
+{
+ "tool": "nodal_analysis",
+ "review_basis": "The tool generated these golden cases on 2026-12-31. Only case 1 has an independent hand calculation (tests/js/mcp-tool-nodal-analysis.test.js). For gas-free 35 degAPI oil, static pressure is 200 + (141.5/166.5 x 62.4) x 8000/144 = 3146.146 psi. Solving q = 4000 - Pwf with Swamee-Jain friction gives 835.560571 bbl/d, 0.015014 bbl/d above the Churchill result. The Vogel check in case 2 tests only the inflow equation at the returned pressure. The separate parity fixture compares 5 cases x 7 fields = 35 values against digitalmodel 8b28895e NodalSolver.solve. No published worked example is pinned.",
+ "cases": [
+  {
+   "label": "the tool example: gas-free 35 degAPI oil, linear PI 1 bbl/d/psi, Pr 4000 psi, 8000 ft of 2.441 in tubing, 200 psia (hand check)",
+   "arguments": {
+    "ipr_model": "linear",
+    "pr_psi": 4000,
+    "pi_bopd_psi": 1,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0,
+    "gor_scf_bbl": 0,
+    "whp_psi": 200
+   },
+   "outcome": {
+    "result": {
+     "q_bopd": 835.5455566454859,
+     "pwf_psi": 3164.454443354514,
+     "q_low_bopd": 710.213723148663,
+     "q_high_bopd": 960.8773901423087,
+     "confidence": "Amber",
+     "q_uncertainty_fraction": 0.15,
+     "q_liquid_bopd": 835.5455566454859,
+     "aof_bopd": 4000,
+     "drawdown_psi": 835.5455566454862,
+     "mixture_density_lb_ft3": 53.03063063063063,
+     "liquid_holdup": 1,
+     "mixture_velocity_ft_s": 1.6708720874485286,
+     "friction_factor": 0.029135927367652605
+    },
+    "warnings": [
+     "The outflow curve is a simplified homogeneous traverse, not Hagedorn-Brown, Beggs-Brill or any published correlation: one average-pressure step, holdup = lambda^0.85, z = 0.85, viscosity 2 cP, fresh water 62.4 lb/ft3. Use it for screening, not for design.",
+     "The rate band (+/- 15 %) is a fixed band from the test quality class (Amber), not a computed uncertainty.",
+     "A linear PI holds only above the bubble point; check that the flowing pressure stays above it."
+    ],
+    "references": [
+     "Vogel, J.V. (1968), Inflow Performance Relationships for Solution-Gas Drive Wells, JPT 20(1), 83-92, Eq. (1), p. 88",
+     "Fetkovich, M.J. (1973), The Isochronal Testing of Oil Wells, SPE 4529",
+     "Churchill, S.W. (1977), Friction-factor equation spans all fluid-flow regimes, Chem. Eng. 84(24)"
+    ]
+   }
+  },
+  {
+   "label": "made up: Vogel qmax 2000 bbl/d, watercut 0.3, GOR 500 scf/STB",
+   "arguments": {
+    "ipr_model": "vogel",
+    "pr_psi": 4000,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0.3,
+    "gor_scf_bbl": 500,
+    "whp_psi": 200,
+    "qmax_bopd": 2000
+   },
+   "outcome": {
+    "result": {
+     "q_bopd": 1111.7888013786298,
+     "pwf_psi": 2521.9384484488924,
+     "q_low_bopd": 945.0204811718353,
+     "q_high_bopd": 1278.5571215854243,
+     "confidence": "Amber",
+     "q_uncertainty_fraction": 0.15,
+     "q_liquid_bopd": 1111.7888013786298,
+     "aof_bopd": 2000,
+     "drawdown_psi": 1478.0615515511076,
+     "mixture_density_lb_ft3": 40.86001697607708,
+     "liquid_holdup": 0.6998384535035658,
+     "mixture_velocity_ft_s": 3.3833808955964524,
+     "friction_factor": 0.02616223541100969
+    },
+    "warnings": [
+     "The outflow curve is a simplified homogeneous traverse, not Hagedorn-Brown, Beggs-Brill or any published correlation: one average-pressure step, holdup = lambda^0.85, z = 0.85, viscosity 2 cP, fresh water 62.4 lb/ft3. Use it for screening, not for design.",
+     "The rate band (+/- 15 %) is a fixed band from the test quality class (Amber), not a computed uncertainty.",
+     "Using Vogel with produced water is outside its published scope. This screening extension assumes qmax_bopd and the operating rate are gross liquid (oil plus water) at the supplied water cut. All-water flow is excluded."
+    ],
+    "references": [
+     "Vogel, J.V. (1968), Inflow Performance Relationships for Solution-Gas Drive Wells, JPT 20(1), 83-92, Eq. (1), p. 88",
+     "Fetkovich, M.J. (1973), The Isochronal Testing of Oil Wells, SPE 4529",
+     "Churchill, S.W. (1977), Friction-factor equation spans all fluid-flow regimes, Chem. Eng. 84(24)"
+    ]
+   }
+  },
+  {
+   "label": "made up: Vogel qmax 1200 bbl/d, Pr 3000 psi, watercut 0.3, GOR 500 scf/STB, test quality 85",
+   "arguments": {
+    "ipr_model": "vogel",
+    "pr_psi": 3000,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0.3,
+    "gor_scf_bbl": 500,
+    "whp_psi": 200,
+    "test_quality_score": 85,
+    "qmax_bopd": 1200
+   },
+   "outcome": {
+    "result": {
+     "q_bopd": 347.4742980084571,
+     "pwf_psi": 2476.8508825271215,
+     "q_low_bopd": 330.1005831080342,
+     "q_high_bopd": 364.84801290888,
+     "confidence": "Green",
+     "q_uncertainty_fraction": 0.05,
+     "q_liquid_bopd": 347.4742980084571,
+     "aof_bopd": 1200,
+     "drawdown_psi": 523.1491174728785,
+     "mixture_density_lb_ft3": 40.86001697607708,
+     "liquid_holdup": 0.6998384535035658,
+     "mixture_velocity_ft_s": 1.0574291629262669,
+     "friction_factor": 0.03532480000049064
+    },
+    "warnings": [
+     "The outflow curve is a simplified homogeneous traverse, not Hagedorn-Brown, Beggs-Brill or any published correlation: one average-pressure step, holdup = lambda^0.85, z = 0.85, viscosity 2 cP, fresh water 62.4 lb/ft3. Use it for screening, not for design.",
+     "The rate band (+/- 5 %) is a fixed band from the test quality class (Green), not a computed uncertainty.",
+     "Using Vogel with produced water is outside its published scope. This screening extension assumes qmax_bopd and the operating rate are gross liquid (oil plus water) at the supplied water cut. All-water flow is excluded."
+    ],
+    "references": [
+     "Vogel, J.V. (1968), Inflow Performance Relationships for Solution-Gas Drive Wells, JPT 20(1), 83-92, Eq. (1), p. 88",
+     "Fetkovich, M.J. (1973), The Isochronal Testing of Oil Wells, SPE 4529",
+     "Churchill, S.W. (1977), Friction-factor equation spans all fluid-flow regimes, Chem. Eng. 84(24)"
+    ]
+   }
+  },
+  {
+   "label": "Pr 3000 psi below the 3146.146 psi static column: the well does not flow, refused",
+   "arguments": {
+    "ipr_model": "linear",
+    "pr_psi": 3000,
+    "pi_bopd_psi": 1,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0,
+    "gor_scf_bbl": 0,
+    "whp_psi": 200
+   },
+   "refused": "Input refused. pr_psi or whp_psi: no IPR/VLP intersection for rates 1e-10 to 3300.0 bopd: the well does not flow at this wellhead pressure, or the operating point lies above the 10 000 bopd search ceiling. Received: pr_psi 3000 psi; whp_psi 200 psia. Correct the inputs named above and call again."
+  }
+ ]
+}

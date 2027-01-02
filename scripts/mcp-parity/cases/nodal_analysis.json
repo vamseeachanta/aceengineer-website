@@ -1,0 +1,138 @@
+{
+ "tool": "nodal_analysis",
+ "ported_from": [
+  "digitalmodel.production_engineering.nodal_solver.NodalSolver.solve",
+  "digitalmodel.production_engineering.ipr_models.LinearIpr",
+  "digitalmodel.production_engineering.ipr_models.VogelIpr",
+  "digitalmodel.production_engineering.ipr_models.FetkovichIpr",
+  "digitalmodel.production_engineering.vlp_correlations.simplified_homogeneous_pwf"
+ ],
+ "outputs": {
+  "q_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "pwf_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "q_low_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "q_high_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "q_uncertainty_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "aof_bopd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "the same closed forms and a line-for-line port of SciPy brentq in both engines; differences come from operation order only"
+  },
+  "confidence": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "strings and statuses are equal"
+  }
+ },
+ "not_compared": "q_liquid_bopd, drawdown_psi, mixture_density_lb_ft3, liquid_holdup, mixture_velocity_ft_s and friction_factor (derived values and traverse intermediates that NodalOperatingPoint does not return); warnings, method and references (text the tool writes).",
+ "cases": [
+  {
+   "label": "the tool example: gas-free 35 degAPI oil, linear PI 1 bbl/d/psi, Pr 4000 psi, 8000 ft of 2.441 in tubing, 200 psia (hand check)",
+   "arguments": {
+    "ipr_model": "linear",
+    "pr_psi": 4000,
+    "pi_bopd_psi": 1,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0,
+    "gor_scf_bbl": 0,
+    "whp_psi": 200
+   }
+  },
+  {
+   "label": "made up: Vogel qmax 2000 bbl/d, watercut 0.3, GOR 500 scf/STB",
+   "arguments": {
+    "ipr_model": "vogel",
+    "pr_psi": 4000,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0.3,
+    "gor_scf_bbl": 500,
+    "whp_psi": 200,
+    "qmax_bopd": 2000
+   }
+  },
+  {
+   "label": "made up: Vogel qmax 1200 bbl/d, Pr 3000 psi, watercut 0.3, GOR 500 scf/STB, test quality 85",
+   "arguments": {
+    "ipr_model": "vogel",
+    "pr_psi": 3000,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0.3,
+    "gor_scf_bbl": 500,
+    "whp_psi": 200,
+    "test_quality_score": 85,
+    "qmax_bopd": 1200
+   }
+  },
+  {
+   "label": "made up: Fetkovich C 1e-4, n 0.8, GOR 800 scf/STB, 3.958 in tubing, test quality 40",
+   "arguments": {
+    "ipr_model": "fetkovich",
+    "pr_psi": 4000,
+    "depth_ft": 8000,
+    "tubing_id_in": 3.958,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0,
+    "gor_scf_bbl": 800,
+    "whp_psi": 200,
+    "c_coeff": 0.0001,
+    "n_exponent": 0.8,
+    "test_quality_score": 40
+   }
+  },
+  {
+   "label": "made up: linear PI 10 bbl/d/psi, the 10 000 bbl/d search ceiling binds (1.1 AOF = 44 000 bbl/d)",
+   "arguments": {
+    "ipr_model": "linear",
+    "pr_psi": 4000,
+    "depth_ft": 8000,
+    "tubing_id_in": 2.441,
+    "roughness_in": 0.0006,
+    "oil_api": 35,
+    "gas_gravity": 0.65,
+    "temp_f": 150,
+    "watercut": 0.5,
+    "gor_scf_bbl": 300,
+    "whp_psi": 200,
+    "pi_bopd_psi": 10
+   }
+  }
+ ]
+}

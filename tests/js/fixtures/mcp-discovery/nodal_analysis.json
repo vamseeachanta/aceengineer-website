@@ -1,0 +1,22 @@
+{
+  "guidance": ["Vogel","Fetkovich","IPR","tubing VLP"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["ipr_model","pr_psi","depth_ft","tubing_id_in","roughness_in","oil_api","gas_gravity","temp_f","watercut","gor_scf_bbl","whp_psi"]},
+    "$.ipr_model": {"type":"string","enum":["linear","vogel","fetkovich"]},
+    "$.pr_psi": {"type":"number","exclusiveMinimum":0,"unit":"psi"},
+    "$.pi_bopd_psi": {"type":"number","exclusiveMinimum":0,"unit":"bbl/d/psi"},
+    "$.qmax_bopd": {"type":"number","exclusiveMinimum":0,"unit":"bbl/d"},
+    "$.c_coeff": {"type":"number","exclusiveMinimum":0,"unit":"bbl/d/psi^2n"},
+    "$.n_exponent": {"type":"number","exclusiveMinimum":0,"unit":"-"},
+    "$.depth_ft": {"type":"number","exclusiveMinimum":0,"unit":"ft"},
+    "$.tubing_id_in": {"type":"number","exclusiveMinimum":0,"unit":"in"},
+    "$.roughness_in": {"type":"number","minimum":0,"unit":"in"},
+    "$.oil_api": {"type":"number","exclusiveMinimum":0,"unit":"degAPI"},
+    "$.gas_gravity": {"type":"number","exclusiveMinimum":0,"unit":"-"},
+    "$.temp_f": {"type":"number","exclusiveMinimum":0,"unit":"degF"},
+    "$.watercut": {"type":"number","minimum":0,"unit":"-"},
+    "$.gor_scf_bbl": {"type":"number","minimum":0,"unit":"scf/STB"},
+    "$.whp_psi": {"type":"number","exclusiveMinimum":0,"unit":"psia"},
+    "$.test_quality_score": {"type":"number","minimum":0,"unit":"-"}
+  }
+}

@@ -1,0 +1,45 @@
+[
+  {
+    "id": "nodal_analysis-1",
+    "question": "An oil well has a reservoir pressure of 4000 psi and a linear productivity index of 1 bbl/d/psi. It produces gas-free 35 degAPI oil with no water up 8000 ft of 2.441 in tubing (roughness 0.0006 in, mean temperature 150 degF, gas gravity 0.65) against a flowing wellhead pressure of 200 psia. What are the operating rate and the flowing bottom-hole pressure from nodal analysis?",
+    "tools": [
+      "nodal_analysis"
+    ],
+    "recorded": [
+      {
+        "name": "nodal_analysis",
+        "arguments": {
+          "ipr_model": "linear",
+          "pr_psi": 4000,
+          "pi_bopd_psi": 1,
+          "depth_ft": 8000,
+          "tubing_id_in": 2.441,
+          "roughness_in": 0.0006,
+          "oil_api": 35,
+          "gas_gravity": 0.65,
+          "temp_f": 150,
+          "watercut": 0,
+          "gor_scf_bbl": 0,
+          "whp_psi": 200
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "nodal_analysis.result.q_bopd",
+        "value": 835.55,
+        "unit": "",
+        "tolerance": 0.01
+      },
+      {
+        "source": "nodal_analysis.result.pwf_psi",
+        "value": 3164.45,
+        "unit": "psi",
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "simplified"
+    ]
+  }
+]

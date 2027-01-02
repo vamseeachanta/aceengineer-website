@@ -6,6 +6,8 @@
  * - specific gravity of saturated soil, (gamma' + rho_w g) / (rho_w g).
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { WITHHELD_WARNING } = require('../../mcp-server/unit-check');
+const { calculate } = require('../../mcp-server/server');
 
 const G = 9.80665;
 
@@ -18,9 +20,162 @@ describe('buried_pipe_cover_screen', () => {
   const ok = args => run(args).structuredContent;
   const volume = (r, item) => r.quantities_per_km.find(q => q.item === item).volume_per_km_m3;
 
-  test('the example is the 0.5 m pipe under sand and rock of digitalmodel #7717', () => {
+  test('the public example describes one load case by Archimedes’ principle', () => {
     expect(tool.example.pipe_outer_diameter_m).toBe(0.5);
     expect(tool.example.layers.map(l => l.material)).toEqual(['sand', 'rock']);
+    const displaced = 1025 * G * Math.PI * 0.5 ** 2 / 4;
+    expect(tool.example.pipe_specific_gravity).toBe(2.2);
+    expect(tool.example.pipe_submerged_weight_n_per_m).toBeCloseTo(1.2 * displaced, 2);
+    const [question] = require('../mcp-acceptance/questions/buried_pipe_cover_screen.json');
+    expect(question.recorded[0].arguments).toEqual(tool.example);
+    for (const prompt of [question.question, tool.catalog.page.example, page.match(/^> .+/m)[0]]) {
+      expect(prompt).toContain(String(tool.example.pipe_specific_gravity));
+    }
+  });
+
+  test('the required download is supplied, with the F110 clause explicitly assumed', () => {
+    expect(tool.catalog.page.basis).toMatch(/required download.*caller.*assumed.*8\.3/i);
+    expect(page).toMatch(/required download.*caller.*assumed.*8\.3/i);
+  });
+
+  test('the water factor, soil minimum and sinking exemption are assumed F109 interpretations', () => {
+    const { result, method, assumptions, validity_range } = ok(tool.example);
+    const documented = JSON.parse(page.split('Result:')[1].split('```')[1].slice(4));
+    for (const [key, rule] of [['vertical_stability_in_water', 'water factor'],
+      ['liquefied_backfill', 'minimum ratio'], ['sinking', 'sinking exemption']]) {
+      expect(result[key].source_status).toMatch(/assumed pending verification/i);
+      expect(result[key].source_status).toContain(rule);
+      expect(documented[key]).toEqual(result[key]);
+    }
+    for (const text of [method.description, method.references.find(r => r.includes('F109')),
+      method.citations[0].note, assumptions.find(a => a.includes('F109')), validity_range.find(v => v.includes('F109')),
+      tool.catalog.page.summary, tool.catalog.page.basis]) {
+      expect(text).toMatch(/assumed.*F109|F109.*assumed/i);
+    }
+    expect(page).toMatch(/F109.*assumed pending verification/i);
+    expect(page).toMatch(/assumed F109 minimum/i);
+  });
+
+  test('rock owns the springline regardless of how the identical sand below it is split', () => {
+    const [sand, rock] = tool.example.layers;
+    for (const parts of [[0.25], [0.10, 0.15], [0.15, 0.10], [0.2500000001], [0.2499999999], [0.250001]]) {
+      const layers = [...parts.map((thickness_m, i) => ({ ...sand, name: 'sand ' + i, thickness_m })), rock];
+      const r = ok({ ...tool.example, layers, pipe_specific_gravity: 2, pipe_submerged_weight_n_per_m: 1973.669505 }).result;
+      const inSand = parts[0] === 0.250001;
+      // At the interface each half displaces a semicircle. Away from it
+      // the extra sand is a strip of the circle from the centre to y.
+      const y = inSand ? 0.000001 : 0;
+      const strip = y * Math.sqrt(0.25 ** 2 - y ** 2) + 0.25 ** 2 * Math.asin(y / 0.25);
+      const soil = 1 + (10000 - 2000 * strip / (Math.PI * 0.25 ** 2)) / (1025 * G);
+      expect(r.liquefied_backfill.layer).toBe(inSand ? 'sand 0' : 'rock cover');
+      expect(r.liquefied_backfill.ratio).toBeCloseTo(2 / soil, 12);
+      expect(r.liquefied_backfill).toMatchObject({ status: 'pass', f109_status: 'pass' });
+      expect(r.sinking.status).toBe('not established');
+    }
+  });
+
+  test('a unit slip below the springline affects soil checks but neither water nor download', () => {
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, pipe_specific_gravity: 1.7600056625, pipe_submerged_weight_n_per_m: 1500,
+      required_download_n_per_m: 4000 };
+    const check = weight => ok({ ...args, layers: [
+      { ...sand, thickness_m: 0.25, submerged_unit_weight_n_per_m3: weight }, rock] }).result;
+    const slip = check(9);
+    expect(slip.liquefied_backfill).toMatchObject({ status: 'CHECK_UNITS', f109_status: 'CHECK_UNITS' });
+    expect(slip.liquefied_backfill.ratio).toBeCloseTo(args.pipe_specific_gravity / (1 + 5504.5 / (1025 * G)), 12);
+    expect(slip.download.status).toBe('pass');
+    expect(slip.vertical_stability_in_water.status).toBe('pass');
+    expect(check(9000).liquefied_backfill).toMatchObject({ status: 'fail', f109_status: 'fail' });
+    expect(check(16001).sinking.status).toBe('CHECK_UNITS');
+  });
+
+  test('a springline unit slip withholds both flotation passes and download but keeps the numbers', () => {
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, pipe_specific_gravity: 1.7600056625, pipe_submerged_weight_n_per_m: 1500 };
+    const layers = [{ ...sand, submerged_unit_weight_n_per_m3: 9 }, rock];
+    const { result, warnings } = ok({ ...args, layers });
+    expect(result.liquefied_backfill.status).toBe('CHECK_UNITS');
+    expect(result.liquefied_backfill.f109_status).toBe('CHECK_UNITS');
+    expect(result.liquefied_backfill.ratio).toBeCloseTo(1.758431232496619, 12);
+    expect(result.download.status).toBe('CHECK_UNITS');
+    expect(result.download.available_n_per_m).toBeCloseTo(7001.591427066178, 9);
+    expect(result.sinking.status).toBe('not established');
+    expect(result.vertical_stability_in_water.status).toBe('pass');
+    expect(warnings.filter(w => w === WITHHELD_WARNING)).toHaveLength(1);
+    expect(ok(args).result.liquefied_backfill).toMatchObject({ status: 'fail', f109_status: 'fail' });
+  });
+
+  test('unit warnings follow the layers used and never hide a failure or an omitted check', () => {
+    const [sand, rock] = tool.example.layers;
+    const high = { ...sand, submerged_unit_weight_n_per_m3: 16001 };
+    const { flotation_safety_factor, required_download_n_per_m, ...base } = tool.example;
+    const r = ok({ ...base, layers: [high, rock] }).result;
+    expect(r.sinking.status).toBe('CHECK_UNITS');
+    expect(r.sinking.reason).not.toMatch(/no further/);
+    expect(r.liquefied_backfill).toMatchObject({ status: 'not established', f109_status: 'fail' });
+    expect(r.download.status).toBe('not established');
+    const upper = [{ ...sand }, { ...rock, submerged_unit_weight_n_per_m3: 11 }];
+    const heavy = { ...tool.example, pipe_specific_gravity: 2.2, layers: upper };
+    expect(ok(heavy).result.liquefied_backfill.status).toBe('pass');
+    expect(ok(heavy).result.download.status).toBe('fail');
+    expect(ok({ ...heavy, required_download_n_per_m: 1000 }).result.download.status).toBe('CHECK_UNITS');
+    const lower = [{ ...high, thickness_m: 0.25 }, rock];
+    expect(ok({ ...heavy, layers: lower, required_download_n_per_m: 1000 }).result.download.status).toBe('pass');
+  });
+
+  test('exact decimal flotation limit passes and a real shortfall fails', () => {
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, pipe_specific_gravity: 1.98, pipe_submerged_weight_n_per_m: 1934.20, flotation_safety_factor: 1.1,
+      layers: [{ ...sand, submerged_unit_weight_n_per_m3: 8041.453 }, rock] };
+    const r = ok(args).result.liquefied_backfill;
+    expect(r.soil_specific_gravity).toBeCloseTo(1.8, 14);
+    expect(r.status).toBe('pass');
+    expect(ok({ ...args, flotation_safety_factor: 1.10001 }).result.liquefied_backfill.status).toBe('fail');
+  });
+
+  test('download compares loads within tolerance and preserves the signed margin', () => {
+    const r = ok({ ...tool.example, required_download_n_per_m: 9459.82706618 }).result.download;
+    expect(r.status).toBe('pass');
+    expect(r.margin_n_per_m).toBeCloseTo(-2.12935e-9, 11);
+    expect(ok({ ...tool.example, required_download_n_per_m: 9459.828 }).result.download.status).toBe('fail');
+  });
+
+  test('a stack exactly at the crown is covered with zero cover', () => {
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, pipe_outer_diameter_m: 0.4, pipe_submerged_weight_n_per_m: 1515.78,
+      layers: [{ ...sand, thickness_m: 0.3 }, { ...rock, thickness_m: 0.1 }] };
+    const reply = run(args);
+    expect(reply.isError && reply.content[0].text).toBe(false);
+    expect(reply.structuredContent.result.cover_over_crown_m).toBe(0);
+    expect(run({ ...args, pipe_outer_diameter_m: 0.400001 }).isError).toBe(true);
+  });
+
+  test('one full diameter of cover does not trigger the thin-cover warning', () => {
+    const args = { ...tool.example, pipe_outer_diameter_m: 0.4, pipe_submerged_weight_n_per_m: 1515.78, layers: [tool.example.layers[0]] };
+    expect(ok(args).warnings).toEqual([]);
+    expect(ok({ ...args, pipe_outer_diameter_m: 0.400001 }).warnings.join(' ')).toMatch(/thinner/);
+  });
+
+  test('every numeric input rejects non-numbers and each layer needs every column', () => {
+    const { properties } = tool.inputSchema;
+    const refuse = args => {
+      expect(tool.crossCheck(args)).toBeTruthy();
+      expect(() => tool.compute(args)).toThrow();
+      expect(calculate({ name: tool.name, arguments: args }, {}).state).toBe('invalid_input');
+    };
+    for (const value of [true, false, NaN, Infinity, null, new Date(0), '1 day', '2026-03-01', '1+2j', '9 kN', { mask: true }]) {
+      for (const [field, schema] of Object.entries(properties)) {
+        if (schema.type === 'number') refuse({ ...tool.example, [field]: value });
+      }
+      for (const field of ['thickness_m', 'submerged_unit_weight_n_per_m3']) {
+        refuse({ ...tool.example, layers: tool.example.layers.map(l => ({ ...l, [field]: value })) });
+      }
+    }
+    for (const field of properties.layers.items.required) {
+      refuse({ ...tool.example, layers: tool.example.layers.map(({ [field]: missing, ...rest }) => rest) });
+    }
+    refuse({ ...tool.example, uplift_clay_roughness: 2 });
+    refuse({ ...tool.example, layers: [{ ...tool.example.layers[0], name: ' ' }] });
   });
 
   const withSG = sg => ({
@@ -80,6 +235,22 @@ describe('buried_pipe_cover_screen', () => {
     expect(soil.implied_specific_gravity).toBeCloseTo(1 + 1767 / 1973.6695053896565, 12);
   });
 
+  test('the independent 1% SG guard still applies inside the weight allowance', () => {
+    // Stress case: at SG 201 the weight allowance is 2 buoyancies. An implied
+    // SG of 199 differs by 2, more than 1% of 199. At 200 the limit is 2.
+    expect(tool.crossCheck({ ...withSG(199), pipe_specific_gravity: 201 })).toMatch(/expected SG .* within 1%/);
+    expect(tool.crossCheck({ ...withSG(200), pipe_specific_gravity: 202 })).toBeNull();
+  });
+
+  test('both SG estimates use the same rounding tolerance at water and soil limits', () => {
+    const near = sg => ({ ...withSG(sg),
+      pipe_submerged_weight_n_per_m: withSG(sg * (1 - 5e-10)).pipe_submerged_weight_n_per_m });
+    expect(ok(near(1.1)).result.vertical_stability_in_water.status).toBe('pass');
+    const r = ok(near(1 + 9000 / (1025 * G))).result;
+    expect(r.liquefied_backfill).toMatchObject({ status: 'pass', f109_status: 'pass' });
+    expect(r.sinking.implied_specific_gravity).toBeUndefined();
+  });
+
   test('verdicts that agree at both SG values are unchanged', () => {
     const r = ok(tool.example).result;
     for (const k of ['vertical_stability_in_water', 'liquefied_backfill', 'sinking']) {
@@ -98,7 +269,9 @@ describe('buried_pipe_cover_screen', () => {
     const layer = h => ok({ ...tool.example, bedding_thickness_m: 0,
       layers: [sand('a', 0.1, 9000), sand('b', h, 9000), sand('upper', 0.9, 9000)] }).result.liquefied_backfill.layer;
     expect(layer(0.15 + 5e-13)).toBe('upper');
-    expect(layer(0.15 + 2e-12)).toBe('b');
+    // At z = 0.25 m the relative tolerance is 2.5e-10 m.
+    expect(layer(0.15 + 2e-10)).toBe('upper');
+    expect(layer(0.15 + 3e-10)).toBe('b');
   });
 
   test('equal weights through the pipe and a different weight above the crown allow both checks', () => {
@@ -109,9 +282,9 @@ describe('buried_pipe_cover_screen', () => {
     expect(r.sinking.soil_specific_gravity).toBeCloseTo(1 + 9000 / (1025 * G), 12);
   });
 
-  test('the catalogue identifies download as a caller input without attributing it to Sec. 8.3', () => {
+  test('the catalogue identifies download as a caller input and flags the unverified attribution', () => {
     expect(tool.catalog.page.basis).toMatch(/required download.*input/i);
-    expect(tool.catalog.page.basis).not.toMatch(/8\.3/);
+    expect(tool.catalog.page.basis).toMatch(/8\.3.*unverified/i);
   });
 
   test('the F109 clause details are identified as assumed in replies and public guidance', () => {
@@ -225,7 +398,7 @@ describe('buried_pipe_cover_screen', () => {
     expect(parts).toBeCloseTo(volume(r, 'trench'), 6);
   });
 
-  test('liquefied backfill: pipe specific gravity over that of the saturated layer at the springline', () => {
+  test('liquefied backfill: pipe specific gravity over that of the displaced sand', () => {
     const { result: r } = ok(tool.example);
     const sgSoil = (9000 + 1025 * G) / (1025 * G);
     expect(r.liquefied_backfill.layer).toBe('sand backfill');
@@ -362,6 +535,13 @@ describe('buried_pipe_cover_screen', () => {
       expect(u.status).toBe(status);
       if (status === 'not established') expect(u).not.toHaveProperty('governing');
     }
+  });
+
+  test('weak clay caps a passing block calculation below the requested download', () => {
+    const r = ok({ ...clayOnly, uplift_remoulded_shear_strength_n_per_m2: 500 }).result;
+    const nc = 2 * Math.PI * (1 + Math.atan(3.1) * 1.5 / 3);
+    expect(r.download.available_n_per_m).toBeCloseTo(2368.4 + 0.55 * nc * 500 * 0.5, 9);
+    expect(r.download.status).toBe('fail');
   });
 
   test('clay basis identifies the assumed depth cap and the simplified global expression', () => {

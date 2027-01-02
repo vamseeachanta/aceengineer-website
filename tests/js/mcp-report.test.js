@@ -13,6 +13,7 @@ const { renderReport } = require('../../scripts/mcp-report');
 const { asLocalResult, localCode } = require('../../scripts/mcp/report-code');
 const labels = require('../../scripts/mcp/report-labels');
 const { cases } = require('./fixtures/mcp-golden');
+const { get } = require('./mcp-properties/_helpers');
 
 // Replies carry this commit, and render() states it as the commit of this computer,
 // so the sensitivity plot is drawn. The tests near the end change one side.
@@ -52,10 +53,10 @@ test('every successful recorded case produces a self-contained screening report'
     const lead = html.match(/<span class="lead">(.+?)<\/span>/)[1];
     expect(lead).not.toMatch(/NaN|Infinity|—|undefined/);
     const checks = TOOLS.find(t => t.name === e.tool).verdicts || [];
-    if (checks.some(v => e.result[v.field] != null)) {
+    if (checks.some(v => get(e.result, v.field) != null)) {
       expect(lead).toMatch(/ratio/);
     }
-    if (checks.some(v => e.result[v.field] !== v.pass)) {
+    if (checks.some(v => get(e.result, v.field) !== v.pass)) {
       // The tool's own warning may say that no PASS is given; that is not a pass.
       expect(html.match(/<main>([\s\S]+?)<\/main>/)[1].replaceAll('No PASS is given', '')).not.toMatch(/\bPASS\b/i);
       expect(lead).not.toMatch(/is within|meets the/);
@@ -399,7 +400,18 @@ test('sling resolves the forces and a lookup states its method without claiming 
 });
 
 const plots = require('../../scripts/mcp/report-plots');
-const { sweepData, entryFor } = require('../../scripts/mcp/report-figures');
+const { figures, sweepData, entryFor } = require('../../scripts/mcp/report-figures');
+
+test('the cover plot uses the stricter of the caller and assumed soil minima', () => {
+  const cover = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+  // With SG 2 the sand ratio is 2 / (1 + 9000 / (1025 × 9.80665)), between 1 and 1.1.
+  const args = { ...cover.example, pipe_specific_gravity: 2,
+    pipe_submerged_weight_n_per_m: 1025 * 9.80665 * Math.PI * cover.example.pipe_outer_diameter_m ** 2 / 4 };
+  for (const [factor, status] of [[undefined, 'ok'], [1.1, 'fail']]) {
+    const e = reply(cover.name, { ...args, flotation_safety_factor: factor }).result.structuredContent;
+    expect(figures(e, cover).limits.rows.map(row => row.status)).toEqual(['ok', status, 'ok']);
+  }
+});
 
 test('every tool has one plot entry with a stated reason for each plot it leaves out', () => {
   expect(Object.keys(plots).sort()).toEqual(TOOLS.map(t => t.name).sort());
@@ -730,6 +742,215 @@ describe('a reply saved before a tool declared its verdict', () => {
   const doc = e => new JSDOM(render(e)).window.document;
   const clone = e => JSON.parse(JSON.stringify(e));
 
+  test('a saved sand pass at the rounded rock interface needs recalculation, not a green bar', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const [sand, rock] = tool.example.layers;
+    const layers = [{ ...sand, name: 'sand 0', thickness_m: 0.10 }, { ...sand, name: 'sand 1', thickness_m: 0.15 }, rock];
+    const args = { ...tool.example, layers, pipe_specific_gravity: 2, pipe_submerged_weight_n_per_m: 1973.669505 };
+    const e = reply(tool.name, args).result.structuredContent;
+    expect(e.result.liquefied_backfill.ratio).toBeCloseTo(2 / (1 + 10000 / (1025 * 9.80665)), 12);
+    expect(doc(e).querySelectorAll('.bar.ok-fill')).toHaveLength(3);
+
+    // Before the fix, 0.2 + 0.1 + 0.15 rounded above the 0.45 m springline.
+    const soil = 1 + 9000 / (1025 * 9.80665);
+    e.result.liquefied_backfill = { layer: 'sand 1', soil_specific_gravity: soil, ratio: 2 / soil,
+      f109_minimum_ratio: 1, f109_status: 'pass', required_ratio: 1, status: 'pass' };
+    e.result.sinking = { status: 'not established', soil_specific_gravity: soil };
+    e.review = provisionalReview(e);
+    const d = new JSDOM(render(e, { commit: 'abcd123', sourceDigest: null })).window.document;
+    expect([...d.querySelectorAll('.bar')].map(b => b.getAttribute('class'))).toEqual(['bar ok-fill', 'bar ok-fill']);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.lead').textContent).toMatch(/springline.*recalculat/i);
+    expect(d.querySelector('.page-one').textContent).not.toMatch(/1\.055|check the input units|units are confirmed/i);
+    expect(d.querySelector('.pair').textContent).not.toMatch(/1\.055|1\.895|\bpass\b/i);
+    expect(JSON.parse(d.querySelector('#result-data').textContent)).toEqual(e);
+  });
+
+  test('a stale sinking exemption is withheld even when download fails and water is absent', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, { ...tool.example, pipe_specific_gravity: 1.7600056625,
+      pipe_submerged_weight_n_per_m: 1500, required_download_n_per_m: 9000 }).result.structuredContent;
+    const { vertical_stability_in_water, ...saved } = e.result;
+    e.result = saved;
+    e.result.liquefied_backfill.layer = 'rock cover';
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Below minimum');
+    expect(d.querySelectorAll('.bar.fail-fill')).toHaveLength(1);
+    expect(d.querySelector('.lead').textContent).toMatch(/sinking.*withheld/i);
+    expect(d.querySelector('.pair').textContent).not.toMatch(/no further sinking|0\.9286/);
+  });
+
+  test.each([
+    ['sinking', 1.89, 1772.4, 'sinking', 'status'],
+    ['water flotation', 1.101, 196, 'vertical_stability_in_water', 'status'],
+    ['soil flotation', 1.9, 1767, 'liquefied_backfill', 'status'],
+    ['soil minimum', 1.9, 1767, 'liquefied_backfill', 'f109_status'],
+  ])('a saved %s pass needs recalculation when only the verdict changes', (name, sg, weight, group, key) => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, { ...tool.example, pipe_specific_gravity: sg,
+      pipe_submerged_weight_n_per_m: weight }).result.structuredContent;
+    expect(e.result[group][key]).toBe('not established');
+    // The old method used the supplied SG alone. Preserve its numbers and its soil failure.
+    const { implied_specific_gravity, reason, ...saved } = e.result[group];
+    e.result[group] = { ...saved, [key]: 'pass' };
+    if (group === 'sinking') {
+      e.result.sinking.reason = 'no further sinking analysis is required';
+      e.result.liquefied_backfill.status = e.result.liquefied_backfill.f109_status = 'fail';
+    }
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    const lead = d.querySelector('.lead').textContent;
+    expect(lead).toMatch(/recalculate/i);
+    expect(lead).toContain(labels[key === 'status' ? group : key][0]);
+    expect(d.querySelector('.pair').textContent).toMatch(/withheld/i);
+    if (group === 'sinking') expect(d.querySelector('.pair').textContent).not.toMatch(/no further sinking/);
+    expect(d.querySelectorAll('.bar.ok-fill')).toHaveLength(group === 'vertical_stability_in_water' ? 1 : 2);
+    expect(d.querySelector('.verdict').textContent).toBe(group === 'liquefied_backfill' ? 'Verdict withheld' : 'Below minimum');
+    expect(JSON.parse(d.querySelector('#result-data').textContent)).toEqual(e);
+  });
+
+  test('a saved lower-layer slip withholds soil passes and leaves independent bars green', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, pipe_specific_gravity: 1.7600056625, pipe_submerged_weight_n_per_m: 1500,
+      required_download_n_per_m: 4000, layers: [{ ...sand, thickness_m: 0.25, submerged_unit_weight_n_per_m3: 9 }, rock] };
+    const e = reply(tool.name, args).result.structuredContent;
+    e.result = tool.compute(args).result;
+    e.warnings = [];
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect([...d.querySelectorAll('.bar')].map(b => b.getAttribute('class')))
+      .toEqual(['bar ok-fill', 'bar warn-fill', 'bar ok-fill']);
+    expect(e.result.liquefied_backfill.f109_status).toBe('pass');
+  });
+
+  // SG 1.9 / 1.895361 = 1.002448, but the weight implies 1.895287 / 1.895361 = 0.999961. SG 1.89 gives
+  // 0.997172 while 1772.4 N/m implies 1.898023 / 1.895361 = 1.001405. The two readings disagree either way.
+  test.each([[1.9, 1767, '1.002'], [1.89, 1772.4, '0.9972']])(
+    'page one states no soil margin when flotation is not established (SG %s, %s N/m)', (sg, weight, ratio) => {
+      const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+      const e = reply(tool.name, { ...tool.example, pipe_specific_gravity: sg,
+        pipe_submerged_weight_n_per_m: weight }).result.structuredContent;
+      expect(e.result.liquefied_backfill.status).toBe('not established');
+      expect(e.result.liquefied_backfill.f109_status).toBe('not established');
+      const d = doc(e);
+      const terms = Object.fromEntries([...d.querySelectorAll('.summary dl div')]
+        .map(div => [div.querySelector('dt').textContent, div.querySelector('dd').textContent]));
+      expect(terms.Result).toContain(`The pipe to soil SG ratio is ${ratio}.`);
+      expect(terms.Margin).not.toMatch(/above|below|%/);
+      expect(terms.Margin).toMatch(/pipe to soil SG ratio check is not established/i);
+      expect(terms.Governs).not.toMatch(/minimum governs/);
+      expect(terms.Governs).toMatch(/not established/);
+      const attention = d.querySelector('.attention').textContent;
+      expect(attention).not.toMatch(/Small margin/);
+      expect(attention).toMatch(/Not established\s*Pipe to soil SG ratio is not established\. Pipe specific gravity and the SG implied by pipe submerged weight \(1\.89\d+\) give different verdicts/);
+      expect(d.querySelector('.page-one').textContent).toMatch(/ratio \S+, not established/);
+      expect(d.querySelector('.verdict').textContent).toBe('No verdict given');
+    });
+
+  test('a settled governing check keeps its margin and names the check that is not established', () => {
+    // SG 1.101 with 196 N/m: water reads not established, soil 1.101 / 1.895361 = 0.580892 fails.
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, { ...tool.example, pipe_specific_gravity: 1.101,
+      pipe_submerged_weight_n_per_m: 196 }).result.structuredContent;
+    expect(e.result.vertical_stability_in_water.status).toBe('not established');
+    const d = doc(e);
+    const margin = [...d.querySelectorAll('.summary dl div')].find(div => div.querySelector('dt').textContent === 'Margin');
+    expect(margin.textContent).toMatch(/below the minimum\. Water utilisation is not established\./);
+    expect(d.querySelector('.attention').textContent).toMatch(/Not established\s*Water utilisation is not established/);
+  });
+
+  test('a saved reply with the former inconsistent pipe weights renders without any passes', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, tool.example).result.structuredContent;
+    e.inputs.pipe_submerged_weight_n_per_m = 1500;
+    e.result.download.available_n_per_m -= 868.4;
+    e.result.download.margin_n_per_m -= 868.4;
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.lead').textContent.match(/recalculate/gi)).toHaveLength(1);
+    expect(d.querySelector('.appendix').textContent).toContain('expected 2368.40 ± 23.68 N/m');
+    expect(d.querySelectorAll('.bar.ok-fill')).toHaveLength(0);
+    expect(d.querySelector('.pair').textContent).not.toMatch(/\bpass\b/i);
+    expect(JSON.parse(d.querySelector('#result-data').textContent)).toEqual(e);
+  });
+
+  test('old springline-only results are withheld even when the layer name still agrees', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const [sand, rock] = tool.example.layers;
+    const e = reply(tool.name, { ...tool.example, layers: [{ ...sand, thickness_m: 0.25 }, rock],
+      pipe_specific_gravity: 2, pipe_submerged_weight_n_per_m: 1973.669505 }).result.structuredContent;
+    const soil = 1 + 11000 / (1025 * 9.80665);
+    Object.assign(e.result.liquefied_backfill, { soil_specific_gravity: soil, ratio: 2 / soil,
+      status: 'fail', f109_status: 'fail' });
+    e.result.sinking = { status: 'pass', soil_specific_gravity: soil, reason: 'no further sinking analysis' };
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.pair').textContent).not.toMatch(/no further sinking|0\.955/);
+    expect(d.querySelectorAll('.bar')).toHaveLength(2);
+  });
+
+  test('a saved uncapped clay download cannot pass under the current cap', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, { ...tool.example, uplift_remoulded_shear_strength_n_per_m2: 500,
+      uplift_clay_roughness: 0.5, layers: [{ name: 'clay', material: 'clay', thickness_m: 1.8,
+        submerged_unit_weight_n_per_m3: 7000 }] }).result.structuredContent;
+    const available = 2368.4 + e.result.overburden_block_n_per_m;
+    e.result.download = { available_n_per_m: available, required_n_per_m: 6000,
+      margin_n_per_m: available - 6000, status: 'pass' };
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.lead').textContent).toMatch(/download.*recalculate/i);
+    expect(d.querySelectorAll('.bar')).toHaveLength(2);
+  });
+
+  test('the saved springline check refuses missing layer columns and invalid geometry', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const e = reply(tool.name, tool.example).result.structuredContent;
+    for (const layers of [[], ...['thickness_m', 'submerged_unit_weight_n_per_m3'].map(key =>
+      tool.example.layers.map(({ [key]: omitted, ...layer }) => layer))]) {
+      e.inputs.layers = layers;
+      e.review = provisionalReview(e);
+      const d = doc(e);
+      expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+      expect(d.querySelectorAll('.bar.ok-fill')).toHaveLength(0);
+    }
+  });
+
+  test('an old cover screen with a unit slip cannot restore nested passes in the report', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, layers: [{ ...sand, submerged_unit_weight_n_per_m3: 9 }, rock] };
+    const e = reply(tool.name, args).result.structuredContent;
+    // The original #579 reply predated the water and F109 minimum checks.
+    const { vertical_stability_in_water, liquefied_backfill: soil, ...saved } = tool.compute(args).result;
+    const { layer, soil_specific_gravity, ratio, required_ratio, status } = soil;
+    e.result = { ...saved, liquefied_backfill: { layer, soil_specific_gravity, ratio, required_ratio, status } };
+    e.warnings = e.warnings.filter(w => w !== WITHHELD_WARNING);
+    e.review = provisionalReview(e);
+    const d = doc(e);
+    expect(d.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(d.querySelector('.lead').textContent).toMatch(/withheld/);
+    expect(d.querySelectorAll('.bar.warn-fill')).toHaveLength(2);
+    expect(d.querySelector('.appendix').textContent).toContain(WITHHELD_WARNING);
+    expect(e.result.liquefied_backfill.status).toBe('pass');
+  });
+
+  test('a failed download must not turn a withheld flotation verdict green in the plot', () => {
+    const tool = TOOLS.find(t => t.name === 'buried_pipe_cover_screen');
+    const [sand, rock] = tool.example.layers;
+    const args = { ...tool.example, required_download_n_per_m: 8500,
+      layers: [{ ...sand, submerged_unit_weight_n_per_m3: 9 }, rock] };
+    const d = doc(reply(tool.name, args).result.structuredContent);
+    const bars = [...d.querySelectorAll('.bar')].map(b => b.getAttribute('class'));
+    expect(bars).toEqual(['bar ok-fill', 'bar warn-fill', 'bar fail-fill']);
+  });
+
   test('is a saved pass with a unit warning and no withheld verdict', () => {
     expect(before.within.result.velocity_check_status).toBe('within');
     expect(before.within.warnings[0]).toMatch(/^Check the unit of flow_m3_h/);
@@ -783,6 +1004,14 @@ describe('pipeline wall reports', () => {
   const wall = TOOLS.find(t => t.name === 'pipeline_wall_check');
   const run = args => reply(wall.name, { ...wall.example, ...args }).result.structuredContent;
   const documentOf = e => new JSDOM(render(e)).window.document;
+
+  test('the wall plot never infers a pass for an unknown row verdict', () => {
+    const e = run({});
+    // Exercise the plot directly. The saved report validator rejects unknown verdicts.
+    e.result.checks[0].pass_fail = 'unknown';
+    expect(figures({ ...e, pass: true }, wall).limits.rows.map(row => row.status))
+      .toEqual(['warn', 'ok', 'ok', 'ok']);
+  });
 
   test('a saved SG pass with suspect density is withheld without changing its numbers', () => {
     const e = run({ wall_thickness_m: 0.010, coating_density_kg_m3: 9000 });

@@ -2,13 +2,14 @@
 'use strict';
 
 // Build a local, printable report from a saved reply. Numbers and verdicts come
-// from the verified reply; only the sensitivity plot reruns the tool locally,
-// and only when the local code is the code that produced the reply.
+// from the verified reply. Recheck saved cover verdicts with the current tool.
+// Sensitivity plots require the code that produced the reply.
 const fs = require('node:fs');
 const path = require('node:path');
 const { readEnvelope, provisionalProblem, verifyRecord } = require('./mcp-review');
 const { loadTools } = require('../mcp-server/catalog');
-const { CHECK_UNITS, WITHHELD_WARNING, inDoubtPasses, withhold } = require('../mcp-server/unit-check');
+const { CHECK_UNITS, WITHHELD_WARNING, inDoubtPasses, withhold, verdictValue } = require('../mcp-server/unit-check');
+const { same } = require('../mcp-server/limits');
 const { validate } = require('../mcp-server/validate');
 const labels = require('./mcp/report-labels');
 const { number, answer } = require('./mcp/report-answer');
@@ -54,8 +55,8 @@ function checkedResult(text) {
   return envelope;
 }
 
-// Keep the verified reply intact. Only the user's side of a comparison can
-// supply the report's verdict, numbers and worked steps.
+// Accept a digest-verified saved reply and its registered tool. Keep the reply
+// intact. Only the user's side of a comparison can supply report values.
 function reportView(envelope, tool) {
   let { result, warnings } = envelope;
   if (envelope.inputs.code_values) {
@@ -65,10 +66,50 @@ function reportView(envelope, tool) {
     result = { ...values, ...Object.fromEntries(verdicts.map(v => [v.field, v.value])) };
   }
   const checks = tool.verdicts || [];
+  const cover = tool.name === 'buried_pipe_cover_screen';
+  const problem = validate(tool.inputSchema, envelope.inputs) || (cover ? tool.crossCheck(envelope.inputs) : null);
+  let recalculate;
+  if (cover) {
+    // Recheck each saved pass even if all the saved numbers still agree.
+    // Changes to a quantity invalidate its entire block, including failures.
+    const current = problem ? null : tool.compute(envelope.inputs).result;
+    result = { ...result };
+    if (problem) {
+      recalculate = 'The saved inputs fail the current cover checks. Recalculate with consistent inputs.';
+      warnings = [...warnings, problem];
+    } else {
+      const soil = result.liquefied_backfill;
+      if (soil?.layer !== current.liquefied_backfill.layer || !same(soil?.ratio, current.liquefied_backfill.ratio)) {
+        recalculate = 'Soil flotation and sinking withheld. The springline or displaced soil changed. Recalculate both checks.';
+        result.liquefied_backfill = { status: 'withheld', reason: recalculate };
+        result.sinking = { status: 'withheld' };
+      }
+      const savedLoad = result.download.available_n_per_m;
+      if (savedLoad !== undefined && !same(savedLoad, current.download.available_n_per_m)) {
+        const reason = 'Download withheld. Recalculate with the current uplift cap.';
+        recalculate = [recalculate, reason].filter(Boolean).join(' ');
+        result.download = { status: 'withheld', reason };
+      }
+    }
+    const changed = checks.filter(({ field, pass }) => verdictValue(result, field) === pass
+      && (!current || verdictValue(current, field) !== pass));
+    if (changed.length) {
+      const affected = [];
+      for (const { field } of changed) {
+        const [group, key] = field.split('.');
+        affected.push(nameOf(key === 'status' ? group : key));
+        const reason = problem ? recalculate : 'The current method no longer confirms this saved verdict.';
+        result[group] = { ...result[group], [key]: 'withheld', reason };
+      }
+      if (!problem) {
+        const message = `Recalculate the withheld checks. ${affected.join('. ')}.`;
+        recalculate = [recalculate, message].filter(Boolean).join(' ');
+      }
+    }
+  }
   // A reply saved before a tool declared its verdicts, or before a unit check was added, can carry a pass beside a
   // unit warning. Apply today's unit checks to the saved inputs, as a fresh call would; inputs that today's schema
-  // refuses leave no pass standing. Failing verdicts and every number stay as saved.
-  const problem = validate(tool.inputSchema, envelope.inputs);
+  // refuses leave no pass standing. Unit checks alone preserve failures and numbers.
   if (tool.workflowVerdicts) {
     const invalid = problem || tool.crossCheck(envelope.inputs) || validate(tool.resultSchema, result);
     if (invalid) throw new Error(invalid);
@@ -86,20 +127,20 @@ function reportView(envelope, tool) {
   }
   const doubtful = problem === null
     ? inDoubtPasses(tool, envelope.inputs, result)
-    : checks.filter(v => result[v.field] === v.pass);
+    : checks.filter(v => verdictValue(result, v.field) === v.pass);
   if (doubtful.length) {
     result = withhold(doubtful, result);
     if (!warnings.includes(WITHHELD_WARNING)) warnings = [...warnings, WITHHELD_WARNING];
   }
   const failed = checks.some(({ field, pass, fail = 'FAIL' }) =>
-    result[field] === (typeof pass === 'boolean' ? !pass : fail));
-  const withheld = checks.some(({ field }) => result[field] === CHECK_UNITS
-    || (result[field] === null && warnings.some(w => w.includes(WITHHELD_WARNING))));
+    verdictValue(result, field) === (typeof pass === 'boolean' ? !pass : fail));
+  const withheld = checks.some(({ field }) => verdictValue(result, field) === CHECK_UNITS
+    || (verdictValue(result, field) === null && warnings.some(w => w.includes(WITHHELD_WARNING))));
   let pass;
   if (failed) pass = false;
-  else if (withheld) pass = null;
-  else if (checks.length && checks.every(v => result[v.field] === v.pass)) pass = true;
-  return { ...envelope, result, warnings, pass };
+  else if (withheld || recalculate) pass = null;
+  else if (checks.length && checks.every(v => verdictValue(result, v.field) === v.pass)) pass = true;
+  return { ...envelope, result, warnings, pass, recalculate };
 }
 
 function escape(value) {
@@ -304,7 +345,12 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
   if (pass !== true && catalog.get(tool).verdicts) {
     totals = { ...totals };
     for (const v of catalog.get(tool).verdicts) {
-      if (totals[v.field] === v.pass) delete totals[v.field];
+      if (verdictValue(totals, v.field) !== v.pass) continue;
+      const [key, sub] = v.field.split('.');
+      if (sub) {
+        totals[key] = { ...totals[key] };
+        delete totals[key][sub];
+      } else delete totals[key];
     }
   }
   const supplied = fields(given);
@@ -535,7 +581,7 @@ function buildReport(text, options = {}) {
     <span>${escape(review.digest.slice(7, 19))}</span><span>${escape(review.status)}</span></div>`;
   const plots = figures(e, toolDef, codeProblem(saved, savedSourceDigest(text), options.local || localCode()), { maxRows: MAX_LIMIT_ROWS });
   const findings = catalogues(tool, toolDef, e.inputs).map(f => ({ ...f, short: shortSource(f), tolerance: tolerance(f) }));
-  const answerText = answer(e);
+  const answerText = e.recalculate || answer(e);
   const summaryHtml = summary(e, answerText, plots);
   const note = inputsNote(e, toolDef, findings);
   const supplied = suppliedNotice(e);

@@ -39,6 +39,29 @@ def test_holtrop_adapter_refuses_singular_hull_before_calling_engine(changes, mo
         sweep.Adapters()[tool]({**args, **changes})
 
 
+def test_cover_adapter_compares_rock_status_without_engine_only_model_details(monkeypatch):
+    def engine(**kwargs):
+        return {
+            "quantities_per_km_m3": {},
+            "uplift_shear_resistance": {
+                "model": "rock", "status": "not established", "reason": "outside the model",
+                "basis": "rock", "h_over_d": 0.6, "particle_size_mm": None,
+                "particle_size_range_mm": [25, 75], "layer": "fill",
+            },
+        }
+
+    monkeypatch.setitem(sys.modules, "digitalmodel.common.validate", SimpleNamespace(finite=lambda key, v: float(v)))
+    monkeypatch.setitem(sys.modules, "digitalmodel.subsea.pipeline.cover_screen",
+                        SimpleNamespace(buried_pipe_cover_screen=engine))
+    tool = "buried_pipe_cover_screen"
+    args = TOOLS[tool]["cases"][4]["arguments"]
+    layer = {**args["layers"][0], "name": "fill", "material": "rock"}
+    out = sweep.Adapters()[tool]({**args, "layers": [layer]})
+    assert out["uplift_shear_resistance"] == {"status": "not established"}
+    with pytest.raises(ValueError, match="name"):
+        sweep.Adapters()[tool]({**args, "layers": [{**layer, "name": None}]})
+
+
 def sample(tool, calls=60, seed=1):
     out = subprocess.run(
         ["node", str(ROOT / "scripts/mcp-parity/sweep.js"), "--tool", tool, "--calls", str(calls), "--seed", str(seed)],

@@ -159,9 +159,14 @@ function resultMarks(e, limits, prose, { warningLength = 170, maxWarnings = 2 } 
   const items = [];
   const g = limits.governing;
   if (e.pass === false) items.push({ mark: 'Fails', text: `${g ? `${g.name} does not meet the ${g.limitName}` : 'The check does not meet its limit'}.` });
-  else if (e.pass === null) items.push({ mark: 'Withheld', text: 'The verdict is withheld until the input units are confirmed.' });
-  else if (g && g.status !== 'fail' && g.use >= SMALL_MARGIN_RATIO && g.use <= 1) {
+  else if (e.pass === null) items.push({ mark: 'Withheld', text: e.recalculate || 'The verdict is withheld until the input units are confirmed.' });
+  else if (g && !g.unsettled && g.status !== 'fail' && g.use >= SMALL_MARGIN_RATIO && g.use <= 1) {
     items.push({ mark: 'Small margin', text: `${g.name} uses ${plain((g.use * 100).toPrecision(3))} % of the ${g.limitName}; this report marks ${SMALL_MARGIN_RATIO * 100} % or more.` });
+  }
+  if (e.pass !== null) {
+    for (const row of limits.rows || []) {
+      if (row.unsettled) items.push({ mark: 'Not established', text: `${row.name} is not established. ${prose(row.reason)}.` });
+    }
   }
   const edition = editionMark(e.method);
   if (edition) items.push(edition);

@@ -28,8 +28,8 @@ module.exports = {
     f109_minimum_ratio: ['Assumed DNV-RP-F109 Sec. 3.3 minimum ratio', 'SG_p/SG_s,min', '—'],
     f109_status: ['Assumed DNV-RP-F109 Sec. 3.3 flotation check'],
     vertical_stability_in_water: ['Flotation in water, assumed DNV-RP-F109 Sec. 3.2'],
-    safety_factor: ['Safety factor on flotation in water', 'γ_W', '—'],
-    sinking: ['Sinking in liquefied backfill'],
+    safety_factor: ['Assumed safety factor on flotation in water', 'γ_W', '—'],
+    sinking: ['Sinking in liquefied backfill, assumed F109 exemption'],
     uplift_shear_resistance: ['Uplift resistance (assumed F110 attributions)'],
     source_status: ['Source verification'],
     mobilisation_note: ['Sand mobilisation assumption'],
@@ -68,17 +68,31 @@ module.exports = {
   },
   plot: ({ q }) => ({
     checked: i => `Cover screen of a ${q(i, 'pipe_outer_diameter_m')} pipe in a ${q(i, 'trench_depth_m')} deep trench`,
-    still: 'uplift in jetted or intact clay, rock and layered covers, the sinking depth of a pipe heavier than the liquefied layer, the '
-      + 'required download from the pipe '
-      + 'configuration and the as-built cover survey',
-    limit: { none: 'The flotation factor and required download are inputs. The DNV-RP-F109 (October 2010) '
-      + 'Sec. 3.2 factor 1.1 and Sec. 3.3 minimum ratio 1.00 are assumed.' },
+    still: 'the assumed F109 water factor, soil minimum and sinking exemption, uplift in jetted or intact clay, rock '
+      + 'and layered covers, sinking depth for a heavier pipe, required download and the as-built cover survey',
+    limit: [
+      { name: 'Water utilisation', value: (i, r) => r.vertical_stability_in_water?.utilisation,
+        verdict: (i, r) => r.vertical_stability_in_water.status, reason: (i, r) => r.vertical_stability_in_water.reason,
+        limitName: 'maximum', limit: () => 1, unit: '' },
+      { name: 'Pipe to soil SG ratio', value: (i, r) => r.liquefied_backfill.ratio,
+        limitName: 'minimum', limit: (i, r) => Math.max(r.liquefied_backfill.f109_minimum_ratio ?? 0, i.flotation_safety_factor ?? 0),
+        verdict: (i, r) => i.flotation_safety_factor >= (r.liquefied_backfill.f109_minimum_ratio ?? 0)
+          ? r.liquefied_backfill.status : r.liquefied_backfill.f109_status,
+        reason: (i, r) => r.liquefied_backfill.reason,
+        unit: '', minimum: true },
+      { name: 'Available download', value: (i, r) => r.download.available_n_per_m,
+        verdict: (i, r) => r.download.status, reason: (i, r) => r.download.reason,
+        limitName: 'demand', limit: i => i.required_download_n_per_m, unit: 'N/m', minimum: true },
+    ],
     sweep: { input: 'pipe_outer_diameter_m', span: [0.9, 1.1], y: 'overburden_block_n_per_m',
       vary: (i, d, base) => ({ ...i, pipe_outer_diameter_m: d,
         pipe_submerged_weight_n_per_m: i.pipe_submerged_weight_n_per_m * (d / base) ** 2 }) },
   }),
-  answer: (i, r, n) => `The cover over the crown is ${n(r.cover_over_crown_m)} m and the block overburden `
-    + `${n(r.overburden_block_n_per_m)} N/m. The available download is `
-    + (r.download.available_n_per_m === undefined ? `not established. ${r.download.reason}.`
-      : `${n(r.download.available_n_per_m)} N/m (download check: ${r.download.status}).`),
+  // Validated cover inputs and result, after reportView has ruled out recalculation.
+  answer: (i, r, n) => `The pipe to soil SG ratio is ${n(r.liquefied_backfill.ratio)}. `
+    + `The cover is ${n(r.cover_over_crown_m)} m and the block overburden is ${n(r.overburden_block_n_per_m)} N/m. `
+    + (r.download.available_n_per_m === undefined ? `The available download is not established. ${r.download.reason}.`
+      : `The available download is ${n(r.download.available_n_per_m)} N/m.`)
+    + ([r.liquefied_backfill.status, r.liquefied_backfill.f109_status, r.sinking.status, r.download.status]
+      .includes('CHECK_UNITS') ? ' Affected verdicts withheld. Check the input units.' : ''),
 };

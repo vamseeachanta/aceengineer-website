@@ -23,7 +23,7 @@ module.exports = {
       name: `${check.replaceAll('_', ' ')} utilisation`, value: (i, r) => r.checks.find(row => row.check === check).utilisation,
       limitName: 'limit', limit: () => 1, unit: '1',
       strict: check === 'propagating_buckle' || check === 'specific_gravity',
-      verdict: r => r.checks.find(row => row.check === check).pass_fail,
+      verdict: (i, r) => r.checks.find(row => row.check === check).pass_fail,
       governs: r => r.governing_check === check,
     })),
     governs: (i, r) => `The ${r.governing_check.replaceAll('_', ' ')} check needs the greatest wall thickness.`,

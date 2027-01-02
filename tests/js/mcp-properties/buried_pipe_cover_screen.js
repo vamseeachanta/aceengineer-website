@@ -30,6 +30,7 @@ module.exports = {
   // A heavier pipe raises the available download and its margin; a wider trench adds trench volume.
   dirs: {
     trench_bottom_width_m: ['+quantities_per_km.0.volume_per_km_m3'],
+    flotation_safety_factor: ['v-liquefied_backfill.status'],
   },
   paths: [
     args => ({
@@ -37,7 +38,11 @@ module.exports = {
         pipe_specific_gravity: 1 + (args.pipe_specific_gravity - 1) * 1.15 },
       check: (a, b) => b.download.available_n_per_m > a.download.available_n_per_m
         && b.download.margin_n_per_m > a.download.margin_n_per_m
-        && b.liquefied_backfill.ratio > a.liquefied_backfill.ratio,
+        && b.liquefied_backfill.ratio > a.liquefied_backfill.ratio
+        && (a.liquefied_backfill.status !== 'pass' || b.liquefied_backfill.status === 'pass')
+        && (a.liquefied_backfill.f109_status !== 'pass' || b.liquefied_backfill.f109_status === 'pass')
+        && (a.vertical_stability_in_water.status !== 'pass' || b.vertical_stability_in_water.status === 'pass')
+        && (a.sinking.status === 'pass' || b.sinking.status !== 'pass'),
     }),
     // Doubling the rock unit weight adds its block weight once more and leaves the sand quantities as they were.
     args => ({

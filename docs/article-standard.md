@@ -2,7 +2,7 @@
 
 Text of 1 January 2027. Notes for this repository follow it.
 
-From the owner's reviews of 31 Dec 2026 and 1 Jan 2027. The owner: "even more smooth and holistic for people to actually dive in ... simplify it for the audience, in terms of how they will use it". And on 1 Jan: let people go through the article, get the information and move on. Every article reads and looks the same.
+Aim: let people go through the article, get the information and move on. Every article reads and looks the same.
 
 ## Order of every engineering article
 

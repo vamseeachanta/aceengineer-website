@@ -12,6 +12,7 @@ const { JSDOM } = require('jsdom');
 // and text. The 1 March 2023 start is replayed by hand from the record.
 const root = path.resolve(__dirname, '../..');
 const slug = 'workability-from-a-wave-scatter-diagram';
+const TITLE = 'Offshore workability from wave data';
 const fixtures = path.join(root, 'tests/js/fixtures/articles/workability-ndbc-42002');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const fixture = name => JSON.parse(fs.readFileSync(path.join(fixtures, name), 'utf8'));
@@ -188,21 +189,23 @@ test('step 2 names the Deckhand Weibull tool on main, why the fit still runs out
   expect(text).toContain('Every call of Table 2 was made to the public server');
 });
 
-test('the JSON-LD word count is the article text without the SVG figures', () => {
+test('the JSON-LD word count is the article text without the SVG figures and chart data', () => {
   const body = article.querySelector('article').cloneNode(true);
-  body.querySelectorAll('svg').forEach(s => s.remove());
+  body.querySelectorAll('svg, script').forEach(s => s.remove());
   const words = body.textContent.split(/\s+/).filter(Boolean).length;
   const ld = JSON.parse(article.querySelector('script[type="application/ld+json"]').textContent);
   expect(ld.wordCount).toBe(String(words));
 });
 
-test('report form: numbered tables and figures are cross-referenced and the article ends with Continual improvement', () => {
+test('report form: numbered tables and figures are cross-referenced; Continual improvement closes the main text and references come last', () => {
   for (const id of ['table-1', 'table-2', 'table-3', 'table-4', 'table-5', 'table-6', 'figure-1', 'figure-2']) {
     expect(article.getElementById(id)).not.toBeNull();
     expect(article.querySelector(`a[href="#${id}"]`)).not.toBeNull();
   }
   const sections = [...article.querySelectorAll('article > section')];
-  expect(sections.at(-1).querySelector('h2').textContent).toBe('Continual improvement');
+  expect(sections.at(-1).querySelector('h2').textContent).toBe('References');
+  expect(sections.at(-2).id).toBe('method');
+  expect(sections.at(-3).querySelector('h2').textContent).toBe('Continual improvement');
   expect(text).toContain('Screening result. Verify with a qualified engineer before use.');
   for (const t of ['scatter_workability', 'hs_persistence', 'campaign_weather_downtime']) {
     expect(article.querySelector(`a[href$="docs/mcp/tools/${t}.md"]`)).not.toBeNull();
@@ -219,23 +222,89 @@ test('the MCP product is named Deckhand and the blog index lists the article und
   expect(card.previousElementSibling).toBe(topics);
 });
 
-// The page follows docs/article-standard.md (order, tool first, folds).
+// The page follows docs/article-standard.md (order, lead graphic, tool first, lettered appendices).
 describe('article standard', () => {
   const E = require(path.join(root, 'assets/js/workability-engine.js'));
   const station = JSON.parse(read('assets/data/workability/ndbc-42002-2021-2023.json'));
   const words = node => node.textContent.split(/\s+/).filter(Boolean).length;
 
-  test('the parts come in the order of the standard, with Continual improvement last', () => {
+  test('the parts come in the order of the standard, with lettered appendices and references last', () => {
     const ids = [...article.querySelectorAll('article > section')].map(s => s.id);
-    expect(ids).toEqual(['summary', 'what', 'tool', 'coverage', 'trust', 'reproduce', 'method', 'limits-short', 'references', 'improve']);
-    expect(article.querySelector('h1').textContent).toBe('Which months can a wave-limited marine job run, and how long will it wait?');
+    expect(ids).toEqual(['summary', 'what', 'tool', 'example', 'trust', 'limits-short', 'improve', 'method', 'references']);
     expect(article.querySelectorAll('#what li')).toHaveLength(3);
-    // Every method part is in a fold, and the tables and figures a checker needs are kept there.
-    const folds = [...article.querySelectorAll('#method > details')];
-    expect(folds).toHaveLength(8);
-    for (const id of ['table-1', 'table-2', 'table-3', 'table-4', 'table-5', 'table-6', 'figure-1', 'figure-2']) {
-      expect(article.getElementById(id).closest('details')).not.toBeNull();
+    // The series map follows Continual improvement, before the appendices.
+    const series = article.querySelector('script[data-article-part="series"]');
+    expect(series.previousElementSibling.id).toBe('improve');
+    expect(series.nextElementSibling.id).toBe('method');
+    const rows = JSON.parse(series.textContent).rows;
+    expect(rows.filter(r => r.current).map(r => r.label)).toEqual([TITLE]);
+    for (const r of rows.filter(r => !r.current)) expect(fs.existsSync(path.join(root, 'content', `${r.href}`))).toBe(true);
+    // Every appendix is a shared appendix fold, lettered A to J in order; Reproduce it with Deckhand is the last.
+    const folds = [...article.querySelectorAll('#method > details.ap-appendix')];
+    expect(article.querySelectorAll('#method > details')).toHaveLength(folds.length);
+    const parts = folds.map(d => JSON.parse(d.querySelector('script[data-article-part="appendix"]').textContent));
+    expect(parts.map(p => p.letter).join('')).toBe('ABCDEFGHIJ');
+    expect(parts.at(-1).title).toBe('Reproduce it with Deckhand');
+    expect(folds.at(-1).querySelector('#reproduce')).not.toBeNull();
+    for (const id of ['table-1', 'table-2', 'table-3', 'table-4', 'table-5', 'table-6', 'table-coverage', 'figure-1', 'figure-2']) {
+      expect(article.getElementById(id).closest('details.ap-appendix')).not.toBeNull();
     }
+    // Each appendix link points at a letter that exists.
+    for (const a of article.querySelectorAll('a[href^="#appendix-"]')) {
+      expect(parts.map(p => p.letter.toLowerCase())).toContain(a.getAttribute('href').slice(-1));
+    }
+  });
+
+  test('the short factual title is the same on the page, in the head, the structured data and the blog index', () => {
+    expect(article.querySelector('h1').textContent).toBe(TITLE);
+    expect(article.querySelector('title').textContent).toBe(`${TITLE} | AceEngineer`);
+    for (const p of ['og:title']) expect(article.querySelector(`meta[property="${p}"]`).content).toBe(TITLE);
+    expect(article.querySelector('meta[name="twitter:title"]').content).toBe(TITLE);
+    const ld = [...article.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent));
+    expect(ld[0].headline).toBe(TITLE);
+    expect(ld[1].itemListElement.at(-1).name).toBe(TITLE);
+    const links = [...index.querySelectorAll(`a[href="${slug}.html"]`)];
+    expect(links.filter(a => a.textContent === TITLE)).toHaveLength(2);
+    expect(article.body.textContent + index.body.textContent).not.toContain('Which months');
+    expect(TITLE).not.toContain('?');
+    for (const h of article.querySelectorAll('article h2, article h3')) expect(h.textContent).not.toContain('?');
+  });
+
+  // Lead graphic: the share of hours within 1.5 m by month at buoy 42002, lowest, median and highest year.
+  const yearly = [2021, 2022, 2023].map((y, k) => E.analyseSeries(
+    { first_hour_utc: `${y}-01-01T00:00Z`, hs_m: station.hs_m.slice(8760 * k, 8760 * (k + 1)) },
+    { hs: 1.5, hours: 18, prepHours: 12, prepHs: 2.5 }));
+  const spread = vals => { const s = [...vals].sort((a, b) => a - b); return [s[0], s[1], s[2]]; };
+  const rangeRows = el => JSON.parse(el.textContent).rows.map(r => [r.label, r.low, r.median, r.high]);
+
+  test('the graphic directly under the summary is the monthly share at the 1.5 m limit from the stored record', () => {
+    const box = article.querySelector('#summary .highlight-box');
+    const lead = box.nextElementSibling;
+    expect(lead.getAttribute('data-article-part')).toBe('range');
+    expect(JSON.parse(lead.textContent).title).toContain('Hs at or below 1.5 m, the lift limit');
+    const want = E.MONTHS.map((_, m) => [expect.any(String), ...spread(yearly.map(r => Number(round(r.months[m].share_pct, 1))))]);
+    expect(rangeRows(lead)).toEqual(want);
+    expect(rangeRows(lead).map(r => r[0])).toEqual(['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+    // The summary's seasonal sentence is the three years together.
+    const pooled = E.analyseSeries(station, { hs: 1.5, hours: 18, prepHours: 12, prepHs: 2.5 }).months.map(m => m.share_pct);
+    expect(Math.min(...pooled.slice(5, 9))).toBeGreaterThan(90);
+    expect(Math.round(Math.min(...pooled.slice(0, 4)))).toBe(54);
+    expect(Math.round(Math.max(...pooled.slice(0, 4)))).toBe(57);
+    expect(box.textContent).toContain('over 90% from June to September, 54% to 57% from January to April');
+  });
+
+  test('the public example chart is the yearly mean wait by start month, as in Table 4', () => {
+    const chart = article.querySelector('#example script[data-article-part="range"]');
+    const want = E.MONTHS.map((_, m) => [expect.any(String), ...spread(yearly.map(r => Number(round(r.months[m].wait.mean, 2))))]);
+    expect(rangeRows(chart)).toEqual(want);
+    const ex = article.getElementById('example').textContent.replace(/\s+/g, ' ');
+    const summer = yearly.flatMap((r, k) => [5, 6, 7, 8].map(m => ({ y: 2021 + k, m, v: r.months[m].wait.mean })));
+    const rest = summer.filter(x => !(x.y === 2022 && x.m === 7));
+    expect(round(Math.max(...rest.map(x => x.v)), 2)).toBe('0.42');
+    expect(round(yearly[1].months[7].wait.mean, 2)).toBe('1.66');
+    expect(ex).toContain('Starts from June to September waited a mean of 0.42 days or less in every year, except August 2022 at 1.66 days.');
+    const mar = spread(yearly.map(r => r.months[2].wait.mean)).map(v => round(v, 2));
+    expect(ex).toContain(`March starts waited ${mar[0]} to ${mar[2]} days.`);
   });
 
   test('the executive summary stands alone in at most 120 words and its numbers are the tool result', () => {
@@ -249,9 +318,9 @@ describe('article standard', () => {
     expect(box.textContent).toContain('choose the season and the waiting time to budget');
   });
 
-  test('the main text above the folds is about 700 words at most, the tool comes before any method', () => {
+  test('the main text before the appendices is about 700 words at most, the tool comes before any method', () => {
     const top = article.querySelector('article').cloneNode(true);
-    top.querySelectorAll('svg, details, #references, #improve, table, pre, noscript, form').forEach(n => n.remove());
+    top.querySelectorAll('svg, script, details, #references, #improve, table, pre, noscript, form').forEach(n => n.remove());
     expect(words(top)).toBeLessThanOrEqual(700);
     const order = [...article.querySelectorAll('article > section')].map(s => s.id);
     expect(order.indexOf('tool')).toBeLessThan(order.indexOf('method'));
@@ -262,7 +331,21 @@ describe('article standard', () => {
     const rep = article.getElementById('reproduce');
     expect(rep.querySelectorAll('pre')).toHaveLength(1);
     expect(rep.querySelectorAll('a[href="/mcp/"]')).toHaveLength(1);
-    expect(rep.textContent).toContain('Called on 31 December 2026, scatter_workability returned 72.7%');
+    expect(rep.textContent).toContain('Called on 1 January 2027 (server commit 98b31490), scatter_workability returned 72.7%, as it did on 31 December 2026.');
     expect(rep.textContent).toContain('This sends the table to the Deckhand server.');
   });
+});
+
+test('docs/article-standard.md carries the owner standard of 1 January 2027, not the earlier question-title rule', () => {
+  const std = read('docs/article-standard.md');
+  for (const line of [
+    '1. Title: short and factual, the subject in a few words ("Subsea pipeline wall thickness").',
+    'Directly under it one graphic that carries the answer',
+    'Labels name the project, not the reader: "Project design pressure", not "Your design pressure".',
+    '9. Appendices, lettered, at the end, each in a fold',
+    'References last.',
+    '`python3 ~/ws/_pm/ref_links.py check PAGE.html`',
+  ]) expect(std).toContain(line);
+  expect(std).not.toMatch(/Title as the reader's question/);
+  expect(read('AGENTS.md')).not.toContain('an article title and its summary question excepted');
 });

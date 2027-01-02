@@ -720,7 +720,8 @@
     "worldenergydata.economics.field_valuation.after_tax_cash_flow",
     "worldenergydata.economics.field_valuation.economic_life",
     "worldenergydata.economics.field_valuation.mid_year_npv",
-    "worldenergydata.economics.field_valuation.internal_rate_of_return"
+    "worldenergydata.economics.field_valuation.internal_rate_of_return",
+    "worldenergydata.economics.field_valuation.payback_years"
    ],
    "outputs": {
     "revenue_usd_million[]": {
@@ -767,6 +768,11 @@
      "rel": 0,
      "abs": 0,
      "basis": "exact: integer, string, boolean or null"
+    },
+    "payback_years": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same first-recovery interpolation. Node finds the recovery year from exact decimal cash flows; Python uses floating-point cumulative sums."
     }
    },
    "cases": [
@@ -838,7 +844,8 @@
       "total_net_cash_flow_usd_million": 96.38000000000001,
       "npv_usd_million": 58.81478818793923,
       "irr_percent": 40.04038605261514,
-      "economic_life_years": 5
+      "economic_life_years": 5,
+      "payback_years": 2.3808396124865445
      }
     },
     {
@@ -908,8 +915,9 @@
       "total_tax_usd_million": 0.0,
       "total_net_cash_flow_usd_million": 122.0,
       "npv_usd_million": 75.39589595649777,
-      "irr_percent": 41.5361596233786,
-      "economic_life_years": 5
+      "irr_percent": 41.536159623378616,
+      "economic_life_years": 5,
+      "payback_years": 2.344827586206897
      }
     },
     {
@@ -981,7 +989,8 @@
       "total_net_cash_flow_usd_million": 96.38,
       "npv_usd_million": 44.033788774333345,
       "irr_percent": 31.773191377244203,
-      "economic_life_years": 5
+      "economic_life_years": 5,
+      "payback_years": 2.63088897992626
      }
     },
     {
@@ -1052,7 +1061,8 @@
       "total_net_cash_flow_usd_million": 214.88,
       "npv_usd_million": 172.54807463123595,
       "irr_percent": null,
-      "economic_life_years": 5
+      "economic_life_years": 5,
+      "payback_years": 0.0
      }
     },
     {
@@ -1122,8 +1132,9 @@
       "total_tax_usd_million": 4.62,
       "total_net_cash_flow_usd_million": 17.380000000000003,
       "npv_usd_million": 4.075186110466735,
-      "irr_percent": 13.563697661947668,
-      "economic_life_years": 3
+      "irr_percent": 13.563697661947641,
+      "economic_life_years": 3,
+      "payback_years": 2.3808396124865445
      }
     },
     {
@@ -1219,9 +1230,154 @@
       "net_cash_flow_usd_million[7]": -6.889999999999997,
       "total_tax_usd_million": 89.215,
       "total_net_cash_flow_usd_million": 165.685,
-      "npv_usd_million": 1.426219793893324,
-      "irr_percent": 12.151005978723171,
-      "economic_life_years": 8
+      "npv_usd_million": 1.4262197938933525,
+      "irr_percent": 12.151005978723168,
+      "economic_life_years": 8,
+      "payback_years": 4.755375771769215
+     }
+    },
+    {
+     "label": "payback not reached: capex 400 is not recovered by year 4",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       400,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "revenue_usd_million[0]": 0.0,
+      "revenue_usd_million[1]": 140.0,
+      "revenue_usd_million[2]": 105.0,
+      "revenue_usd_million[3]": 70.0,
+      "revenue_usd_million[4]": 35.0,
+      "tax_deductions_usd_million[0]": 352.0,
+      "tax_deductions_usd_million[1]": 12.000000000000002,
+      "tax_deductions_usd_million[2]": 12.000000000000002,
+      "tax_deductions_usd_million[3]": 12.000000000000002,
+      "tax_deductions_usd_million[4]": 12.000000000000002,
+      "tax_usd_million[0]": -73.92,
+      "tax_usd_million[1]": 22.68,
+      "tax_usd_million[2]": 15.75,
+      "tax_usd_million[3]": 8.82,
+      "tax_usd_million[4]": -0.21000000000000035,
+      "net_cash_flow_usd_million[0]": -326.08,
+      "net_cash_flow_usd_million[1]": 97.32,
+      "net_cash_flow_usd_million[2]": 71.25,
+      "net_cash_flow_usd_million[3]": 45.18,
+      "net_cash_flow_usd_million[4]": 11.21,
+      "total_tax_usd_million": -26.880000000000003,
+      "total_net_cash_flow_usd_million": -101.11999999999998,
+      "npv_usd_million": -130.74068921755523,
+      "irr_percent": null,
+      "economic_life_years": 5,
+      "payback_years": null
+     }
+    },
+    {
+     "label": "payback is the first recovery: abandonment 200 turns the cumulative negative again in year 4",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       200
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "revenue_usd_million[0]": 0.0,
+      "revenue_usd_million[1]": 140.0,
+      "revenue_usd_million[2]": 105.0,
+      "revenue_usd_million[3]": 70.0,
+      "revenue_usd_million[4]": 35.0,
+      "tax_deductions_usd_million[0]": 132.0,
+      "tax_deductions_usd_million[1]": 4.500000000000001,
+      "tax_deductions_usd_million[2]": 4.500000000000001,
+      "tax_deductions_usd_million[3]": 4.500000000000001,
+      "tax_deductions_usd_million[4]": 4.500000000000001,
+      "tax_usd_million[0]": -27.72,
+      "tax_usd_million[1]": 24.255,
+      "tax_usd_million[2]": 17.325,
+      "tax_usd_million[3]": 10.395,
+      "tax_usd_million[4]": -38.535,
+      "net_cash_flow_usd_million[0]": -122.28,
+      "net_cash_flow_usd_million[1]": 95.745,
+      "net_cash_flow_usd_million[2]": 69.675,
+      "net_cash_flow_usd_million[3]": 43.605000000000004,
+      "net_cash_flow_usd_million[4]": -140.465,
+      "total_tax_usd_million": -14.279999999999998,
+      "total_net_cash_flow_usd_million": -53.72,
+      "npv_usd_million": -38.934501236118805,
+      "irr_percent": null,
+      "economic_life_years": 5,
+      "payback_years": 2.3808396124865445
      }
     }
    ]

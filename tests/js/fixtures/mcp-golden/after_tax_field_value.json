@@ -1,6 +1,6 @@
 {
  "tool": "after_tax_field_value",
- "review_basis": "Checked by independent cash flow and polynomial calculations and against worldenergydata 60f501b4 (economics.field_valuation: tax_deductions, after_tax_cash_flow, economic_life, mid_year_npv, internal_rate_of_return): every compared number of the result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases-worldenergydata.json. Hand check of the first case: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815; IRR 40.04 % by bisection. Inputs are invented.",
+ "review_basis": "Checked by independent cash flow and polynomial calculations and against worldenergydata 60f501b4 (economics.field_valuation: tax_deductions, after_tax_cash_flow, economic_life, mid_year_npv, internal_rate_of_return; payback_years at worldenergydata c9572f0): every compared number of the result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases-worldenergydata.json. Hand check of the first case: deductions 132, 4.5, 4.5, 4.5, 4.5; tax -27.72, 24.255, 17.325, 10.395, 1.365; net -122.28, 95.745, 69.675, 43.605, 9.635; NPV at 10 % from mid-year 58.815; IRR 40.04 % by bisection; payback 2 + 26.535 / 69.675 = 2.381 years (cumulative -122.28, -26.535, 43.14). Payback of the zero-tax case 2 + 30 / 87 = 2.345 years (cumulative -150, -30, 57); with no capex the cumulative is never negative, so payback is 0. Inputs are invented.",
  "cases": [
   {
    "label": "tool example: invented five-year field, 21 % tax, 85 % expensed",
@@ -79,14 +79,15 @@
      "total_net_cash_flow_usd_million": 96.38,
      "npv_usd_million": 58.81478818793923,
      "irr_percent": 40.0403860526144,
-     "economic_life_years": 5
+     "economic_life_years": 5,
+     "payback_years": 2.3808396124865445
     },
     "warnings": [
      "Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. Loss carry-forward is not offered, because the engine has none.",
-     "Payback and break-even price are not given: the engine has neither."
+     "Break-even price is not given: the engine has none."
     ],
     "references": [
-     "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)"
+     "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life, payback_years)"
     ]
    }
   },
@@ -167,14 +168,15 @@
      "total_net_cash_flow_usd_million": 122,
      "npv_usd_million": 75.39589595649777,
      "irr_percent": 41.5361596233786,
-     "economic_life_years": 5
+     "economic_life_years": 5,
+     "payback_years": 2.344827586206897
     },
     "warnings": [
      "Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. Loss carry-forward is not offered, because the engine has none.",
-     "Payback and break-even price are not given: the engine has neither."
+     "Break-even price is not given: the engine has none."
     ],
     "references": [
-     "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)"
+     "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life, payback_years)"
     ]
    }
   },
@@ -255,15 +257,16 @@
      "total_net_cash_flow_usd_million": 214.88,
      "npv_usd_million": 172.54807463123595,
      "irr_percent": null,
-     "economic_life_years": 5
+     "economic_life_years": 5,
+     "payback_years": 0
     },
     "warnings": [
      "Losses lower tax in the year they arise (negative tax): this assumes other taxable income in the same country. Loss carry-forward is not offered, because the engine has none.",
-     "Payback and break-even price are not given: the engine has neither.",
+     "Break-even price is not given: the engine has none.",
      "No rate of return is given. The NPV has no zero between 0 % and 500 % a year, including both endpoints."
     ],
     "references": [
-     "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life)"
+     "worldenergydata.economics.field_valuation (after_tax_cash_flow, mid_year_npv, internal_rate_of_return, economic_life, payback_years)"
     ]
    }
   },

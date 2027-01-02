@@ -8,6 +8,7 @@
   "cost_escalation_factor": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
   "asset_class_value_anchor": "Ported from assethold; compared in tests/parity/mcp-parity-assethold.json.",
   "cash_flow_value": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
+  "after_tax_field_value": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
   "metocean_weibull_hs": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
   "safety_incidence_rate": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",
   "mooring_chain_mbl": "Ported from worldenergydata; compared in tests/parity/mcp-parity-worldenergydata.json.",

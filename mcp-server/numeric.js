@@ -77,8 +77,14 @@ function percentile(values, q) {
   return t >= 0.5 ? b - diff * (1 - t) : a + diff * t;
 }
 
-/** Least-squares straight line y = slope * x + intercept, with numpy.polyfit's result. */
-function linearFit(xs, ys) {
+/**
+ * Least-squares straight line y = slope * x + intercept, with numpy.polyfit's result.
+ * Domain: xs and ys are equal-length arrays (length >= 2) of finite numbers with
+ * nonconstant xs; yErrors, if given, holds a finite nonnegative bound on the absolute
+ * error already in each ys[i] (for example from a logarithm or reciprocal). Only
+ * validated callers use it; decline-eur.js checks its inputs with validate().
+ */
+function linearFit(xs, ys, yErrors = null) {
   const n = xs.length;
   const meanX = xs.reduce((s, v) => s + v, 0) / n;
   // Subtract one observed level before summing. In a near-flat history,
@@ -87,13 +93,27 @@ function linearFit(xs, ys) {
   const meanOffset = fsum(offsets) / n;
   let sxx = 0;
   let sxy = 0;
+  let sumAbsXY = 0;
+  let inputError = 0;
   for (let i = 0; i < n; i += 1) {
     const dx = xs[i] - meanX;
+    const xy = dx * (offsets[i] - meanOffset);
     sxx += dx * dx;
-    sxy += dx * (offsets[i] - meanOffset);
+    sxy += xy;
+    sumAbsXY += Math.abs(xy);
+    if (yErrors) inputError += Math.abs(dx) * yErrors[i];
   }
+  // Bound cancellation in the covariance sum without discarding small, consistent trends.
+  // An error e[i] in ys[i] moves the sum by sum(dx[i] * e[i]) (sum(dx) is zero), so a
+  // covariance within twice that bound cannot be told apart from zero.
+  const covarianceError = n * Number.EPSILON * sumAbsXY + 2 * inputError;
+  if (Math.abs(sxy) <= covarianceError) sxy = 0;
   const slope = sxy / sxx;
-  return { slope, intercept: ys[0] + (meanOffset - slope * meanX) };
+  // The intercept extrapolates from meanX back to zero. Propagate the covariance
+  // error through the slope, allowing also for rounding in the sum of squares.
+  const slopeError = covarianceError / sxx + n * Number.EPSILON * Math.abs(slope);
+  const extrapolationError = Math.abs(meanX) * slopeError;
+  return { slope, intercept: ys[0] + (meanOffset - slope * meanX), extrapolationError };
 }
 
 /** Python's math.ulp: the gap from |x| to the next larger double (finite x). */

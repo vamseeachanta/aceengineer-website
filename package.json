@@ -87,6 +87,11 @@
         "testMatch": ["<rootDir>/tests/js/agent-readable.test.js"]
       },
       {
+        "displayName": "article-parts",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/article-parts.test.js"]
+      },
+      {
         "displayName": "data-chart",
         "testEnvironment": "jsdom",
         "testMatch": ["<rootDir>/tests/js/data-chart.test.js", "<rootDir>/tests/js/data-chart-accessibility.test.js"]
@@ -234,6 +239,11 @@
         "displayName": "a11y-baseline",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/a11y-baseline.test.js"]
+      },
+      {
+        "displayName": "site-health",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/site-health.test.js"]
       },
       {
         "displayName": "vendored-assets",

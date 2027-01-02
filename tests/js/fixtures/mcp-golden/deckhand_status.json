@@ -252,7 +252,7 @@
      "domain": "well",
      "counts": {
       "live": {
-       "now": 6,
+       "now": 7,
        "entered_last_7_days": 1,
        "entered_last_30_days": 1
       },
@@ -326,6 +326,15 @@
        "domain": "well",
        "engine_module": "digitalmodel.well",
        "method_reference": "Kierstein (1984), USGS Water-Resources Investigations Report 83-4275, equations 1 to 5 (minimum curvature) and Example 2, Multiple-survey stations, p. 21 (US Government work, public domain)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "wellbore_hydraulics",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Annular hydraulics of one pipe-in-hole section as implemented by digitalmodel well.drilling.hydraulics. digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4 (section 4.6 for the laminar Bingham annulus term) and API RP 13D; their editions and clauses are not confirmed here",
        "edition_basis": null,
        "parity": null,
        "live_since": null
@@ -448,7 +457,7 @@
      ]
     },
     "warnings": [
-     "casing_seat_selection, cement_volumes, soft_string_torque_drag, surface_pressure_masp, well_path: newer than the snapshot, so live_since and parity are not established here."
+     "casing_seat_selection, cement_volumes, soft_string_torque_drag, surface_pressure_masp, well_path, wellbore_hydraulics: newer than the snapshot, so live_since and parity are not established here."
     ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",

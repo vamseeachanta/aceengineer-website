@@ -7,6 +7,7 @@ import json
 import math
 import subprocess
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -18,6 +19,30 @@ sys.path.insert(0, str(ROOT / "scripts" / "mcp-parity"))
 import sweep  # noqa: E402
 
 TOOLS = sweep.load_tools()
+
+
+def test_wellbore_adapter_keeps_the_velocity_ratio_for_numpy_integers():
+    pytest.importorskip("digitalmodel.well.drilling.hydraulics")
+    np = pytest.importorskip("numpy")
+    tool = "wellbore_hydraulics"
+    args = dict(TOOLS[tool]["cases"][0]["arguments"], hole_in=9, flow_gpm=150)
+    result = sweep.Adapters()[tool]({key: np.int32(value) for key, value in args.items()})
+    assert result["capped_cleaning_velocity_ratio"] == pytest.approx(24.51 * 150 / (9**2 - 5**2) / 120)
+
+
+def test_wellbore_adapter_requires_eight_finite_real_inputs():
+    pytest.importorskip("digitalmodel.well.drilling.hydraulics")
+    np = pytest.importorskip("numpy")
+    tool = "wellbore_hydraulics"
+    adapter = sweep.Adapters()[tool]
+    args = TOOLS[tool]["cases"][0]["arguments"]
+    for field in args:
+        with pytest.raises(KeyError, match=field):
+            adapter({k: v for k, v in args.items() if k != field})
+        for value in (None, True, np.bool_(False), np.ma.masked, np.nan, np.inf, 1j, "bad", "400",
+                      timedelta(days=1), datetime(2026, 1, 1), np.timedelta64(1, "D"), np.datetime64("2026-01-01")):
+            with pytest.raises((TypeError, ValueError)):
+                adapter({**args, field: value})
 
 
 @pytest.mark.parametrize("changes", [

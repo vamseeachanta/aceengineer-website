@@ -181,7 +181,7 @@
    }
   }
  ],
- "not_compared": "laminar_critical_trip_speed_ft_min, the flow-regime warnings, warnings, assumptions and references: the tool's flow-regime check, which digitalmodel does not have (digitalmodel#9683).",
+ "not_compared": "laminar_critical_trip_speed_ft_min, the flow-regime warnings, warnings, assumptions and references. The engine has had a flow-regime check since digitalmodel c264f79061 (#9890, part of digitalmodel#9683); these cases pin the engine's laminar limits (*_limited_ft_min), which every engine revision has, and not its capped *_screened_ft_min limits.",
  "known_drift": {
   "issue": "digitalmodel#9683",
   "outputs": [
@@ -189,6 +189,6 @@
    "surge_limited_ft_min",
    "governing_ft_min"
   ],
-  "basis": "The engine has no flow-regime check. The tool caps each laminar limit at the laminar critical trip speed (annular Re 2,100, criterion assumed); cases whose laminar limits lie below that speed still match the engine. The capped values are checked by hand in tests/js/mcp-tool-swab-surge-screen.test.js."
+  "basis": "The parity adapter compares the engine's laminar limits. The tool caps each laminar limit at the laminar critical trip speed (annular Re 2,100, criterion assumed); cases whose laminar limits lie below that speed still match the engine. Since digitalmodel c264f79061 the engine also returns capped limits (*_screened_ft_min); on the nine cases they agree with the tool's limits within 2.4e-6 relative, because the engine's yield term is 59850/200 = 299.25 and the tool's is 4.987527 x 60 = 299.2516. The capped values are checked by hand in tests/js/mcp-tool-swab-surge-screen.test.js."
  }
 }

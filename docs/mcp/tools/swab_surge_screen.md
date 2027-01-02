@@ -1,6 +1,6 @@
 # `swab_surge_screen`
 
-`swab_surge_screen` estimates the pressure change and equivalent mud weights when pulling pipe out or running it in. It gives the speed limit for each direction within the pore and fracture pressure window, capped at the speed where the annular flow leaves laminar. It uses the calculations from digitalmodel `well.drilling.swab_surge.SwabSurge` (`evaluate` and `max_safe_trip_speed`) and adds a flow-regime check that the engine does not have ([digitalmodel#9683](https://github.com/vamseeachanta/digitalmodel/issues/9683)).
+`swab_surge_screen` estimates the pressure change and equivalent mud weights when pulling pipe out or running it in. It gives the speed limit for each direction within the pore and fracture pressure window, capped at the speed where the annular flow leaves laminar. It uses the calculations from digitalmodel `well.drilling.swab_surge.SwabSurge` (`evaluate` and `max_safe_trip_speed`) and caps the limits at the laminar critical trip speed. The engine has had the same check since digitalmodel [`c264f79061`](https://github.com/vamseeachanta/digitalmodel/commit/c264f79061330ac9e890d90b6e57b2e705bdb3e6) (digitalmodel#9890, 2 Jan 2027, part of [digitalmodel#9683](https://github.com/vamseeachanta/digitalmodel/issues/9683)); the tool applies the cap with its own constants (see Flow regime).
 
 ## Example
 
@@ -67,6 +67,8 @@ Setting Re = 2,100 gives a quadratic in V. For the example: 38,962.84 V² − 63
 - A speed limit whose laminar value lies above the critical trip speed is capped at it, with a warning.
 - A trip speed above the critical trip speed gets a warning that the pressures, the EMW values and the kick and loss checks are not conservative. At 600 ft/min in the example, Re is about 6,723.
 - Turbulent flow raises the pressure above the laminar result. The tool does not compute turbulent friction.
+
+Since digitalmodel `c264f79061` the engine has the same check (`SwabSurge.flow_regime`, `critical_trip_speed` and the capped `*_screened_ft_min` limits of `max_safe_trip_speed`), also with Re = 2,100 marked assumed. The engine writes the yield term as (59850 / 200) YP D / V_e = 299.25 YP D / V_e with V_e in ft/min; the tool's SI-derived term is 4.987527 × 60 = 299.2516. The critical trip speeds therefore differ by about 2 parts in a million (example: engine 285.0266, tool 285.0272 ft/min). The parity cases compare the engine's laminar limits, not its capped ones.
 
 ## Input ranges
 

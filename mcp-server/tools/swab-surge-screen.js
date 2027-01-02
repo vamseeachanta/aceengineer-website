@@ -10,7 +10,8 @@
 //   dEMW = dp / (0.052 TVD); surge EMW = MW + dEMW, swab EMW = MW - dEMW
 //   limit speed: dp(Vp) = a Vp + b is set equal to the pore (swab) or fracture (surge) margin; 0 when b alone
 //   reaches or exceeds that direction's margin.
-// Flow-regime check added by the tool (the engine has none, digitalmodel#9683): annular Reynolds number
+// Flow-regime check (the engine has had one since digitalmodel c264f79061, #9890, part of #9683; the tool keeps its
+// own SI-derived constants, so its critical speed is about 2e-6 above the engine's 59850/200 = 299.25 form): annular Reynolds number
 //   Re = rho V_e D / (PV + YP D / (8 V_e)) in consistent units, D = Dh - Dod (hydraulic diameter), critical 2,100
 //   (criterion assumed). Each limit above the critical trip speed is capped at it, because the laminar friction
 //   under-predicts the pressure in turbulent flow.

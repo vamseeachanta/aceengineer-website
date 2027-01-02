@@ -199,4 +199,21 @@ describe('swab_surge_screen', () => {
     expect(env.validity_range.join(' ')).toMatch(/no transient \(acoustic\) surge/);
     expect(env.method.references.join(' ')).toMatch(/SPE-1546-G/);
   });
+
+  // digitalmodel c264f79061 (#9890, 2 Jan 2027) added SwabSurge.flow_regime and capped limits, so public text must not
+  // say the engine lacks a flow-regime check (second reader, round 4).
+  test('public text does not say the engine lacks a flow-regime check', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const root = path.join(__dirname, '..', '..');
+    const files = ['docs/mcp/tools/swab_surge_screen.md', 'mcp-server/tools/swab-surge-screen.js',
+      'scripts/mcp-parity/cases/swab_surge_screen.json', 'tests/parity/mcp-parity/swab_surge_screen.json',
+      'tests/js/fixtures/mcp-golden/swab_surge_screen.json'];
+    for (const file of files) {
+      const text = fs.readFileSync(path.join(root, file), 'utf8');
+      expect([file, text.match(/engine (does not have|has none|has no (flow-)?regime)|digitalmodel does not have/)])
+        .toEqual([file, null]);
+      expect([file, text.includes('c264f79061')]).toEqual([file, true]);
+    }
+  });
 });

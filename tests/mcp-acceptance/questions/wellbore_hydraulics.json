@@ -1,0 +1,29 @@
+[
+  {
+    "id": "wellbore_hydraulics-1",
+    "question": "Mud of 10 ppg with a plastic viscosity of 20 cP and a yield point of 15 lbf/100 ft² circulates at 400 gal/min up an 8.5 in hole around 5 in pipe. The section is vertical, 10,000 ft TVD and 10,000 ft measured depth. Give the annular velocity, the annular pressure loss and the ECD.",
+    "tools": [
+      "wellbore_hydraulics"
+    ],
+    "recorded": [
+      {
+        "name": "wellbore_hydraulics",
+        "arguments": {
+          "pipe_od_in": 5,
+          "hole_in": 8.5,
+          "mud_ppg": 10,
+          "flow_gpm": 400,
+          "tvd_ft": 10000,
+          "measured_depth_ft": 10000,
+          "pv_cp": 20,
+          "yp_lbf_100ft2": 15
+        }
+      }
+    ],
+    "numbers": [
+      { "source": "wellbore_hydraulics.result.annular_velocity_ft_min", "value": 207.492, "tolerance": 0.01 },
+      { "source": "wellbore_hydraulics.result.annular_loss_psi", "value": 270.887, "tolerance": 0.01 },
+      { "source": "wellbore_hydraulics.result.ecd_ppg", "value": 10.521, "tolerance": 0.001 }
+    ]
+  }
+]

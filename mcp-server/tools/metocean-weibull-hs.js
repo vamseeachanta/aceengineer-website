@@ -10,6 +10,7 @@
 // relative. The parity tolerance of 1e-4 relative is that search tolerance.
 
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const MIN_SAMPLES = 30;
 const MAX_SAMPLES = 200000;
@@ -45,7 +46,8 @@ const inputSchema = {
   },
 };
 
-// Maximum-likelihood Weibull fit with the location fixed at 0, for samples y > 0.
+// Maximum-likelihood Weibull fit with the location fixed at 0. Takes the positive finite samples
+// validated by compute, either as given or shifted by a trial location below the minimum in fitThree.
 // The shape k is the root of g(k) = sum(y^k ln y) / sum(y^k) - 1/k - mean(ln y), which rises with k;
 // the scale is (mean y^k)^(1/k). Powers are taken relative to the largest sample to avoid overflow.
 function fitTwo(y) {
@@ -76,6 +78,11 @@ function fitTwo(y) {
   let hi = 1;
   while (g(lo).v > 0 && lo > 1e-12) lo /= 2;
   while (g(hi).v < 0 && hi < 1e6) hi *= 2;
+  // No sign change below the cap: the root, if any, lies above it. Refuse rather than return the cap as a fit.
+  if (g(hi).v < 0) {
+    throw new RefusedInput(`hs_m: the fitted shape would exceed ${hi.toLocaleString('en-US')} (the samples are nearly `
+      + 'equal), outside the range this fit resolves.');
+  }
   let k = 0.5 * (lo + hi);
   for (let it = 0; it < 200; it += 1) {
     const { v, d } = g(k);
@@ -96,6 +103,7 @@ function fitTwo(y) {
   return { shape: k, scale, ll };
 }
 
+// fitThree takes 30 to 20,000 nonconstant heights from compute, each in (0, 100] m.
 // Three parameters: the profile log-likelihood over the location c < min(x), maximised on a grid of offsets
 // min(x) - c spaced evenly in log from 10 times the sample range down to 1e-9 of it, then refined between the grid
 // neighbours. When the shape is at or below 1 the likelihood has no interior maximum (it
@@ -126,15 +134,28 @@ function fitThree(x) {
   }
   const location = 0.5 * (lo + hi);
   const fit = fitTwo(x.map(v => v - location));
-  return { ...fit, location, atEdge: best.j === N || best.j === 0 };
+  // Only a finite slope pointing strictly into the grid supports an interior maximum.
+  let atEdge = false;
+  if (best.j === 0 || best.j === N) {
+    const edgeSlope = slope(at(best.j));
+    atEdge = !Number.isFinite(edgeSlope) || (best.j === 0 ? edgeSlope <= 0 : edgeSlope >= 0);
+  }
+  return { ...fit, location, atEdge };
 }
 
+// Require the same finite numbers for direct calls as for the server. The schema sets the height and
+// probability bounds and allows 2 or 3 parameters. The smaller three-parameter sample limit applies below.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid);
   const hs = args.hs_m;
   const probs = args.exceedance_probabilities ?? [];
   if (args.n_params === 3 && hs.length > MAX_SAMPLES_THREE) {
     throw new RefusedInput(`n_params 3 takes at most ${MAX_SAMPLES_THREE.toLocaleString('en-US')} samples (run time of the `
       + `location search), got ${hs.length.toLocaleString('en-US')}; use n_params 2 or fewer samples.`);
+  }
+  if (hs.every(v => v === hs[0])) {
+    throw new RefusedInput(`hs_m: all samples are equal (${hs[0]} m); a Weibull shape has no finite fit to constant samples.`);
   }
   const fit = args.n_params === 2 ? { ...fitTwo(hs), location: 0 } : fitThree(hs);
   if (args.n_params === 3 && (fit.atEdge || fit.shape <= 1)) {
@@ -214,6 +235,7 @@ module.exports = {
       'Not a return-period analysis; samples are taken as independent.',
       'A probability below 1/n is an extrapolation of the fitted tail and is flagged.',
       'A three-parameter fit with no interior maximum (shape at or below 1) is refused, as is one of more than 20,000 samples (run time); the engine takes up to 200,000.',
+      'Constant samples, and nearly equal samples whose fitted shape would exceed about 1e6, are refused.',
     ],
   },
   example: EXAMPLE,

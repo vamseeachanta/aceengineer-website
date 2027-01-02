@@ -1,6 +1,12 @@
 # `metocean_weibull_hs`
 
-`metocean_weibull_hs` fits a Weibull distribution, F(h) = 1 − exp(−((h − c)/λ)^k), to significant wave height samples by maximum likelihood and returns Hs at given probabilities of exceedance per sample, Hs(p) = c + λ (−ln p)^(1/k). Supply `hs_m` (30 to 200,000 samples, each > 0 m), `n_params` (2: location c fixed at 0 m; 3: c fitted) and, optionally, `exceedance_probabilities` (each strictly between 0 and 1). The engine is `worldenergydata.metocean.ndbc_analysis.fit_weibull_hs` (scipy.stats.weibull_min.fit). This tool solves the likelihood equations to double precision; scipy's search stops within about 3e-5 relative of the same maximum, and its log-likelihood is lower, so the parity tolerance against the engine is 1e-4 relative. A three-parameter fit whose likelihood has no maximum below the smallest sample (shape at or below 1) is refused. The fit treats the samples as independent: hourly or 3-hourly records are correlated. It is not a return-period analysis; for return values use `extreme_wave_height` on yearly maxima. A probability below 1/n is an extrapolation of the fitted tail and gives a warning.
+`metocean_weibull_hs` fits a Weibull distribution, F(h) = 1 − exp(−((h − c)/λ)^k), to significant wave height samples by maximum likelihood and returns Hs at given probabilities of exceedance per sample, Hs(p) = c + λ (−ln p)^(1/k).
+
+Supply at least 30 finite heights in `hs_m`, each greater than 0 m and at most 100 m. With `n_params` set to 2, the location c is fixed at 0 m and the limit is 200,000 samples. With 3, the tool fits c below the smallest sample and accepts up to 20,000 samples. The optional `exceedance_probabilities` list takes up to 100 probabilities strictly between 0 and 1.
+
+The tool refuses constant samples and shape roots above the search cap of 1,048,576. A three-parameter fit requires a shape above 1. If the best grid point is an endpoint, the profile slope must point into the grid. The tool refuses the fit if that slope is zero or not finite.
+
+The engine is `worldenergydata.metocean.ndbc_analysis.fit_weibull_hs` (scipy.stats.weibull_min.fit). The tool solves the likelihood equations to double precision. On the golden cases, SciPy's search stops within about 3e-5 relative of the same maximum, so the parity tolerance against the engine is 1e-4 relative. The fit assumes independent samples, although hourly or 3-hourly records are correlated. For return values use `extreme_wave_height` on yearly maxima. A probability below 1/n is an extrapolation of the fitted tail and gives a warning.
 
 Prompt:
 
@@ -81,3 +87,7 @@ Result:
 Warning: Probabilities below 1/n = 0.0333 (0.01) lie beyond the samples: their Hs is an extrapolation of the fitted tail.
 
 Check: the shape solves sum(h^k ln h)/sum(h^k) − 1/k = mean(ln h), and `scripts/mcp/build_metocean_weibull_hs_golden.py` solves it independently with scipy.optimize.brentq (k = 1.560242, λ = 1.890427 m). Hs at p = 0.5 is λ (ln 2)^(1/k) = 1.4947 m. The 1 % value lies beyond 1/30 of the samples and carries the extrapolation warning.
+
+## Continual improvement
+
+Check the stability of three-parameter fits when the smallest and largest heights are adjacent floating-point values.

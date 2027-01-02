@@ -5207,7 +5207,8 @@
       "known_limits": [
         "Not a return-period analysis; samples are taken as independent.",
         "A probability below 1/n is an extrapolation of the fitted tail and is flagged.",
-        "A three-parameter fit with no interior maximum (shape at or below 1) is refused, as is one of more than 20,000 samples (run time); the engine takes up to 200,000."
+        "A three-parameter fit with no interior maximum (shape at or below 1) is refused, as is one of more than 20,000 samples (run time); the engine takes up to 200,000.",
+        "Constant samples, and nearly equal samples whose fitted shape would exceed about 1e6, are refused."
       ]
     },
     {

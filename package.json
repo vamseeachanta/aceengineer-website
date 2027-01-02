@@ -107,6 +107,11 @@
         "testMatch": ["<rootDir>/tests/js/ai-data-center-series.test.js"]
       },
       {
+        "displayName": "work-trends-2027",
+        "testEnvironment": "node",
+        "testMatch": ["<rootDir>/tests/js/work-trends-2027.test.js"]
+      },
+      {
         "displayName": "home-page",
         "testEnvironment": "node",
         "testMatch": ["<rootDir>/tests/js/home-page.test.js"]

@@ -1,0 +1,64 @@
+{
+  "_note": "Values read by hand from publisher pages that refuse scripts, and the source facts the ratings need. ai_work_build.py reads this file. Each entry names the page and the date it was read.",
+  "read": "2027-01-01",
+  "dol_weekly": {
+    "source": "U.S. Department of Labor, Unemployment Insurance Weekly Claims news release, 31 December 2026",
+    "url": "https://www.dol.gov/ui/data.pdf",
+    "week_ending": "2026-12-19",
+    "insured_unemployment_sa": 1637000,
+    "insured_unemployment_sa_prior_year": 1860000,
+    "insured_unemployment_rate_sa": 1.1,
+    "insured_unemployment_rate_sa_prior_year": 1.2,
+    "history": null,
+    "history_note": "The yearly series (oui.doleta.gov claims data) refused automated reading on 1 January 2027. FRED (fred.stlouisfed.org, which republishes the DOL claims series) reset every scripted request on 1 January 2027, and its API needs a key we do not hold."
+  },
+  "contractors": {
+    "source": "BLS, Contingent and Alternative Employment Arrangements, July 2023 (USDL-24-2267, released 8 November 2024)",
+    "url": "https://www.bls.gov/news.release/conemp.nr0.htm",
+    "table_url": "https://www.bls.gov/news.release/conemp.t05.htm",
+    "surveys": [
+      {"survey": "May 2017", "share_of_employment": 6.9, "count_thousands": null},
+      {"survey": "July 2023", "share_of_employment": 7.4, "count_thousands": 11904}
+    ],
+    "cadence": "Prior to July 2023, data on contingent and alternative employment arrangements were collected periodically between February 1995 and May 2017."
+  },
+  "ssdi": {
+    "source": "Social Security Administration, disabled-worker beneficiaries",
+    "url": "https://www.ssa.gov/oact/STATS/dibStat.html",
+    "history": null,
+    "history_note": "ssa.gov refused automated reading on 1 January 2027, and fred.stlouisfed.org reset every scripted request the same day; the series is left out until it can be read."
+  },
+  "market_value": {
+    "source": "S&P Dow Jones Indices, S&P 500 sector weights",
+    "url": "https://www.spglobal.com/spdji/en/indices/equity/sp-500/",
+    "values": null,
+    "note": "spglobal.com refused automated reading of the index page, factsheet and sector dashboard on 1 January 2027. No official series gives market value by sector. Fallback only: when the Damodaran files are cached, ai_work_market.py replaces this entry in official-data.json."
+  },
+  "samples": {
+    "CES": {"n": 119000, "unit": "businesses and government agencies", "url": "https://www.bls.gov/web/empsit/cestn.htm"},
+    "JOLTS": {"n": 21000, "unit": "establishments", "url": "https://www.bls.gov/jlt/jltover.htm"},
+    "CPS": {"n": 60000, "unit": "households", "url": "https://www.bls.gov/cps/cps_htgm.htm"},
+    "BTOS": {"n": null, "unit": "businesses; size not stated on a page we could read", "url": "https://www.census.gov/hfp/btos/methodology"},
+    "Indeed": {"n": null, "unit": "job postings on Indeed; count not stated", "url": "https://github.com/hiring-lab/job_postings_tracker"},
+    "NYFed": {"n": null, "unit": "American Community Survey respondents aged 22 to 27; count not stated", "url": "https://www.newyorkfed.org/research/college-labor-market"},
+    "Anthropic_usage": {"n": 1000000, "unit": "Claude.ai conversations per sample", "url": "https://www.anthropic.com/research/anthropic-economic-index-january-2026-report"},
+    "Anthropic_interviews": {"n": 58, "unit": "business customers interviewed", "url": "https://www.anthropic.com/research/working-with-ai"}
+  },
+  "btos_supplement": {
+    "source": "U.S. Census Bureau, BTOS AI supplement 2026, question 3 (AI-using firms, Nov 2025 to Feb 2026)",
+    "url": "https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx",
+    "supplement_tasks": 43.7,
+    "replace_tasks": 10.1
+  },
+  "anthropic": {
+    "usage_ranking": {"text": "Computing leads, then office, writing and teaching tasks.", "url": "https://www.anthropic.com/research/economic-index-december-2026-report", "data_end": "2026-10"},
+    "augmented": {"text": "52% of Claude.ai conversations augment rather than automate (Nov 2025).", "url": "https://www.anthropic.com/research/anthropic-economic-index-january-2026-report", "data_end": "2025-11"},
+    "unemployment": {"text": "No detectable rise for the most exposed workers (March); a stable gap between above- and below-average exposure (December).", "url": "https://www.anthropic.com/research/labor-market-impacts", "data_end": "2026-11"},
+    "demand": {"text": "Overall demand for workers shows little AI effect so far.", "url": "https://www.anthropic.com/research/economic-index-december-2026-report", "data_end": "2026-11"},
+    "young": {"text": "Job-finding into highly exposed jobs fell about 14% for ages 22 to 25 from 2022; barely significant.", "url": "https://www.anthropic.com/research/labor-market-impacts", "data_end": "2026-01"},
+    "hire_less": {"text": "Two-thirds of 58 interviewed customers hire less because of AI.", "url": "https://www.anthropic.com/research/working-with-ai", "data_end": "2026-10"},
+    "headcount": {"text": "Headcount in exposed industries fell after 2023.", "url": "https://www.anthropic.com/research/economic-index-december-2026-report", "data_end": "2026-06"},
+    "pay": {"text": "Real hourly pay grew at similar rates for above- and below-average exposure.", "url": "https://www.anthropic.com/research/economic-index-december-2026-report", "data_end": "2026-11"},
+    "productivity": {"text": "Output per hour rose over 20% in exposed industries since late 2022; AI adds 0.3 to 1 point a year.", "url": "https://www.anthropic.com/research/economic-index-december-2026-report", "data_end": "2026-06"}
+  }
+}

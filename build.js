@@ -29,6 +29,7 @@ const SITE_ORIGIN = 'https://www.aceengineer.com';
 // Explicit unlisted paths shared by the sitemap and the reachability gate.
 // Each must have a reason, carry noindex and stay out of internal navigation.
 const SITEMAP_EXCLUDE = {
+  'blog/where-engineering-and-trade-work-is-going-2027.html': 'draft article for owner review — noindex',
   'data/_article-parts/index.html': 'Synthetic article component tests (noindex)',
   'data/_example/index.html': 'component worked example — noindex',
   'deckhand.html': 'noindex redirect stub -> /mcp/',

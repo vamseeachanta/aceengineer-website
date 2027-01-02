@@ -69,6 +69,10 @@
   // 1.0 to 4.5 for steady current when Ks <= 1.8, as used in the article.
   var IL_LOCK_IN_VR = [1.0, 3.5];
   var CF_RESPONSE_VR = [4.0, 8.0];
+  // Page rule only (not the tool): the full Sec. 9.6.3.2 pure in-line range, used to
+  // keep a passing riser from reading "clear" when a mode sits in 3.5 to 4.5.
+  var IL_C205_VR = [1.0, 4.5];
+  var IL_C205_KS_MAX = 1.8;
   var SECONDS_PER_YEAR = 365.25 * 24.0 * 3600.0;
   var PROFILE_SAMPLES = 4001;
   var MAX_MODES = 200;
@@ -194,6 +198,7 @@
       var cf = intersection(vrLow, vrHigh, CF_LOCK_IN_VR[0], CF_LOCK_IN_VR[1], 6.0);
       var il = intersection(vrLow, vrHigh, IL_LOCK_IN_VR[0], IL_LOCK_IN_VR[1], 2.25);
       rows.push({ mode: mode, f: f, vrLow: vrLow, vrHigh: vrHigh, cf: cf !== null, il: il !== null,
+        ilC205: vrLow <= IL_C205_VR[1] && vrHigh >= IL_C205_VR[0],
         aOverD: cf !== null ? responseAmplitude(cf, ks) : 0.0 });
       if (vrHigh < Math.min(CF_LOCK_IN_VR[0], IL_LOCK_IN_VR[0])) break;
     }
@@ -248,9 +253,18 @@
 
     // The mode the chart shows: the dominant mode, else the first cross-flow mode, else the first locked mode, else mode 1.
     var shown = dominant || rows.filter(function (r) { return r.cf; })[0] || locked[0] || rows[0];
-    var answer = status === 'pass' ? 'clear' : status === 'fail' ? 'act' : 'closer';
+    // Page rules P1 and P2 (Appendix D): a tool pass is "clear" only when every lock-in is assessed.
+    // P1: a mode locks in cross-flow but none passes the power-in fraction, so no damage is counted.
+    // P2: Ks <= 1.8 and a mode reaches the DNV-RP-C205 pure in-line range 1.0 to 4.5.
+    var pageRules = [];
+    if (status === 'pass') {
+      if (dominant === null && rows.some(function (r) { return r.cf; })) pageRules.push('P1');
+      if (atMost(ks, IL_C205_KS_MAX) && rows.some(function (r) { return r.ilC205; })) pageRules.push('P2');
+    }
+    var answer = status === 'fail' ? 'act' : status === 'pass' && !pageRules.length ? 'clear' : 'closer';
     return {
-      status: status, answer: answer, reasons: reasons, longPath: longPath,
+      status: status, answer: answer, reasons: reasons, pageRules: pageRules, longPath: longPath,
+      ilC205Count: rows.filter(function (r) { return r.ilC205; }).length,
       modesChecked: nModes, lockIn: locked.length,
       cfCount: rows.filter(function (r) { return r.cf; }).length,
       ilCount: rows.filter(function (r) { return r.il; }).length,
@@ -258,7 +272,7 @@
       lifeYears: life, requiredYears: required, reynolds: reynolds, ks: ks,
       mass: mass.mass, massRatio: mass.massRatio, bore: mass.bore,
       shown: { mode: shown.mode, f: shown.f, vrLow: shown.vrLow, vrHigh: shown.vrHigh },
-      bands: { il: IL_LOCK_IN_VR, cf: CF_LOCK_IN_VR, response: CF_RESPONSE_VR },
+      bands: { il: IL_LOCK_IN_VR, cf: CF_LOCK_IN_VR, response: CF_RESPONSE_VR, ilC205: IL_C205_VR },
       toolArgs: {
         length_m: a.length_m, od_m: D, bore_m: mass.bore, youngs_modulus_mpa: a.youngs_modulus_mpa,
         mass_kg_m: mass.mass, tension_kn: a.tension_kn, boundary: 'pinned_pinned',

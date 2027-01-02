@@ -205,3 +205,22 @@ describe('point 5: printed numbers agree with the answer', () => {
     expect(answer()).toMatch(/^Act: the screen gives a cross-flow fatigue life of 0\.00?[1-9][0-9]* years/);
   });
 });
+
+describe('s6 point 1: a tool pass with an unassessed lock-in is not "Clear"', () => {
+  test('worked riser at 36 m, 50 kN, 0.72 m/s: mode 1 at reduced velocity 3.68 needs a closer look', () => {
+    set('r-length', '36');
+    set('r-tension', '50');
+    set('r-current', '0.72');
+    expect(answer()).toMatch(/^Needs a closer look: 1 of 2 modes can lock in, and the tool passes it, but that lock-in is not assessed\. No cross-flow mode passes the power-in fraction of 0\.1, so the screen counts no damage and gives no fatigue life\./);
+    expect(answer()).not.toMatch(/1 modes/);
+    expect(row('Answer')).toBe('Needs a closer look (tool verdict pass; page rule P1, P2)');
+    expect(row('Mode shown on the chart')).toMatch(/reduced velocity 3\.68 to 3\.68$/);
+  });
+  test('with Ks above 1.8 only the cross-flow rule applies', () => {
+    set('r-length', '36');
+    set('r-tension', '50');
+    set('r-current', '0.72');
+    set('r-damping', '0.06');
+    expect(row('Answer')).toBe('Needs a closer look (tool verdict pass; page rule P1)');
+  });
+});

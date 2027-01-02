@@ -196,8 +196,8 @@
         + ' required, in mode ' + r.dominantMode + '. Reduce the response (for example strakes over the length where mode '
         + r.dominantMode + ' draws energy, or more tension) and confirm with a full multimode VIV analysis.';
     } else if (r.answer === 'clear') {
-      text = r.lockIn ? (noneCounted ? 'Clear: ' + r.lockIn + ' modes can lock in, but ' + noneText + '; no in-line lock-in is flagged.'
-        : 'Clear: the cross-flow life of ' + life + ' meets the ' + req + ' required and no in-line lock-in is flagged.')
+      // A clear with a locked mode always has a counted dominant mode (page rule P1).
+      text = r.lockIn ? 'Clear: the cross-flow life of ' + life + ' meets the ' + req + ' required and no in-line lock-in is flagged.'
         : 'Clear: no mode of this riser locks in at this current; at the fastest current, mode 1 has a reduced velocity of '
           + vrHigh + ', below the lowest band edge of 1.';
     } else {
@@ -209,8 +209,13 @@
         T7: 'the dominant mode locks in where the response curve gives no amplitude',
         T10: 'the dominant mode meets the life' + (comparison.withinTolerance ? ' within numerical tolerance' : '')
           + ' but uses more than 0.10 of the allowable damage',
-      }[r.reasons[0]] || 'the screen raises rule ' + r.reasons.join(', ');
-      text = 'Needs a closer look: ' + r.lockIn + ' of ' + r.modesChecked + ' modes can lock in, and ' + why
+      }[r.reasons[0]] || {
+        P1: 'the tool passes it, but that lock-in is not assessed',
+        P2: 'the tool passes it, but ' + r.ilC205Count + (r.ilC205Count === 1 ? ' mode reaches' : ' modes reach')
+          + ' the DNV-RP-C205 pure in-line range 1.0 to 4.5 (Ks ' + f(r.ks, 3) + ', at most 1.8), which the tool does not assess',
+      }[r.pageRules[0]] || 'the screen raises rule ' + r.reasons.join(', ');
+      text = 'Needs a closer look: ' + r.lockIn + ' of ' + r.modesChecked + (r.modesChecked === 1 ? ' mode' : ' modes')
+        + ' can lock in, and ' + why
         + (noneCounted ? '. ' + noneText.charAt(0).toUpperCase() + noneText.slice(1)
           : r.longPath && r.lifeYears !== null ? '. The cross-flow estimate for mode ' + r.dominantMode + ' is ' + life + ' against ' + req : '')
         + '. Assess it with a full VIV analysis before closing the point.';
@@ -224,7 +229,8 @@
       'Reduced velocity of mode ' + s.mode + ' from ' + vrRange
       + ', against the screen\'s lock-in bands: in-line 1 to 3.5, cross-flow 3 to 16, and its amplitude curve 4 to 8 (not verified; DNV-RP-C205 puts the largest response normally at 5 to 9).');
     var table = [
-      ['Answer', WORD[r.answer] + ' (tool verdict ' + r.status + (r.reasons.length ? ', rule ' + r.reasons.join(', ') : '') + ')'],
+      ['Answer', WORD[r.answer] + ' (tool verdict ' + r.status + (r.reasons.length ? ', rule ' + r.reasons.join(', ') : '')
+        + (r.pageRules.length ? '; page rule ' + r.pageRules.join(', ') : '') + ')'],
       ['Path', r.longPath ? 'Long riser (longer than 100 diameters), power-in fraction ' + a.power_in : 'Short riser (100 diameters or less)'],
       ['Modes checked', String(r.modesChecked)],
       ['Modes that can lock in', r.lockIn + ' (cross-flow ' + r.cfCount + ', in-line ' + r.ilCount + ')'],

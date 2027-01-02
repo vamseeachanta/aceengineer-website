@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2027-01-01",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/vortex-induced-vibration-screening-risers-free-spans.html",
     "articleSection": "Energy Street · Offshore engineering",
-    "wordCount": "8094"
+    "wordCount": "8263"
 }
     </script>
 
@@ -709,7 +709,7 @@ rootPath: "../"
 {"letter":"D","title":"Decision rules and the multimode analysis"}
 </script>
 <section aria-labelledby="s7"><h2 id="s7">7. Decision: full VIV analysis</h2>
-<p id="answer-rule">How the page tool chooses its answer. Riser: act when <code>riser_viv_screen</code> returns <code>fail</code>, a closer look when it escalates, clear when it passes. Span: act at or above cross-flow onset; a closer look at or above in-line onset, or up to 10 % below its speed (a rule of this page, not of DNV-RP-F105); clear otherwise.</p>
+<p id="answer-rule">How the page tool chooses its answer. Riser: act when <code>riser_viv_screen</code> returns <code>fail</code>, a closer look when it escalates, clear when it passes with every lock-in assessed. A pass still reads a closer look under two page rules, which the tool does not apply: P1, a mode locks in cross-flow (3 to 16) but no mode passes the power-in fraction, so no damage is counted; P2, Ks is at most 1.8 and a mode reaches reduced velocity 1.0 to 4.5, the DNV-RP-C205 pure in-line range for steady current (§9.6.3.2) <a href="#ref5">[5]</a>, above the tool’s in-line band of 1 to 3.5. For example, the worked riser at 36 m, 50 kN and a uniform 0.72 m/s passes in the tool with mode 1 at reduced velocity 3.68 and Ks 0.372, and the page answers a closer look (P1 and P2). Span: act at or above cross-flow onset; a closer look at or above in-line onset, or up to 10 % below its speed (a rule of this page, not of DNV-RP-F105); clear otherwise.</p>
 <ul>
 <li><a href="#modes">Table 7</a> identifies 102 distinct candidate modes under the workflow’s bands. Cross-flow 3 to 16 covers modes 1 through 46 and in-line 1.0 to 4.5 covers modes 3 through 102, so 102 modes overlap. The riser workflow calls for detailed analysis at three or more flagged modes <a href="#ref1">[1]</a>.
 <ul>
@@ -974,6 +974,7 @@ print("Last mode checked", n)</code></pre>
 <p>r2.0, 31 December 2026. The page now opens with the question it answers and a tool: riser or pipe span on the seabed, with the worked cases filled in, one sentence (clear, needs a closer look, act), one chart and a table. The tool was checked against 11 live calls of <code>riser_viv_screen</code> and 8 runs of the digitalmodel free-span functions. The worked case, unchanged, moved into folds; <a href="#limits">Table 8</a> gained the limits of the span functions and of the page tool.</p>
 <p>r2.1, 1 January 2027. The span form and <a href="#limits">Table 8</a> now explain the frequency factor and span length limit. Both screens check input ranges before giving a result.</p>
 <p>r3.0, 1 January 2027. Brought to the article standard of 1 January 2027: a short factual title, an executive summary with a schematic of the worked riser and span, the worked-case chart and the checks as range bars in the main text, and the worked case, comparisons, limits, engine functions, revision history and Deckhand prompt in lettered Appendices A to J. Tables C1, C2 and B1 are now F1, F2 and H1. The Deckhand prompt was called again on 1 January 2027 with the same result. No engineering number changed.</p>
+<p>r3.1, 2 January 2027. A riser that the tool passes now reads a closer look, not clear, when a cross-flow lock-in is not counted or a mode reaches the DNV-RP-C205 pure in-line range 1.0 to 4.5 with Ks at most 1.8 (page rules P1 and P2, <a href="#answer-rule">Appendix D</a>). No engineering number changed.</p>
 </section>
 </details>
 

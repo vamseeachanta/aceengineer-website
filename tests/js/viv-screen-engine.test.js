@@ -119,6 +119,39 @@ describe('page riser screen against live riser_viv_screen calls', () => {
   });
 });
 
+describe('s6 point 1: page rules P1 and P2 on a tool pass', () => {
+  const base = { ...rec.riser_defaults, ...rec.risers[0].inputs };
+  const run = (L, T, U, extra = {}) => V.riserScreen({ ...base, length_m: L, tension_kn: T, profile: [[0, U]], ...extra });
+  // Inputs from the second reader's round 6; the tool's own verdict stays "pass" (parity).
+  test.each([[36, 50, 0.72], [36, 0, 0.655], [36, 0, 0.748], [36, 100, 0.712], [36, 100, 0.765], [100, 0, 0.092]])(
+    'L %d m, T %d kN, U %d m/s: pass, but a closer look', (L, T, U) => {
+      const r = run(L, T, U);
+      expect(r.status).toBe('pass');
+      expect(r.longPath).toBe(true);
+      expect(r.cfCount).toBe(1);
+      expect(r.dominantMode).toBeNull();
+      expect(r.pageRules).toEqual(['P1', 'P2']);
+      expect(r.answer).toBe('closer');
+    });
+  test('reduced velocity 3.68 and Ks 0.372 at 36 m, 50 kN, 0.72 m/s', () => {
+    const r = run(36, 50, 0.72);
+    expect(r.shown.vrHigh).toBeCloseTo(3.6845, 3);
+    expect(r.ks).toBeCloseTo(0.3717, 4);
+    expect(r.ilC205Count).toBe(1);
+  });
+  test('Ks above 1.8 drops P2 and keeps P1', () => {
+    const r = run(36, 50, 0.72, { damping: 0.06 });
+    expect(r.ks).toBeCloseTo(2.2305, 3);
+    expect(r.pageRules).toEqual(['P1']);
+    expect(r.answer).toBe('closer');
+  });
+  test('no page rule on a non-pass, and a pass with no locked mode stays clear', () => {
+    expect(run(35, 50, 0.72).pageRules).toEqual([]);
+    const r = run(30, 2500, 0.3);
+    expect([r.status, r.answer, r.pageRules.length]).toEqual(['pass', 'clear', 0]);
+  });
+});
+
 describe('page span screen against digitalmodel SpanOnsetScreening', () => {
   test.each(rec.spans.map(s => [s.id, s]))('%s', (id, s) => {
     const i = s.inputs;

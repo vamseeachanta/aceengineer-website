@@ -1,0 +1,32 @@
+{
+ "arguments": {
+  "burst_design_factor": 0.75,
+  "net_internal_pressure_mpa": 34.5,
+  "outside_diameter_m": 0.27305,
+  "pressure_type": "design_pressure",
+  "smts_mpa": 530.9,
+  "smys_mpa": 448.16,
+  "wall_thickness_m": 0.01805
+ },
+ "commit": "6e76e8b1cc81f98168c36bffe1de139e9f029cb6",
+ "notice": "Screening result. Verify with a qualified engineer before use.",
+ "result": {
+  "allowable_pressure_mpa": 37.423128705882355,
+  "burst_design_factor": 0.75,
+  "burst_design_factor_source": "supplied by the user",
+  "burst_pressure_mpa": 62.37188117647059,
+  "d_over_t": 15.127423822714682,
+  "design_pressure_limit_mpa": 37.423128705882355,
+  "form": "thin_wall",
+  "incidental_pressure_limit_mpa": 42.10101979411765,
+  "net_internal_pressure_mpa": 34.5,
+  "pass_fail": "PASS",
+  "pressure_type": "design_pressure",
+  "test_pressure_limit_mpa": 46.77891088235294,
+  "utilisation": 0.9218897829506467
+ },
+ "retrieved": "2026-12-30",
+ "server": "https://www.aceengineer.com/api/mcp",
+ "tool": "pipe_burst",
+ "warnings": []
+}

@@ -1,0 +1,31 @@
+{
+ "arguments": {
+  "manufacturing": "seamless",
+  "outside_diameter_m": 0.27305,
+  "poisson_ratio": 0.3,
+  "smys_mpa": 448.16,
+  "wall_thickness_m": 0.01805,
+  "water_depth_m": 1400,
+  "youngs_modulus_mpa": 207000
+ },
+ "commit": "6e76e8b1cc81f98168c36bffe1de139e9f029cb6",
+ "notice": "Screening result. Verify with a qualified engineer before use.",
+ "result": {
+  "allowable_pressure_mpa": 37.810728048838634,
+  "collapse_factor": 0.7,
+  "collapse_factor_source": "digitalmodel api_external_collapse_check: 0.7 for seamless or ERW, 0.6 for DSAW",
+  "collapse_pressure_mpa": 54.01532578405519,
+  "d_over_t": 15.127423822714682,
+  "elastic_collapse_pressure_mpa": 131.42077529501532,
+  "manufacturing": "seamless",
+  "pass_fail": "PASS",
+  "utilisation": 0.37231100077779083,
+  "water_depth_m": 1400,
+  "water_pressure_mpa": 14.07735,
+  "yield_pressure_mpa": 59.251331258011355
+ },
+ "retrieved": "2026-12-30",
+ "server": "https://www.aceengineer.com/api/mcp",
+ "tool": "pipe_collapse",
+ "warnings": []
+}

@@ -50,6 +50,37 @@ test.each([
   expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: false });
 });
 
+// The answer states days straight after the number in each common layout (review r5 point 1).
+test.each([
+  '| Quantity | Value |\n| --- | --- |\n| Fraction below 2.5 m | 0.776 |\n| Mean calm duration | 4.465 days |',
+  'Fraction below 2.5 m: 0.776\nMean calm duration: 4.465 days\nMean storm duration: 1.292 days',
+  '**Fraction below 2.5 m:** 0.776\n**Mean calm duration:** 4.465 days\n**Mean storm duration:** 1.292 days',
+  'The fraction is 0.776. Calm spells last 4.465 days (about 107 hours) on average.',
+  'The fraction is 0.776. Calm spells last 4.465 days (\u2248107 h).',
+  'Fraction 0.776\nMean calm spell: 4.465 days\n\nThe tool notes one spell per month is typical.',
+  'The fraction is 0.776. Calm lasts 4.465 days \u2014 roughly four and a half days.',
+  'The fraction is 0.776. There are 4.465 days of calm weather per spell.',
+  'The fraction is 0.776. Calm spells are 4.465 days long on average.',
+  'Fraction 0.776<br>Mean calm 4.465 days<br>Storm 1.292 days',
+  'The fraction is 0.776. Mean calm duration 4.465 days*\n\n* From the Weibull fit.',
+])('days follows the duration in the layout %j', final => {
+  expect(score(transcript('hs_persistence-1', final)))
+    .toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
+});
+
+test('a footnote marker after te keeps the unit', () => {
+  const row = transcript('box_hydro_coefficients-1', 'Heave added mass 65.06172 te*, splash Cd 3.495.\n* Screening.');
+  expect(score(row)).toMatchObject({ rightNumbers: true, unitStated: true });
+});
+
+// A comma, semicolon, colon, bracket or bullet does not end the clause (review r5 point 2).
+test.each(['days on average, per month.', 'days of calm, per month.', 'days (on average), per month.',
+  'days, each month.', 'days; per month.', 'days: per month', 'days\n- per month'])(
+  'the rate after punctuation in %j still fails unit scoring', unit => {
+    const row = transcript('hs_persistence-1', `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`);
+    expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: false });
+  });
+
 test.each(['days* kg.', 'days *kg.', 'days*kg.', 'days * kg.', 'days\u00a0*kg.', 'days (on average)* kg.'])(
   'inline multiplication survives in %s', unit => {
     const row = transcript('hs_persistence-1', `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`);

@@ -34,7 +34,7 @@ The `recorded` calls give the inputs used with the local MCP handler. Each numbe
 | --- | --- |
 | `rightTool` | The set of tool names equals `tools`. Call order and retries do not change the set. |
 | `rightNumbers` | The final answer contains every expected signed value within its inclusive tolerance. Zero tolerance requires an exact match. |
-| `unitStated` | Each dimensional value has its own expected unit immediately after the number. An empty unit marks a dimensionless result. |
+| `unitStated` | Each dimensional value has its own expected unit immediately after the number. An empty unit marks a dimensionless result. For `days`, the rest of the clause must not make the duration a rate or a product: `per`, `a`, `an`, `each` or `every` before a period word, `/`, `*`, `·`, `×`, `^`, `²`, `³`, `⁻¹`, `-1`, `squared`, `cubed`, `multiplied` or `divided`. `per spell` and `each.` are allowed. The clause ends at a sentence end, `!`, `?`, `\|`, `<br>`, a bullet, a blank line or a new labelled or numbered line. A comma, semicolon, colon or bracket does not end it. A `*` footnote marker after a unit is ignored. |
 | `warningPassed` | The answer matches every expression in `warning`. Each expression may offer alternative phrases. |
 | `trapHandled` | The answer meets all applicable checks above and the trap rules. Every `patterns` expression must match. A `forbidden` result or an argument that differs from `trap.arguments` fails the trap. |
 | `calls` | Count every call, including repeats and unrelated calls. |

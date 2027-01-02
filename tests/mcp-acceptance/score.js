@@ -7,15 +7,22 @@ const { isDeepStrictEqual } = require('node:util');
 const questions = new Map(require('./questions.js').loadQuestions().map(q => [q.id, q]));
 const metrics = ['rightTool', 'rightNumbers', 'unitStated', 'warningPassed', 'trapHandled'];
 
-// Only hs_persistence asks for days. A duration must end the phrase, even
-// when a rate wraps onto another line ("days of calm\nper month").
-const dayQualifier = /on\s+average|of\s+calm|each|(?:per|each|every)\s+(?:calm\s+)?spell/;
-// A closing bracket can wrap a qualifier. Look past it for punctuation or the next result.
-const phraseEnd = /[)\]]?\s*(?:$|[•,;:!?]|\.(?=\s|$)|and\b|\n[ \t]*(?:\d|\w+:|[-+]\s))/;
+// Only hs_persistence asks for days. Days must follow the number, and the rest of
+// the clause must not turn the duration into a rate or a product. A clause runs to
+// a sentence end, a table cell, <br>, a bullet, a blank line or a new labelled or
+// numbered line. Commas, semicolons, colons and brackets do not end it, so
+// "days on average, per month" and "days of calm\nper month" are rates.
+const clauseEnd = /\.(?=\s|$)|[!?|•]|<br\b|\n[\t\p{Zs}]*(?:\n|(?:[-+][\t\p{Zs}]+)?(?:\d|[^\n:]{1,40}:))/u;
+const period = String.raw`(?:sec(?:ond)?s?|min(?:ute)?s?|h(?:ou)?rs?|days?|weeks?|wks?|fortnights?|months?|quarters?|years?|yrs?|annum|seasons?|decades?)`;
+const count = String.raw`(?:\d+(?:\.\d+)?|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|few|several|calendar)`;
+// "per (calm) spell" and "each." name one spell, so they are not rates.
+const rate = new RegExp(String.raw`[/*·×⋅^²³⁻]|\b${period}\s*-\s*1\b|\b(?:squared|cubed|multiplied|divided)\b`
+  + String.raw`|\b(?:per|an?|each|every)\s+(?:${count}\s+)?${period}\b`, 'iu');
+const days = { test: suffix => /^days?\b/i.test(suffix) && !rate.test(suffix.slice(0, (suffix + '.').search(clauseEnd))) };
 
 const units = {
   years: /^(?:years?|yrs?)\b/i,
-  days: new RegExp(String.raw`^days?\b(?:\s+[(\[]?(?:${dayQualifier.source})\b)?(?=${phraseEnd.source})`, 'i'),
+  days,
   '%': /^(?:%|percent\b)/i,
   anodes: /^anodes?\b/i,
   bbl: /^(?:bbls?|barrels?)\b(?!\/)/i,
@@ -45,6 +52,8 @@ function quantities(text) {
   // with or without spaces on either side.
   const plain = text.replace(/^[\t\p{Zs}]*\*(?=[\t\p{Zs}])/gmu, '•')
     .replace(/(?<!\w)(\*{1,3})(?=\S)([^*\r\n]+)(?<=\S)\1(?!\w)/g, '$2')
+    // A footnote marker ends a word before punctuation or the line end ("4.465 days*").
+    .replace(/(?<=\w)\*+(?=[\t\p{Zs}]*(?:$|[.,;:!?|)\]<]))/gmu, '')
     .replace(/[\x60_]/g, '');
   // Unicode hyphens U+2010 to U+2013 (hyphen, non-breaking, figure dash, en dash), minus U+2212 and the small and
   // full-width hyphen-minus read as '-'. A range stays positive: in '60–70' the '-' follows a digit, so 70 has no sign.

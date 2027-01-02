@@ -1,0 +1,589 @@
+{
+ "tool": "cooling_plant_annual_energy",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "1f304e13d0c3516915ee7f5f3a2fcd8783d937d3",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-26",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.power.datacenter.cooling_plant_annual.cooling_plant_annual_energy"
+ ],
+ "outputs": {
+  "total_hours": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "annual_it_energy_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "annual_cooling_energy_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "compressor_energy_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "auxiliary_energy_mwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "partial_pue_cooling": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "annual_water_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "evaporation_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "drift_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "blowdown_m3": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "wue_l_per_kwh": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "full_free_cooling_hours": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "partial_free_cooling_hours": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak.dry_bulb_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak.wet_bulb_c": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak.cop": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak.economizer_fraction": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "peak.cooling_power_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_check.installed_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_check.required_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "capacity_check.margin_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "plant": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "capacity_check.passes": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "capacity_check.criterion": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  },
+  "not_established[]": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts, labels and verdicts: equal"
+  }
+ },
+ "cases": [
+  {
+   "label": "Synthetic 1000 kW hall, 1000 h at 30/20 degC, water-cooled (the tool example)",
+   "arguments": {
+    "weather_bins": [
+     {
+      "hours": 1000,
+      "dry_bulb_c": 30,
+      "wet_bulb_c": 20
+     }
+    ],
+    "it_load_kw": 1000,
+    "plant": "water_cooled",
+    "chw_supply_c": 15,
+    "chw_return_c": 25,
+    "evaporator_approach_k": 5,
+    "air_cooled_condenser_approach_k": 15,
+    "water_cooled_condenser_approach_k": 2,
+    "tower_approach_k": 4,
+    "condenser_water_range_k": 5,
+    "economizer_approach_k": 2,
+    "minimum_lift_k": 15,
+    "carnot_efficiency": 0.5,
+    "chw_pump_kw_per_kw": 0.02,
+    "heat_rejection_kw_per_kw": 0.03,
+    "installed_cooling_capacity_kw": 1200,
+    "cycles_of_concentration": 4,
+    "drift_fraction": 0.0005,
+    "latent_heat_kj_per_kg": 2450,
+    "water_specific_heat_kj_per_kgk": 4.18,
+    "water_density_kg_per_m3": 1000
+   },
+   "expected": {
+    "plant": "water_cooled",
+    "total_hours": 1000.0,
+    "annual_it_energy_mwh": 1000.0,
+    "annual_cooling_energy_mwh": 202.7812113720643,
+    "compressor_energy_mwh": 148.33127317676144,
+    "auxiliary_energy_mwh": 54.44993819530284,
+    "partial_pue_cooling": 1.2027812113720642,
+    "annual_water_m3": 2249.7918821422263,
+    "evaporation_m3": 1687.3439116066697,
+    "drift_m3": 98.89934410134788,
+    "blowdown_m3": 463.5486264342087,
+    "wue_l_per_kwh": 2.249791882142226,
+    "full_free_cooling_hours": 0.0,
+    "partial_free_cooling_hours": 0.0,
+    "peak.dry_bulb_c": 30.0,
+    "peak.wet_bulb_c": 20.0,
+    "peak.cop": 6.741666666666666,
+    "peak.economizer_fraction": 0.0,
+    "peak.cooling_power_kw": 202.7812113720643,
+    "capacity_check.installed_kw": 1200.0,
+    "capacity_check.required_kw": 1000.0,
+    "capacity_check.margin_kw": 200.0,
+    "capacity_check.passes": true,
+    "capacity_check.criterion": "installed chiller capacity >= IT heat load (no ambient derating)",
+    "not_established[0]": "ASHRAE 90.4 mechanical load component compliance: the limit values are not held in this repository.",
+    "not_established[1]": "Chiller capacity derating at high ambient: no manufacturer data supplied.",
+    "not_established[2]": "Humidification, adiabatic assist and other site water uses: not modelled."
+   }
+  },
+  {
+   "label": "Same bin, air-cooled chillers: lift 35 K, no site water",
+   "arguments": {
+    "weather_bins": [
+     {
+      "hours": 1000,
+      "dry_bulb_c": 30,
+      "wet_bulb_c": 20
+     }
+    ],
+    "it_load_kw": 1000,
+    "plant": "air_cooled",
+    "chw_supply_c": 15,
+    "chw_return_c": 25,
+    "evaporator_approach_k": 5,
+    "air_cooled_condenser_approach_k": 15,
+    "water_cooled_condenser_approach_k": 2,
+    "tower_approach_k": 4,
+    "condenser_water_range_k": 5,
+    "economizer_approach_k": 2,
+    "minimum_lift_k": 15,
+    "carnot_efficiency": 0.5,
+    "chw_pump_kw_per_kw": 0.02,
+    "heat_rejection_kw_per_kw": 0.03,
+    "installed_cooling_capacity_kw": 1200,
+    "cycles_of_concentration": 4,
+    "drift_fraction": 0.0005,
+    "latent_heat_kj_per_kg": 2450,
+    "water_specific_heat_kj_per_kgk": 4.18,
+    "water_density_kg_per_m3": 1000
+   },
+   "expected": {
+    "plant": "air_cooled",
+    "total_hours": 1000.0,
+    "annual_it_energy_mwh": 1000.0,
+    "annual_cooling_energy_mwh": 304.63535228677387,
+    "compressor_energy_mwh": 247.21878862793574,
+    "auxiliary_energy_mwh": 57.41656365883807,
+    "partial_pue_cooling": 1.3046353522867737,
+    "annual_water_m3": 0.0,
+    "evaporation_m3": 0.0,
+    "drift_m3": 0.0,
+    "blowdown_m3": 0.0,
+    "wue_l_per_kwh": 0.0,
+    "full_free_cooling_hours": 0.0,
+    "partial_free_cooling_hours": 0.0,
+    "peak.dry_bulb_c": 30.0,
+    "peak.wet_bulb_c": 20.0,
+    "peak.cop": 4.045,
+    "peak.economizer_fraction": 0.0,
+    "peak.cooling_power_kw": 304.6353522867738,
+    "capacity_check.installed_kw": 1200.0,
+    "capacity_check.required_kw": 1000.0,
+    "capacity_check.margin_kw": 200.0,
+    "capacity_check.passes": true,
+    "capacity_check.criterion": "installed chiller capacity >= IT heat load (no ambient derating)",
+    "not_established[0]": "ASHRAE 90.4 mechanical load component compliance: the limit values are not held in this repository.",
+    "not_established[1]": "Chiller capacity derating at high ambient: no manufacturer data supplied.",
+    "not_established[2]": "Humidification, adiabatic assist and other site water uses: not modelled."
+   }
+  },
+  {
+   "label": "Synthetic six-bin year of 8760 h, air-cooled with dry-cooler economizer",
+   "arguments": {
+    "weather_bins": [
+     {
+      "hours": 800,
+      "dry_bulb_c": -5,
+      "wet_bulb_c": -7
+     },
+     {
+      "hours": 1500,
+      "dry_bulb_c": 5,
+      "wet_bulb_c": 2
+     },
+     {
+      "hours": 2200,
+      "dry_bulb_c": 14,
+      "wet_bulb_c": 10
+     },
+     {
+      "hours": 2400,
+      "dry_bulb_c": 22,
+      "wet_bulb_c": 16
+     },
+     {
+      "hours": 1500,
+      "dry_bulb_c": 29,
+      "wet_bulb_c": 21
+     },
+     {
+      "hours": 360,
+      "dry_bulb_c": 35,
+      "wet_bulb_c": 24
+     }
+    ],
+    "it_load_kw": 1000,
+    "plant": "air_cooled_economizer",
+    "chw_supply_c": 15,
+    "chw_return_c": 25,
+    "evaporator_approach_k": 5,
+    "air_cooled_condenser_approach_k": 15,
+    "water_cooled_condenser_approach_k": 2,
+    "tower_approach_k": 4,
+    "condenser_water_range_k": 5,
+    "economizer_approach_k": 2,
+    "minimum_lift_k": 15,
+    "carnot_efficiency": 0.5,
+    "chw_pump_kw_per_kw": 0.02,
+    "heat_rejection_kw_per_kw": 0.03,
+    "installed_cooling_capacity_kw": 1200,
+    "cycles_of_concentration": 4,
+    "drift_fraction": 0.0005,
+    "latent_heat_kj_per_kg": 2450,
+    "water_specific_heat_kj_per_kgk": 4.18,
+    "water_density_kg_per_m3": 1000
+   },
+   "expected": {
+    "plant": "air_cooled_economizer",
+    "total_hours": 8760.0,
+    "annual_it_energy_mwh": 8760.0,
+    "annual_cooling_energy_mwh": 1368.5103302136677,
+    "compressor_energy_mwh": 903.4080875860851,
+    "auxiliary_energy_mwh": 465.10224262758254,
+    "partial_pue_cooling": 1.1562226404353502,
+    "annual_water_m3": 0.0,
+    "evaporation_m3": 0.0,
+    "drift_m3": 0.0,
+    "blowdown_m3": 0.0,
+    "wue_l_per_kwh": 0.0,
+    "full_free_cooling_hours": 2300.0,
+    "partial_free_cooling_hours": 4600.0,
+    "peak.dry_bulb_c": 35.0,
+    "peak.wet_bulb_c": 24.0,
+    "peak.cop": 3.5393749999999997,
+    "peak.economizer_fraction": 0.0,
+    "peak.cooling_power_kw": 341.0118311848844,
+    "capacity_check.installed_kw": 1200.0,
+    "capacity_check.required_kw": 1000.0,
+    "capacity_check.margin_kw": 200.0,
+    "capacity_check.passes": true,
+    "capacity_check.criterion": "installed chiller capacity >= IT heat load (no ambient derating)",
+    "not_established[0]": "ASHRAE 90.4 mechanical load component compliance: the limit values are not held in this repository.",
+    "not_established[1]": "Chiller capacity derating at high ambient: no manufacturer data supplied.",
+    "not_established[2]": "Humidification, adiabatic assist and other site water uses: not modelled."
+   }
+  },
+  {
+   "label": "Synthetic six-bin year of 8760 h, water-cooled with water-side economizer",
+   "arguments": {
+    "weather_bins": [
+     {
+      "hours": 800,
+      "dry_bulb_c": -5,
+      "wet_bulb_c": -7
+     },
+     {
+      "hours": 1500,
+      "dry_bulb_c": 5,
+      "wet_bulb_c": 2
+     },
+     {
+      "hours": 2200,
+      "dry_bulb_c": 14,
+      "wet_bulb_c": 10
+     },
+     {
+      "hours": 2400,
+      "dry_bulb_c": 22,
+      "wet_bulb_c": 16
+     },
+     {
+      "hours": 1500,
+      "dry_bulb_c": 29,
+      "wet_bulb_c": 21
+     },
+     {
+      "hours": 360,
+      "dry_bulb_c": 35,
+      "wet_bulb_c": 24
+     }
+    ],
+    "it_load_kw": 1000,
+    "plant": "water_cooled_economizer",
+    "chw_supply_c": 15,
+    "chw_return_c": 25,
+    "evaporator_approach_k": 5,
+    "air_cooled_condenser_approach_k": 15,
+    "water_cooled_condenser_approach_k": 2,
+    "tower_approach_k": 4,
+    "condenser_water_range_k": 5,
+    "economizer_approach_k": 2,
+    "minimum_lift_k": 15,
+    "carnot_efficiency": 0.5,
+    "chw_pump_kw_per_kw": 0.02,
+    "heat_rejection_kw_per_kw": 0.03,
+    "installed_cooling_capacity_kw": 1200,
+    "cycles_of_concentration": 4,
+    "drift_fraction": 0.0005,
+    "latent_heat_kj_per_kg": 2450,
+    "water_specific_heat_kj_per_kgk": 4.18,
+    "water_density_kg_per_m3": 1000
+   },
+   "expected": {
+    "plant": "water_cooled_economizer",
+    "total_hours": 8760.0,
+    "annual_it_energy_mwh": 8760.0,
+    "annual_cooling_energy_mwh": 975.3533462828889,
+    "compressor_energy_mwh": 521.7022779445524,
+    "auxiliary_energy_mwh": 453.6510683383365,
+    "partial_pue_cooling": 1.1113417061966768,
+    "annual_water_m3": 18184.55956495259,
+    "evaporation_m3": 13638.419673714445,
+    "drift_m3": 799.3810574306314,
+    "blowdown_m3": 3746.7588338075166,
+    "wue_l_per_kwh": 2.0758629640356836,
+    "full_free_cooling_hours": 2300.0,
+    "partial_free_cooling_hours": 4600.0,
+    "peak.dry_bulb_c": 35.0,
+    "peak.wet_bulb_c": 24.0,
+    "peak.cop": 5.662999999999999,
+    "peak.economizer_fraction": 0.0,
+    "peak.cooling_power_kw": 231.8823944905527,
+    "capacity_check.installed_kw": 1200.0,
+    "capacity_check.required_kw": 1000.0,
+    "capacity_check.margin_kw": 200.0,
+    "capacity_check.passes": true,
+    "capacity_check.criterion": "installed chiller capacity >= IT heat load (no ambient derating)",
+    "not_established[0]": "ASHRAE 90.4 mechanical load component compliance: the limit values are not held in this repository.",
+    "not_established[1]": "Chiller capacity derating at high ambient: no manufacturer data supplied.",
+    "not_established[2]": "Humidification, adiabatic assist and other site water uses: not modelled."
+   }
+  },
+  {
+   "label": "Six-bin year, water-cooled, capacity below the load and drift above E/(C-1) (blowdown clipped)",
+   "arguments": {
+    "weather_bins": [
+     {
+      "hours": 800,
+      "dry_bulb_c": -5,
+      "wet_bulb_c": -7
+     },
+     {
+      "hours": 1500,
+      "dry_bulb_c": 5,
+      "wet_bulb_c": 2
+     },
+     {
+      "hours": 2200,
+      "dry_bulb_c": 14,
+      "wet_bulb_c": 10
+     },
+     {
+      "hours": 2400,
+      "dry_bulb_c": 22,
+      "wet_bulb_c": 16
+     },
+     {
+      "hours": 1500,
+      "dry_bulb_c": 29,
+      "wet_bulb_c": 21
+     },
+     {
+      "hours": 360,
+      "dry_bulb_c": 35,
+      "wet_bulb_c": 24
+     }
+    ],
+    "it_load_kw": 1000,
+    "plant": "water_cooled",
+    "chw_supply_c": 15,
+    "chw_return_c": 25,
+    "evaporator_approach_k": 5,
+    "air_cooled_condenser_approach_k": 15,
+    "water_cooled_condenser_approach_k": 2,
+    "tower_approach_k": 4,
+    "condenser_water_range_k": 5,
+    "economizer_approach_k": 2,
+    "minimum_lift_k": 15,
+    "carnot_efficiency": 0.5,
+    "chw_pump_kw_per_kw": 0.02,
+    "heat_rejection_kw_per_kw": 0.03,
+    "installed_cooling_capacity_kw": 900,
+    "cycles_of_concentration": 1.2,
+    "drift_fraction": 0.2,
+    "latent_heat_kj_per_kg": 2450,
+    "water_specific_heat_kj_per_kgk": 4.18,
+    "water_density_kg_per_m3": 1000
+   },
+   "expected": {
+    "plant": "water_cooled",
+    "total_hours": 8760.0,
+    "annual_it_energy_mwh": 8760.0,
+    "annual_cooling_energy_mwh": 1531.4769556772028,
+    "compressor_energy_mwh": 1061.628112307964,
+    "auxiliary_energy_mwh": 469.8488433692388,
+    "partial_pue_cooling": 1.1748261364928314,
+    "annual_water_m3": 352784.5188806034,
+    "evaporation_m3": 14431.780083391293,
+    "drift_m3": 338352.73879721214,
+    "blowdown_m3": 0.0,
+    "wue_l_per_kwh": 40.27220535166706,
+    "full_free_cooling_hours": 0.0,
+    "partial_free_cooling_hours": 0.0,
+    "peak.dry_bulb_c": 35.0,
+    "peak.wet_bulb_c": 24.0,
+    "peak.cop": 5.662999999999999,
+    "peak.economizer_fraction": 0.0,
+    "peak.cooling_power_kw": 231.8823944905527,
+    "capacity_check.installed_kw": 900.0,
+    "capacity_check.required_kw": 1000.0,
+    "capacity_check.margin_kw": -100.0,
+    "capacity_check.passes": false,
+    "capacity_check.criterion": "installed chiller capacity >= IT heat load (no ambient derating)",
+    "not_established[0]": "ASHRAE 90.4 mechanical load component compliance: the limit values are not held in this repository.",
+    "not_established[1]": "Chiller capacity derating at high ambient: no manufacturer data supplied.",
+    "not_established[2]": "Humidification, adiabatic assist and other site water uses: not modelled."
+   }
+  },
+  {
+   "label": "Minimum lift governs: cold bins on air-cooled chillers, lift held at 20 K",
+   "arguments": {
+    "weather_bins": [
+     {
+      "hours": 800,
+      "dry_bulb_c": -5,
+      "wet_bulb_c": -7
+     },
+     {
+      "hours": 1500,
+      "dry_bulb_c": 5,
+      "wet_bulb_c": 2
+     }
+    ],
+    "it_load_kw": 1000,
+    "plant": "air_cooled",
+    "chw_supply_c": 15,
+    "chw_return_c": 25,
+    "evaporator_approach_k": 5,
+    "air_cooled_condenser_approach_k": 15,
+    "water_cooled_condenser_approach_k": 2,
+    "tower_approach_k": 4,
+    "condenser_water_range_k": 5,
+    "economizer_approach_k": 2,
+    "minimum_lift_k": 20,
+    "carnot_efficiency": 0.5,
+    "chw_pump_kw_per_kw": 0.02,
+    "heat_rejection_kw_per_kw": 0.03,
+    "installed_cooling_capacity_kw": 1200,
+    "cycles_of_concentration": 4,
+    "drift_fraction": 0.0005,
+    "latent_heat_kj_per_kg": 2450,
+    "water_specific_heat_kj_per_kgk": 4.18,
+    "water_density_kg_per_m3": 1000
+   },
+   "expected": {
+    "plant": "air_cooled",
+    "total_hours": 2300.0,
+    "annual_it_energy_mwh": 2300.0,
+    "annual_cooling_energy_mwh": 449.66360586261703,
+    "compressor_energy_mwh": 324.91612219671555,
+    "auxiliary_energy_mwh": 124.74748366590148,
+    "partial_pue_cooling": 1.1955059155924421,
+    "annual_water_m3": 0.0,
+    "evaporation_m3": 0.0,
+    "drift_m3": 0.0,
+    "blowdown_m3": 0.0,
+    "wue_l_per_kwh": 0.0,
+    "full_free_cooling_hours": 0.0,
+    "partial_free_cooling_hours": 0.0,
+    "peak.dry_bulb_c": -5.0,
+    "peak.wet_bulb_c": -7.0,
+    "peak.cop": 7.078749999999999,
+    "peak.economizer_fraction": 0.0,
+    "peak.cooling_power_kw": 195.5059155924422,
+    "capacity_check.installed_kw": 1200.0,
+    "capacity_check.required_kw": 1000.0,
+    "capacity_check.margin_kw": 200.0,
+    "capacity_check.passes": true,
+    "capacity_check.criterion": "installed chiller capacity >= IT heat load (no ambient derating)",
+    "not_established[0]": "ASHRAE 90.4 mechanical load component compliance: the limit values are not held in this repository.",
+    "not_established[1]": "Chiller capacity derating at high ambient: no manufacturer data supplied.",
+    "not_established[2]": "Humidification, adiabatic assist and other site water uses: not modelled."
+   }
+  }
+ ],
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+}

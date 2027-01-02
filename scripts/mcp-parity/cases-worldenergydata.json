@@ -5,7 +5,8 @@
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
   "bsee_well_status": "The engine reads the CSV text of mcp-server/data/bsee_well_status.csv.gz with its own load_well_status_snapshot. warnings and the snapshot age are given only by the tool.",
-  "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles."
+  "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles.",
+  "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings."
  },
  "known_drift": {},
  "tools": {
@@ -415,6 +416,344 @@
       ],
       "discount_rate_percent": 10,
       "period": "annual"
+     }
+    }
+   ]
+  },
+  "after_tax_field_value": {
+   "ported_from": [
+    "worldenergydata.economics.field_valuation.tax_deductions",
+    "worldenergydata.economics.field_valuation.after_tax_cash_flow",
+    "worldenergydata.economics.field_valuation.economic_life",
+    "worldenergydata.economics.field_valuation.mid_year_npv",
+    "worldenergydata.economics.field_valuation.internal_rate_of_return"
+   ],
+   "outputs": {
+    "revenue_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "tax_deductions_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "tax_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "net_cash_flow_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "total_tax_usd_million": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "total_net_cash_flow_usd_million": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "npv_usd_million": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "irr_percent": {
+     "rel": 1e-09,
+     "abs": 1e-08,
+     "basis": "These cases have at most one rate on 0 % to 500 %. Python uses SciPy brentq (xtol 2e-12). Node isolates roots by sign variation and bisection and withholds an ambiguous IRR."
+    },
+    "economic_life_years": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string, boolean or null"
+    }
+   },
+   "cases": [
+    {
+     "label": "tool example: invented five-year field, 21 % tax, 85 % expensed",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     }
+    },
+    {
+     "label": "zero tax: agrees with cash_flow_value",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 0,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     }
+    },
+    {
+     "label": "all capex amortised over 7 years, past the horizon, first year 2 years out",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0,
+      "amortisation_years": 7,
+      "discount_rate_percent": 10,
+      "first_year_offset_years": 2
+     }
+    },
+    {
+     "label": "no capex: no rate of return on 0 to 500 %",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     }
+    },
+    {
+     "label": "late opex ends the economic life at year 3",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       80,
+       50
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     }
+    },
+    {
+     "label": "two-phase spend, varying price, 35 % tax",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       0,
+       3,
+       4,
+       3.5,
+       2.5,
+       1.5,
+       0.8
+      ],
+      "price_usd_per_bbl": [
+       65,
+       65,
+       60,
+       72,
+       80,
+       75,
+       70,
+       68
+      ],
+      "opex_usd_million": [
+       0,
+       0,
+       40,
+       45,
+       42,
+       38,
+       30,
+       25
+      ],
+      "capex_usd_million": [
+       200,
+       300,
+       50,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       30,
+       40
+      ],
+      "tax_rate_percent": 35,
+      "expensed_fraction": 0.3,
+      "amortisation_years": 4,
+      "discount_rate_percent": 12
      }
     }
    ]
@@ -2593,6 +2932,109 @@
        0.5,
        0.1
       ]
+     }
+    }
+   ]
+  },
+  "mooring_chain_mbl": {
+   "ported_from": [
+    "worldenergydata.subsea.models.mooring.load_mooring_components"
+   ],
+   "outputs": {
+    "mbl_kn": {
+     "rel": 0,
+     "abs": 0.5,
+     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
+    },
+    "proof_load_kn": {
+     "rel": 0,
+     "abs": 0.5,
+     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
+    },
+    "mbl_formula": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "proof_formula": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "grade": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "link_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "the tool example, 120 mm R4 studless",
+     "arguments": {
+      "grade": "R4",
+      "diameter_mm": 120,
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "120 mm R3 stud-link",
+     "arguments": {
+      "grade": "R3",
+      "diameter_mm": 120,
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "120 mm R4S stud-link",
+     "arguments": {
+      "grade": "R4S",
+      "diameter_mm": 120,
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "120 mm R3S studless (proof constant differs by link type)",
+     "arguments": {
+      "grade": "R3S",
+      "diameter_mm": 120,
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "smallest size, 50 mm R5 studless",
+     "arguments": {
+      "grade": "R5",
+      "diameter_mm": 50,
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "76 mm R4 stud-link",
+     "arguments": {
+      "grade": "R4",
+      "diameter_mm": 76,
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "210 mm R4S studless",
+     "arguments": {
+      "grade": "R4S",
+      "diameter_mm": 210,
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "largest size, 222 mm R3S stud-link",
+     "arguments": {
+      "grade": "R3S",
+      "diameter_mm": 222,
+      "link_type": "stud-link"
      }
     }
    ]

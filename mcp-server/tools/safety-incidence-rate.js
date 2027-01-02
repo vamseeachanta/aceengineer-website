@@ -4,7 +4,7 @@
 // quartiles of peer rates the user supplies. Port of worldenergydata.hse.incidence_rate.incidence_rate and
 // worldenergydata.hse.peer_quartiles.peer_quartiles (vamseeachanta/aceengineer-website#913).
 
-const BASE_HOURS = 200000; // BLS, 2025-03-10 revision: annual hours of 100 full-time employees
+const BASE_HOURS = 200000; // BLS page last modified 2025-03-10: 100 employees x 40 h/week x 50 weeks/year
 const MIN_PEERS = 10; // peer_quartiles._MIN_CELL_SIZE (worldenergydata #425)
 const MAX_PEERS = 10000;
 const BLS_URL = 'https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm';
@@ -92,8 +92,8 @@ function compute(args) {
       + 'people in the same period, 200,000 the hours of 100 full-time employees in a year (BLS). Peer quartiles: '
       + 'inclusive linear interpolation at zero-based rank (n - 1) p of the sorted peer rates, p = 0.25, 0.5 and 0.75.',
     references: [
-      `BLS, How to compute your firm's incidence rate for safety management, 2025-03-10 revision, "How to compute `
-        + `incidence rates", ${BLS_URL} (US Government work, public domain)`,
+      `BLS, How To Compute Your Firm's Incidence Rate for Safety Management, Last Modified Date March 10, 2025, `
+        + `formula and the ABC Company example, ${BLS_URL} (US Government work, public domain)`,
       'Cal/OSHA, Brief Guide to Recordkeeping Requirements, p. 5, "Calculating Injury and Illness '
         + 'Incidence Rates", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf',
     ],
@@ -131,8 +131,11 @@ module.exports = {
   links: {},
   evidence: {
     checked_against: {
-      check_kind: 'hand calculation only',
-      comparator: 'Closed form of the BLS formula: 3 x 200,000 / 412,000 = 1.4563, 3 x 200,000 / 1,200,000 = 0.5 '
+      check_kind: 'published example',
+      comparator: 'BLS worked example (ABC Company, page last modified March 10, 2025, read 1 Jan 2027): '
+        + '(7 x 200,000) / 400,000 = 3.5 for all cases and (3 x 200,000) / 400,000 = 1.5 for the cases with days away, '
+        + 'restriction or transfer; the tool gives 3.5 and 1.5 exactly (mcp-tool-safety-incidence-rate.test.js). '
+        + 'Closed form of the BLS formula: 3 x 200,000 / 412,000 = 1.4563, 3 x 200,000 / 1,200,000 = 0.5 '
         + 'and 0 x 200,000 / 100,000 = 0, the golden cases of the issue checked against the worldenergydata engine; '
         + 'quartiles of the rates 0 to 9 at ranks 2.25, 4.5 and 6.75 (worldenergydata hand case). '
         + 'Parity with worldenergydata hse.incidence_rate and hse.peer_quartiles.',
@@ -149,7 +152,7 @@ module.exports = {
     page: {
       summary: 'Cases per 200,000 employee-hours, the US BLS incidence-rate method behind TRIR and LTIR, with the '
         + 'formula and, when peer rates are given, their quartiles and where the rate falls.',
-      basis: 'BLS incidence-rate formula, 2025-03-10 revision',
+      basis: 'BLS incidence-rate formula, page last modified March 10, 2025',
       example: 'A crew had 3 recordable cases in 412,000 hours worked. What is its incidence rate by the BLS method?',
     },
   },

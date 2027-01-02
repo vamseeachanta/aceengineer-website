@@ -851,3 +851,19 @@ describe('pipeline wall reports', () => {
     expect(held.querySelectorAll('.appendix .bar.warn-fill')).toHaveLength(2);
   });
 });
+
+test('a field two tools name alike prints each tool its own label (tp_s)', () => {
+  const textOf = (name, extra = {}) => {
+    const { example } = TOOLS.find(t => t.name === name);
+    const args = { ...example, ...(typeof extra === 'function' ? extra(example) : extra) };
+    return new JSDOM(render(reply(name, args).result.structuredContent)).window.document.body.textContent.replace(/\s+/g, ' ');
+  };
+  const sea = textOf('sea_state_response');
+  expect(sea).toContain('Peak periodTp10.00s');
+  expect(sea).toContain('Peak period 10.00 s');
+  expect(sea).not.toMatch(/Hourly peak period|Tp\(t\)/);
+  const campaign = textOf('campaign_weather_downtime', ex => ({ tp_s: ex.hs_m.map(() => 8) }));
+  expect(campaign).toMatch(/Hourly peak period \(48 values\) ?Tp\(t\)/);
+  expect(labels.tp_s).toEqual(['Hourly peak period', 'Tp(t)', 's']);
+  expect(labels['sea_state_response.tp_s']).toEqual(['Peak period', 'T_p', 's']);
+});

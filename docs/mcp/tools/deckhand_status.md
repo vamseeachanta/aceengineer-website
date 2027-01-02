@@ -27,9 +27,9 @@ Result:
       "entered_last_30_days": 3
     },
     "in_proof": {
-      "now": 4,
-      "entered_last_7_days": 4,
-      "entered_last_30_days": 4
+      "now": 3,
+      "entered_last_7_days": 3,
+      "entered_last_30_days": 3
     },
     "in_build": {
       "now": 8,
@@ -129,11 +129,6 @@ Result:
     {
       "tool": "riser_min_top_tension",
       "pull_request": "aceengineer-website#475",
-      "opened": "2026-12-20"
-    },
-    {
-      "tool": "sea_state_response",
-      "pull_request": "aceengineer-website#473",
       "opened": "2026-12-20"
     },
     {

@@ -1,0 +1,16 @@
+{
+  "guidance": ["Significant and largest response, Tz","JONSWAP or PM","RAO vs period","Refuses a table below 95 % of the energy"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["hs_m","tp_s","spectrum","rao","rao_unit","exposure_hours"]},
+    "$.hs_m": {"type":"number","exclusiveMinimum":0,"maximum":25,"unit":"m"},
+    "$.tp_s": {"type":"number","minimum":2,"maximum":30,"unit":"s"},
+    "$.spectrum": {"enum":["jonswap","pierson_moskowitz"]},
+    "$.gamma": {"type":"number","minimum":1,"maximum":7,"unit":"dimensionless"},
+    "$.rao": {"type":"array","minItems":3,"maxItems":200},
+    "$.rao[]": {"type":"object","additionalProperties":false,"required":["period_s","amplitude"]},
+    "$.rao[].period_s": {"type":"number","minimum":1,"maximum":100,"unit":"s"},
+    "$.rao[].amplitude": {"type":"number","minimum":0,"maximum":1000,"unit":"rao_unit"},
+    "$.rao_unit": {"enum":["m/m","deg/m"]},
+    "$.exposure_hours": {"type":"number","exclusiveMinimum":0,"maximum":24,"unit":"h"}
+  }
+}

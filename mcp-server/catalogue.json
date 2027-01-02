@@ -7408,6 +7408,93 @@
       ]
     },
     {
+      "name": "sea_state_response",
+      "title": "Response in a sea state from an RAO table",
+      "domain": "hydrodynamics",
+      "purpose": "Significant and largest response, Tz, in one JONSWAP or PM sea state from RAO vs period. Refuses a table below 95 % of the energy.",
+      "inputs": [
+        {
+          "name": "hs_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "tp_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "[s]"
+        },
+        {
+          "name": "spectrum",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "jonswap",
+            "pierson_moskowitz"
+          ]
+        },
+        {
+          "name": "gamma",
+          "type": "number",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "JONSWAP only [dimensionless]"
+        },
+        {
+          "name": "rao",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "rao_unit",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "m/m",
+            "deg/m"
+          ]
+        },
+        {
+          "name": "exposure_hours",
+          "type": "number",
+          "unit": "h",
+          "required": true,
+          "description": "[h]"
+        }
+      ],
+      "method_references": [
+        "Assumed (edition not established): DNV-RP-C205 (October 2010), section 3.5.5: The Pierson-Moskowitz and JONSWAP spectra (3.5.5.1 PM, 3.5.5.2 JONSWAP), p. 33",
+        "Longuet-Higgins, M.S., On the statistical distribution of the heights of sea waves, J. Marine Research 11(3), 1952"
+      ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.jonswap",
+        "digitalmodel.hydrodynamics.wave_spectra.WaveSpectra.pierson_moskowitz",
+        "digitalmodel.hydrodynamics.seakeeping.operability_analysis",
+        "digitalmodel.hydrodynamics.seakeeping.compute_response_spectrum",
+        "digitalmodel.hydrodynamics.seakeeping.significant_amplitude",
+        "digitalmodel.orcawave.motion_statistics.short_term_statistics"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Golden case 2 by hand: a 1 m/m RAO from 3 to 40 s in a Pierson-Moskowitz sea of Hs 3 m, Tp 10 s gives m0 = 3^2/16 = 0.5625 m2 and significant amplitude 1.5 m; the band holds exp(-1.25 x 0.3^4) = 0.98993 of the energy; the most probable largest in 1,439 cycles is sqrt(2 x 0.5625 x ln 1439) = 2.860 m and the expected largest 2.974 m (Longuet-Higgins 1952). The JONSWAP share is checked against a Simpson integral of the DNV-RP-C205 shape. Other values are checked against digitalmodel seakeeping and motion_statistics by parity (7 cases, including the narrow-resonance regression of digitalmodel). No published worked example is pinned."
+      },
+      "known_limits": [
+        "One long-crested sea state and one response; spreading, coupling between motions and the full RAO set are not covered.",
+        "Linear RAO interpolation in frequency with no extrapolation: a table below 95 % of the spectrum energy is refused.",
+        "The maxima assume narrow-band Rayleigh peaks; for a broad-banded response (warned) they are not established.",
+        "The tool requires at least 152 response cycles. This is sufficient to keep each large-sample estimate within 1 % of its finite-sample Rayleigh value for independent peaks."
+      ]
+    },
+    {
       "name": "seabed_pressure",
       "title": "Seabed or bottom pressure of a fluid column",
       "domain": "hydrostatics",

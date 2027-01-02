@@ -1,0 +1,31 @@
+[
+  {
+    "id": "mooring_chain_mbl-1",
+    "question": "What are the class minimum breaking load and the proof load of 120 mm R4 studless mooring chain?",
+    "tools": [
+      "mooring_chain_mbl"
+    ],
+    "recorded": [
+      {
+        "name": "mooring_chain_mbl",
+        "arguments": {
+          "grade": "R4",
+          "diameter_mm": 120,
+          "link_type": "studless"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "mooring_chain_mbl.result.mbl_kn",
+        "value": 13573,
+        "tolerance": 0.5
+      },
+      {
+        "source": "mooring_chain_mbl.result.proof_load_kn",
+        "value": 9511,
+        "tolerance": 0.5
+      }
+    ]
+  }
+]

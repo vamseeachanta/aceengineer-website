@@ -1,5 +1,11 @@
 'use strict';
 
+const { validate } = require('../../../mcp-server/validate');
+const { same } = require('../../../mcp-server/limits');
+const { applyUnitCheck } = require('../../../mcp-server/unit-check');
+const { RefusedInput } = require('../../../mcp-server/tools/common');
+const screen = require('../../../mcp-server/tools/microgrid-load-step-screen');
+
 // Report entries for microgrid_load_step_screen (format in README.md).
 module.exports = {
   labels: {
@@ -41,16 +47,41 @@ module.exports = {
     ],
     sweep: { input: 'step_load_mw', span: [0.5, 1.5], y: 'frequency_nadir_hz' },
   }),
-  answer: (i, r, n) => `Initial RoCoF is ${n(r.rocof_hz_per_s)} Hz/s and the steady-state frequency ${n(r.steady_state_frequency_hz)} Hz; `
-    + (i.step_load_mw > i.spinning_reserve_mw ? 'the linear nadir is invalid above the reserve'
-      : r.frequency_nadir_hz === null ? 'the nadir is not established without a governor time constant'
-      : (r.time_to_nadir_s === null ? `the response does not overshoot, so the lowest frequency is the steady state ${n(r.frequency_nadir_hz)} Hz`
-        : `the nadir is ${n(r.frequency_nadir_hz)} Hz at ${n(r.time_to_nadir_s)} s`))
-    + (r.rocof_within_limit === null ? '' : `; |RoCoF| to the limit of ${n(i.rocof_limit_hz_per_s)} Hz/s is ratio `
-      + `${n(Math.abs(r.rocof_hz_per_s) / i.rocof_limit_hz_per_s)} (${r.rocof_within_limit ? 'inside' : 'beyond'} the limit)`)
-    + (r.nadir_within_limit === null ? '' : `; the nadir deviation to the allowed ${n(r.nominal_frequency_hz - i.nadir_limit_hz)} Hz is ratio `
-      + `${n(-r.frequency_nadir_deviation_hz / (r.nominal_frequency_hz - i.nadir_limit_hz))} (${r.nadir_within_limit ? 'inside' : 'beyond'} the limit)`)
-    + (r.load_shed_required_mw === null
-      ? `. The lower bound on load shed is ${n(r.load_shed_lower_bound_mw)} MW. The total is not established until the nadir limit is checked.`
-      : `; load shed required ${n(r.load_shed_required_mw)} MW.`),
+  // compute validates i against the screen's schema and cross-check. r must
+  // match the server's finite measurements, boolean or null verdicts and
+  // nonnegative shed or lower bound. n is the report's number formatter.
+  answer(i, r, n) {
+    // The server withholds passing verdicts when the input units are in doubt.
+    const fresh = applyUnitCheck(screen, i, screen.compute(i)).result;
+    // Require the server's fields, including explicit nulls and any lower bound.
+    const required = Object.keys(fresh);
+    const properties = Object.fromEntries(required.map(key => [key, { type: ['number', 'null'] }]));
+    properties.nominal_frequency_hz = screen.inputSchema.properties.nominal_frequency_hz;
+    for (const { field } of screen.verdicts) properties[field] = { type: ['boolean', 'null'] };
+    const problem = validate({ type: 'object', properties, required, additionalProperties: false }, r);
+    if (problem) throw new RefusedInput(problem);
+
+    const stale = required.filter(key => {
+      const saved = r[key];
+      const now = fresh[key];
+      return typeof saved === 'number' && typeof now === 'number' ? !same(saved, now) : saved !== now;
+    });
+    if (stale.length) {
+      throw new RefusedInput(`The saved ${stale.join(', ')} differ from a fresh calculation with these inputs. `
+        + 'Recalculate the load step and save a new reply.');
+    }
+    const { beyondReserve } = screen.governorCapacity(i, fresh.damping_ratio);
+    return `Initial RoCoF is ${n(r.rocof_hz_per_s)} Hz/s and the steady-state frequency ${n(r.steady_state_frequency_hz)} Hz; `
+      + (beyondReserve ? 'the linear nadir is invalid above the reserve'
+        : r.frequency_nadir_hz === null ? 'the nadir is not established without a governor time constant'
+        : (r.time_to_nadir_s === null ? `the response does not overshoot, so the lowest frequency is the steady state ${n(r.frequency_nadir_hz)} Hz`
+          : `the nadir is ${n(r.frequency_nadir_hz)} Hz at ${n(r.time_to_nadir_s)} s`))
+      + (r.rocof_within_limit === null ? '' : `; |RoCoF| to the limit of ${n(i.rocof_limit_hz_per_s)} Hz/s is ratio `
+        + `${n(Math.abs(r.rocof_hz_per_s) / i.rocof_limit_hz_per_s)} (${r.rocof_within_limit ? 'inside' : 'beyond'} the limit)`)
+      + (r.nadir_within_limit === null ? '' : `; the nadir deviation to the allowed ${n(r.nominal_frequency_hz - i.nadir_limit_hz)} Hz is ratio `
+        + `${n(-r.frequency_nadir_deviation_hz / (r.nominal_frequency_hz - i.nadir_limit_hz))} (${r.nadir_within_limit ? 'inside' : 'beyond'} the limit)`)
+      + (r.load_shed_required_mw === null
+        ? `. The lower bound on load shed is ${n(r.load_shed_lower_bound_mw)} MW. The total is not established until the nadir limit is checked.`
+        : `; load shed required ${n(r.load_shed_required_mw)} MW.`);
+  },
 };

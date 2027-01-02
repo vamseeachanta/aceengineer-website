@@ -64,6 +64,23 @@ def test_holtrop_adapter_refuses_singular_hull_before_calling_engine(changes, mo
         sweep.Adapters()[tool]({**args, **changes})
 
 
+def test_microgrid_adapter_distinguishes_missing_lag_from_saturation(monkeypatch):
+    def engine(**kwargs):
+        return {"nadir_within_limit": None, "load_shed_required_mw": 10.0}
+
+    monkeypatch.setitem(sys.modules, "digitalmodel.power.generation_screens",
+                        SimpleNamespace(microgrid_load_step_screen=engine))
+    tool = "microgrid_load_step_screen"
+    adapter = sweep.Adapters()[tool]
+    args = next(c["arguments"] for c in TOOLS[tool]["cases"] if c["arguments"]["step_load_mw"] == 30)
+    assert adapter(args) == engine(**args)
+    missing = {k: v for k, v in args.items() if k != "governor_time_constant_s"}
+    assert adapter(missing) == {"nadir_within_limit": None, "load_shed_required_mw": None,
+                                "load_shed_lower_bound_mw": 10.0}
+    with pytest.raises(ValueError, match="null"):
+        adapter({**args, "governor_time_constant_s": None})
+
+
 def sample(tool, calls=60, seed=1):
     out = subprocess.run(
         ["node", str(ROOT / "scripts/mcp-parity/sweep.js"), "--tool", tool, "--calls", str(calls), "--seed", str(seed)],

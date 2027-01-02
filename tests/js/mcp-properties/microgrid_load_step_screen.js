@@ -10,13 +10,19 @@ module.exports = {
     const step_load_mw = system_mva * uniform(r, 0.01, 0.3);
     return {
       inertia_constant_h_s: uniform(r, 1, 10), droop_pct: uniform(r, 2, 10), system_mva, step_load_mw,
-      spinning_reserve_mw: step_load_mw * uniform(r, 1, 2), governor_time_constant_s: logUniform(r, 0.05, 5),
+      spinning_reserve_mw: step_load_mw * uniform(r, 2, 3), governor_time_constant_s: logUniform(r, 0.05, 5),
       load_damping_pu: uniform(r, 0, 2),
-      // Both limits given and the step within the reserve, so both verdicts are reached.
+      // Peak governor demand is below twice the step, so both verdicts are reached.
       nadir_limit_hz: 60 - uniform(r, 0.2, 3), rocof_limit_hz_per_s: uniform(r, 0.2, 3),
     };
   },
   paths: [
+    // Bring reserve down to 1 to 2 times the step, where the governor can saturate.
+    args => ({
+      args: { ...args, spinning_reserve_mw: args.spinning_reserve_mw - args.step_load_mw },
+      check: (a, b) => notBelow(b.load_shed_required_mw, a.load_shed_required_mw)
+        && (b.nadir_within_limit === null ? b.load_shed_required_mw > 0 : b.nadir_within_limit === a.nadir_within_limit),
+    }),
     // A larger step cannot raise the nadir frequency or lower the RoCoF magnitude.
     args => ({
       args: { ...args, step_load_mw: args.step_load_mw * 1.15 },

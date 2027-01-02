@@ -74,7 +74,7 @@
   "load_shed_lower_bound_mw": {
    "rel": 1e-09,
    "abs": 1e-09,
-   "basis": "engine load shed when the requested nadir is unresolved, compared with the same tolerance"
+   "basis": "engine load shed when a nadir limit is given without Tg, compared with the same tolerance"
   },
   "settling_time_s": {
    "rel": 1e-09,
@@ -235,7 +235,7 @@
    }
   },
   {
-   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz: 10 MW lower bound, limit unresolved",
+   "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz",
    "arguments": {
     "inertia_constant_h_s": 5,
     "droop_pct": 5,
@@ -260,8 +260,7 @@
     "settling_time_s": 4.055864041654037,
     "settling_band_pct": 2.0,
     "nadir_within_limit": null,
-    "load_shed_required_mw": null,
-    "load_shed_lower_bound_mw": 10.0
+    "load_shed_required_mw": 10.0
    }
   },
   {
@@ -355,5 +354,13 @@
    }
   }
  ],
- "not_compared": "warnings, assumptions, method and references (text the tool writes; the tool test checks that the engine warnings reach the caller)."
+ "not_compared": "warnings, assumptions, method and references (text checked separately from the engine numbers).",
+ "known_drift": {
+  "issue": "digitalmodel#8065",
+  "label": "Synthetic step 30 MW beyond 20 MW reserve, nadir limit 59.5 Hz",
+  "outputs": [
+   "load_shed_required_mw"
+  ],
+  "reason": "The engine stops at the reserve shortfall. The screen also limits the retained step by the nadir, checked by independent RK4 integration."
+ }
 }

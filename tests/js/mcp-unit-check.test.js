@@ -385,6 +385,20 @@ describe('first-use test: ksi, tonnes and an angle from horizontal', () => {
     expect(envelope('sn_fatigue_life', weld([20, 10, 5])).warnings).toEqual([]);
   });
 
+  test('mooring_catenary flags high tension without claiming a chain strength ceiling', () => {
+    const o = envelope('mooring_catenary', { horizontal_tension_kn: 21000, height_m: 100,
+      length_m: 1000, submerged_weight_kg_per_m: 837.32 });
+    expect(o.result.fairlead_tension_kn).toBeCloseTo(21821.41092, 5);
+    expect(o.warnings.join(' ')).toMatch(/horizontal_tension_kn.*above.*20000 kN/);
+    expect(o.warnings.join(' ')).not.toMatch(/strongest|35,?000 kN/);
+  });
+
+  test('mooring_catenary identifies the reference grade for its breaking load estimate', () => {
+    const o = envelope('mooring_catenary', { horizontal_tension_kn: 100, height_m: 100,
+      length_m: 1000, submerged_weight_kg_per_m: 173 });
+    expect(o.warnings.join(' ')).toMatch(/ORQ.*7600 kN/);
+  });
+
   test('mooring_catenary: 800 kN typed as 81.6 tonnes', () => {
     const line = { height_m: 200, length_m: 1200, submerged_weight_kg_per_m: 150 };
     const slip = envelope('mooring_catenary', { horizontal_tension_kn: 81.6, ...line });

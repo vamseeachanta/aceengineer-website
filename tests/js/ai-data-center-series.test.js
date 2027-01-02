@@ -20,12 +20,27 @@ const APPENDICES = [
 const source = file => fs.readFileSync(path.join(blog, file), 'utf8');
 const docs = new Map([...PARTS, ...APPENDICES].map(f => [f, new JSDOM(source(f)).window.document]));
 
-// Story text only: figures, tables, reference marks, masthead, road map, closing improvement section and sign-off do not count.
-function storyWords(doc) {
+// Main text: the article without its lettered appendix folds (docs/article-parts.md).
+function mainText(doc) {
   const article = doc.querySelector('article').cloneNode(true);
-  article.querySelectorAll('header, .tagline, figure, table, #next, #deeper, section[aria-labelledby="improve"], .signoff, .follow, a[href*="#ref-"]')
+  article.querySelectorAll('details.ap-appendix').forEach(node => node.remove());
+  return article;
+}
+
+// Story text only: figures, tables, reference marks, masthead, road map, closing improvement section,
+// sign-off and appendix folds do not count.
+function storyWords(doc) {
+  const article = mainText(doc);
+  article.querySelectorAll('header, .tagline, figure, table, script, #next, #deeper, section[aria-labelledby="improve"], .signoff, .follow, a[href*="#ref-"]')
     .forEach(node => node.remove());
   return article.textContent.split(/\s+/).filter(word => /\w/.test(word)).length;
+}
+
+// The build gives each appendix fold the anchor appendix-<letter> (scripts/article-parts.js).
+function hasAnchor(doc, anchor) {
+  if (doc.getElementById(anchor)) return true;
+  return [...doc.querySelectorAll('script[data-article-part="appendix"]')]
+    .some(node => `appendix-${JSON.parse(node.textContent).letter.toLowerCase()}` === anchor);
 }
 
 test.each(PARTS.map((file, i) => [file, i + 1]))('%s keeps to the format', (file, part) => {
@@ -34,12 +49,17 @@ test.each(PARTS.map((file, i) => [file, i + 1]))('%s keeps to the format', (file
   const count = storyWords(doc);
   expect(count).toBeGreaterThanOrEqual(min);
   expect(count).toBeLessThanOrEqual(max);
-  expect(doc.querySelectorAll('figure').length).toBeLessThanOrEqual(3);
-  expect(doc.querySelectorAll('table').length).toBeLessThanOrEqual(1);
+  const main = mainText(doc);
+  expect(main.querySelectorAll('figure').length).toBeLessThanOrEqual(3);
+  expect(main.querySelectorAll('table').length).toBeLessThanOrEqual(1);
   const opener = doc.querySelector('.tagline + p.answer + figure.infographic');
   expect(opener).not.toBeNull();
+  // The road map is the shared series map (docs/article-parts.md): its JSON rows carry the part links.
+  const series = JSON.parse(doc.querySelector('#next script[data-article-part="series"]').textContent);
+  expect(series.rows.filter(r => r.current).map(r => r.label)).toHaveLength(1);
+  const mapped = series.rows.filter(r => r.href).map(r => r.href.replace(/^\/blog\//, ''));
   for (const other of [...PARTS.filter(p => p !== file), ...APPENDICES]) {
-    expect({ other, linked: !!doc.querySelector(`#next a[href="${other}"], #deeper a[href="${other}"]`) })
+    expect({ other, linked: mapped.includes(other) || !!doc.querySelector(`#next a[href="${other}"], #deeper a[href="${other}"]`) })
       .toEqual({ other, linked: true });
   }
 });
@@ -60,7 +80,7 @@ test('every relative link and anchor in the series resolves', () => {
       if (/^(https?|mailto):/.test(href)) continue;
       const [target, anchor] = href.split('#');
       const to = docs.get(target || file);
-      expect({ file, href, ok: !!to && (!anchor || !!to.getElementById(anchor)) }).toEqual({ file, href, ok: true });
+      expect({ file, href, ok: !!to && (!anchor || hasAnchor(to, anchor)) }).toEqual({ file, href, ok: true });
     }
   }
 });

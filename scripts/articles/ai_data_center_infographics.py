@@ -451,7 +451,7 @@ def fig_economics(e: dict) -> str:
     base, newer = e["base"], e["late_2026_prices"]
     need, have = e["breakeven_revenue_mm_per_mw_year"]["8%"], e["inputs"]["revenue_mm_per_mw_year"]
     names = list(SENSITIVITY_LABELS)[:4]
-    s = Svg("1b", "Figure 2. NPV and IRR of a campus with 1 GW of IT load",
+    s = Svg("1b", "Figure 3. NPV and IRR of a campus with 1 GW of IT load",
             "After tax, no debt. NPV at 2025 contract prices: "
             + ", ".join(f"USD {signed(base['npv_usd_bn'][r])} billion at {r}" for r in RATES)
             + ". At late 2026 prices: " + ", ".join(f"USD {signed(newer['npv_usd_bn'][r])} billion at {r}" for r in RATES)

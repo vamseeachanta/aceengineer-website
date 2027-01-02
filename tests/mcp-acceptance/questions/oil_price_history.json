@@ -1,0 +1,26 @@
+[
+  {
+    "id": "oil_price_history-1",
+    "question": "What was the average monthly US crude oil first purchase price from January to June 1974, in nominal dollars?",
+    "tools": [
+      "oil_price_history"
+    ],
+    "recorded": [
+      {
+        "name": "oil_price_history",
+        "arguments": {
+          "series": "us_first_purchase",
+          "start": "1974-01",
+          "end": "1974-06"
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "oil_price_history.result.mean_usd_per_bbl",
+        "value": 6.85,
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

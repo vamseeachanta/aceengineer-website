@@ -1381,6 +1381,66 @@
       ]
     },
     {
+      "name": "oil_price_history",
+      "title": "Oil price history (EIA US first purchase price)",
+      "domain": "economics",
+      "purpose": "Nominal USD/bbl as EIA publishes it, with the mean, lowest and highest over the range. No forecast, no inflation adjustment.",
+      "inputs": [
+        {
+          "name": "series",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "us_first_purchase"
+          ],
+          "description": "US crude oil first purchase price, annual from 1859 and monthly from 1974-01"
+        },
+        {
+          "name": "start",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "Start of the range, inclusive: YYYY-MM for a month, or YYYY. For a monthly request a year means January of that year. Annual requests take YYYY only"
+        },
+        {
+          "name": "end",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "description": "End of the range, inclusive: YYYY-MM for a month, or YYYY. For a monthly request a year means December of that year. Annual requests take YYYY only"
+        },
+        {
+          "name": "frequency",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "monthly",
+            "annual"
+          ],
+          "description": "monthly (default) or annual"
+        }
+      ],
+      "method_references": [
+        "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "scripts/mcp/build_oil_price_history_golden.py reads the worldenergydata first purchase CSV independently. The 1859 price is 16.00 USD/bbl. The January to June 1974 mean is 41.08 / 6, or 6.85 USD/bbl to the nearest cent."
+      },
+      "known_limits": [
+        "Nominal dollars. No inflation adjustment or forecast.",
+        "Only US crude oil first purchase prices are available.",
+        "EIA can revise prices or publish later periods after the retrieval date.",
+        "Each period has equal weight in the mean."
+      ]
+    },
+    {
       "name": "semisub_stability",
       "title": "Semisubmersible stability, intact and flooded",
       "domain": "naval_architecture",

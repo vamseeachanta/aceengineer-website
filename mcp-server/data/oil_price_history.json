@@ -1,0 +1,37 @@
+{
+  "tool": "oil_price_history",
+  "schema": "oil_price_history.v1",
+  "derived_from_commit": "2d9a2c7ffd86f84264e857b1c31f36b3d26c3aa7",
+  "series": {
+    "us_first_purchase": {
+      "csv": "oil_price_us_first_purchase.csv",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1",
+      "rows": 800,
+      "copied_from": "worldenergydata data/modules/oil_price/us_crude_oil_first_purchase_price.csv (metadata: _metadata.json)",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "publisher": "U.S. Energy Information Administration",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "retrieved": "2026-12-18",
+      "first_period": {
+        "annual": "1859",
+        "monthly": "1974-01"
+      },
+      "last_period": {
+        "annual": "2025",
+        "monthly": "2026-09"
+      },
+      "series_ids": {
+        "annual": "PET.F000000__3.A",
+        "monthly": "PET.F000000__3.M"
+      },
+      "licence": "US Government work, public domain"
+    }
+  },
+  "withheld": {
+    "wti_spot_monthly": {
+      "series_id": "PET.RWTC.M",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "licence": "EIA publishes this series from Thomson Reuters. PET.zip names Thomson-Reuters as the copyright holder. Redistribution is on hold."
+    }
+  }
+}

@@ -1,0 +1,369 @@
+{
+ "tool": "oil_price_history",
+ "review_basis": "scripts/mcp/build_oil_price_history_golden.py reads worldenergydata data/modules/oil_price/us_crude_oil_first_purchase_price.csv at 2d9a2c7ffd86 with Python csv and computes means with statistics.fmean. The 1859 row is 16.00 USD/bbl (issue #922).",
+ "cases": [
+  {
+   "label": "First six months, including a tie for the lowest price",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "1974-01",
+    "end": "1974-06"
+   },
+   "outcome": {
+    "result": {
+     "series": "us_first_purchase",
+     "frequency": "monthly",
+     "unit": "USD per barrel, nominal",
+     "start": "1974-01",
+     "end": "1974-06",
+     "prices": [
+      {
+       "date": "1974-01",
+       "usd_per_bbl": 6.95
+      },
+      {
+       "date": "1974-02",
+       "usd_per_bbl": 6.87
+      },
+      {
+       "date": "1974-03",
+       "usd_per_bbl": 6.77
+      },
+      {
+       "date": "1974-04",
+       "usd_per_bbl": 6.77
+      },
+      {
+       "date": "1974-05",
+       "usd_per_bbl": 6.87
+      },
+      {
+       "date": "1974-06",
+       "usd_per_bbl": 6.85
+      }
+     ],
+     "n_periods": 6,
+     "mean_usd_per_bbl": 6.846666666666667,
+     "lowest": {
+      "date": "1974-03",
+      "usd_per_bbl": 6.77
+     },
+     "highest": {
+      "date": "1974-01",
+      "usd_per_bbl": 6.95
+     },
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
+      "licence": "US Government work, public domain",
+      "retrieved": "2026-12-18",
+      "last_period": "2026-09",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+    ]
+   }
+  },
+  {
+   "label": "First purchase 1859 to 1861, annual (issue #922)",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "1859",
+    "end": "1861",
+    "frequency": "annual"
+   },
+   "outcome": {
+    "result": {
+     "series": "us_first_purchase",
+     "frequency": "annual",
+     "unit": "USD per barrel, nominal",
+     "start": "1859",
+     "end": "1861",
+     "prices": [
+      {
+       "date": "1859",
+       "usd_per_bbl": 16.0
+      },
+      {
+       "date": "1860",
+       "usd_per_bbl": 9.59
+      },
+      {
+       "date": "1861",
+       "usd_per_bbl": 0.49
+      }
+     ],
+     "n_periods": 3,
+     "mean_usd_per_bbl": 8.693333333333333,
+     "lowest": {
+      "date": "1861",
+      "usd_per_bbl": 0.49
+     },
+     "highest": {
+      "date": "1859",
+      "usd_per_bbl": 16.0
+     },
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
+      "licence": "US Government work, public domain",
+      "retrieved": "2026-12-18",
+      "last_period": "2025",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+    ]
+   }
+  },
+  {
+   "label": "One month",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "2020-03",
+    "end": "2020-03"
+   },
+   "outcome": {
+    "result": {
+     "series": "us_first_purchase",
+     "frequency": "monthly",
+     "unit": "USD per barrel, nominal",
+     "start": "2020-03",
+     "end": "2020-03",
+     "prices": [
+      {
+       "date": "2020-03",
+       "usd_per_bbl": 31.01
+      }
+     ],
+     "n_periods": 1,
+     "mean_usd_per_bbl": 31.01,
+     "lowest": {
+      "date": "2020-03",
+      "usd_per_bbl": 31.01
+     },
+     "highest": {
+      "date": "2020-03",
+      "usd_per_bbl": 31.01
+     },
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
+      "licence": "US Government work, public domain",
+      "retrieved": "2026-12-18",
+      "last_period": "2026-09",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+    ]
+   }
+  },
+  {
+   "label": "Whole year given as YYYY",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "2020",
+    "end": "2020"
+   },
+   "outcome": {
+    "result": {
+     "series": "us_first_purchase",
+     "frequency": "monthly",
+     "unit": "USD per barrel, nominal",
+     "start": "2020-01",
+     "end": "2020-12",
+     "prices": [
+      {
+       "date": "2020-01",
+       "usd_per_bbl": 56.55
+      },
+      {
+       "date": "2020-02",
+       "usd_per_bbl": 49.66
+      },
+      {
+       "date": "2020-03",
+       "usd_per_bbl": 31.01
+      },
+      {
+       "date": "2020-04",
+       "usd_per_bbl": 15.18
+      },
+      {
+       "date": "2020-05",
+       "usd_per_bbl": 18.02
+      },
+      {
+       "date": "2020-06",
+       "usd_per_bbl": 33.81
+      },
+      {
+       "date": "2020-07",
+       "usd_per_bbl": 37.44
+      },
+      {
+       "date": "2020-08",
+       "usd_per_bbl": 39.37
+      },
+      {
+       "date": "2020-09",
+       "usd_per_bbl": 36.82
+      },
+      {
+       "date": "2020-10",
+       "usd_per_bbl": 36.39
+      },
+      {
+       "date": "2020-11",
+       "usd_per_bbl": 38.25
+      },
+      {
+       "date": "2020-12",
+       "usd_per_bbl": 43.92
+      }
+     ],
+     "n_periods": 12,
+     "mean_usd_per_bbl": 36.36833333333333,
+     "lowest": {
+      "date": "2020-04",
+      "usd_per_bbl": 15.18
+     },
+     "highest": {
+      "date": "2020-01",
+      "usd_per_bbl": 56.55
+     },
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
+      "licence": "US Government work, public domain",
+      "retrieved": "2026-12-18",
+      "last_period": "2026-09",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+    ]
+   }
+  },
+  {
+   "label": "Last quarter on file, with the snapshot warning",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "2026-07",
+    "end": "2026-09"
+   },
+   "outcome": {
+    "result": {
+     "series": "us_first_purchase",
+     "frequency": "monthly",
+     "unit": "USD per barrel, nominal",
+     "start": "2026-07",
+     "end": "2026-09",
+     "prices": [
+      {
+       "date": "2026-07",
+       "usd_per_bbl": 79.78
+      },
+      {
+       "date": "2026-08",
+       "usd_per_bbl": 80.06
+      },
+      {
+       "date": "2026-09",
+       "usd_per_bbl": 94.85
+      }
+     ],
+     "n_periods": 3,
+     "mean_usd_per_bbl": 84.89666666666666,
+     "lowest": {
+      "date": "2026-07",
+      "usd_per_bbl": 79.78
+     },
+     "highest": {
+      "date": "2026-09",
+      "usd_per_bbl": 94.85
+     },
+     "source": {
+      "publisher": "U.S. Energy Information Administration",
+      "title": "U.S. crude oil first purchase price (EIA bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M)",
+      "url": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "terms": "https://www.eia.gov/about/copyrights_reuse.php",
+      "licence": "US Government work, public domain",
+      "retrieved": "2026-12-18",
+      "last_period": "2026-09",
+      "csv_sha256": "4cacd333ff7826b8b740d2dbf6005d964f0c26b1dd3e581f565980826a1d0ce1"
+     }
+    },
+    "warnings": [
+     "The range ends at the last period on file (2026-09), retrieved 2026-12-18. EIA may have published later periods or revised recent ones since then."
+    ],
+    "references": [
+     "U.S. Energy Information Administration, bulk file PET.zip, series PET.F000000__3.A and PET.F000000__3.M (U.S. crude oil first purchase price), https://www.eia.gov/opendata/bulk/PET.zip"
+    ]
+   }
+  },
+  {
+   "label": "refused: monthly before 1974",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "1973-12",
+    "end": "1974-01"
+   },
+   "refused": "Input refused. start: 1973-12 is outside the file: us_first_purchase monthly covers 1974-01 to 2026-09 (monthly values begin in 1974-01; use frequency annual for earlier years)."
+  },
+  {
+   "label": "refused: end after the file",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "2026-09",
+    "end": "2026-10"
+   },
+   "refused": "Input refused. end: 2026-10 is outside the file: us_first_purchase monthly covers 1974-01 to 2026-09. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: end before start",
+   "arguments": {
+    "series": "us_first_purchase",
+    "start": "2020-03",
+    "end": "2020-02"
+   },
+   "refused": "Input refused. end: 2020-02 is before start 2020-03. us_first_purchase monthly covers 1974-01 to 2026-09. Give an end at or after the start."
+  },
+  {
+   "label": "refused: WTI withheld",
+   "arguments": {
+    "series": "wti_spot_monthly",
+    "start": "2020-03",
+    "end": "2020-03"
+   },
+   "refused": "Input refused. series: must be one of \"us_first_purchase\", received \"wti_spot_monthly\". Use one of these values."
+  },
+  {
+   "label": "refused: unknown series",
+   "arguments": {
+    "series": "brent_spot",
+    "start": "2020",
+    "end": "2020"
+   },
+   "refused": "Input refused. series: must be one of \"us_first_purchase\", received \"brent_spot\". Use one of these values."
+  }
+ ]
+}

@@ -46,6 +46,7 @@ const PUBLIC_DOMAINS = [
 
 // Public fields that replace the generated ones, keyed by tool name.
 const PUBLIC_FIELDS = {
+  oil_price_history: { domain: 'economics' },
   cash_flow_value: {
     domain: 'economics',
     digitalmodel_source: [

@@ -1,14 +1,11 @@
 'use strict';
 
-// Mean calm-spell duration and calm-duration distribution from a 2-parameter Weibull of Hs, by the Kuwashima and
-// Hogben persistence model, with no time series. Port of digitalmodel.weather_window.persistence.hs_persistence
-// (#7835, #7879), which runs weibull_cdf, kh_coefficients, kh_mean_calm_duration_from_p, kh_duration_shapes and
-// kh_calm_duration_cdf. The order of arithmetic follows them.
+// Legacy operability workbook, ported from digitalmodel.weather_window.persistence.hs_persistence
+// (#7835, #7879, tail correction 7bf8f1d60c).
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
-// persistence.hs_persistence reference string; the constants have not been checked against the paper.
-const KH = 'Kuwashima and Hogben (1986), The estimation of persistence statistics from cumulative probabilities of wave height, '
-  + 'National Maritime Institute report; constants 35, 0.6, 0.287, 0.267 and 0.4 and the report number unconfirmed';
+const BASIS = 'Legacy operability workbook. Attribution to Kuwashima and Hogben (1986) is assumed.';
 const DEFAULT_X = [0.5, 1, 1.5];
 
 // Lanczos approximation (g = 7, 9 terms) of the gamma function for z >= 0.5; relative error of the order of 1e-15,
@@ -45,22 +42,28 @@ const inputSchema = {
 // The schema covers every input; there is no relation between inputs to check.
 const crossCheck = () => null;
 
+// Direct callers follow the same schema as MCP. Only finite JSON numbers are accepted:
+// k in [0.5, 10], lam_m and h_t_m in (0, 30] m, optional x with 1–50 entries in [0, 100].
 function compute(a) {
+  const invalid = validate(inputSchema, a);
+  if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
   const { k, lam_m: lam, h_t_m: ht } = a;
   const xs = a.x ?? DEFAULT_X;
-  // weibull_cdf and _open_p.
-  const p = -Math.expm1(-((ht / lam) ** k));
+  const t = (ht / lam) ** k;
+  const p = -Math.expm1(-t);
   if (!(p > 0 && p < 1)) {
     throw new RefusedInput(`h_t_m: P_below = F(h_t) is ${p}; the persistence model is singular at 0 and 1. `
       + 'Choose a working limit inside the Hs distribution');
   }
-  // kh_coefficients and kh_mean_calm_duration_from_p (hours / 24).
-  const c = gamma(1 + 1 / k) ** k;
+  // Keep t = -ln(Q). Reconstructing the exceedance Q as 1 - p loses precision near p = 1.
+  const meanFactor = gamma(1 + 1 / k);
+  const c = meanFactor ** k;
   const aH = 35 / Math.sqrt(c);
   const beta = 0.6 * c ** 0.287;
-  const tau = ((p / (1 - p)) * aH * (-Math.log1p(-p)) ** -beta) / 24;
+  const storm = (aH / 24) * t ** -beta;
+  const calm = Math.expm1(t) * storm;
   // kh_duration_shapes and kh_calm_duration_cdf.
-  const hBar = lam * gamma(1 + 1 / k);
+  const hBar = lam * meanFactor;
   const alphaL = 0.267 * k * (ht / hBar) ** -0.4;
   // kh_duration_shapes also forms the storm-side constant C_g = Gamma(1 + 1/alpha_g)^alpha_g; digitalmodel raises an
   // overflow there for a working limit far below the mean Hs, so the tool refuses the same inputs.
@@ -70,32 +73,39 @@ function compute(a) {
       + 'storm-duration shape; raise h_t_m');
   }
   const cL = gamma(1 + 1 / alphaL) ** alphaL;
-  const cdf = xs.map(x => -Math.expm1(-cL * x ** alphaL));
+  const cdf = xs.map((x, i) => {
+    const power = x ** alphaL;
+    // expm1(-Infinity) would hide a power overflow behind a CDF of 1.
+    if (!Number.isFinite(power)) {
+      throw new RefusedInput(`x.${i}: x^alpha_l overflows at this working limit. Reduce this duration ratio`);
+    }
+    return -Math.expm1(-cL * power);
+  });
   const result = {
     P_below: p,
-    tau_calm_mean_days: tau,
-    tau_storm_mean_days: (tau * (1 - p)) / p,
-    x: xs.map(Number),
+    tau_calm_mean_days: calm,
+    tau_storm_mean_days: storm,
+    x: [...xs],
     calm_duration_cdf: cdf,
   };
-  if (![p, tau, result.tau_storm_mean_days, ...cdf].every(Number.isFinite)) {
+  if (![calm, storm, ...cdf].every(Number.isFinite)) {
     throw new RefusedInput('The durations fall outside the numeric range of this method');
   }
   return {
     result,
-    method: 'Hs follows F(h) = 1 - exp(-(h/lam)^k); P_below = F(h_t). Kuwashima and Hogben: C = Gamma(1 + 1/k)^k, '
-      + 'A = 35/sqrt(C) hours, beta = 0.6 C^0.287; mean calm duration tau_l = P/(1 - P) A (-ln(1 - P))^(-beta), reported in days '
-      + '(hours / 24). Calm durations: alpha_l = 0.267 k (h_t/h_bar)^(-0.4) with h_bar = lam Gamma(1 + 1/k), '
-      + 'C_l = Gamma(1 + 1/alpha_l)^alpha_l, P(tau < x tau_l) = 1 - exp(-C_l x^alpha_l). Mean storm duration from the identity '
-      + 'tau_g = tau_l (1 - P)/P.',
+    method: BASIS + ' For t = (h_t/lam)^k, P_below = 1 - exp(-t). The workbook uses C = Gamma(1 + 1/k)^k, '
+      + 'A = 35/sqrt(C) hours and beta = 0.6 C^0.287. In days, mean storm duration tau_g = A t^(-beta) / 24 '
+      + 'and mean calm duration tau_l = expm1(t) tau_g. With h_bar = lam Gamma(1 + 1/k), '
+      + 'alpha_l = 0.267 k (h_t/h_bar)^(-0.4) and C_l = Gamma(1 + 1/alpha_l)^alpha_l, '
+      + 'P(tau < x tau_l) = 1 - exp(-C_l x^alpha_l).',
     references: [
-      KH,
-      'Port of a legacy operability workbook method (digitalmodel issue 7835); golden cases from the workbook formulas with synthetic inputs',
+      BASIS + ' The constants are unconfirmed.',
+      'digitalmodel issue 7835 checks the workbook formulas with synthetic inputs.',
     ],
     citations: [{
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: 'main',
       section: 'weather_window.persistence.hs_persistence',
-      note: 'Distribution-only route; no time series. The Kuwashima and Hogben constants have not been checked against the paper.',
+      note: BASIS + ' The calculation uses the Hs distribution alone.',
     }],
     assumptions: [
       'The Weibull shape k and scale lam describe Hs over the period of interest, for example one month; fit them first '
@@ -105,7 +115,7 @@ function compute(a) {
     ],
     validity_range: [
       'Screening estimate of persistence statistics; not an operability acceptance and no weather-forecast uncertainty.',
-      'Singular as P_below approaches 0 or 1; those inputs are refused.',
+      'The tool refuses P_below rounded to 0 or 1 and duration powers outside the numeric range.',
     ],
     warnings: [],
   };
@@ -117,8 +127,8 @@ const EXAMPLE = { k: 1.8, lam_m: 2.0, h_t_m: 2.5 };
 module.exports = {
   name: 'hs_persistence',
   listTitle: 'Calm spells',
-  title: 'Calm-spell persistence from an Hs Weibull (Kuwashima-Hogben)',
-  description: 'Mean calm-spell duration in days and its distribution below an Hs limit, Kuwashima-Hogben model.',
+  title: 'Calm-spell persistence from an Hs Weibull',
+  description: 'Mean calm-spell duration in days and its distribution below an Hs limit. Workbook method, Kuwashima-Hogben attribution assumed.',
   inputSchema,
   crossCheck,
   compute,
@@ -128,18 +138,18 @@ module.exports = {
   evidence: {
     checked_against: {
       check_kind: 'independent code',
-      comparator: 'The three golden cases of digitalmodel issue 7835, computed from the legacy operability workbook formulas with '
-        + 'synthetic inputs: P_below, tau_calm_mean_days and the CDF at x = 0.5, 1 and 1.5 agree to 1e-6 relative (case 1: '
-        + 'P = 0.77559454, tau_l = 4.46491738 days). Parity with digitalmodel weather_window.persistence.hs_persistence (825e3f83): '
-        + '6 cases, 58 values, largest relative difference 7.9e-16. The workbook and the engine share the same formulas, '
-        + 'so neither checks the method against Kuwashima and Hogben (1986).',
+      comparator: 'The engine and workbook share the same formulas. For the three synthetic workbook cases in digitalmodel issue 7835, '
+        + 'P_below, tau_calm_mean_days and the CDF at x = 0.5, 1 and 1.5 agree to 1e-6 relative. Case 1 gives '
+        + 'P = 0.77559454 and tau_l = 4.46491738 days. The pinned digitalmodel revision 825e3f83 predates the tail correction '
+        + 'in 7bf8f1d60c. The 6 cases reach only t = 8 and do not test the extreme tail. The corrected tool differs from that '
+        + 'revision of weather_window.persistence.hs_persistence by at most 1.22e-14 relative across 58 values.',
     },
     known_limits: [
-      'The Kuwashima and Hogben (1986) constants (A = 35/sqrt(C) h, beta = 0.6 C^0.287, alpha_l = 0.267 k (h_t/h_bar)^-0.4) have not been checked against the paper (digitalmodel issue 7835).',
-      'tau_storm_mean_days comes from the identity tau_l (1 - P)/P, which is not in the workbook and has no golden case.',
+      BASIS + ' The use of C = Gamma(1 + 1/k)^k in A and beta has not been verified against the paper.',
+      'The tool computes tau_storm_mean_days directly from t. It equals tau_l (1 - P)/P before rounding. The workbook has no storm check.',
       'Hs is taken as one 2-parameter Weibull over the period; seasonal change within the period is not modelled.',
       'Statistics from the distribution only; no Hs time series is used, and there is no weather-forecast uncertainty.',
-      'Singular as P_below approaches 0 or 1; those inputs are refused.',
+      'The tool refuses P_below rounded to 0 or 1 and duration powers outside the numeric range.',
     ],
   },
   example: EXAMPLE,
@@ -147,8 +157,8 @@ module.exports = {
     label: { text: 'calm-spell persistence below an Hs limit', intro: 'estimate how long a calm spell below a wave-height limit lasts' },
     page: {
       summary: 'Mean duration of a calm spell with Hs below a working limit, the mean storm duration and the distribution of '
-        + 'calm durations, from a 2-parameter Weibull of Hs by the Kuwashima and Hogben persistence model. Screening estimate.',
-      basis: 'Kuwashima and Hogben (1986) persistence model, constants unconfirmed, as implemented by digitalmodel',
+        + 'calm durations, estimated from a two-parameter Weibull distribution of Hs.',
+      basis: BASIS,
       example: 'Monthly Hs follows a Weibull with shape 1.8 and scale 2.0 m. How long does a calm spell below Hs 2.5 m last on average?',
     },
   },

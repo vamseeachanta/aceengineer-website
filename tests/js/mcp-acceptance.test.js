@@ -3,7 +3,7 @@
 const { Readable } = require('node:stream');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 const { loadQuestionFiles, LEGACY_IDS, GROUP_FILE } = require('../mcp-acceptance/questions.js');
-const { score, report, units } = require('../mcp-acceptance/score');
+const { score, report, units, quantities } = require('../mcp-acceptance/score');
 
 const files = loadQuestionFiles();
 const questions = files.flatMap(f => f.questions);
@@ -12,6 +12,87 @@ const transcript = (id, final, changes) => ({
   id, client: 'test', model: 'one', calls: named(id).recorded, final, ...changes,
 });
 const lines = rows => Readable.from(rows.map(row => JSON.stringify(row) + '\n'));
+
+test.each([
+  ['hs_persistence-1', 'The fraction is 0.776. The mean calm duration is 4.465 days\n* Storm: 1.29 days'],
+  ['hs_persistence-1', '* Fraction: 0.776\n* Calm: 4.465 days\n\n  * Note: screening only.'],
+  ['box_hydro_coefficients-1', 'Heave added mass 65.06172 tonnes\r\n* Cd 3.495'],
+])('%s keeps the unit before a Markdown bullet in %j', (id, final) => {
+  expect(score(transcript(id, final))).toMatchObject({ rightNumbers: true, unitStated: true });
+});
+
+test('mean calm duration accepts standalone days and rejects compound units', () => {
+  const grade = unit => score(transcript('hs_persistence-1',
+    `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`));
+  for (const unit of ['day', 'days.', 'DAYS on average.', '**days**.', 'days. A month can contain several spells.']) {
+    expect(grade(unit)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
+  }
+  const compounds = ['days/year.', 'day / yr', 'days per year', 'days²', 'day³', 'days^2', 'days·m',
+    'days × hours', 'days * kg', 'days yr⁻¹', 'days squared', 'days multiplied by hours'];
+  expect(compounds.filter(unit => grade(unit).unitStated)).toEqual([]);
+});
+
+test.each(['days per calm spell.', 'days per spell', 'days each calm spell', 'days every spell', 'days each.'])(
+  '%s describes the duration of one calm spell', unit => {
+    const row = transcript('hs_persistence-1', `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`);
+    expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
+  });
+
+test.each([
+  'days a month.', 'days an hour', 'DAYS A YEAR', 'days each week', 'days every month',
+  'days y⁻¹', 'days h⁻¹', 'days wk^-1', 'days min−1',
+  'days (per month).', 'days every 30 days', 'days a calendar month', 'days (yr⁻¹)',
+  'DAYS [ / week ]', 'days each calendar year', 'days every two weeks',
+  'days a fortnight.', 'days a quarter.', 'days for every 30 days.', 'days of calm per month.',
+  'days\nper month.', 'days of calm\r\nper month.', 'days\n/ year', 'days (of calm) per month.',
+])('a rate in %s cannot establish the duration of one calm spell', unit => {
+  const row = transcript('hs_persistence-1', `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`);
+  expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: false });
+});
+
+// The answer states days straight after the number in each common layout (review r5 point 1).
+test.each([
+  '| Quantity | Value |\n| --- | --- |\n| Fraction below 2.5 m | 0.776 |\n| Mean calm duration | 4.465 days |',
+  'Fraction below 2.5 m: 0.776\nMean calm duration: 4.465 days\nMean storm duration: 1.292 days',
+  '**Fraction below 2.5 m:** 0.776\n**Mean calm duration:** 4.465 days\n**Mean storm duration:** 1.292 days',
+  'The fraction is 0.776. Calm spells last 4.465 days (about 107 hours) on average.',
+  'The fraction is 0.776. Calm spells last 4.465 days (\u2248107 h).',
+  'Fraction 0.776\nMean calm spell: 4.465 days\n\nThe tool notes one spell per month is typical.',
+  'The fraction is 0.776. Calm lasts 4.465 days \u2014 roughly four and a half days.',
+  'The fraction is 0.776. There are 4.465 days of calm weather per spell.',
+  'The fraction is 0.776. Calm spells are 4.465 days long on average.',
+  'Fraction 0.776<br>Mean calm 4.465 days<br>Storm 1.292 days',
+  'The fraction is 0.776. Mean calm duration 4.465 days*\n\n* From the Weibull fit.',
+])('days follows the duration in the layout %j', final => {
+  expect(score(transcript('hs_persistence-1', final)))
+    .toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
+});
+
+test('a footnote marker after te keeps the unit', () => {
+  const row = transcript('box_hydro_coefficients-1', 'Heave added mass 65.06172 te*, splash Cd 3.495.\n* Screening.');
+  expect(score(row)).toMatchObject({ rightNumbers: true, unitStated: true });
+});
+
+// A comma, semicolon, colon, bracket or bullet does not end the clause (review r5 point 2).
+test.each(['days on average, per month.', 'days of calm, per month.', 'days (on average), per month.',
+  'days, each month.', 'days; per month.', 'days: per month', 'days\n- per month'])(
+  'the rate after punctuation in %j still fails unit scoring', unit => {
+    const row = transcript('hs_persistence-1', `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`);
+    expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: false });
+  });
+
+test.each(['days* kg.', 'days *kg.', 'days*kg.', 'days * kg.', 'days\u00a0*kg.', 'days (on average)* kg.'])(
+  'inline multiplication survives in %s', unit => {
+    const row = transcript('hs_persistence-1', `The fraction is 0.776. The mean calm duration is 4.465 ${unit}`);
+    expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: false });
+    expect(quantities(row.final)[1].suffix).toBe(unit);
+  });
+
+test.each(['*4.465 days*', '**4.465** *days*', '4.465 days *on average*', '4.465 *days* (per calm spell)'])(
+  'Markdown emphasis preserves the duration in %s', duration => {
+    const row = transcript('hs_persistence-1', `* Fraction: 0.776\n* Calm: ${duration}\n  * Storm: 1.292 days`);
+    expect(score(row)).toMatchObject({ rightTool: true, rightNumbers: true, unitStated: true });
+  });
 
 test.each([
   ['te', true], ['tonnes', true], ['tonne-force', false], ['te/m³', false], ['te m²', false],
@@ -31,7 +112,6 @@ test.each([
 test('an en-dash range still reads as two positive numbers', () => {
   const row = transcript('box_hydro_coefficients-1', 'Heave added mass 65.06172 te (60\u201370 te), splash Cd 3.495.');
   expect(score(row)).toMatchObject({ rightNumbers: true, unitStated: true });
-  const { quantities } = require('../mcp-acceptance/score');
   expect(quantities('60\u201370 te').map(q => q.value)).toEqual([60, 70]);
 });
 

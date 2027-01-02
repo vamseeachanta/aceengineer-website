@@ -681,7 +681,7 @@ describe('r5: article standard', () => {
 
   test('revision history is chronological and metadata counts the article outside SVGs', () => {
     const revisions = [...doc.querySelectorAll('#revision-history li')].map(li => li.textContent.split(',')[0]);
-    expect(revisions).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8']);
+    expect(revisions).toEqual(['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9']);
     const article = built.querySelector('article').cloneNode(true);
     article.querySelectorAll('svg, script').forEach(node => node.remove());
     const count = words(article.innerHTML.replace(/<[^>]+>/g, ' '));
@@ -737,6 +737,32 @@ describe('r5: article standard', () => {
     expect(charts[1].textContent).toContain('or longer');
     expect(built.querySelector('#table-1').textContent).toContain('No dated output on offer');
     expect(built.querySelector('#table-1').textContent).toContain('USD 77.0 million');
+  });
+
+  test('assumed dates, range midpoints and unopened sources are marked as such', () => {
+    const plain = n => n.textContent.replace(/\s+/g, ' ');
+    const plants = plain(built.querySelector('#plants'));
+    expect(plants).not.toMatch(/At the median dates/);
+    expect(plants).toContain('On the assumed middle dates (turbines July 2029, grid January 2030), turbines would start six months earlier.');
+    const appA = plain(built.querySelector('#appendix-a').closest('details'));
+    expect(appA).toContain('The series schedule gives about three years for turbines');
+    expect(appA).toMatch(/On the assumed middle dates, turbines start in July 2029 and the grid in January 2030/);
+    const comparison = plain(built.querySelector('#comparison'));
+    expect(comparison).not.toMatch(/other rings mark scenario medians/);
+    expect(comparison).toContain('the nuclear rings are only the midpoints of the quoted ranges');
+    const rings = [...built.querySelectorAll('#comparison .ap-range')][0];
+    const nuclear = [...rings.querySelectorAll('li')].map(li => li.textContent).filter(t => /nuclear/i.test(t));
+    expect(nuclear).toHaveLength(2);
+    nuclear.forEach(t => expect(t).toMatch(/range midpoint/));
+    expect(plants).toMatch(/VA2 in Virginia is reported to have started eight 16\.5 MW turbines in April 2024 \(assumed: source not opened\)/);
+    expect(plain(built.querySelector('#plants .ap-schematic'))).not.toMatch(/Primary power until/);
+    const notes = plain(built.querySelector('#plant-notes ~ ul'));
+    expect(notes).toMatch(/VA2\..*assumed/);
+    expect(notes).toContain('"Socrates South was placed into service in late July 2026"');
+    expect(notes).toContain('"together have an expected 556 MW of capacity"');
+    const ref48 = built.querySelector('#ref-48 a').getAttribute('href');
+    expect(ref48).toBe('https://www.sec.gov/Archives/edgar/data/107263/000010726326000036/wmb-20260930.htm');
+    expect(plain(built.querySelector('#ref-47'))).toMatch(/not opened/);
   });
 
   test('plant bubbles separate status and link each installation to evidence', () => {

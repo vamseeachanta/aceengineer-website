@@ -283,8 +283,8 @@
     grid: { label: 'Grid', price: 'EIA and PJM', time: 'Turner & Townsend and JLL', median: 3 },
     gas: { label: 'Gas turbines', price: 'EIA and plant estimate', time: 'EPRI, assumed start', median: 2.5 },
     'fuel-cell': { label: 'Fuel cells', price: 'EIA', time: 'Bloom, assumed allowance', timeYear: 2024, median: 0.75 },
-    'nuclear-existing': { label: 'Existing nuclear · no offer', price: 'Utility Dive', year: 2025 },
-    'nuclear-new': { label: 'New nuclear', price: 'Lazard', time: 'Google, Meta and EIA', median: 6 },
+    'nuclear-existing': { label: 'Existing nuclear · no offer', price: 'Utility Dive range midpoint', year: 2025 },
+    'nuclear-new': { label: 'New nuclear', price: 'Lazard range midpoint', time: 'Google, Meta and EIA', median: 6 },
   };
 
   function rangeData(r) {

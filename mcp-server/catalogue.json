@@ -3244,6 +3244,96 @@
       "known_limits": null
     },
     {
+      "name": "dp_drift_off_screen",
+      "title": "DP drift-off time to the watch circle",
+      "domain": "drilling_riser",
+      "purpose": "Time to the watch circle and EDS margin after a DP drilling vessel loses position.",
+      "inputs": [
+        {
+          "name": "r_watch_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "f_env_n",
+          "type": "number",
+          "unit": "N",
+          "required": true,
+          "description": "[N]"
+        },
+        {
+          "name": "m_eff_kg",
+          "type": "number",
+          "unit": "kg",
+          "required": true,
+          "description": "[kg]"
+        },
+        {
+          "name": "t_eds_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "[s]"
+        },
+        {
+          "name": "surviving_thrust_n",
+          "type": "number",
+          "unit": "N",
+          "required": false,
+          "description": "[N]"
+        },
+        {
+          "name": "thrust_efficiency_frac",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        },
+        {
+          "name": "x0_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "[m]"
+        },
+        {
+          "name": "v0_mps",
+          "type": "number",
+          "unit": "m/s",
+          "required": false,
+          "description": "[m/s]"
+        },
+        {
+          "name": "t_now_s",
+          "type": "number",
+          "unit": "s",
+          "required": false,
+          "description": "[s]"
+        }
+      ],
+      "method_references": [
+        "digitalmodel drilling_riser.drift_off.drift_off_kinematics (digitalmodel #9655, aceengineer-website #843)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.drilling_riser.drift_off.drift_off_kinematics"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the constructed W2006 case (digitalmodel #9655): a = 36,520 / 1.0e7 = 0.003652 m/s2; t = sqrt(2 x 113.2 / 0.003652) = 248.98 s; margin 248.98 - 45 = 203.98 s; disconnect offset 0.5 x 0.003652 x 203.98^2 = 75.98 m. The golden cases were generated from digitalmodel, so they are not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The screen omits hull drag, riser restoring force and thruster ramp-down. Time is a lower bound only if motion stays toward the positive limit and actual acceleration never exceeds the model value. Restoring force can assist motion from a negative offset.",
+        "The user supplies the watch-circle radius and environmental force.",
+        "Constant force and mass along one axis. The screen refuses trajectories that reach the negative limit first.",
+        "Station held requires zero initial velocity strictly inside the watch circle."
+      ]
+    },
+    {
       "name": "energy_tech_screen",
       "title": "Energy technology levelised cost screen (CRF, LCOE band)",
       "domain": "economics",
@@ -5198,7 +5288,7 @@
       },
       "known_limits": [
         "Class minimums of new chain, not a maker's rating; wear, corrosion and fatigue reduce the strength in service.",
-        "R6 is not covered: the curated table holds no R6 row.",
+        "R6 is not covered: IACS UR W22 Rev.6 Table 5 gives R3 to R5 only, and the curated table holds no R6 row.",
         "No mass per metre and no stiffness."
       ]
     },

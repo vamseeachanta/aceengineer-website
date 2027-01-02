@@ -1,0 +1,15 @@
+{
+  "guidance": ["watch circle"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["r_watch_m","f_env_n","m_eff_kg","t_eds_s"]},
+    "$.r_watch_m": {"type":"number","minimum":0,"maximum":10000,"unit":"m"},
+    "$.f_env_n": {"type":"number","exclusiveMinimum":0,"maximum":1000000000,"unit":"N"},
+    "$.m_eff_kg": {"type":"number","exclusiveMinimum":0,"maximum":10000000000,"unit":"kg"},
+    "$.t_eds_s": {"type":"number","exclusiveMinimum":0,"maximum":3600,"unit":"s"},
+    "$.surviving_thrust_n": {"type":"number","minimum":0,"maximum":1000000000,"default":0,"unit":"N"},
+    "$.thrust_efficiency_frac": {"type":"number","minimum":0,"maximum":1,"default":0,"unit":"-"},
+    "$.x0_m": {"type":"number","minimum":-10000,"maximum":10000,"default":0,"unit":"m"},
+    "$.v0_mps": {"type":"number","minimum":-100,"maximum":100,"default":0,"unit":"m/s"},
+    "$.t_now_s": {"type":"number","minimum":0,"maximum":86400,"default":0,"unit":"s"}
+  }
+}

@@ -13,6 +13,7 @@ import calendar
 import csv
 import glob
 import json
+from itertools import pairwise
 import os
 import sys
 from collections import defaultdict
@@ -58,6 +59,13 @@ def main(argv):
     if out and len(fields) == 1:
         f = fields[0]
         months = [m for m in sorted(vol[f]) if (not start or m >= start) and (not end or m <= end)]
+        if not months:
+            sys.exit(f"{f}: no production months in the selected range")
+        # decline_and_eur infers every date from first_month and the rate index.
+        for previous, current in pairwise(months):
+            year, month = int(previous[:4]), int(previous[4:])
+            if current != f"{year + month // 12:04d}{month % 12 + 1:02d}":
+                sys.exit(f"{f}: production gap between {previous} and {current}")
         bbl = [round(vol[f][m]) for m in months]
         rate = [round(vol[f][m] / calendar.monthrange(int(m[:4]), int(m[4:]))[1], 1) for m in months]
         years = defaultdict(float)

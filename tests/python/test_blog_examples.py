@@ -39,12 +39,13 @@ def test_decline_rejects_undated_production_before_grouping():
 def test_engineering_table_distinguishes_assumed_references_from_tested_code():
     page = (BLOG / "engineering-calculations-inside-chatgpt-and-claude.html").read_text(encoding="utf-8")
     table = page.split('<table id="table-5">')[1].split("</table>")[0]
-    for edition, references in (
-        ("DNV-OS-F101 (2013)", ("Eq. 5.6",)),
-        ("API RP 1111 (2009)", ("4.3.1.2", "Eq. 8", "4.3.2.2", "Eq. 13")),
-        ("DNV-RP-F105 (2006)", ("2.3.3", "2.3.4", "2.5")),
+    for heading, edition, references in (
+        ("Wall thickness and allowable pressure", "DNV-OS-F101 (2013)", ("Eq. 5.6",)),
+        ("Bending with external pressure", "API RP 1111 (2009)", ("4.3.1.2", "Eq. 8", "4.3.2.2", "Eq. 13")),
+        ("Free span screening", "DNV-RP-F105 (2006)", ("2.3.3", "2.3.4", "2.5")),
     ):
-        row = next(row for row in table.split("</tr>") if edition in row)
+        row = table.split(f'<th scope="row">{heading}</th>')[1].split("</tr>")[0]
+        assert edition in row
         assert "assumed" in row.lower(), edition
         for reference in references:
             assert reference in row

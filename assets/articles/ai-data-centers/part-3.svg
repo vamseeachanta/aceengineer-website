@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="ig-3" class="chart" viewBox="0 0 400 470" role="img" aria-labelledby="ig-3-t" aria-describedby="ig-3-d" font-family="Segoe UI,Arial,sans-serif">
 <title id="ig-3-t">Figure 1. How long the power equipment takes</title>
-<desc id="ig-3-d">Bar chart of reported waits from order or request. Grid connection: 1 to 2 years; over 4 in primary markets [6], [1]. Gas turbines: about 3 years [44]. Step-up transformers: 143 weeks [43]. Power transformers: 128 weeks [43]. MV switchgear: 44 weeks [43]. Backup generators: 30 to 38 weeks [5]. UPS and batteries: 28 to 36 weeks [5].</desc>
+<desc id="ig-3-d">Bar chart of reported waits from order or request. Grid connection: 1 to 2 years; over 4 in primary markets [6], [1]. Gas turbines: about 3 years [44]. Step-up transformers: 143 weeks [43]. Power transformers: 128 weeks [43]. MV switchgear: 44 to 48 weeks [43], [5]. Backup generators: 30 to 38 weeks [5]. UPS and batteries: 28 to 36 weeks [5].</desc>
 <defs><pattern id="ig-3-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#cfe3ee"/><line x1="0" y1="0" x2="0" y2="7" stroke="#0b3d5c" stroke-width="2"/></pattern></defs>
 <rect width="400" height="470" fill="#ffffff"/>
 <text x="14" y="28" font-size="19" font-weight="700" fill="#0b3d5c" text-anchor="start">How long the power equipment takes</text>
@@ -30,8 +30,9 @@
 <text x="166.8" y="235" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">128 weeks</text>
 <rect x="18.0" y="242.0" width="200.4" height="18.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
 <text x="22" y="287" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">MV switchgear</text>
-<text x="128.8" y="287" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">44 weeks</text>
+<text x="128.8" y="287" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">44 to 48 weeks</text>
 <rect x="18.0" y="294.0" width="68.9" height="18.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>
+<rect x="86.9" y="294.0" width="6.3" height="18.0" fill="url(#ig-3-h)" stroke="#0b3d5c" stroke-width="1.5"/>
 <text x="22" y="339" font-size="14" font-weight="700" fill="#1d2733" text-anchor="start">Backup generators</text>
 <text x="159.2" y="339" font-size="12.5" font-weight="400" fill="#49616d" text-anchor="start">30 to 38 weeks</text>
 <rect x="18.0" y="346.0" width="47.0" height="18.0" fill="#0b3d5c" stroke="#0b3d5c" stroke-width="1.5"/>

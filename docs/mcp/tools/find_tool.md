@@ -28,7 +28,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 27.263,
+      "score": 27.35,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -72,7 +72,7 @@ Result:
       "rank": 2,
       "tool": "pipeline_wall_check",
       "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
-      "score": 25.039,
+      "score": 25.105,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -141,7 +141,7 @@ Result:
       "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-OS-F101)",
-      "score": 22.916,
+      "score": 22.994,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -197,11 +197,11 @@ Result:
       "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 114,
+  "catalogue_tools": 115,
   "server_version": "1.0.0"
 }
 ```
 
 ## Continual improvement
 
-Refresh the scores and benchmark with `python scripts/reusable/worked_examples.py refresh_lookup_examples find_tool --dry` after catalogue changes. Track misses such as the request for seabed stability when evaluating ranking changes.
+Refresh the scores and benchmark with `python scripts/reusable/worked_examples.py refresh_lookup_examples find_tool --dry` after catalogue changes. Track requests where the expected tool ranks below first place, including the seabed stability request.

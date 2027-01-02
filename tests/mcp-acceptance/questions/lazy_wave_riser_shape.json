@@ -1,0 +1,37 @@
+[
+  {
+    "id": "lazy_wave_riser_shape-1",
+    "question": "A steel lazy-wave riser leaves the vessel at 10° from vertical, 1,500 m above the seabed, with the sag bend 300 m and the hog bend 500 m above the seabed. The bare pipe weighs 1,000 N/m submerged and the buoyed section has a net uplift of 500 N/m. What are the sag bend radius and the static top tension?",
+    "tools": [
+      "lazy_wave_riser_shape"
+    ],
+    "recorded": [
+      {
+        "name": "lazy_wave_riser_shape",
+        "arguments": {
+          "hangoff_angle_deg": 10,
+          "hangoff_to_seabed_m": 1500,
+          "sag_bend_above_seabed_m": 300,
+          "hog_bend_above_seabed_m": 500,
+          "bare_weight_n_m": 1000,
+          "buoyed_net_uplift_n_m": 500
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "lazy_wave_riser_shape.result.sag_bend_radius_m",
+        "value": 252.166,
+        "tolerance": 0.001
+      },
+      {
+        "source": "lazy_wave_riser_shape.result.top_tension_n",
+        "value": 1452165.975,
+        "tolerance": 0.001
+      }
+    ],
+    "warning": [
+      "static catenary screen"
+    ]
+  }
+]

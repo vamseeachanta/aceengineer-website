@@ -16,6 +16,8 @@ const PAGES = {
   D: 'lng-series-appendix-d-method-limits-and-sources',
 };
 const PARTS = ['1', '2', '3', '4', '5'];
+// Part 2 follows the article standard of 1 Jan 2027: summary, shared range bars, appendices in folds.
+const INFO_PARTS = PARTS.filter(key => key !== '2');
 const read = (dir, slug) => fs.readFileSync(path.resolve(__dirname, '../..', dir, 'blog', `${slug}.html`), 'utf8');
 const articles = Object.fromEntries(Object.entries(PAGES)
   .map(([key, slug]) => [key, new JSDOM(read('dist', slug)).window.document.querySelector('article')]));
@@ -44,7 +46,7 @@ const titles = (key, fig) => Array.from(articles[key].querySelectorAll(`#${fig} 
 // Text a reader reads in a part: no figures, tables, road map, sources or fixed lines.
 const bodyWords = article => {
   const copy = article.cloneNode(true);
-  copy.querySelectorAll('figure, .tbl-scroll, .smap, h1, .label, .small, .series-line, .signoff, .follow, [aria-labelledby="references"], a[href^="#ref-"]')
+  copy.querySelectorAll('figure, .ap-fig, details.ap-appendix, .tbl-scroll, .smap, h1, .label, .small, .series-line, .signoff, .follow, [aria-labelledby="references"], a[href^="#ref-"]')
     .forEach(node => node.remove());
   return copy.textContent.trim().split(/\s+/).filter(word => /\w/.test(word)).length;
 };
@@ -55,16 +57,30 @@ test('each part keeps the agreed size: words, figures, one infographic first', (
     const words = bodyWords(article);
     const [lo, hi] = key === '1' ? [400, 700] : [500, 900];
     expect({ key, ok: words >= lo && words <= hi, words }).toEqual({ key, ok: true, words });
-    const figures = article.querySelectorAll('figure');
+    // Figures in the main text; appendix folds may hold more.
+    const figures = Array.from(article.querySelectorAll('figure')).filter(f => !f.closest('details'));
     expect(figures.length).toBeGreaterThanOrEqual(1);
     expect(figures.length).toBeLessThanOrEqual(3);
     expect(article.querySelectorAll('table').length).toBeLessThanOrEqual(1);
-    expect(article.querySelector('.answer + figure svg.info')).toBe(figures[0].querySelector('svg'));
+    if (key === '2') expect(article.querySelector('#summary + #figure-1 > figure.ap-range')).toBe(figures[0]);
+    else expect(article.querySelector('.answer + figure svg.info')).toBe(figures[0].querySelector('svg'));
   }
 });
 
+test('Part 2 keeps the article standard: 120-word summary, appendices in folds at the end', () => {
+  const article = articles['2'];
+  const summary = article.querySelector('#summary p').textContent.trim().split(/\s+/).length;
+  expect(summary).toBeLessThanOrEqual(120);
+  const folds = Array.from(article.querySelectorAll('details.ap-appendix'));
+  expect(folds.map(d => d.querySelector('summary').textContent)).toEqual([
+    'Appendix E. Cost by project, and what each figure includes', 'Appendix F. Method of the cost tool']);
+  expect(folds.at(-1).nextElementSibling.getAttribute('aria-labelledby')).toBe('references');
+  expect(article.querySelector('#appendix-e').closest('details')).toBe(folds[0]);
+  expect(folds[0].querySelector('#figure-4')).not.toBeNull();
+});
+
 test('infographics stay readable on a phone', () => {
-  for (const key of PARTS) {
+  for (const key of INFO_PARTS) {
     const svg = articles[key].querySelector('svg.info');
     expect(svg.getAttribute('viewBox')).toBe('0 0 360 426');
     for (const text of svg.querySelectorAll('[font-size]')) expect(Number(text.getAttribute('font-size'))).toBeGreaterThanOrEqual(13);
@@ -87,12 +103,28 @@ test('infographics show the model, export and table values', () => {
       .flatMap(row => row[3].replaceAll(',', '').match(/\d+/g).map(Number));
     return `${fmt(Math.min(...found), 0)} to ${fmt(Math.max(...found), 0)}`;
   };
-  for (const pattern of [/^Golden Pass/, /^Qatar North Field East/,
+  // Part 2, Figure 1: shared range bars; the median project counts a reported range at its midpoint.
+  const bars = Array.from(articles['2'].querySelectorAll('#figure-1 .ap-range li'), li => li.textContent.replace(/\s+/g, ' '));
+  const median = values => {
+    const v = [...values].sort((a, b) => a - b);
+    const m = v.length / 2;
+    return Math.round(v.length % 2 ? v[Math.floor(m)] : (v[m - 1] + v[m]) / 2);
+  };
+  const groups = [/^Golden Pass/, /^Qatar North Field East/,
     /^(Corpus|Plaquemines|Port Arthur|Rio Grande|Woodside|CP2)/,
-    /^(Gorgon|Queensland|Gladstone|Australia Pacific|Wheatstone|Prelude|Ichthys)/]) expect(svg('2')).toContain(range(pattern));
-  expect(svg('2')).toContain(fmt(typical.usd_per_tpa, 0));
-  const shares = titles('2', 'figure-1').map(t => t.match(/: (\d+)% of plant cost/)).filter(Boolean).map(m => Number(m[1]));
-  expect(shares.reduce((a, b) => a + b, 0)).toBe(100);
+    /^(Gorgon|Queensland|Gladstone|Australia Pacific|Wheatstone|Prelude|Ichthys)/];
+  expect(bars).toHaveLength(groups.length + 1);
+  groups.forEach((pattern, i) => {
+    const found = costs.filter(row => pattern.test(row[0]) && row[3] !== 'n/a' && !/EPC only/.test(row[5]))
+      .map(row => row[3].replaceAll(',', '').match(/\d+/g).map(Number));
+    const flat = found.flat();
+    expect(bars[i]).toContain(`${Math.min(...flat)}–${Math.max(...flat)} USD per tpa`);
+    expect(bars[i]).toContain(`Median ${median(found.map(v => (v[0] + v.at(-1)) / 2))} USD per tpa`);
+  });
+  expect(bars.at(-1)).toContain(`${Math.round(typical.low_usd_per_tpa)}–${Math.round(typical.high_usd_per_tpa)} USD per tpa · Median ${Math.round(typical.usd_per_tpa)} USD per tpa`);
+  const money = articles['2'].querySelector('#drivers').parentElement.textContent;
+  const shares = Array.from(money.match(/Where the money goes.*?\[3\]/s)[0].matchAll(/(\d+)%/g), m => Number(m[1]));
+  expect(shares).toEqual([42, 27, 20, 11]);
 
   const months = titles('3', 'figure-1').map(t => Number(t.match(/: (\d+) months/)[1])).sort((a, b) => a - b);
   expect(months).toEqual(trade.build_times.map(b => b.MONTHS).sort((a, b) => a - b));
@@ -135,12 +167,12 @@ test('the US range uses five reported project costs and excludes the EPC-only co
   const rates = reported.flatMap(row => row[3].replaceAll(',', '').match(/\d+/g).map(Number));
   expect([Math.min(...rates), Math.max(...rates)]).toEqual([963, 1117]);
   expect(recent.find(([name]) => name.startsWith('Corpus Christi'))[3]).toBe('548');
-  expect(articles['2'].querySelector('.answer').textContent).toContain('USD 960 to 1,120 per tonne');
+  expect(articles['2'].querySelector('#summary').textContent).toContain('USD 960 to 1,120 per tonne');
 });
 
-test('Figure 2 of Part 2 gives the FID and later unit costs in Table A2 for each plotted project', () => {
-  const found = Array.from(articles['2'].querySelectorAll('#figure-2 .pt title'), node => node.textContent);
-  const projects = rows('A', 'table-a2').filter(row => row.length > 1 && !row[5].includes('not in Figure 2 of Part 2'));
+test('Figure 4 of Part 2 gives the FID and later unit costs in Table A2 for each plotted project', () => {
+  const found = Array.from(articles['2'].querySelectorAll('#figure-4 .pt title'), node => node.textContent);
+  const projects = rows('A', 'table-a2').filter(row => row.length > 1 && !row[5].includes('not in Figure 4 of Part 2'));
   expect(found).toHaveLength(projects.length);
   for (const [project, , , fid, latest] of projects) {
     const name = project.split(' (')[0];
@@ -259,10 +291,11 @@ test('house format: masthead line, tagline, one-line answer and sign-off', () =>
   for (const article of Object.values(articles)) {
     expect(article.querySelector('h1 + .masthead-line').textContent).toMatch(/^The Deckhand Chronicles is the AceEngineer newsletter/);
     expect(article.querySelector('.tagline').textContent).toBe('Make engineering enjoyable again');
-    expect(article.querySelector('#road + .signoff').textContent).toBe('Revised 30 Dec 2026');
+    expect(article.querySelector('#road + .signoff').textContent).toBe(article === articles['2'] ? 'Revised 1 Jan 2027' : 'Revised 30 Dec 2026');
     expect(article.querySelector('#improve').textContent).toBe('Continual improvement');
   }
-  for (const key of PARTS) expect(articles[key].querySelector('.tagline + .answer + .info-fig + .series-line')).not.toBeNull();
+  for (const key of INFO_PARTS) expect(articles[key].querySelector('.tagline + .answer + .info-fig + .series-line')).not.toBeNull();
+  expect(articles['2'].querySelector('.tagline + #summary + .info-fig + .cando')).not.toBeNull();
 });
 
 test('figures and tables are numbered in page order and every link inside the series resolves', () => {
@@ -270,12 +303,14 @@ test('figures and tables are numbered in page order and every link inside the se
   for (const [key, article] of Object.entries(articles)) {
     const prefix = PARTS.includes(key) ? '' : key;
     for (const [tag, kind] of [['figure', 'Figure'], ['table', 'Table']]) {
-      const ids = Array.from(article.querySelectorAll(tag), el => el.id);
+      // A shared article part renders its own <figure class="ap"> inside a numbered .ap-fig wrapper.
+      const ids = Array.from(article.querySelectorAll(tag === 'figure' ? 'figure:not(.ap), .ap-fig' : tag), el => el.id);
       expect(ids).toEqual(ids.map((_, i) => `${tag}-${prefix.toLowerCase()}${i + 1}`));
       ids.forEach((id, i) => {
         const label = new RegExp(`^${kind} ${prefix}${i + 1}\\. `);
         const el = article.querySelector(`#${id}`);
-        const heads = tag === 'figure' ? [el.querySelector('.fig-title'), el.querySelector('svg title')] : [el.querySelector('caption')];
+        const heads = tag === 'table' ? [el.querySelector('caption')]
+          : el.matches('.ap-fig') ? [el.querySelector('figure.ap > figcaption')] : [el.querySelector('.fig-title'), el.querySelector('svg title')];
         for (const head of heads) expect(head.textContent).toMatch(label);
       });
     }
@@ -309,7 +344,12 @@ test('every source cited is listed, every listed source is cited, and Appendix D
 });
 
 test('the series has no en or em dashes', () => {
-  for (const article of Object.values(articles)) expect(article.textContent).not.toMatch(/[\u2013\u2014]/);
+  // The shared article parts print ranges as low–high; that notation belongs to the part, not the prose.
+  for (const article of Object.values(articles)) {
+    const copy = article.cloneNode(true);
+    copy.querySelectorAll('figure.ap').forEach(node => node.remove());
+    expect(copy.textContent).not.toMatch(/[\u2013\u2014]/);
+  }
 });
 
 test('Figure A1 is labelled as construction (capital) cost and points to the operating cost section', () => {
@@ -457,8 +497,8 @@ test('financing packages cannot stand in for LNG capital costs', () => {
   expect(rows('A', 'table-a1').at(-1).slice(1)).toEqual(['18.0', '100%', '1,023']);
   expect(rows('A', 'table-a2').find(([name]) => name.startsWith('Rio Grande Phase 1'))[3]).toBe('1,023');
   expect(Math.round(projects.commonwealth_lng.FID_COST_USD_MM / projects.commonwealth_lng.CAPACITY_MTPA)).toBe(1368);
-  expect(titles('2', 'figure-2')).toHaveLength(18);
-  expect(titles('2', 'figure-2').join(' ')).not.toMatch(/Calcasieu Pass|inferred from financing/);
+  expect(titles('2', 'figure-4')).toHaveLength(18);
+  expect(titles('2', 'figure-4').join(' ')).not.toMatch(/Calcasieu Pass|inferred from financing/);
 });
 
 test('Plaquemines and CP2 have combined estimates only, without phase costs or predictions', () => {
@@ -471,7 +511,7 @@ test('Plaquemines and CP2 have combined estimates only, without phase costs or p
     expect(projects.some(r => r.LNG_PROJECT_ID === id)).toBe(false);
     expect(model.model.residuals).not.toHaveProperty(id);
   }
-  expect(titles('2', 'figure-2').join(' ')).not.toMatch(/Plaquemines|CP2/);
+  expect(titles('2', 'figure-4').join(' ')).not.toMatch(/Plaquemines|CP2/);
   expect(rows('A', 'table-a4').flat().join(' ')).not.toMatch(/Plaquemines|CP2/);
   const cp2 = rows('A', 'table-a2').find(([name]) => name.startsWith('CP2 Phase 1'));
   expect(cp2.slice(1, 5)).toEqual(['14.4', 'n/a', 'n/a', 'n/a']);

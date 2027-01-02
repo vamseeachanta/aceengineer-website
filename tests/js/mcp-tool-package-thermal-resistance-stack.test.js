@@ -4,6 +4,7 @@
  * Comparators are written by hand from R = t / (k A) (Fundamentals of Heat and Mass Transfer, 7th ed., ch. 3),
  * as in tests/thermal/test_package_thermal_8060.py of digitalmodel. No expected value is read from the tool.
  */
+const { renderReport } = require('../../scripts/mcp-report');
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
 // 0.5 mm, k 100, 100 mm2: 0.0005 / (100 x 1e-4) = 0.05 K/W; 0.05 mm, k 5, 100 mm2: 0.00005 / (5 x 1e-4) = 0.1 K/W.
@@ -76,6 +77,15 @@ describe('package_thermal_resistance_stack', () => {
     expect(r.margin_k).toBeCloseTo(100 - 117.5, 11);
     expect(r.status).toBe('exceeds limit');
     expect(out.warnings.join(' ')).toMatch(/junction temperature 117\.500 degC exceeds the limit 100\.000 degC/);
+  });
+
+  test('the printed results name this tool\'s quantities, not those of the pile or J-tube tools', () => {
+    const html = renderReport(JSON.stringify(ok(CASE)));
+    const results = html.slice(html.indexOf('<h2>Results</h2>'));
+    const rows = [...results.matchAll(/<th scope="row">([^<]+)<\/th>/g)].map(m => m[1]);
+    expect(html).not.toMatch(/Soil layers|Line section|Segment number|Plate thickness/);
+    expect(rows).toEqual(expect.arrayContaining(
+      ['Layers from the junction outward', 'Resistance element', 'Largest resistance element']));
   });
 
   test('spreading is reported as not established', () => {

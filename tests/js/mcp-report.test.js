@@ -851,3 +851,11 @@ describe('pipeline wall reports', () => {
     expect(held.querySelectorAll('.appendix .bar.warn-fill')).toHaveLength(2);
   });
 });
+
+test('a tool file scopes a label only to itself, so no other tool report reads it', () => {
+  const files = require('../../scripts/mcp/report-tool-files').reportToolFiles();
+  const foreign = Object.entries(files).flatMap(([tool, file]) => Object.keys(file.labels || {})
+    .filter(key => key.includes('.') && !key.startsWith(tool + '.')).map(key => `${tool}: ${key}`));
+  expect(foreign).toEqual([]);
+  expect(Object.keys(files.package_thermal_resistance_stack.labels)).toContain('package_thermal_resistance_stack.name');
+});

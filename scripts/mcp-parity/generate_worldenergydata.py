@@ -217,6 +217,38 @@ def cash_flow_value(a):
     }
 
 
+def after_tax_field_value(a):
+    import numpy as np
+    from worldenergydata.economics.field_valuation import (
+        after_tax_cash_flow,
+        economic_life,
+        internal_rate_of_return,
+        mid_year_npv,
+        tax_deductions,
+    )
+
+    # Unit rename only: USD/bbl x MMbbl = USD million.
+    revenue = np.asarray(a["production_mmbbl"], dtype=float) * np.asarray(a["price_usd_per_bbl"], dtype=float)
+    capex = a["capex_usd_million"]
+    cash = after_tax_cash_flow(
+        revenue, a["opex_usd_million"], capex, a["abandonment_usd_million"],
+        a["tax_rate_percent"] / 100.0, a["expensed_fraction"], a["amortisation_years"],
+    )
+    rate = a["discount_rate_percent"] / 100.0
+    irr = internal_rate_of_return(cash.net)
+    return {
+        "revenue_usd_million": revenue.tolist(),
+        "tax_deductions_usd_million": tax_deductions(capex, a["expensed_fraction"], a["amortisation_years"]).tolist(),
+        "tax_usd_million": cash.tax.tolist(),
+        "net_cash_flow_usd_million": cash.net.tolist(),
+        "total_tax_usd_million": float(cash.tax.sum()),
+        "total_net_cash_flow_usd_million": float(cash.net.sum()),
+        "npv_usd_million": mid_year_npv(cash.net, rate, a.get("first_year_offset_years", 0.0)),
+        "irr_percent": None if irr is None else irr * 100.0,
+        "economic_life_years": economic_life(revenue, a["opex_usd_million"]),
+    }
+
+
 def metocean_weibull_hs(a):
     from worldenergydata.metocean.ndbc_analysis import mcp_tool
 
@@ -314,6 +346,7 @@ ADAPTERS = {
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
+    "after_tax_field_value": after_tax_field_value,
     "safety_incidence_rate": safety_incidence_rate,
 }
 

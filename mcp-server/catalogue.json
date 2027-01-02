@@ -2773,6 +2773,129 @@
       ]
     },
     {
+      "name": "chilled_water_plant_screen",
+      "title": "Data-center chilled-water plant and loop sizing screen",
+      "domain": "thermal",
+      "purpose": "Chilled-water flow (NIST water, 5 to 15 degC), chiller and pump counts, bores, pump head, power.",
+      "inputs": [
+        {
+          "name": "it_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "IT plus other [kW]"
+        },
+        {
+          "name": "supply_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        },
+        {
+          "name": "return_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        },
+        {
+          "name": "chiller_capacity_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "[kW]"
+        },
+        {
+          "name": "redundancy",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "N",
+            "N+1",
+            "2N"
+          ]
+        },
+        {
+          "name": "pump_capacity_m3_s",
+          "type": "number",
+          "unit": "m3/s",
+          "required": true,
+          "description": "[m3/s]"
+        },
+        {
+          "name": "velocity_limit_m_s",
+          "type": "number",
+          "unit": "m/s",
+          "required": true,
+          "description": "[m/s]"
+        },
+        {
+          "name": "candidate_bores_m",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "main",
+          "type": "object",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "branch",
+          "type": "object",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "branch_flow_fraction",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "For branch only [-]"
+        },
+        {
+          "name": "fixed_head_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "pump_efficiency",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        }
+      ],
+      "method_references": [
+        "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 5 to 15 degC (retrieved 2026-12-26)",
+        "Evaporator mass flow only: LBNL Buildings v12.0.0, EnergyPlus IndirectAbsorptionChiller.dat, columns 2-5 at 25800 and 26400 s (lines 446 and 456).",
+        "energy balance Q = m cp dT (thermal.liquid_cooling.coolant_flow)",
+        "main Darcy-Weisbach with fixed f = 0.02 and minor losses (process_piping.hydraulics.pipe_head_loss)",
+        "pump power rho g Q H / eta (thermal.liquid_cooling.pump_power)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.chilled_water_plant.chilled_water_plant_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example (1000 kW, 7 to 13 degC, 350 kW chillers N+1, 0.025 m3/s pumps, 200 m main with f = 0.02 and K = 10, bores 0.15 / 0.2 / 0.25 m within 2 m/s, 15 m fixed head, efficiency 0.75), worked by hand: NIST water at 10 degC, 999.702 kg/m3 and 4195.16 J/(kg K); m = 1e6 / (4195.16 x 6) = 39.7283 kg/s, Q = 0.0397402 m3/s; 0.2 m bore at 1.26497 m/s; V^2/2g = 0.081585 m; friction 1.63169 m, fittings 0.81585 m, head 17.4475 m; rho g Q H = 6797.6 W, shaft 9063.5 W; 4 chillers (N+1 on ceil(1000 / 350) = 3). Every other output equals digitalmodel thermal.chilled_water_plant.chilled_water_plant_screen on main (parity). The engine checks evaporator mass flow only against EnergyPlus data; no published worked example covers counts, hydraulics or pump power."
+      },
+      "known_limits": [
+        "Water only, 5 to 15 degC; glycol loops are not covered.",
+        "Velocity limit, bores, roughness, fittings, equipment head and efficiency are the caller's; none is built in.",
+        "One main and at most one index branch; parallel circuits and pump curves are not modelled.",
+        "Pumps take the chiller redundancy; the engine's non-IT load, pump redundancy and delta-T range are not inputs here."
+      ]
+    },
+    {
       "name": "code_values_needed",
       "title": "Values needed from your own edition of a code",
       "domain": "deckhand",

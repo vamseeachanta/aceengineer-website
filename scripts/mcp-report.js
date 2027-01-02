@@ -11,6 +11,7 @@ const { loadTools } = require('../mcp-server/catalog');
 const { CHECK_UNITS, WITHHELD_WARNING, inDoubtPasses, withhold } = require('../mcp-server/unit-check');
 const { validate } = require('../mcp-server/validate');
 const labels = require('./mcp/report-labels');
+const { reportToolFiles } = require('./mcp/report-tool-files');
 const { number, answer } = require('./mcp/report-answer');
 const steps = require('./mcp/report-steps');
 const { figures, summary, summaryItems, verdict, entryFor } = require('./mcp/report-figures');
@@ -169,10 +170,15 @@ const lengths = new Set(['outside_diameter_m', 'wall_thickness_m', 'corrosion_al
   'coating_thickness_m', 'coated_diameter_m', 't1_m', 'outside_diameter_in', 'wall_thickness_in', 'pipe_diameter_in']);
 const counts = new Set(['anodes', 'windows', 'records', 'holdings', 'wells', 'trees', 'manifolds', 'risers']);
 
-function fields(data, failed = false, group = '', tool = '') {
+// Flatten verified input or result records. Group units override the shared field unit.
+function fields(data, failed = false, group = '', tool = '', units = {}) {
+  const groups = reportToolFiles()[tool.split('.')[0]]?.groups;
   return Object.entries(data).flatMap(([key, value]) => {
     if (!Object.hasOwn(labels, key)) throw new Error(`Missing report label for ${key}.`);
-    const [name, symbol, unit] = labels[tool + '.' + key] || labels[key];
+    const [name, symbol, defaultUnit] = labels[tool + '.' + key] || labels[key];
+    const unit = units[key] ?? defaultUnit;
+    const grouped = groups && Object.hasOwn(groups, key);
+    if (grouped && value === null) return [];
     if (key === 'calculation') return [[name, symbol, catalog.get(value).title, unit]];
     if (key === 'quotes' && value) {
       return Object.entries(value).map(([item, quote]) => {
@@ -181,6 +187,7 @@ function fields(data, failed = false, group = '', tool = '') {
       });
     }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
+      if (grouped) return fields(value, failed, name + ' · ', tool, groups[key]);
       return fields(value, failed, key === 'limits' ? 'Limit curve · ' : '', tool);
     }
     if (Array.isArray(value) && value.length > 8 && value.every(Number.isFinite)) {
@@ -307,7 +314,7 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
       if (totals[v.field] === v.pass) delete totals[v.field];
     }
   }
-  const supplied = fields(given);
+  const supplied = fields(given, false, '', tool + '.inputs');
   const calculated = fields(totals, pass === false, '', tool);
   return `${code_values ? codeValues(code_values) + '\n' : ''}<div class="pair">
 ${section('Inputs supplied by the user', table(supplied))}
@@ -398,7 +405,7 @@ function inputsNote(e, toolDef, findings) {
   const { missing, assumed, unusual, words } = classifyInputs({ ...e, inputs }, toolDef, findings);
   const rows = [];
   for (const [key, why] of unusual) {
-    for (const [name, , value, unit, inMm] of fields({ [key]: inputs[key] })) {
+    for (const [name, , value, unit, inMm] of fields({ [key]: inputs[key] }, false, '', e.tool + '.inputs')) {
       rows.push({ kind: 'unusual', word: words.get(key), name, value: withUnit(value, unit) + (inMm ? ` (${inMm} mm)` : ''), why });
     }
   }
@@ -410,7 +417,7 @@ function inputsNote(e, toolDef, findings) {
   for (const { key } of missing) rows.push({ kind: 'missing', name: nameOf(key), value: 'Not supplied', why: 'not supplied; the tool calculates without it' });
   const shown = rows.slice(0, MAX_NOTE_ROWS);
   const marked = new Set(unusual.keys());
-  const rest = fields(Object.fromEntries(Object.entries(inputs).filter(([key]) => !marked.has(key))));
+  const rest = fields(Object.fromEntries(Object.entries(inputs).filter(([key]) => !marked.has(key))), false, '', e.tool + '.inputs');
   const items = rest.map(([name, , value, unit]) => `${name} ${withUnit(value, unit)}`);
   let others = '';
   let length = 0;

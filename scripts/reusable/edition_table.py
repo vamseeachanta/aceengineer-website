@@ -12,6 +12,7 @@ including booleans, NaN, dates, times, numbers and bytes, is refused.
 """
 
 import argparse
+import html
 import json
 import re
 from pathlib import Path
@@ -101,9 +102,11 @@ def locate_table(lines):
         end += 1
 
     # A blank line inside the table would otherwise leave old rows in the prose.
-    # Any table-like line counts, whatever whitespace surrounds it.
+    # Markdown rows can omit either outer pipe, format or escape the tool name and
+    # leave cells empty, so any pipe in the next non-blank line is refused, escaped
+    # (\|) or as an HTML character reference (&#124;, &vert;). The caption has none.
     next_line = next((line for line in lines[end:] if line.strip()), "")
-    if next_line.strip().startswith("|"):
+    if "|" in html.unescape(next_line):
         raise ValueError("unexpected blank line inside the edition table")
     return start, end, previous
 

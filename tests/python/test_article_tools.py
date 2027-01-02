@@ -251,6 +251,9 @@ GIF = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
 REVIEW_CASES = {
     "srcset": f'<img srcset="{GIF} 1x, /missing.png 2x">',
     "port": '<a href="https://www.aceengineer.com:443/blog/missing.html">go</a>',
+    "encoded_host": '<a href="https://www%2Eaceengineer.com:443/missing.html">go</a>',
+    # U+FF0E FULLWIDTH FULL STOP maps to "." in domain-to-ASCII (UTS #46).
+    "encoded_unicode_dot": '<a href="https://www%EF%BC%8Eaceengineer.com:443/missing.html">go</a>',
     "template": '<a href="#absent">go</a><template><div id="absent"></div></template>',
 }
 
@@ -266,6 +269,8 @@ def check_page(root, html, roots=("https://www.aceengineer.com",), status=1):
 @pytest.mark.parametrize("case, kind, file", [
     ("srcset", "missing_file", "missing.png"),
     ("port", "missing_file", "blog/missing.html"),
+    ("encoded_host", "missing_file", "missing.html"),
+    ("encoded_unicode_dot", "missing_file", "missing.html"),
     ("template", "missing_anchor", "blog/page.html"),
 ])
 def test_review_false_passes(tmp_path, case, kind, file):
@@ -290,7 +295,8 @@ def test_srcset_candidates(value, urls):
 
 def test_default_ports_and_roots(tmp_path):
     base = "https://www.aceengineer.com"
-    for href in ["https://WWW.aceengineer.com:443/x.html", "https://www.aceengineer.com:/x.html",
+    for href in ["https://%57ww.aceengineer.com/x.html",
+                 "https://WWW.aceengineer.com:443/x.html", "https://www.aceengineer.com:/x.html",
                  "https://www.aceengineer.com:0443/x.html", "//www.aceengineer.com:443/x.html"]:
         assert tool.target("blog/page.html", href, [base]) == ("x.html", "")
     # Another port, or the other scheme's default port, is another origin.
@@ -301,6 +307,117 @@ def test_default_ports_and_roots(tmp_path):
     # A configured root that names its default port matches links without one.
     errors = check_page(tmp_path, '<a href="/gone.html">x</a>', roots=[base + ":443/"])
     assert [e["file"] for e in errors] == ["gone.html"]
+
+
+@pytest.mark.parametrize("href", [
+    "https://:443/missing.html", "http://:8000/missing.html", "//:443/missing.html",
+    "https://user:pass@/missing.html", "https://", "https://#fragment", "//?query",
+])
+def test_missing_http_host_is_refused(tmp_path, href):
+    assert "missing URL host" in check_page(tmp_path, f'<a href="{href}">go</a>', status=2)
+
+
+@pytest.mark.parametrize("host", [
+    "3d.مثال.com", "3d.%D9%85%D8%AB%D8%A7%D9%84.com", "3d.xn--mgbh0fb.com",
+    "XN--MGBH0FB.3d.com", "مثال.3d.com",
+])
+def test_bidi_rule_applies_to_every_label(tmp_path, host):
+    html = f'<a href="https://{host}/missing.html">go</a>'
+    assert "unsupported URL host" in check_page(tmp_path, html, status=2)
+
+
+def test_valid_hostless_and_external_links(tmp_path):
+    links = ["mailto:hello@example.org", "tel:+123", GIF, "file:///example",
+             "https://web.مثال.com/", "https://3d.café.example/"]
+    html = "".join(f'<a href="{href}">go</a>' for href in links)
+    assert check_page(tmp_path, html, status=0) == []
+    assert tool.target("p.html", "", [tool.ORIGIN]) == ("p.html", "")
+
+
+def test_origin_requires_absolute_url_text():
+    for value in ["", "relative.html", "not a URL", "https://", "https://:443",
+                  "https://exa\nmple.com", "https://example.com/{{x}}", "https://example.com/\\x"]:
+        with pytest.raises(ValueError):
+            tool.origin(value)
+
+
+@pytest.mark.parametrize("href", [
+    "https://www\uff0eaceengineer.com/x.html", "https://www%EF%BC%8Eaceengineer.com/x.html",
+    "https://www\u3002aceengineer.com/x.html", "https://www\uff61aceengineer.com/x.html",
+    "https://\uff37\uff37\uff37.aceengineer.com/x.html",   # fullwidth "WWW"
+    "https://WWW%EF%BC%8EAceEngineer.com:443/x.html",
+])
+def test_unicode_hosts_map_to_ascii(href):
+    assert tool.target("blog/page.html", href, ["https://www.aceengineer.com"]) == ("x.html", "")
+
+
+@pytest.mark.parametrize("host", [
+    "127%2E1", "127%EF%BC%8E1.", "0177.1", "0x7f000001", "2130706433",
+])
+def test_ipv4_aliases_check_the_local_file(tmp_path, host):
+    # 127 * 256**3 + 1 = 2130706433. A different port is still external.
+    html = (f'<a href="http://{host}:8000/missing.html">local</a>'
+            f'<a href="http://{host}:8001/other.html">external</a>')
+    errors = check_page(tmp_path, html, roots=["http://127.0.0.1:8000"])
+    assert [(e["kind"], e["file"]) for e in errors] == [("missing_file", "missing.html")]
+
+
+@pytest.mark.parametrize("host", [
+    "127.0.0.256", "127.09", "0x100000000", "example.123",
+    "www.%CC%81aceengineer.com", "\u0301www.aceengineer.com",
+    "www\u3002\u093eaceengineer.com", "www.%C2%AD%CC%81aceengineer.com",
+])
+def test_invalid_ipv4_or_unicode_label_is_refused(tmp_path, host):
+    html = f'<a href="https://{host}/missing.html">go</a>'
+    assert "unsupported URL host" in check_page(tmp_path, html, status=2)
+
+
+@pytest.mark.parametrize("href, root", [
+    # Deviation characters stay distinct under the URL Standard (non-transitional).
+    ("https://cla\u00df.com/x.html", "https://class.com"),
+    ("https://cla%C3%9F.com/x.html", "https://class.com"),
+    ("https://www.ace\u200dengineer.com/x.html", "https://www.aceengineer.com"),
+    ("https://www%FFaceengineer.com/x.html", "https://www.aceengineer.com"),  # bad UTF-8
+    ("https://www%EF%BC%8E%EF%BC%8Eaceengineer.com/x.html", "https://www.aceengineer.com"),
+])
+def test_unmappable_unicode_hosts_refused(href, root):
+    with pytest.raises(ValueError):
+        tool.target("blog/page.html", href, [root])
+
+
+# Each was a false pass ([] and exit 0). Now refused, exit 2.
+@pytest.mark.parametrize("href", [
+    # urlsplit accepts IPvFuture syntax and drops the brackets from .hostname.
+    "https://[v1.example.com]/missing.html", "http://user@[v1.example.com]:8080/missing.html",
+    "//[v1.example.com]/missing.html",
+    # U+1D49 maps to "e" in UTS #46 but falls outside the checker's Unicode 3.2 repertoire.
+    "https://www.ac%E1%B5%89engineer.com:443/missing.html",
+    "https://www.ac\u1d49engineer.com/missing.html",
+    # Forbidden domain code points after percent-decoding (URL Standard).
+    "https://www.aceengineer.com%20/missing.html", "https://www%00.aceengineer.com/missing.html",
+    "https://www%09.aceengineer.com/missing.html", "https://www%7F.aceengineer.com/missing.html",
+    "https://www%25.aceengineer.com/missing.html", "https://www%7C.aceengineer.com/missing.html",
+    "https://www.aceengineer.com%2F/missing.html", "https://www.aceengineer.com%3A/missing.html",
+    "https://www%EF%BC%83.aceengineer.com/missing.html",  # fullwidth "#" maps to "#"
+])
+def test_unsupported_or_forbidden_hosts_exit_2(tmp_path, href):
+    assert "unsupported URL host" in check_page(tmp_path, f'<a href="{href}">go</a>', status=2)
+
+
+def test_ascii_host_input_domain():
+    np = pytest.importorskip("numpy")
+    assert tool.ascii_host("") == "" and tool.ascii_host("WWW%2Ea.com") == "www.a.com"
+    bad = [None, True, np.bool_(True), float("nan"), np.float64("nan"), 1, np.int32(1),
+           np.timedelta64(1, "D"), np.datetime64("2026-12-27"), 1j, b"a.com",
+           np.ma.masked, " ", "a\x00.com", "a%00.com".replace("%00", "\x01"), "{{x}}"]
+    for value in bad:
+        with pytest.raises(ValueError):
+            tool.ascii_host(value)
+
+
+def test_ascii_hosts_with_empty_labels_are_other_origins():
+    assert tool.target("p.html", "https://www..aceengineer.com/x.html",
+                       ["https://www.aceengineer.com"]) is None
 
 
 def test_template_contents_are_inert(tmp_path):
@@ -323,12 +440,14 @@ def test_invalid_roots_refused(tmp_path, roots):
 
 def test_unusual_values_refused():
     np = pytest.importorskip("numpy")
-    bad = [True, np.bool_(True), None, float("nan"), np.float64("nan"), np.int64(1),
+    bad = [True, np.bool_(True), None, float("nan"), np.float64("nan"), np.int64(1), np.int32(1),
            np.timedelta64(1, "D"), np.datetime64("2026-12-27"), 1j,
            __import__("datetime").timedelta(1), __import__("datetime").datetime(2026, 12, 27),
            np.ma.masked, b"/x.html", "https://www.aceengineer.com:99999/x",
-           "https://www.aceengineer.com:-1/x", "/a\\b"]
+           "https://www.aceengineer.com:-1/x", "/a\\b", "https://exa\nmple.com", "{{x}}"]
     for value in bad:
+        with pytest.raises(ValueError):
+            tool.origin(value)
         with pytest.raises(ValueError):
             tool.target("blog/page.html", value, ["https://www.aceengineer.com"])
         with pytest.raises(ValueError):

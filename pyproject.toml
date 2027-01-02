@@ -2,7 +2,7 @@
 name = "aceengineer-website"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["pyyaml"]
+dependencies = ["idna>=3.22", "pyyaml"]
 
 [project.optional-dependencies]
 dev = ["pytest", "pytest-cov", "markdown-it-py>=4,<5"]

@@ -199,15 +199,27 @@ def test_all_null_catalogue_cannot_empty_the_table(tmp_path):
 
 
 @pytest.mark.parametrize("spaces", ["", "  ", " \t"])
-def test_orphaned_row_after_blank_line_is_refused(tmp_path, spaces):
+@pytest.mark.parametrize("orphan", [
+    "| `towline_load` | Old label | Old basis |", "`towline_load` | Old label | Old basis |",
+    "`towline_load` | Old label | Old basis",
+    # Empty or blank cells, missing backticks and no spaces (second reader, round 2).
+    "`towline_load`||Old basis", "`towline_load`| |Old basis|", "towline_load|Old basis",
+    "` towline_load ` |  | Old basis", "`towline_load`|",
+    # Escaped punctuation and multi-backtick code spans (second reader, round 3).
+    r"towline\_load | Label | Old basis", "``towline_load`` | Label | Old basis",
+    "*towline_load* | Label | Old basis", "<code>towline_load</code> | Label | Old basis",
+    r"towline_load \| Label \| Old basis", "towline_load &#124; Label &vert; Old basis",
+])
+def test_orphaned_row_after_blank_line_is_refused(tmp_path, spaces, orphan):
     original = EXAMPLES.read_text()
     row, = [line for line in original.splitlines(True) if line.startswith("| `towline_load` | Noble")]
-    broken = original.replace(row, "\n" + row.rstrip("\n") + spaces + "\n")
+    orphan += spaces
+    broken = original.replace(row, f"\n{orphan}\n").encode()
     doc = tmp_path / "EXAMPLES.md"
-    doc.write_text(broken)
+    doc.write_bytes(broken)
     result = run(doc, LABELS)
     assert result.returncode != 0 and "blank line" in result.stderr
-    assert doc.read_text() == broken
+    assert doc.read_bytes() == broken
 
 
 def unusual_values():

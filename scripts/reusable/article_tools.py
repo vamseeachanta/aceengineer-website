@@ -44,7 +44,9 @@ import argparse
 import json
 import posixpath
 import re
+import socket
 import sys
+import unicodedata
 from collections import defaultdict
 from datetime import date, datetime
 from functools import lru_cache
@@ -54,6 +56,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urljoin, urlsplit
 
+import idna
 import yaml
 
 if __name__ == "__main__":
@@ -245,16 +248,68 @@ def site_page(page):
     return page
 
 
+# Keep refusing the four UTS #46 deviations instead of guessing a mapping.
+DEVIATIONS = "\u00df\u03c2\u200c\u200d"
+# Forbidden domain code points (https://url.spec.whatwg.org/#forbidden-domain-code-point):
+# the forbidden host code points, C0 controls, "%" and U+007F.
+FORBIDDEN_HOST = frozenset(" #/:<>?@[\\]^|%\x7f" + "".join(map(chr, range(0x20))))
+
+
+def ascii_host(host):
+    """Normalize a domain or IPv4 hostname for offline origin comparison.
+
+    Accept "" for an absent host, otherwise text() with strict UTF-8 escapes.
+    Preserve empty labels in plain ASCII domains. Validate Unicode and Punycode
+    names as whole domains with IDNA. Unicode input must use characters assigned
+    in Unicode 3.2, excluding deviations. Refuse forbidden characters and
+    unsupported numeric hosts with ValueError.
+    """
+    if isinstance(host, str) and host == "":
+        return ""
+    decoded = unquote(text(host, "URL host"), errors="strict")
+    unsupported = f"unsupported URL host: {decoded!r}"
+    # An xn-- label can make the Bidi Rule apply to every label (idna >= 3.22).
+    if decoded.isascii() and not re.search(r"(?:^|\.)xn--", decoded, re.I):
+        result = decoded.lower()
+    else:
+        require(not any(char in decoded for char in DEVIATIONS), unsupported)
+        require(all(unicodedata.ucd_3_2_0.category(char) != "Cn" for char in decoded), unsupported)
+        try:
+            result = idna.encode(decoded, uts46=True).decode("ascii")
+        except idna.IDNAError as exc:
+            raise ValueError(unsupported) from exc
+    require(not FORBIDDEN_HOST & set(decoded + result), unsupported)
+
+    # https://url.spec.whatwg.org/#concept-ipv4-parser
+    # A numeric final label selects IPv4 parsing, even in a malformed address.
+    address = result.removesuffix(".")
+    if re.fullmatch(r"[0-9]+|0x[0-9a-f]*", address.rpartition(".")[2]):
+        try:
+            return socket.inet_ntoa(socket.inet_aton(address))
+        except OSError as exc:
+            raise ValueError(unsupported) from exc
+    return result
+
+
 def origin(url):
-    """Return scheme://host[:port], dropping the scheme's default port as the URL
-    Standard does (https://url.spec.whatwg.org/#port-state). Bad ports are refused."""
-    parts = urlsplit(url)
+    """Accept absolute URL text without backslashes. HTTP(S) requires an
+    unbracketed domain or IPv4 host accepted by ascii_host().
+
+    Return scheme://host[:port], dropping the scheme's default port as the URL
+    Standard does (https://url.spec.whatwg.org/#port-state). Bad ports are refused.
+    """
+    parts = urlsplit(text(url, "URL"))
+    require(parts.scheme and "\\" not in url, f"invalid absolute URL: {url}")
+    default = {"http": 80, "https": 443}.get(parts.scheme)
+    if default is not None:
+        # .hostname strips brackets even for non-IPv6 literals such as [v1.example.com].
+        require("[" not in parts.netloc.rpartition("@")[2], "unsupported URL host: bracketed literal")
+        require(parts.hostname, f"missing URL host: {url}")
     try:
         port = parts.port
     except ValueError as exc:
         raise ValueError(f"invalid port in URL: {url}") from exc
-    default = {"http": 80, "https": 443}.get(parts.scheme)
-    return f"{parts.scheme}://{parts.hostname or ''}" + (
+    return f"{parts.scheme}://{ascii_host(parts.hostname or '')}" + (
         "" if port is None or port == default else f":{port}")
 
 
@@ -269,14 +324,19 @@ def url_root(value):
 def target(page, value, roots):
     """Port of target() in PR #295, shared by series, index and built checks.
 
-    page is a site_page(); value is any str from an attribute; roots is a nonempty
-    list of url_root() values. Other types, bad ports and backslashes are refused.
+    Accept a site_page(), an empty or safe URL reference from an attribute,
+    and a nonempty list of url_root() values. Refuse bad ports and backslashes.
     Returns None for another origin, else (path without leading slash, fragment)."""
     require(isinstance(value, str), f"expected URL text, got {type(value).__name__}")
-    require(isinstance(roots, list) and roots, "expected a list of URL roots")
-    roots = [url_root(root) for root in roots]
+    if value:
+        text(value, "URL")
+    roots = [url_root(root) for root in rows(roots, "URL roots")]
     require("\\" not in value, f"unsafe URL: {value}")
-    absolute = urljoin(page_url(site_page(page), roots[0]), value)
+    base = page_url(site_page(page), roots[0])
+    # urljoin would silently supply the current host for "https://" or "//".
+    if value.startswith("//"):
+        value = urlsplit(base).scheme + ":" + value
+    absolute = value if urlsplit(value).scheme else urljoin(base, value)
     if origin(absolute) not in roots:
         return None
     url = urlsplit(absolute)

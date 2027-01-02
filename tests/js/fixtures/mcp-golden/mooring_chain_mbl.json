@@ -1,0 +1,154 @@
+{
+ "tool": "mooring_chain_mbl",
+ "review_basis": "Expected values are not the tool's: each case evaluates, in Python, the MBL_FORMULA and PROOF_FORMULA strings of one chain row of worldenergydata data/modules/subsea/curated/mooring_components.csv at main 63fa67f (IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5, read 19 Dec 2026), and checks the result against the row values MBL_KN and PROOF_LOAD_KN, which are rounded to whole kN, within 0.5 kN. Hand check of the tool example: 0.0274 x 120^2 x (44 - 0.08 x 120) = 0.0274 x 14400 x 34.4 = 13,572.864 kN (row 13,573 kN); 0.0192 x 14400 x 34.4 = 9,510.912 kN (row 9,511 kN). The refusals are the tool's range and grade checks: the table holds R3 to R5 only, 50 to 222 mm.",
+ "cases": [
+  {
+   "label": "120 mm R4 studless (the tool example) (table row MC-CH-R4-SL-120: MBL 13573 kN, proof 9511 kN)",
+   "arguments": {
+    "grade": "R4",
+    "diameter_mm": 120,
+    "link_type": "studless"
+   },
+   "outcome": {
+    "result": {
+     "mbl_kn": 13572.864000000001,
+     "proof_load_kn": 9510.911999999998,
+     "proof_to_mbl_ratio": 0.7007299270072991,
+     "mbl_formula": "0.0274*d^2*(44-0.08*d)",
+     "proof_formula": "0.0192*d^2*(44-0.08*d)",
+     "mbl_constant": 0.0274,
+     "proof_constant": 0.0192,
+     "grade": "R4",
+     "link_type": "studless",
+     "clause": "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5"
+    },
+    "warnings": [],
+    "references": [
+     "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5, https://iacs.s3.af-south-1.amazonaws.com/wp-content/uploads/2022/05/18142104/ur-w22rev6.pdf (a published class rule; the constants are quoted, the document is not redistributed)"
+    ]
+   }
+  },
+  {
+   "label": "120 mm R3 stud-link (table row MC-CH-R3-ST-120: MBL 11047 kN, proof 7331 kN)",
+   "arguments": {
+    "grade": "R3",
+    "diameter_mm": 120,
+    "link_type": "stud-link"
+   },
+   "outcome": {
+    "result": {
+     "mbl_kn": 11046.528,
+     "proof_load_kn": 7331.3279999999995,
+     "proof_to_mbl_ratio": 0.663677130044843,
+     "mbl_formula": "0.0223*d^2*(44-0.08*d)",
+     "proof_formula": "0.0148*d^2*(44-0.08*d)",
+     "mbl_constant": 0.0223,
+     "proof_constant": 0.0148,
+     "grade": "R3",
+     "link_type": "stud-link",
+     "clause": "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5"
+    },
+    "warnings": [],
+    "references": [
+     "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5, https://iacs.s3.af-south-1.amazonaws.com/wp-content/uploads/2022/05/18142104/ur-w22rev6.pdf (a published class rule; the constants are quoted, the document is not redistributed)"
+    ]
+   }
+  },
+  {
+   "label": "120 mm R4S stud-link (table row MC-CH-R4S-ST-120: MBL 15059 kN, proof 11889 kN)",
+   "arguments": {
+    "grade": "R4S",
+    "diameter_mm": 120,
+    "link_type": "stud-link"
+   },
+   "outcome": {
+    "result": {
+     "mbl_kn": 15058.944,
+     "proof_load_kn": 11888.639999999998,
+     "proof_to_mbl_ratio": 0.7894736842105262,
+     "mbl_formula": "0.0304*d^2*(44-0.08*d)",
+     "proof_formula": "0.0240*d^2*(44-0.08*d)",
+     "mbl_constant": 0.0304,
+     "proof_constant": 0.024,
+     "grade": "R4S",
+     "link_type": "stud-link",
+     "clause": "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5"
+    },
+    "warnings": [],
+    "references": [
+     "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5, https://iacs.s3.af-south-1.amazonaws.com/wp-content/uploads/2022/05/18142104/ur-w22rev6.pdf (a published class rule; the constants are quoted, the document is not redistributed)"
+    ]
+   }
+  },
+  {
+   "label": "smallest table size, 50 mm R5 studless (table row MC-CH-R5-SL-50: MBL 3200 kN, proof 2230 kN)",
+   "arguments": {
+    "grade": "R5",
+    "diameter_mm": 50,
+    "link_type": "studless"
+   },
+   "outcome": {
+    "result": {
+     "mbl_kn": 3200.0,
+     "proof_load_kn": 2230.0,
+     "proof_to_mbl_ratio": 0.696875,
+     "mbl_formula": "0.0320*d^2*(44-0.08*d)",
+     "proof_formula": "0.0223*d^2*(44-0.08*d)",
+     "mbl_constant": 0.032,
+     "proof_constant": 0.0223,
+     "grade": "R5",
+     "link_type": "studless",
+     "clause": "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5"
+    },
+    "warnings": [],
+    "references": [
+     "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5, https://iacs.s3.af-south-1.amazonaws.com/wp-content/uploads/2022/05/18142104/ur-w22rev6.pdf (a published class rule; the constants are quoted, the document is not redistributed)"
+    ]
+   }
+  },
+  {
+   "label": "largest table size, 222 mm R3S stud-link (table row MC-CH-R3S-ST-222: MBL 32201 kN, proof 23278 kN)",
+   "arguments": {
+    "grade": "R3S",
+    "diameter_mm": 222,
+    "link_type": "stud-link"
+   },
+   "outcome": {
+    "result": {
+     "mbl_kn": 32200.982783999996,
+     "proof_load_kn": 23277.818879999995,
+     "proof_to_mbl_ratio": 0.7228915662650601,
+     "mbl_formula": "0.0249*d^2*(44-0.08*d)",
+     "proof_formula": "0.0180*d^2*(44-0.08*d)",
+     "mbl_constant": 0.0249,
+     "proof_constant": 0.018,
+     "grade": "R3S",
+     "link_type": "stud-link",
+     "clause": "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5"
+    },
+    "warnings": [],
+    "references": [
+     "IACS UR W22 Rev.6 (June 2016), clause 3.2.7.1, Table 5, https://iacs.s3.af-south-1.amazonaws.com/wp-content/uploads/2022/05/18142104/ur-w22rev6.pdf (a published class rule; the constants are quoted, the document is not redistributed)"
+    ]
+   }
+  },
+  {
+   "label": "R6 is not in the curated table and is refused",
+   "arguments": {
+    "grade": "R6",
+    "diameter_mm": 120,
+    "link_type": "studless"
+   },
+   "refused": "Input refused. grade \"R6\" is not covered: give one of R3, R3S, R4, R4S, R5. R6 is not in the curated table this tool is checked against, so it is left out."
+  },
+  {
+   "label": "230 mm is above the table range and is refused",
+   "arguments": {
+    "grade": "R3",
+    "diameter_mm": 230,
+    "link_type": "stud-link"
+   },
+   "refused": "Input refused. diameter_mm must be from 50 to 222 mm, the range of the curated table that the tool is checked against. Received: diameter_mm 230 mm. Correct the inputs named above and call again."
+  }
+ ]
+}

@@ -8,7 +8,7 @@ module.exports = {
     ['missing grade', a => { delete a.grade; }, /grade: field required/],
     ['missing link type', a => { delete a.link_type; }, /link_type: field required/],
     ['missing diameter', a => { delete a.diameter_mm; }, /diameter_mm: field required/],
-    ['R6, not in the curated table', a => { a.grade = 'R6'; }, /R6 is not in the curated table/],
+    ['R6, not a grade of UR W22 Rev.6', a => { a.grade = 'R6'; }, /R6 is not a grade of IACS UR W22 Rev\.6/],
     ['a grade not in the rule', a => { a.grade = 'R2'; }, /grade "R2" is not covered/],
     ['an unknown link type', a => { a.link_type = 'open'; }, /link_type "open" is not covered/],
     ['a diameter below the table', a => { a.diameter_mm = 40; }, /diameter_mm must be from 50 to 222/],

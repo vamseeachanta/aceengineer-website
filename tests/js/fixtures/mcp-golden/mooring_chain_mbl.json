@@ -139,7 +139,7 @@
     "diameter_mm": 120,
     "link_type": "studless"
    },
-   "refused": "Input refused. grade \"R6\" is not covered: give one of R3, R3S, R4, R4S, R5. R6 is not in the curated table this tool is checked against, so it is left out."
+   "refused": "Input refused. grade \"R6\" is not covered: give one of R3, R3S, R4, R4S, R5. R6 is not a grade of IACS UR W22 Rev.6: Table 5 gives R3 to R5, and the curated table holds no R6 row."
   },
   {
    "label": "230 mm is above the table range and is refused",

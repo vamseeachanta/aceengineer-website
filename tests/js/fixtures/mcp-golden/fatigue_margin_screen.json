@@ -1,6 +1,6 @@
 {
  "tool": "fatigue_margin_screen",
- "review_basis": "Yield criteria and elastic peak results from digitalmodel main 470707d9 fatigue.fatigue_margin.fatigue_margin_screen via scripts/mcp-parity/adapters/fatigue_margin_screen.py. Other results checked against digitalmodel main 7c168811. Independent check: the Shigley Ch. 6 closed forms written by hand in tests/js/mcp-tool-fatigue-margin-screen.test.js. Case 1: Se = 0.8 x 225 = 180 MPa, Goodman n = 1 / (200/180 + 50/450) = 0.818, Soderberg n = 1 / (200/180 + 50/300) = 0.783 (governs), sigma_rev = 200 / (1 - 50/450) = 225 MPa, N = 10^(3 + 3 log10(405/225) / log10(405/180)) = 1.50e5 cycles.",
+ "review_basis": "Yield criteria and elastic peak results from digitalmodel main 470707d9 fatigue.fatigue_margin.fatigue_margin_screen via scripts/mcp-parity/adapters/fatigue_margin_screen.py. Other results checked against digitalmodel main 7c168811. Independent check: the Shigley Ch. 6 closed forms written by hand in tests/js/mcp-tool-fatigue-margin-screen.test.js. Case 1: Se = 0.8 x 225 = 180 MPa, Goodman n = 1 / (200/180 + 50/450) = 0.818, Soderberg n = 1 / (200/180 + 50/300) = 0.783 (governs), sigma_rev = 200 / (1 - 50/450) = 225 MPa, N = 10^(3 + 3 log10(405/225) / log10(405/180)) = 1.50e5 cycles. Cases 'Nearly fully reversed load' (means 1e-6 and 1e-4 MPa): digitalmodel main f7f19d27 fatigue.fatigue_margin.fatigue_margin_screen, which carries the rationalised Gerber root of b89e84715b (#8101); hand check: r = 2 sm Se / (Sut sa) is below 1e-6, so Gerber n = 2 (210/70) / (1 + sqrt(1 + r^2)) = 3.000000, Soderberg n = 1 / (70/210 + sm/580) = 2.9999984 at sm = 1e-4 (governs). Case 1 Gerber is the digitalmodel main value 0.8911756223350633 = 1.8 / (1 + sqrt(1.04)).",
  "cases": [
   {
    "label": "Synthetic machined steel part, Sut 450 MPa, Se' 225 MPa, ka 0.8, 200 on 50 MPa, 1e5 cycles (the tool example)",
@@ -27,7 +27,7 @@
      "local_mean_stress_mpa": 50,
      "factor_of_safety": {
       "goodman": 0.8181818181818181,
-      "gerber": 0.8911756223350664,
+      "gerber": 0.8911756223350633,
       "soderberg": 0.7826086956521738
      },
      "governing_criterion": "soderberg",
@@ -144,7 +144,7 @@
      "local_mean_stress_mpa": 50,
      "factor_of_safety": {
       "goodman": 0.8181818181818181,
-      "gerber": 0.8911756223350664,
+      "gerber": 0.8911756223350633,
       "soderberg": null
      },
      "governing_criterion": "goodman",
@@ -289,6 +289,108 @@
      "First-cycle yield: the elastic peak stress (Kt times the nominal absolute peak) exceeds Sy. Local yielding invalidates the elastic notch assumption.",
      "cycles above 1e6: Se taken as the fatigue strength (steels with a knee); materials without an endurance limit need a test-based S-N curve"
     ],
+    "references": [
+     "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Marin endurance-limit modifying factors",
+     "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: idealised S-N line, f Sut at 1e3 to Se at 1e6 cycles (Basquin form)",
+     "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: fluctuating-stress criteria (Soderberg, modified Goodman, Gerber)",
+     "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Goodman equivalent fully reversed stress"
+    ]
+   }
+  },
+  {
+   "label": "Nearly fully reversed load, mean 1e-6 MPa: Gerber stays at Se / sa = 3, Soderberg governs (digitalmodel #8101)",
+   "arguments": {
+    "stress_amplitude_mpa": 70,
+    "mean_stress_mpa": 1e-06,
+    "ultimate_strength_mpa": 690,
+    "yield_strength_mpa": 580,
+    "endurance_limit_mpa": 210
+   },
+   "outcome": {
+    "result": {
+     "fatigue_stress_concentration_kf": 1.0,
+     "marin_product": 1.0,
+     "surface_and_size_factors": {},
+     "corrected_endurance_limit_mpa": 210.0,
+     "local_stress_amplitude_mpa": 70.0,
+     "local_mean_stress_mpa": 1e-06,
+     "factor_of_safety": {
+      "goodman": 2.999999986956522,
+      "gerber": 3.0,
+      "soderberg": 2.9999999844827587
+     },
+     "governing_criterion": "soderberg",
+     "governing_factor_of_safety": 2.9999999844827587,
+     "first_cycle_yield_factor_of_safety": 8.28571416734694,
+     "first_cycle_yield_criterion": "Langer line on the Kf-amplified stresses: n = Sy / (sigma_a + |sigma_m|)",
+     "elastic_peak_stress_mpa": 70.000001,
+     "elastic_peak_yield_factor_of_safety": 8.28571416734694,
+     "elastic_peak_yield_criterion": "n = Sy / (Kt (sigma_a,nom + |sigma_m,nom|)), the elastic peak, independent of the notch sensitivity",
+     "basquin": {
+      "a_mpa": 1836.3857142857144,
+      "b": -0.15695743514755364,
+      "relation": "Sf = a N^b, 1e3 <= N <= 1e6"
+     },
+     "equivalent_reversed_stress_mpa": 70.00000010144927,
+     "infinite_life": true,
+     "life_cycles": null,
+     "fatigue_strength_at_cycles_mpa": 210.0,
+     "margin_of_safety": 1.999999995652174,
+     "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)",
+     "not_established": []
+    },
+    "warnings": [],
+    "references": [
+     "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Marin endurance-limit modifying factors",
+     "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: idealised S-N line, f Sut at 1e3 to Se at 1e6 cycles (Basquin form)",
+     "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: fluctuating-stress criteria (Soderberg, modified Goodman, Gerber)",
+     "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Goodman equivalent fully reversed stress"
+    ]
+   }
+  },
+  {
+   "label": "Nearly fully reversed load, mean 1e-4 MPa: Gerber stays at Se / sa = 3, Soderberg governs (digitalmodel #8101)",
+   "arguments": {
+    "stress_amplitude_mpa": 70,
+    "mean_stress_mpa": 0.0001,
+    "ultimate_strength_mpa": 690,
+    "yield_strength_mpa": 580,
+    "endurance_limit_mpa": 210
+   },
+   "outcome": {
+    "result": {
+     "fatigue_stress_concentration_kf": 1.0,
+     "marin_product": 1.0,
+     "surface_and_size_factors": {},
+     "corrected_endurance_limit_mpa": 210.0,
+     "local_stress_amplitude_mpa": 70.0,
+     "local_mean_stress_mpa": 0.0001,
+     "factor_of_safety": {
+      "goodman": 2.999998695652741,
+      "gerber": 2.9999999999994333,
+      "soderberg": 2.9999984482766653
+     },
+     "governing_criterion": "soderberg",
+     "governing_factor_of_safety": 2.9999984482766653,
+     "first_cycle_yield_factor_of_safety": 8.285702448996501,
+     "first_cycle_yield_criterion": "Langer line on the Kf-amplified stresses: n = Sy / (sigma_a + |sigma_m|)",
+     "elastic_peak_stress_mpa": 70.0001,
+     "elastic_peak_yield_factor_of_safety": 8.285702448996501,
+     "elastic_peak_yield_criterion": "n = Sy / (Kt (sigma_a,nom + |sigma_m,nom|)), the elastic peak, independent of the notch sensitivity",
+     "basquin": {
+      "a_mpa": 1836.3857142857144,
+      "b": -0.15695743514755364,
+      "relation": "Sf = a N^b, 1e3 <= N <= 1e6"
+     },
+     "equivalent_reversed_stress_mpa": 70.000010144929,
+     "infinite_life": true,
+     "life_cycles": null,
+     "fatigue_strength_at_cycles_mpa": 210.0,
+     "margin_of_safety": 1.9999995652173914,
+     "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)",
+     "not_established": []
+    },
+    "warnings": [],
     "references": [
      "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: Marin endurance-limit modifying factors",
      "Shigley's Mechanical Engineering Design, 10th ed., Ch. 6: idealised S-N line, f Sut at 1e3 to Se at 1e6 cycles (Basquin form)",

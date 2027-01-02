@@ -36,7 +36,7 @@ Result:
   "local_mean_stress_mpa": 50,
   "factor_of_safety": {
     "goodman": 0.8181818181818181,
-    "gerber": 0.8911756223350664,
+    "gerber": 0.8911756223350633,
     "soderberg": 0.7826086956521738
   },
   "governing_criterion": "soderberg",

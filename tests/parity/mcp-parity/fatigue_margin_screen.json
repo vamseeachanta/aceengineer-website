@@ -2,10 +2,10 @@
  "tool": "fatigue_margin_screen",
  "digitalmodel": {
   "repository": "https://github.com/vamseeachanta/digitalmodel",
-  "commit": "470707d9984f592c1e6c2df5b8e4ea7776c38f7d",
+  "commit": "f7f19d27d34cb10d38271b6437277647649e6322",
   "commit_is_origin_main": true,
-  "generated": "2026-12-27",
-  "python": "3.12.14"
+  "generated": "2027-01-01",
+  "python": "3.12.16"
  },
  "ported_from": [
   "digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen"
@@ -378,6 +378,118 @@
     "life_cycles": 149448.11106274836,
     "fatigue_strength_at_cycles_mpa": 405.0,
     "margin_of_safety": 0.8,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
+   }
+  },
+  {
+   "label": "Nearly fully reversed load, mean 1e-6 MPa: Gerber stays at Se / sa = 3 (digitalmodel test_fatigue_margin_gerber_stability_8062)",
+   "arguments": {
+    "stress_amplitude_mpa": 70,
+    "ultimate_strength_mpa": 690,
+    "endurance_limit_mpa": 210,
+    "yield_strength_mpa": 580,
+    "mean_stress_mpa": 1e-06
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.0,
+    "marin_product": 1.0,
+    "corrected_endurance_limit_mpa": 210.0,
+    "local_stress_amplitude_mpa": 70.0,
+    "local_mean_stress_mpa": 1e-06,
+    "factor_of_safety.goodman": 2.999999986956522,
+    "factor_of_safety.gerber": 3.0,
+    "factor_of_safety.soderberg": 2.9999999844827587,
+    "governing_criterion": "soderberg",
+    "governing_factor_of_safety": 2.9999999844827587,
+    "first_cycle_yield_factor_of_safety": 8.28571416734694,
+    "first_cycle_yield_criterion": "Langer line on the Kf-amplified stresses: n = Sy / (sigma_a + |sigma_m|)",
+    "elastic_peak_stress_mpa": 70.000001,
+    "elastic_peak_yield_factor_of_safety": 8.28571416734694,
+    "elastic_peak_yield_criterion": "n = Sy / (Kt (sigma_a,nom + |sigma_m,nom|)), the elastic peak, independent of the notch sensitivity",
+    "basquin.a_mpa": 1836.3857142857144,
+    "basquin.b": -0.15695743514755364,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 70.00000010144927,
+    "infinite_life": true,
+    "life_cycles": null,
+    "fatigue_strength_at_cycles_mpa": 210.0,
+    "margin_of_safety": 1.999999995652174,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
+   }
+  },
+  {
+   "label": "Nearly fully reversed load, mean 1e-4 MPa: Gerber stays at Se / sa = 3 (digitalmodel test_fatigue_margin_gerber_stability_8062)",
+   "arguments": {
+    "stress_amplitude_mpa": 70,
+    "ultimate_strength_mpa": 690,
+    "endurance_limit_mpa": 210,
+    "yield_strength_mpa": 580,
+    "mean_stress_mpa": 0.0001
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.0,
+    "marin_product": 1.0,
+    "corrected_endurance_limit_mpa": 210.0,
+    "local_stress_amplitude_mpa": 70.0,
+    "local_mean_stress_mpa": 0.0001,
+    "factor_of_safety.goodman": 2.999998695652741,
+    "factor_of_safety.gerber": 2.9999999999994333,
+    "factor_of_safety.soderberg": 2.9999984482766653,
+    "governing_criterion": "soderberg",
+    "governing_factor_of_safety": 2.9999984482766653,
+    "first_cycle_yield_factor_of_safety": 8.285702448996501,
+    "first_cycle_yield_criterion": "Langer line on the Kf-amplified stresses: n = Sy / (sigma_a + |sigma_m|)",
+    "elastic_peak_stress_mpa": 70.0001,
+    "elastic_peak_yield_factor_of_safety": 8.285702448996501,
+    "elastic_peak_yield_criterion": "n = Sy / (Kt (sigma_a,nom + |sigma_m,nom|)), the elastic peak, independent of the notch sensitivity",
+    "basquin.a_mpa": 1836.3857142857144,
+    "basquin.b": -0.15695743514755364,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 70.000010144929,
+    "infinite_life": true,
+    "life_cycles": null,
+    "fatigue_strength_at_cycles_mpa": 210.0,
+    "margin_of_safety": 1.9999995652173914,
+    "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
+   }
+  },
+  {
+   "label": "The tool example with a round-off mean of 1e-14 MPa: Gerber stays at 0.9, not 0",
+   "arguments": {
+    "stress_amplitude_mpa": 200,
+    "mean_stress_mpa": 1e-14,
+    "ultimate_strength_mpa": 450,
+    "yield_strength_mpa": 300,
+    "endurance_limit_mpa": 225,
+    "surface_and_size_factors": {
+     "ka": 0.8
+    },
+    "cycles": 100000
+   },
+   "expected": {
+    "fatigue_stress_concentration_kf": 1.0,
+    "marin_product": 0.8,
+    "corrected_endurance_limit_mpa": 180.0,
+    "local_stress_amplitude_mpa": 200.0,
+    "local_mean_stress_mpa": 1e-14,
+    "factor_of_safety.goodman": 0.8999999999999999,
+    "factor_of_safety.gerber": 0.9,
+    "factor_of_safety.soderberg": 0.8999999999999999,
+    "governing_criterion": "goodman",
+    "governing_factor_of_safety": 0.8999999999999999,
+    "first_cycle_yield_factor_of_safety": 1.5,
+    "first_cycle_yield_criterion": "Langer line on the Kf-amplified stresses: n = Sy / (sigma_a + |sigma_m|)",
+    "elastic_peak_stress_mpa": 200.0,
+    "elastic_peak_yield_factor_of_safety": 1.5,
+    "elastic_peak_yield_criterion": "n = Sy / (Kt (sigma_a,nom + |sigma_m,nom|)), the elastic peak, independent of the notch sensitivity",
+    "basquin.a_mpa": 911.25,
+    "basquin.b": -0.11739417270378749,
+    "basquin.relation": "Sf = a N^b, 1e3 <= N <= 1e6",
+    "equivalent_reversed_stress_mpa": 200.0,
+    "infinite_life": false,
+    "life_cycles": 407589.9745362512,
+    "fatigue_strength_at_cycles_mpa": 235.86672547880073,
+    "margin_of_safety": 0.1793336273940036,
     "margin_criterion": "MS = Sf(N) / sigma_rev - 1 (Goodman equivalent reversed stress)"
    }
   }

@@ -49,5 +49,12 @@ module.exports = {
       args,
       check: (a, b) => b.local_mean_stress_mpa <= 0 || notBelow(b.factor_of_safety.gerber, b.factor_of_safety.goodman),
     }),
+    // A tensile mean down to 1e-12 of Sut (round-off of (smax + smin) / 2) keeps Gerber at or above Goodman and within
+    // 1e-6 of the zero-mean value Se / sa: the closed form -1 + sqrt(1 + r^2) cancels there (#612 after-merge read).
+    ...[1e-12, 1e-9, 1e-7, 1e-5].map(fraction => args => ({
+      args: { ...args, mean_stress_mpa: fraction * args.ultimate_strength_mpa },
+      check: (a, b) => notBelow(b.factor_of_safety.gerber, b.factor_of_safety.goodman)
+        && close(b.factor_of_safety.gerber, b.corrected_endurance_limit_mpa / b.local_stress_amplitude_mpa, 1e-6),
+    })),
   ],
 };

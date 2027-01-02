@@ -25,6 +25,17 @@ describe('ppa_vs_grid_cost_screen', () => {
     expect(tool.portedFrom).toEqual(['digitalmodel.economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen']);
   });
 
+  test('its report labels load and match every other tool file that shares a field (term_years, discount_rate)', () => {
+    const { reportToolFiles } = require('../../scripts/mcp/report-tool-files');
+    const own = require('../../scripts/mcp/report-tools/ppa_vs_grid_cost_screen').labels;
+    for (const [tool, file] of Object.entries(reportToolFiles())) {
+      for (const [key, entry] of Object.entries(file.labels || {})) {
+        if (tool !== 'ppa_vs_grid_cost_screen' && Object.hasOwn(own, key)) expect([tool, key, own[key]]).toEqual([tool, key, entry]);
+      }
+    }
+    expect(() => require('../../scripts/mcp/report-labels')).not.toThrow();
+  });
+
   test('hand check: 133.7382 / 2.624316 = 50.961 USD/MWh, 4.039 USD/MWh below a flat 55 USD/MWh grid price', () => {
     const r = ok(CASE).result;
     expect(r.levelised_contract_usd_per_mwh).toBeCloseTo(LEVELISED, 12);

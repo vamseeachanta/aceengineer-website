@@ -4,11 +4,11 @@
 module.exports = {
   labels: {
     contract_price_per_mwh: ['Contract price in year 1', 'P_1', 'USD/MWh'],
-    term_years: ['Contract term', 'N', 'yr'],
+    term_years: ['Contract term', 'N', 'years'],
     escalation_pct: ['Contract escalation a year', 'g', '%'],
     load_shape_mwh: ['Hourly load', 'load', 'MWh'],
     carbon_free_shape_mwh: ['Hourly carbon-free supply', 'CFE', 'MWh'],
-    discount_rate: ['Real discount rate', 'r', '—'],
+    discount_rate: ['Discount rate', 'r', '—'],
     grid_price_per_mwh: ['Grid price in year 1', 'G_1', 'USD/MWh'],
     grid_escalation_pct: ['Grid escalation a year', 'g_grid', '%'],
     emission_factor_t_per_mwh: ['Grid emission factor', 'EF', 't CO2e/MWh'],

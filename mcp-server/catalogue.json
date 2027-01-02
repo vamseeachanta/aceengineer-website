@@ -3244,6 +3244,73 @@
       "known_limits": null
     },
     {
+      "name": "development_type_compare",
+      "title": "Development type compare",
+      "domain": "economics",
+      "purpose": "Two to four development cases side by side: after-tax NPV, break-even price, difference by line. Not investment advice.",
+      "inputs": [
+        {
+          "name": "cases",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "price_usd_per_bbl",
+          "type": "number",
+          "unit": "USD/bbl",
+          "required": true,
+          "description": "[USD/bbl]"
+        },
+        {
+          "name": "tax_rate_percent",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "[%]"
+        },
+        {
+          "name": "expensed_fraction",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "of capex [-]"
+        },
+        {
+          "name": "amortisation_years",
+          "type": "integer",
+          "unit": "yr",
+          "required": true,
+          "description": "[yr]"
+        },
+        {
+          "name": "discount_rate_percent",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "[%]"
+        }
+      ],
+      "method_references": [
+        "worldenergydata.economics.development_case_compare (compare_cases), on worldenergydata.economics.field_valuation (tax_deductions, after_tax_cash_flow, mid_year_npv)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.economics.development_case_compare.compare_cases"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Hand check of the tool example: case A equals the after_tax_field_value example, NPV 58.815 USD million at 10 %; B: NPV 55.146, revenue line +21.885 (0.79 x the mid-year value of 14, 10.5, 7, 3.5), host line -30.329, opex line +4.775; the lines sum to the NPV difference. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Losses lower tax in the year they arise; there is no loss carry-forward, ring fence, royalty or production sharing.",
+        "One flat price. Recovery and uptime scale the whole production profile; costs stay fixed.",
+        "No ranking, concept selection or list of what each development type usually changes is given."
+      ]
+    },
+    {
       "name": "dp_drift_off_screen",
       "title": "DP drift-off time to the watch circle",
       "domain": "drilling_riser",

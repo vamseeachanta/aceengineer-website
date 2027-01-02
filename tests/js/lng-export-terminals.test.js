@@ -244,10 +244,12 @@ test('the maps, Table B1 and Table B2 agree with the exported map layers', () =>
 test('each part lists the series, marks itself and links the other parts and every appendix', () => {
   for (const key of PARTS) {
     const map = articles[key].querySelector('#road');
-    expect(map.querySelector('.rm-now [aria-current="page"]').textContent).toMatch(new RegExp(`^Part ${key}: `));
-    const parts = Array.from(map.querySelectorAll('.rm-c li'), li => Number(li.textContent.match(/^Part (\d):/)[1]));
-    expect(parts.sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    const links = Array.from(map.querySelectorAll('a'), a => a.getAttribute('href'));
+    // The shared series map (docs/article-parts.md) numbers the published parts; later parts follow as text.
+    expect(map.querySelector('.ap-series [aria-current="page"]').textContent).toMatch(new RegExp(`^${key} `));
+    const shown = Array.from(map.querySelectorAll('.ap-series li'), li => Number(li.textContent.match(/^(\d) /)[1]));
+    const later = Array.from(map.querySelectorAll('.rm-later li'), li => Number(li.textContent.match(/^Part (\d):/)[1]));
+    expect([...shown, ...later]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    const links = Array.from(map.querySelectorAll('a'), a => a.getAttribute('href').replace(/^\/blog\//, ''));
     expect(links.sort()).toEqual(Object.entries(PAGES).filter(([k]) => k !== key).map(([, slug]) => `${slug}.html`).sort());
   }
   expect(articles['1'].querySelector('#road h2').textContent).toBe('Next in this series');

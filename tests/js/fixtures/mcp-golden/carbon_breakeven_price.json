@@ -1,0 +1,181 @@
+{
+ "tool": "carbon_breakeven_price",
+ "review_basis": "Generated 2026-12-30 from worldenergydata at ab9ebafeb1a36848949d6235d9850cb9a7b2c4f4: economics.carbon.carbon_npv_curve and breakeven_carbon_price on a dcf.CashFlowSchedule whose revenue is the cash flow before carbon (scripts/mcp-parity/generate_worldenergydata.py). The numbers of the two result cases are the Python engine values; the notes, warnings and references are the tool's text. Closed form of the first case: a4 = sum 1/1.1^t, t = 1 to 4 = 3.169865; NPV(p) = -1 000 000 + (400 000 - 2000 p) a4; NPV(0) = 267 946.18; break-even 200 - 500/a4 = 42.2646 per t CO2. Second case: break-even = NPV(0) / sum E[t]/1.07^t. Inputs are invented. The refusals are a length check of the tool and a schema check.",
+ "cases": [
+  {
+   "label": "invented field, tool example, break-even 42.26",
+   "arguments": {
+    "net_cash_flows": [
+     -1000000,
+     400000,
+     400000,
+     400000,
+     400000
+    ],
+    "emissions_tco2": [
+     0,
+     2000,
+     2000,
+     2000,
+     2000
+    ],
+    "discount_rate_percent": 10,
+    "carbon_prices": [
+     0,
+     25,
+     50,
+     100
+    ]
+   },
+   "outcome": {
+    "result": {
+     "npv_at_zero_carbon_price": 267946.17853971693,
+     "npv_by_carbon_price": [
+      {
+       "carbon_price": 0,
+       "npv": 267946.17853971693
+      },
+      {
+       "carbon_price": 25,
+       "npv": 109452.90622225235
+      },
+      {
+       "carbon_price": 50,
+       "npv": -49040.36609521226
+      },
+      {
+       "carbon_price": 100,
+       "npv": -366026.9107301415
+      }
+     ],
+     "breakeven_carbon_price": 42.264598146951045,
+     "breakeven_note": "the NPV is zero at a carbon price of 42.2646 per t CO2",
+     "search_upper_carbon_price": 2000
+    },
+    "warnings": [],
+    "references": [
+     "worldenergydata.economics.carbon: carbon_npv_curve and breakeven_carbon_price (NPV discounted from t = 0)"
+    ]
+   }
+  },
+  {
+   "label": "uneven emissions, construction-year emissions, 7 % rate",
+   "arguments": {
+    "net_cash_flows": [
+     -80000000,
+     -40000000,
+     30000000,
+     45000000,
+     40000000,
+     30000000,
+     20000000,
+     10000000
+    ],
+    "emissions_tco2": [
+     5000,
+     8000,
+     60000,
+     90000,
+     80000,
+     60000,
+     40000,
+     20000
+    ],
+    "discount_rate_percent": 7,
+    "carbon_prices": [
+     0,
+     20,
+     60,
+     150,
+     400
+    ]
+   },
+   "outcome": {
+    "result": {
+     "npv_at_zero_carbon_price": 17013124.499778435,
+     "npv_by_carbon_price": [
+      {
+       "carbon_price": 0,
+       "npv": 17013124.499778435
+      },
+      {
+       "carbon_price": 20,
+       "npv": 11387739.706703193
+      },
+      {
+       "carbon_price": 60,
+       "npv": 136970.1205526963
+      },
+      {
+       "carbon_price": 150,
+       "npv": -25177261.448285922
+      },
+      {
+       "carbon_price": 400,
+       "npv": -95494571.36172655
+      }
+     ],
+     "breakeven_carbon_price": 60.48697156049236,
+     "breakeven_note": "the NPV is zero at a carbon price of 60.487 per t CO2",
+     "search_upper_carbon_price": 2000
+    },
+    "warnings": [],
+    "references": [
+     "worldenergydata.economics.carbon: carbon_npv_curve and breakeven_carbon_price (NPV discounted from t = 0)"
+    ]
+   }
+  },
+  {
+   "label": "refused: emissions for 3 years against 5 cash flows",
+   "arguments": {
+    "net_cash_flows": [
+     -1000000,
+     400000,
+     400000,
+     400000,
+     400000
+    ],
+    "emissions_tco2": [
+     0,
+     2000,
+     2000
+    ],
+    "discount_rate_percent": 10,
+    "carbon_prices": [
+     0,
+     25,
+     50,
+     100
+    ]
+   },
+   "refused": "Input refused. emissions_tco2: give one value per year, 5 as in net_cash_flows."
+  },
+  {
+   "label": "refused: negative emissions",
+   "arguments": {
+    "net_cash_flows": [
+     -1000000,
+     400000,
+     400000,
+     400000,
+     400000
+    ],
+    "emissions_tco2": [
+     0,
+     2000,
+     -2000,
+     2000,
+     2000
+    ],
+    "discount_rate_percent": 10,
+    "carbon_prices": [
+     0,
+     25,
+     50,
+     100
+    ]
+   },
+   "refused": "Input refused. emissions_tco2.2: must be at least 0 t CO2, received -2000 t CO2. Enter a value from 0 to 10000000000 t CO2."
+  }
+ ]
+}

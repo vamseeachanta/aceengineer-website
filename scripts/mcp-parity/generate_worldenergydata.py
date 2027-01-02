@@ -216,6 +216,33 @@ def cash_flow_value(a):
     }
 
 
+def carbon_breakeven_price(a):
+    import numpy as np
+    from worldenergydata.economics.carbon import breakeven_carbon_price, carbon_npv_curve
+    from worldenergydata.economics.dcf import CashFlowSchedule
+
+    n = len(a["net_cash_flows"])
+    zeros = [0.0] * n
+    # The cash flow before carbon goes in as revenue with no other cost: net = revenue - carbon cost.
+    schedule = CashFlowSchedule(
+        years=list(range(n)),
+        capex=zeros,
+        revenue=[float(v) for v in a["net_cash_flows"]],
+        opex=zeros,
+        carbon_cost=zeros,
+        emission_tco2_per_period=[float(v) for v in a["emissions_tco2"]],
+    )
+    rate = a["discount_rate_percent"] / 100.0
+    upper = a.get("search_upper_carbon_price", 2000.0)
+    curve = carbon_npv_curve(schedule, rate, np.asarray(a["carbon_prices"], dtype=float))
+    return {
+        "npv_at_zero_carbon_price": curve.base_npv,
+        "npv_by_carbon_price": [{"carbon_price": p, "npv": v} for p, v in zip(curve.carbon_prices.tolist(), curve.npv_values.tolist())],
+        "breakeven_carbon_price": breakeven_carbon_price(schedule, rate, search_upper=upper),
+        "search_upper_carbon_price": upper,
+    }
+
+
 def after_tax_field_value(a):
     import numpy as np
     from worldenergydata.economics.field_valuation import (
@@ -314,6 +341,7 @@ ADAPTERS = {
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
+    "carbon_breakeven_price": carbon_breakeven_price,
     "after_tax_field_value": after_tax_field_value,
     "safety_incidence_rate": safety_incidence_rate,
 }

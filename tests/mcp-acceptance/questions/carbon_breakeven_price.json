@@ -1,0 +1,44 @@
+[
+  {
+    "id": "carbon_breakeven_price-1",
+    "question": "An invented field costs 1,000,000 now and then earns 400,000 a year for four years before any carbon cost, emitting 2000 t CO2 in each earning year. At 10 % a year, at what carbon price per tonne is its net present value zero?",
+    "tools": [
+      "carbon_breakeven_price"
+    ],
+    "recorded": [
+      {
+        "name": "carbon_breakeven_price",
+        "arguments": {
+          "net_cash_flows": [
+            -1000000,
+            400000,
+            400000,
+            400000,
+            400000
+          ],
+          "emissions_tco2": [
+            0,
+            2000,
+            2000,
+            2000,
+            2000
+          ],
+          "discount_rate_percent": 10,
+          "carbon_prices": [
+            0,
+            25,
+            50,
+            100
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "carbon_breakeven_price.result.breakeven_carbon_price",
+        "value": 42.264598146951045,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

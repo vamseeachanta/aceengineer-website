@@ -2,7 +2,8 @@
 
 `mudmat_vhm_capacity` returns the unfactored bearing and sliding utilisations of a rectangular mudmat under vertical load, horizontal load along B and moments about both axes, ported from digitalmodel `geotechnical.mudmat_vhm.evaluate_case` (#7319). It is the sibling of `mudmat_bearing_capacity`, which keeps its one-axis inputs.
 
-- Soil: give exactly one of `undrained_shear_strength_kpa` (undrained clay) or `friction_angle_deg` (drained sand). With `su_gradient_kpa_per_m`, the clay strength is su = undrained_shear_strength_kpa + gradient × z below the mudline and the capacity is the API RP 2GEO form for a skirted base (F after Davis and Booker 1973, κ B'/su_base within [0, 10]); otherwise the tool uses digitalmodel's uniform-soil factors. For uniform clay, digitalmodel multiplies the shape, depth and inclination factors (sc dc ic). Brinch Hansen (1970) uses additive corrections. `submerged_unit_weight_kn_m3` is needed unless a gradient is given.
+- Give exactly one of `undrained_shear_strength_kpa` (undrained clay) or `friction_angle_deg` (drained sand). With `su_gradient_kpa_per_m`, the clay strength is su = undrained_shear_strength_kpa + gradient × z below the mudline and the capacity is the API RP 2GEO form for a skirted base (F after Davis and Booker 1973, κ B'/su_base within [0, 10]). Without a gradient, the tool uses digitalmodel's uniform-soil factors and requires `submerged_unit_weight_kn_m3`.
+- For uniform clay, digitalmodel multiplies the shape, depth and inclination factors (sc dc ic). Brinch Hansen (1970) gives additive corrections for undrained clay at zero friction angle in [DGI Bulletin 28, p. 6, Eq. (7)](https://en.geo.dk/media/1431/geodgibulletinno28.pdf#page=6).
 - Effective area: Reduce both sides to b = B − 2|moment_knm|/V and l = L − 2|moment_other_axis_knm|/V. Bearing factors and the gradient limit use the shorter side B' = min(b, l) and longer side L' = max(b, l). An eccentricity outside the base gives `governing_check` "overturning" and no utilisation.
 - Skirts: `skirt_side_resistance: true` adds ΔH = K_ru su_ave D L (undrained, K_ru 4) or 0.5 (Kp − 1/Kp) γ' D² L (drained) to sliding, with the skirt tip at `embedment_depth_m`. The base carries Hbase = max(H − ΔH, 0). For clay with a strength gradient, the base sliding limit is Hbase ≤ A' su_base.
 - The reported capacities, utilisations and `governing_check` use the applied loads. To get a status, supply `resistance_factors` with `bearing` (γ_b) and `sliding` (γ_s) each at least 1 and a nonblank `source` of up to 200 characters. No factor is built in.
@@ -44,3 +45,7 @@ Result:
   "eccentricity_ratio_l": 0.025
 }
 ```
+
+## Continual improvement
+
+Check the remaining bearing factors against their original publications and record the equation numbers.

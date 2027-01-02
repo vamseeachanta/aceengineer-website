@@ -4622,6 +4622,99 @@
       ]
     },
     {
+      "name": "liquid_cooling_loop_screen",
+      "title": "Direct-to-chip cooling loop screen",
+      "domain": "thermal",
+      "purpose": "Direct-to-chip water loop before CFD: flow, Colebrook-White pressure drop, pump point, junction, ASHRAE W class.",
+      "inputs": [
+        {
+          "name": "it_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Loop heat [kW]"
+        },
+        {
+          "name": "supply_temp_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "Supply [degC]"
+        },
+        {
+          "name": "target_dt_c",
+          "type": "number",
+          "unit": "K",
+          "required": true,
+          "description": "Rise [K]"
+        },
+        {
+          "name": "branches",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "coldplate_thermal_resistance_c_per_w",
+          "type": "number",
+          "unit": "K/W",
+          "required": false,
+          "description": "[K/W]"
+        },
+        {
+          "name": "chip_power_w",
+          "type": "number",
+          "unit": "W",
+          "required": false,
+          "description": "[W]"
+        },
+        {
+          "name": "junction_limit_c",
+          "type": "number",
+          "unit": "degC",
+          "required": false,
+          "description": "[degC]"
+        },
+        {
+          "name": "facility_supply_temp_c",
+          "type": "number",
+          "unit": "degC",
+          "required": false,
+          "description": "[degC]"
+        },
+        {
+          "name": "pump_curve",
+          "type": "array",
+          "unit": "L/min, kPa",
+          "required": false,
+          "description": "Pump [L/min, kPa]"
+        }
+      ],
+      "method_references": [
+        "NIST Chemistry WebBook SRD 69, Thermophysical Properties of Fluid Systems, water, isobar 0.101325 MPa, 15 to 60 degC (retrieved 2026-12-26)",
+        "Colebrook (1939), J. Inst. Civ. Eng. 11, 133-156: Colebrook-White friction",
+        "Darcy-Weisbach with minor losses; K values are caller supplied",
+        "ASHRAE TC9.9 Thermal Guidelines for Data Processing Environments, 5th ed. (2021), liquid-cooling classes W17 to W45 and W+, upper limits assumed by class name, clause number not established (class number = upper facility water supply temperature, degC)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.thermal.liquid_cooling_loop.liquid_cooling_loop_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example (100 kW, water from 30 degC, 10 K rise, two branches of 10 m x 25 mm, roughness 1.5e-6 m, K 5), worked by hand: NIST row at the 35 degC mean, rho 994.033 kg/m3, cp 4179.26 J/(kg K), mu 0.000719126 Pa s; m = 100000 / (4179.26 x 10) = 2.39277 kg/s, Q = 2.39277 / 994.033 = 2.40713e-3 m3/s (144.43 L/min); per branch V = 1.20357e-3 / 4.90874e-4 = 2.45188 m/s, Re = 994.033 x 2.45188 x 0.025 / 0.000719126 = 84,730; Colebrook-White f = 0.0189176; rho V^2/2 = 2,987.93 Pa; friction 0.0189176 x 400 x 2,987.93 = 22.610 kPa, K 5 x 2,987.93 = 14.940 kPa, loop drop 37.549 kPa; class W32 for 30 degC. The tool agrees. Every other output equals digitalmodel thermal.liquid_cooling_loop.liquid_cooling_loop_screen on main (parity). No published worked example is pinned."
+      },
+      "known_limits": [
+        "Water only, supply and return 15 to 60 degC; the engine's PG25 and PG50 glycol rows and stated coolants are not inputs here.",
+        "Header, CDU and quick-disconnect losses are not inputs here (the engine's series_segments and rated_losses), so the loop drop and pump duty are low when those losses matter.",
+        "One K sum per branch at the first segment's velocity; at most 4 branches of 4 segments.",
+        "The Re 2300 friction jump can prevent an equal-drop split. If the largest branch pressure residual exceeds the tolerance at the required flow, the split, loop drop and pump point are not established.",
+        "Parallel branches: junction temperature and headroom are not established, because the mixed return does not give the hottest outlet."
+      ]
+    },
+    {
       "name": "lng_cargo_economics",
       "title": "LNG export plant output, operating cost, shipping and payback",
       "domain": "economics",

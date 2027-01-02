@@ -54,8 +54,8 @@ function checkedResult(text) {
   return envelope;
 }
 
-// Keep the verified reply intact. Only the user's side of a comparison can
-// supply the report's verdict, numbers and worked steps.
+// Takes a digest-checked reply and its catalogue tool. Only the user's side of a
+// comparison can supply the report's verdict, numbers and worked steps.
 function reportView(envelope, tool) {
   let { result, warnings } = envelope;
   if (envelope.inputs.code_values) {
@@ -96,10 +96,43 @@ function reportView(envelope, tool) {
   const withheld = checks.some(({ field }) => result[field] === CHECK_UNITS
     || (result[field] === null && warnings.some(w => w.includes(WITHHELD_WARNING))));
   let pass;
+  let unresolvedLimit = false;
   if (failed) pass = false;
   else if (withheld) pass = null;
   else if (checks.length && checks.every(v => result[v.field] === v.pass)) pass = true;
-  return { ...envelope, result, warnings, pass };
+  if (tool.name === 'liquid_cooling_loop_screen') {
+    const { inputs } = envelope;
+    // Require every field used in the summary and limit rows. A saved null can
+    // mean the tool could not resolve a value. A missing field is never a result.
+    const properties = {
+      coolant: { enum: ['water'] },
+      ashrae_class: { enum: ['W17', 'W27', 'W32', 'W40', 'W45', 'W+', 'not established'] },
+      mass_flow_kg_s: { type: 'number', exclusiveMinimum: 0 },
+      total_flow_lpm: { type: 'number', exclusiveMinimum: 0 },
+      split_established: { type: 'boolean' },
+      loop_pressure_drop_kpa: { type: result.split_established ? 'number' : 'null', minimum: 0 },
+      pump_flow_lpm: { type: inputs.pump_curve === undefined || !result.split_established
+        ? 'null' : ['number', 'null'], minimum: 0 },
+      pump_meets_required_flow: { type: result.pump_flow_lpm === null ? 'null' : 'boolean' },
+      junction_temp_c: { type: ['number', 'null'] },
+      junction_headroom_k: { type: inputs.junction_limit_c === undefined || result.junction_temp_c === null
+        ? 'null' : 'number' },
+    };
+    const invalid = problem || tool.crossCheck(inputs)
+      || validate({ type: 'object', required: Object.keys(properties), properties }, result);
+    if (invalid) throw new Error(invalid);
+    // Only requested comparisons count. An unresolved check cannot mask a failure or earn a pass.
+    const decisions = [];
+    if (inputs.pump_curve !== undefined) decisions.push(result.pump_meets_required_flow);
+    if (inputs.junction_limit_c !== undefined) {
+      decisions.push(result.junction_headroom_k === null ? null : result.junction_headroom_k >= 0);
+    }
+    // A null pass is reserved for unit warnings, which have different advice.
+    unresolvedLimit = decisions.includes(null);
+    if (decisions.includes(false)) pass = false;
+    else if (result.split_established && decisions.length && !unresolvedLimit) pass = true;
+  }
+  return { ...envelope, result, warnings, pass, unresolvedLimit };
 }
 
 function escape(value) {

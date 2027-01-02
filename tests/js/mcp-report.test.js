@@ -216,6 +216,132 @@ function report(name, overrides = {}) {
   return document.querySelector('main');
 }
 
+describe('cooling loop checks', () => {
+  const name = 'liquid_cooling_loop_screen';
+  const branches = TOOLS.find(t => t.name === name).example.branches.slice(0, 1);
+  const thermal = { coldplate_thermal_resistance_c_per_w: 0.1, chip_power_w: 1000, junction_limit_c: 85 };
+
+  test('the small pump margin compares required flow with delivered flow', () => {
+    const main = report(name, { branches, pump_curve: [[0, 300], [300, 0]] });
+    // The pump meets the branch loss at 150.197140 L/min. The load needs 144.427887 L/min.
+    expect(main.querySelector('.verdict').textContent).toBe('Meets minimum');
+    expect(main.querySelector('figure').textContent).toMatch(/ratio 1\.04, meets minimum/i);
+    expect(main.querySelector('.summary').textContent).toContain('5.769 L/min (3.995 %) above the required flow');
+    expect(main.querySelector('.attention').textContent).toContain('Required flow uses 96.2 % of the delivered pump flow');
+  });
+
+  test('junction headroom uses the absolute limit while readings stay in Celsius', () => {
+    const main = report(name, { branches, ...thermal, coldplate_thermal_resistance_c_per_w: 0.02 });
+    // 40 + 0.02 × 1000 = 60 °C. Headroom is 25 K out of 358.15 K.
+    expect(main.querySelector('.summary').textContent).toContain('25 K (6.98 %) below the junction limit');
+    expect(main.querySelector('figure').textContent).toMatch(/60 °C against junction limit 85 °C.*ratio 0\.9302 \(kelvin scale\)/is);
+  });
+
+  test('the junction governs when its absolute ratio exceeds required flow divided by delivered flow', () => {
+    const main = report(name, {
+      branches, ...thermal, coldplate_thermal_resistance_c_per_w: 0.02, pump_curve: [[0, 300], [400, 0]],
+    });
+    // 333.15 / 358.15 > 144.427887 / 163.984475. Both checks pass.
+    expect(main.querySelector('.summary').textContent).toContain('The junction limit governs (ratio 0.9302)');
+    expect(main.querySelector('.attention').textContent).toContain('Junction temperature uses 93 %');
+    expect(main.querySelector('figure').textContent).toMatch(/within limit.*meets minimum/s);
+  });
+
+  test('a junction above its limit uses the same absolute scale for the excess', () => {
+    const main = report(name, { branches, ...thermal });
+    // 140 °C is 55 K above 358.15 K.
+    expect(main.querySelector('.summary').textContent).toContain('55 K (15.36 %) above the junction limit');
+    expect(main.querySelector('figure').textContent).toMatch(/140 °C against junction limit 85 °C.*ratio 1\.154.*exceeds limit/is);
+  });
+
+  test('the first page compares the hot junction and the low pump flow with their limits', () => {
+    const main = report(name, { branches, ...thermal, pump_curve: [[0, 30], [100, 20], [300, 0]] });
+    expect(main.querySelector('.verdict').textContent).toBe('Below minimum');
+    const plot = main.querySelector('figure').textContent;
+    expect(plot).toMatch(/140 °C against .*85 °C.*exceeds limit/s);
+    expect(plot).toMatch(/57.24 L\/min against .*144.4 L\/min.*below minimum/s);
+    expect(main.querySelector('.summary').textContent).toContain('87.19 L/min (60.37 %) below');
+    expect(main.querySelector('.lead').textContent).toContain('Pump flow is below the required minimum.');
+    expect(main.querySelector('.lead').textContent).toContain('Junction temperature exceeds the limit.');
+  });
+
+  test('a junction at the limit is within it even without a pump curve', () => {
+    const main = report(name, { branches, ...thermal, junction_limit_c: 140 });
+    expect(main.querySelector('.verdict').textContent).toBe('Within limit');
+    expect(main.querySelector('figure').textContent).toContain('within limit');
+    expect(main.querySelector('figure').textContent).not.toContain('Pump flow');
+    expect(main.querySelector('.summary').textContent).toContain('there is no margin');
+  });
+
+  test('a junction at its limit in floating point (28 + 0.07 x 1,100 = 105 °C) prints within limit', () => {
+    const main = report(name, { branches, supply_temp_c: 23, target_dt_c: 5,
+      coldplate_thermal_resistance_c_per_w: 0.07, chip_power_w: 1100, junction_limit_c: 105 });
+    expect(main.querySelector('.verdict').textContent).toBe('Within limit');
+    expect(main.querySelector('figure').textContent).toMatch(/105 °C against junction limit 105 °C.*within limit/s);
+    expect(main.querySelector('.summary').textContent).toContain('there is no margin');
+  });
+
+  test('a hot junction cannot be hidden by a pump that meets demand', () => {
+    const main = report(name, { branches, ...thermal, pump_curve: [[0, 300], [300, 0]] });
+    expect(main.querySelector('.verdict').textContent).toBe('Limit exceeded');
+    expect(main.querySelector('figure').textContent).toContain('meets minimum');
+  });
+
+  test('malformed saved cooling inputs and decisions are refused before plotting', () => {
+    const saved = reply(name, { ...TOOLS.find(t => t.name === name).example, branches, ...thermal }).result.structuredContent;
+    for (const inputs of [{ junction_limit_c: true }, { pump_curve: [[0], [300]] }, { chip_power_w: '1+2j' },
+      { supply_temp_c: '2026-01-01' }, { target_dt_c: 'PT1S' }, { branches: null }, { it_load_kw: NaN }]) {
+      const e = { ...saved, inputs: { ...saved.inputs, ...inputs } };
+      e.review = provisionalReview(e);
+      expect(() => render(e)).toThrow(/Input refused/);
+    }
+    for (const result of [{ mass_flow_kg_s: true }, { loop_pressure_drop_kpa: null }, { coolant: 'glycol' },
+      { ashrae_class: 'invalid' }, { mass_flow_kg_s: undefined }, { pump_flow_lpm: undefined },
+      { junction_headroom_k: null }, { junction_headroom_k: false }, { junction_temp_c: null },
+      { pump_meets_required_flow: true }, { pump_meets_required_flow: 'true' }, { total_flow_lpm: null }]) {
+      const e = { ...saved, result: { ...saved.result, ...result } };
+      e.review = provisionalReview(e);
+      expect(() => render(e)).toThrow(/Input refused/);
+    }
+  });
+
+  test('only absent limits get the no-limit headline and an inapplicable margin', () => {
+    const noLimits = report(name);
+    expect(noLimits.querySelector('.verdict').textContent).toBe('No limit checked');
+    expect(noLimits.querySelector('.summary').textContent).toContain('No pump flow or junction temperature can be compared');
+    expect(noLimits.querySelector('figure')).toBeNull();
+    const unresolved = report(name, { ...thermal, pump_curve: [[200, 0.5], [300, 0.1]] });
+    expect(unresolved.querySelector('.lead').textContent).toContain('Pump flow is not established');
+    expect(unresolved.querySelector('.lead').textContent).toContain('Junction headroom is not established');
+    expect(unresolved.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(unresolved.querySelector('.summary').textContent).toContain('MarginUnresolved');
+    expect(unresolved.querySelector('figure')).toBeNull();
+  });
+
+  test.each([
+    [{ junction_limit_c: 85 }, 'Junction headroom'],
+    [{ branches, pump_curve: [[200, 0.5], [300, 0.1]] }, 'Pump flow'],
+  ])('a single unresolved limit withholds the verdict for %j', (inputs, check) => {
+    const main = report(name, inputs);
+    expect(main.querySelector('.verdict').textContent).toBe('Verdict withheld');
+    expect(main.querySelector('.summary').textContent).toContain(`${check} is not established`);
+    expect(main.querySelector('.summary').textContent).not.toMatch(/Not applicable|input units/);
+  });
+
+  test.each([
+    [85, 'Limit exceeded', 'exceeds limit'],
+    [140, 'Verdict withheld', 'within limit'],
+  ])('an unresolved pump preserves the junction comparison at %i °C', (junction_limit_c, verdict, status) => {
+    const main = report(name, { branches, ...thermal, junction_limit_c, pump_curve: [[200, 0.5], [300, 0.1]] });
+    expect(main.querySelector('.verdict').textContent).toBe(verdict);
+    expect(main.querySelector('figure').textContent).toContain(status);
+    expect(main.querySelector('figure').textContent).not.toContain('Pump flow');
+    const summary = main.querySelector('.summary').textContent;
+    expect(summary).toContain('Pump flow is not established');
+    expect(summary).not.toMatch(/only limit|Not applicable|input units/);
+  });
+});
+
 test('a disputed buried pipe verdict prints the dimensionless SG implied by submerged weight', () => {
   const main = report('buried_pipe_cover_screen', {
     pipe_submerged_weight_n_per_m: 1772.4, pipe_specific_gravity: 1.89, required_download_n_per_m: 8850,

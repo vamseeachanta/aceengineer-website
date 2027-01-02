@@ -28,6 +28,7 @@ const DECISIONS = {
   generation_capacity_reliability: [{ field: 'n_plus_k.passes', pass: true }],
   critical_power_capacity_screen: [{ field: 'concurrently_maintainable', pass: true }],
   cooling_redundancy_screen: [{ field: 'concurrently_maintainable', pass: true }],
+  liquid_cooling_loop_screen: [{ field: 'split_established', pass: true }],
   power_path_availability: [{ field: 'meets_n_plus_k', pass: true }],
   fault_current_point_to_point: [{ field: 'rating_satisfied', pass: true }],
   tolerance_stackup_1d: [{ field: 'worst_case.within_spec', pass: true }],
@@ -155,6 +156,16 @@ function answer(steps) {
       for (const field of ['first_cycle_yield_factor_of_safety', 'elastic_peak_yield_factor_of_safety']) {
         // Both factors are null when the optional yield strength was omitted.
         if (result[field] !== null && result[field] < 1) record(field, result[field], false, 'yield factor below 1');
+      }
+    } else if (envelope.tool === 'liquid_cooling_loop_screen') {
+      // A null result is unresolved only when the caller requested that comparison.
+      const { pump_meets_required_flow: meets, junction_headroom_k: headroom } = result;
+      if (inputs.pump_curve !== undefined) {
+        record('pump_meets_required_flow', meets, meets === true, meets === null ? 'pump point not established' : '');
+      }
+      if (inputs.junction_limit_c !== undefined && (headroom === null || headroom < 0)) {
+        record('junction_headroom_k', headroom, false, headroom === null
+          ? 'junction headroom not established' : 'junction temperature exceeds the supplied limit');
       }
     } else if (envelope.tool === 'jtube_pull_in' && inputs.allowable_bending_stress_mpa !== undefined
       && result.peak_bending_stress_mpa === null) {

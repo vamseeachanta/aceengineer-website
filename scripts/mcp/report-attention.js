@@ -153,7 +153,8 @@ function clip(text, size) {
 
 /**
  * The result-side items for page 1, in order: verdict, margin, edition, supplied values, warnings.
- * Each is { mark, text }. `prose` turns tool text into report English.
+ * Takes a checked report view, its limit rows, a prose formatter and optional
+ * nonnegative integer caps. Each item is { mark, text }.
  */
 function resultMarks(e, limits, prose, { warningLength = 170, maxWarnings = 2 } = {}) {
   const items = [];
@@ -161,7 +162,9 @@ function resultMarks(e, limits, prose, { warningLength = 170, maxWarnings = 2 } 
   if (e.pass === false) items.push({ mark: 'Fails', text: `${g ? `${g.name} does not meet the ${g.limitName}` : 'The check does not meet its limit'}.` });
   else if (e.pass === null) items.push({ mark: 'Withheld', text: 'The verdict is withheld until the input units are confirmed.' });
   else if (g && g.status !== 'fail' && g.use >= SMALL_MARGIN_RATIO && g.use <= 1) {
-    items.push({ mark: 'Small margin', text: `${g.name} uses ${plain((g.use * 100).toPrecision(3))} % of the ${g.limitName}; this report marks ${SMALL_MARGIN_RATIO * 100} % or more.` });
+    // A minimum can rank by the reciprocal of the plotted ratio.
+    const [numerator, denominator] = g.useLabels ?? [g.name, g.limitName];
+    items.push({ mark: 'Small margin', text: `${numerator} uses ${plain((g.use * 100).toPrecision(3))} % of the ${denominator}; this report marks ${SMALL_MARGIN_RATIO * 100} % or more.` });
   }
   const edition = editionMark(e.method);
   if (edition) items.push(edition);

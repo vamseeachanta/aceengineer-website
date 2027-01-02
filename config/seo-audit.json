@@ -34,6 +34,11 @@
       "year": 2026,
       "section": "noindex and none; conflicting rules use the more restrictive rule"
     },
+    "jsonld": {
+      "url": "https://www.w3.org/TR/json-ld11/#json-ld-grammar",
+      "year": 2020,
+      "section": "JSON-LD grammar and node identifiers"
+    },
     "schema": {
       "url": "https://schema.org/docs/datamodel.html",
       "year": 2026,

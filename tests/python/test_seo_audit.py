@@ -85,6 +85,14 @@ def test_collects_decoded_head_values_and_counts_without_executing_scripts(tmp_p
 
 @pytest.mark.parametrize(("markup", "expected"), [
     (html().replace("<title>Guide</title>", ""), "title-count"),
+    (html().replace("<title>Guide</title>", '<meta name="title" content="Guide">'), "title-count"),
+    (html().replace('link rel="canonical" href=', 'meta name="canonical" content='), "canonical-count"),
+    (html().replace(f"{ORIGIN}/card.png", f"{ORIGIN}:bad/card.png"), "og-image-url"),
+    (html(extra='<script type="application/ld+json">{"@context":"https://schema.org",'
+                '"@type":"Dataset","@type":"Article"}</script>'), "jsonld-parse"),
+    (html(extra=ld({"@context": "https://schema.org", "@type": "Article", "@id": 123})), "jsonld-id"),
+    (html(extra=ld({"@id": "bad id"})), "jsonld-id"),
+    (html(extra=ld({"@id": ORIGIN + ":bad/"})), "jsonld-id"),
     (html(extra="<title>Other</title>"), "title-count"),
     (html(extra='<meta name="description" content="Other">'), "description-count"),
     (html(extra='<link rel="alternate canonical" href="https://example.org/other">'), "canonical-count"),
@@ -110,7 +118,7 @@ def test_independent_page_mutations(tmp_path, markup, expected):
 
 def test_duplicates_include_both_pages_and_decode_entities(tmp_path):
     site(tmp_path, html(title="Guide &amp; notes"), [URL, ORIGIN + "/other.html"])
-    (tmp_path / "other.html").write_text(html(title="Guide &#38; notes", canonical=ORIGIN + "/other.html"))
+    (tmp_path / "other.html").write_text(html(title="Guide   &#38; notes", canonical=ORIGIN + "/other.html"))
     report = audit(tmp_path, settings())
     for rule in ["title-unique", "description-unique"]:
         assert {v["page"] for v in report["violations"] if v["rule"] == rule} == {
@@ -322,3 +330,210 @@ def test_malformed_breadcrumb_urls_are_diagnostics_instead_of_crashes(tmp_path):
         {"position": 2, "name": "Guide"},
     ]}
     assert "jsonld-breadcrumb" in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))
+
+
+@pytest.mark.parametrize("agent,directive", [("robots", "noindex"), ("googlebot", "none")])
+def test_body_robots_restrict_sitemap_membership(tmp_path, agent, directive):
+    markup = html(body=f'<h1>Guide</h1><meta name="{agent}" content="{directive}">')
+    report = audit(site(tmp_path, markup), settings())
+    assert report["pages"][0]["indexable"] is False
+    assert rules(report) == {"noindex-in-sitemap"}
+
+
+@pytest.mark.parametrize("tag", [
+    '<meta name="robots" content="max-image-preview: none">',
+    '<meta name="googlebot" content="index, max-image-preview: NONE">',
+    '<meta property="robots" content="noindex">',
+    '<meta property="googlebot" content="none">',
+])
+@pytest.mark.parametrize("location", ["head", "body"])
+def test_preview_arguments_and_properties_do_not_exempt_a_missing_page(tmp_path, tag, location):
+    markup = html().replace(f"</{location}>", f"{tag}</{location}>")
+    report = audit(site(tmp_path, markup, urls=[]), settings())
+    assert report["pages"][0]["indexable"] is True
+    assert rules(report) == {"indexable-not-in-sitemap", "canonical-sitemap"}
+    assert report["status"] == "FAIL"
+
+
+def test_separate_noindex_after_preview_still_excludes_page(tmp_path):
+    tag = '<meta name="GoogleBot" content="max-image-preview: standard, NOINDEX, follow">'
+    report = audit(site(tmp_path, html(body="<h1>Guide</h1>" + tag)), settings())
+    assert rules(report) == {"noindex-in-sitemap"}
+
+
+def test_title_length_counts_decoded_spaces(tmp_path):
+    config = settings()
+    config["length_limits"]["title"]["max"] = 8
+    report = audit(site(tmp_path, html(title="A &#32; Guide")), config)
+    assert report["pages"][0]["lengths"]["title"] == [9]
+    assert rules(report) == {"title-length"}
+
+
+@pytest.mark.parametrize("item", [{}, {"@type": "ListItem", "name": "Home", "position": 0}])
+def test_home_exception_only_covers_breadcrumb_count(tmp_path, item):
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [item]}
+    home = CONFIG["origin"] + "/"
+    site(tmp_path, html(canonical=home, extra=ld(value)), [home])
+    (tmp_path / "guide/index.html").rename(tmp_path / "index.html")
+    report = audit(tmp_path, CONFIG)
+    assert report["status"] == "FAIL"
+    assert [v["rule"] for v in report["unapproved"]] == ["jsonld-breadcrumb"]
+
+
+@pytest.mark.parametrize("index,change", [
+    (0, {"@type": "WebPage"}), (1, {"@type": "WebPage"}), (1, {"item": 123}), (1, {"item": None}),
+])
+def test_breadcrumb_rejects_wrong_type_or_invalid_supplied_target(tmp_path, index, change):
+    items = [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": ORIGIN},
+        {"@type": "ListItem", "position": 2, "name": "Guide"},
+    ]
+    items[index].update(change)
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
+    assert "jsonld-breadcrumb" in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))
+
+
+@pytest.mark.parametrize("host,valid", [
+    ("%HOST%", False), ("example%20org", False), ("example%2Forg", False),
+    ("example%00.org", False), ("%ff.org", False), ("example%40org", False),
+    ("example%25.org", False), ("example..org", False), ("[::1]:443", True),
+    ("xn--.example", False), ("127.0.0.999", False), ("127.0.0.1:443", True),
+    # Percent escapes, Unicode and xn-- labels are refused without a UTS 46 validator.
+    ("%65xample.org", False), ("café.example", False), ("xn--caf-dma.example", False),
+    ("a%E2%80%8Db.example", False), ("%CC%81cafe.example", False), ("a\u200db.example", False),
+    # A numeric or 0x last label is IPv4 under WHATWG; 0x100 = 256 > 255.
+    ("example.0xFF", False), ("127.0.0.0x100", False), ("example.0x", False), ("1.2.3", False),
+    ("127.0.0.255", True), ("127.0.0.256", False), ("127.0.0.1.", True),
+    ("-a.example", False), ("a-.example", False), ("a_b.example", False), ("ab--c.example", False),
+    ("a-b.example", True), ("EXAMPLE.ORG.", True), ("." , False),
+    ("a" * 63 + ".example", True), ("a" * 64 + ".example", False),
+])
+def test_supplied_final_breadcrumb_host(tmp_path, host, valid):
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": ORIGIN},
+        {"@type": "ListItem", "position": 2, "name": "Guide", "item": f"https://{host}/guide/"},
+    ]}
+    report = audit(site(tmp_path, html(extra=ld(value))), settings())
+    assert rules(report) == (set() if valid else {"jsonld-breadcrumb"})
+
+
+@pytest.mark.parametrize("tag", [
+    '<meta name="robots" content="index" content="noindex">',
+    '<meta name="description" name="robots" content="none">',
+    '<meta name="robots" name="googlebot" content="nofollow" content="noindex">',
+])
+def test_duplicate_attributes_keep_first_value(tmp_path, tag):
+    # WHATWG HTML drops later duplicate attributes, so neither tag restricts the page.
+    report = audit(site(tmp_path, html(body="<h1>Guide</h1>" + tag), urls=[]), settings())
+    assert report["pages"][0]["indexable"] is True
+    assert report["status"] == "FAIL"
+    assert rules(report) == {"indexable-not-in-sitemap", "canonical-sitemap"}
+
+
+def test_duplicate_attribute_first_value_still_restricts(tmp_path):
+    tag = '<meta name="robots" name="description" content="noindex" content="index">'
+    report = audit(site(tmp_path, html(body="<h1>Guide</h1>" + tag), urls=[]), settings())
+    assert report["pages"][0]["indexable"] is False
+    assert rules(report) == set()
+
+
+@pytest.mark.parametrize("target", [True, 1.5, ["https://example.org/"], {}, ""])
+def test_supplied_breadcrumb_target_refuses_non_text(tmp_path, target):
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": ORIGIN},
+        {"@type": "ListItem", "position": 2, "name": "Guide", "item": target},
+    ]}
+    assert rules(audit(site(tmp_path, html(extra=ld(value))), settings())) == {"jsonld-breadcrumb"}
+
+
+def test_noindex_canonical_rejects_out_of_range_port(tmp_path):
+    markup = html(canonical=ORIGIN + ":65536/", extra='<meta name="robots" content="noindex">')
+    assert rules(audit(site(tmp_path, markup, urls=[]), settings())) == {"canonical-https"}
+
+
+def test_null_reason_leaves_matching_violation_unapproved(tmp_path):
+    config = settings()
+    config["allowlist"] = [{"page": "guide/index.html", "rule": "h1-count",
+                            "detail": "expected 1; found 0", "reason": None}]
+    report = audit(site(tmp_path, html(body="")), config)
+    assert report["status"] == "FAIL"
+    assert report["stale_allowlist"] == config["allowlist"]
+    assert [v["rule"] for v in report["unapproved"]] == ["h1-count"]
+
+
+@pytest.mark.parametrize("container", [
+    {"@type": "ListItem", "position": 0, "name": "Home"}, "Home", None, 1,
+])
+def test_home_exception_does_not_cover_a_non_array_breadcrumb(tmp_path, container):
+    # Google Breadcrumb (2026): itemListElement is an array of ordered ListItems.
+    # The committed home exception covers only a too-short array.
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": container}
+    home = CONFIG["origin"] + "/"
+    site(tmp_path, html(canonical=home, extra=ld(value)), [home])
+    (tmp_path / "guide/index.html").rename(tmp_path / "index.html")
+    report = audit(tmp_path, CONFIG)
+    assert report["status"] == "FAIL"
+    assert "itemListElement must be an array of ListItems" in [v["detail"] for v in report["unapproved"]]
+
+
+def test_home_exception_still_approves_a_valid_single_item_array(tmp_path):
+    value = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": CONFIG["origin"] + "/"}]}
+    home = CONFIG["origin"] + "/"
+    site(tmp_path, html(canonical=home, extra=ld(value)), [home])
+    (tmp_path / "guide/index.html").rename(tmp_path / "index.html")
+    report = audit(tmp_path, CONFIG)
+    assert report["status"] == "PASS" and report["unapproved"] == []
+
+
+@pytest.mark.parametrize("identifier,valid", [
+    ("#article", True), ("#article%23author", True), (ORIGIN + "/guide/#article", True),
+    ("schema:Article", True), ("#article?x=/y:@", True),
+    ("#article#author", False), (ORIGIN + "/guide/#article#author", False),
+    ("##", False), ("#a[b]", False), ("#a`b", False), ("#a\x7fb", False),
+])
+def test_jsonld_identifier_fragment_excludes_unescaped_delimiters(tmp_path, identifier, valid):
+    # RFC 3987 §2.2: ifragment = *( ipchar / "/" / "?" ); "#", "[" and "]" are not ipchar.
+    value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
+    assert ("jsonld-id" not in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))) is valid
+
+
+@pytest.mark.parametrize("identifier,valid", [
+    # Raw brackets in ipath or iquery (RFC 3987 §2.2) are refused; encoded ones pass.
+    ("/reports/[slug]", False), ("?tag[]=a", False),
+    (ORIGIN + "/reports/[slug]", False), (ORIGIN + "/?tag[]=a", False),
+    ("/reports/%5Bslug%5D", True), ("?tag%5B%5D=a", True),
+    # Brackets belong only around an IP-literal host.
+    ("https://[::1]/guide/", True), ("https://[2001:db8::1]:443/#a", True),
+    ("//[::1]/guide/", True), ("https://a[b]/", False), ("https://[u]@example.org/", False),
+    # A scheme starts with a letter; a relative first segment holds no colon.
+    ("12:30", False), ("1a:b", False), (":x", False), ("./12:30", True),
+    # Python 3.10 urlsplit reads "12:30" as scheme "12"; these must still fail.
+    ("+x:y", False), (".x:y", False), ("-x:y", False), ("A+b.c-1:x", True),
+    ("2026-12-30", True), ("schema:Article", True), ("_:b0", True), ("urn:isbn:0451450523", True),
+])
+def test_jsonld_identifier_path_query_and_scheme(tmp_path, identifier, valid):
+    value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
+    assert ("jsonld-id" not in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))) is valid
+
+
+@pytest.mark.parametrize("identifier,valid", [
+    ("https://alice@example.org@www.example.org/report", False), ("//a@@example.org/", False),
+    ("https://alice%40example.org@www.example.org/report", True), ("//a@example.org/@b@c", True),
+    ("/reports/\u0092test", False), ("//a\u009f.example/", False), ("#\ud800", False),
+    ("/\ufdd0", False), ("/\U0001fffe", False), ("/\U000e0000", False),
+    ("/\u00e9/\U0001f680", True), ("/\U000efffd", True),
+    # RFC 3987 §2.2 permits private-use characters only in iquery.
+    ("/\ue000", False), ("#\U000f0000", False), ("?q=\ue000\U0010fffd", True),
+    ("?q=\U0010fffe", False),
+])
+def test_jsonld_identifier_authority_and_unicode(tmp_path, identifier, valid):
+    value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
+    report = audit(site(tmp_path, html(extra=ld(value))), settings())
+    assert rules(report) == (set() if valid else {"jsonld-id"})
+
+
+@pytest.mark.parametrize("identifier", [True, 0, 1.5, None, [], {}, ""])
+def test_jsonld_identifier_refuses_non_text(tmp_path, identifier):
+    value = {"@context": "https://schema.org", "@type": "Article", "@id": identifier}
+    assert "jsonld-id" in rules(audit(site(tmp_path, html(extra=ld(value))), settings()))

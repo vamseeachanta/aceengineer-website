@@ -49,6 +49,8 @@ function mainText(html) {
     if (node.tag === 'br') return '\n';
     // Exponents stay explicit: 10<sup>10</sup> is written 10^(10), never 1010.
     if (node.tag === 'sup') return content.trim() ? `^(${content.trim()})` : '';
+    // Separate SVG labels and tooltips without splitting spans within a label.
+    if (node.tag === 'text' || node.tag === 'title') return ' ' + content.trim() + ' ';
     if (node.tag === 'td' || node.tag === 'th') return `${content.trim()} `;
     if (node.tag === 'li' || node.tag === 'tr') return `${content.trim()}\n`;
     return blocks.has(node.tag) ? `\n\n${content.trim()}\n\n` : content;

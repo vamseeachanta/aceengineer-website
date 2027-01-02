@@ -13,6 +13,7 @@ import json
 import re
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
+from ipaddress import IPv4Address, IPv6Address
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
 from xml.etree import ElementTree
@@ -20,6 +21,21 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = ROOT / "config/seo-audit.json"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+BAD_ESCAPE = re.compile(r"%(?![0-9A-Fa-f]{2})")
+
+# RFC 3987 §2.2. Each complete supplementary plane in ucschar ends at
+# U+...FFFD. Plane 14 starts later, and only queries allow iprivate.
+UCSCHAR = (
+    r"\u00a0-\ud7ff\uf900-\ufdcf\ufdf0-\uffef"
+    + "".join(f"{chr(start)}-{chr(start + 0xfffd)}" for start in range(0x10000, 0xe0000, 0x10000))
+    + r"\U000e1000-\U000efffd"
+)
+IPRIVATE = r"\ue000-\uf8ff\U000f0000-\U000ffffd\U00100000-\U0010fffd"
+ASCII_NAME = r"A-Za-z0-9._~!$&'()*+,;=\-"
+IREG_NAME = ASCII_NAME + UCSCHAR + "%"  # Escapes are checked before splitting.
+IAUTHORITY = re.compile(rf"(?:[{IREG_NAME}:]*@)?(?:[{IREG_NAME}]*|\[[{ASCII_NAME}:]+\])(?::[0-9]*)?")
+IPCHAR = IREG_NAME + ":@"
+LDH_LABEL = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
 
 
 def normalize(text):
@@ -40,7 +56,11 @@ class MetadataParser(HTMLParser):
         self.h1_count = 0
 
     def handle_starttag(self, tag, attrs):
-        attrs = {key: value or "" for key, value in attrs}
+        # WHATWG HTML parsing drops later duplicate attributes, so keep the first.
+        first = {}
+        for key, value in attrs:
+            first.setdefault(key, value or "")
+        attrs = first
         if tag == "template":
             self.template_depth += 1
         if self.template_depth:
@@ -54,8 +74,14 @@ class MetadataParser(HTMLParser):
         elif tag == "link" and self.head:
             if "canonical" in attrs.get("rel", "").lower().split():
                 self.values["canonical"].append(attrs.get("href", ""))
-        elif tag == "meta" and self.head:
-            key = (attrs.get("name") or attrs.get("property") or "").lower()
+        elif tag == "meta":
+            name = attrs.get("name", "").lower()
+            key = name or attrs.get("property", "").lower()
+            if key in {"robots", "googlebot"}:
+                if not name:
+                    return
+            elif not self.head or key in {"title", "canonical"}:
+                return
             self.values[key].append(attrs.get("content", ""))
         elif tag == "script" and attrs.get("type", "").lower() == "application/ld+json":
             self.script = []
@@ -73,7 +99,7 @@ class MetadataParser(HTMLParser):
         if tag == "head":
             self.head = False
         elif tag == "title" and self.title is not None:
-            self.values["title"].append(normalize("".join(self.title)))
+            self.values["title"].append("".join(self.title))
             self.title = None
         elif tag == "script" and self.script is not None:
             self.blocks.append("".join(self.script))
@@ -100,13 +126,28 @@ def read_page(html):
 
 
 def https_url(value):
-    if not isinstance(value, str):
+    """Accept absolute HTTPS strings with a usable host, no credentials and a valid optional port."""
+    if not isinstance(value, str) or re.search(r"[\s\x00-\x1f\x7f\\]", value) or BAD_ESCAPE.search(value):
         return False
     try:
         parsed = urlsplit(value)
-        return parsed.scheme == "https" and bool(parsed.hostname) and not (
-            parsed.username or parsed.password or re.search(r"\s", value)
-        )
+        _ = parsed.port  # urlsplit defers port validation until access.
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None:
+            return False
+        if parsed.netloc.startswith("["):
+            return IPv6Address(parsed.hostname).scope_id is None
+        # Domains must be ASCII letter-digit-hyphen labels of 1 to 63 characters
+        # (RFC 952 as amended by RFC 1123 §2.1; label length RFC 1035 §2.3.1).
+        # Percent escapes, Unicode and labels with hyphens in positions 3 and 4,
+        # such as xn--, are refused: checking them needs a full
+        # UTS 46 validator. A numeric or 0x last label makes the host IPv4 under
+        # the WHATWG parser, so it must then be a plain dotted-decimal address.
+        host = parsed.hostname.removesuffix(".")
+        labels = host.split(".")
+        if re.fullmatch(r"[0-9]+|0[xX][0-9A-Fa-f]*", labels[-1]):
+            IPv4Address(host)
+            return True
+        return all(LDH_LABEL.fullmatch(label) and label[2:4] != "--" for label in labels)
     except ValueError:
         return False
 
@@ -139,6 +180,41 @@ def sitemap_page(url, origin):
 def jsonld_checks(blocks, config, add, not_evaluated, page):
     types = set()
 
+    def unique_object(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("duplicate JSON-LD key")
+        return obj
+
+    def valid_identifier(identifier):
+        """Accept nonempty JSON strings naming IRI references, compact IRIs or blank nodes."""
+        if not isinstance(identifier, str) or not identifier:
+            return False
+        # urlsplit silently strips some controls, so check the raw input first.
+        if re.search(r"[\x00-\x20]", identifier) or BAD_ESCAPE.search(identifier):
+            return False
+        try:
+            parsed = urlsplit(identifier)
+            _ = parsed.port
+        except ValueError:
+            return False
+        # Python 3.10 urlsplit takes "12:30" as scheme "12"; a scheme must
+        # start with a letter (RFC 3986 §3.1).
+        if parsed.scheme and not re.fullmatch(r"[A-Za-z][A-Za-z0-9+.-]*", parsed.scheme):
+            return False
+        if parsed.scheme in {"http", "https"} and not parsed.hostname:
+            return False
+        # Without a scheme the first path segment cannot contain a colon,
+        # except for the JSON-LD blank node prefix.
+        if not parsed.scheme and ":" in parsed.path.partition("/")[0] and not identifier.startswith("_:"):
+            return False
+        return all((
+            IAUTHORITY.fullmatch(parsed.netloc),
+            re.fullmatch(rf"[{IPCHAR}/]*", parsed.path),
+            re.fullmatch(rf"[{IPCHAR}/?{IPRIVATE}]*", parsed.query),
+            re.fullmatch(rf"[{IPCHAR}/?]*", parsed.fragment),
+        ))
+
     def context_ok(context):
         # Remote contexts and term redefinition require a full JSON-LD processor.
         return isinstance(context, str) and context.rstrip("/") in {
@@ -161,6 +237,8 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
                 add(page, "jsonld-shape", "graph must contain node objects", "schema")
             return
         context = value.get("@context", inherited)
+        if "@id" in value and not valid_identifier(value["@id"]):
+            add(page, "jsonld-id", "@id must be an IRI reference or compact IRI", "jsonld")
         raw_types = value.get("@type", [])
         node_types = raw_types if isinstance(raw_types, list) else [raw_types]
         if any(not isinstance(kind, str) for kind in node_types):
@@ -188,9 +266,13 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
             elif kind == "BreadcrumbList":
                 items = value.get("itemListElement")
                 minimum = config["structured_data"]["breadcrumb_min_items"]["value"]
-                if not isinstance(items, list) or len(items) < minimum:
+                # A non-array container is malformed, not short: report it under its
+                # own detail so the home minimum-count exception cannot approve it.
+                if not isinstance(items, list):
+                    add(page, "jsonld-breadcrumb", "itemListElement must be an array of ListItems", "breadcrumb")
+                elif len(items) < minimum:
                     add(page, "jsonld-breadcrumb", "breadcrumb has fewer than the configured minimum items", "breadcrumb")
-                else:
+                if isinstance(items, list):
                     for position, item in enumerate(items, start=1):  # Google ListItem table, position (2026).
                         if not isinstance(item, dict):
                             add(page, "jsonld-breadcrumb", "breadcrumb item must be an object", "breadcrumb")
@@ -199,17 +281,22 @@ def jsonld_checks(blocks, config, add, not_evaluated, page):
                         name = item.get("name") or (target.get("name") if isinstance(target, dict) else None)
                         target_url = target.get("@id") if isinstance(target, dict) else target
                         valid_position = type(item.get("position")) is int and item["position"] == position
-                        if not isinstance(name, str) or not name.strip() or not valid_position or (position < len(items) and not https_url(target_url or "")):
-                            add(page, "jsonld-breadcrumb", "breadcrumb needs name, ordered position and nonfinal item URL", "breadcrumb")
+                        item_type = item.get("@type")
+                        list_item = "ListItem" in item_type if isinstance(item_type, list) else item_type == "ListItem"
+                        omitted = position == len(items) and "item" not in item
+                        if (not list_item or not isinstance(name, str) or not name.strip() or
+                                not valid_position or (not omitted and not https_url(target_url))):
+                            add(page, "jsonld-breadcrumb", "invalid ListItem type, name, position or URL", "breadcrumb")
         for key, child in value.items():
             if key != "@context":
                 visit(child, context, node_container=key == "@graph")
 
     for block in blocks:
         try:
-            value = json.loads(block, parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
+            value = json.loads(block, object_pairs_hook=unique_object,
+                               parse_constant=lambda _: (_ for _ in ()).throw(ValueError()))
         except (ValueError, TypeError):
-            add(page, "jsonld-parse", "JSON-LD block does not parse as strict JSON", "schema")
+            add(page, "jsonld-parse", "JSON-LD needs valid JSON with unique keys", "jsonld")
             continue
         if not isinstance(value, (dict, list)):
             add(page, "jsonld-shape", "JSON-LD block must be an object or array", "schema")
@@ -277,9 +364,12 @@ def audit(built_root, config):
         report["inputs"]["html_sha256"][page] = hashlib.sha256(data).hexdigest()
         row = read_page(data.decode("utf-8"))
         blocks = row.pop("_jsonld")
-        directives = {word.lower() for value in row["robots"] + row["googlebot"]
-                      for word in re.split(r"[,\s]+", value)}
-        indexable = not directives.intersection({"noindex", "none"})
+        # A comma separates rules. The "none" in "max-image-preview: none"
+        # belongs to the preview rule and does not exclude the page.
+        indexable = not any(
+            rule.strip().lower() in {"noindex", "none"}
+            for value in row["robots"] + row["googlebot"] for rule in value.split(",")
+        )
         expected = page_url(page, origin)
         row.update(page=page, url=expected, indexable=indexable, in_sitemap=expected in urls)
         row["lengths"] = {key: [len(value) for value in row[key]] for key in unique}
@@ -344,10 +434,12 @@ def audit(built_root, config):
         keys = ["page", "rule"] if item["rule"].endswith("-unique") else ["page", "rule", "detail"]
         return all(item[key] == entry.get(key) for key in keys)
 
+    def has_reason(entry):
+        return isinstance(entry.get("reason"), str) and bool(entry["reason"].strip())
+
     for item in violations:
-        item["allowed"] = any(matches(item, entry) and bool(entry.get("reason", "").strip())
-                              for entry in allowlist)
-    report["stale_allowlist"] = [entry for entry in allowlist if not entry.get("reason", "").strip()
+        item["allowed"] = any(matches(item, entry) and has_reason(entry) for entry in allowlist)
+    report["stale_allowlist"] = [entry for entry in allowlist if not has_reason(entry)
                                 or not any(matches(item, entry) for item in violations)]
     violations.sort(key=lambda item: (item["page"], item["rule"], item["detail"]))
     report["unapproved"] = [item for item in violations if not item["allowed"]]

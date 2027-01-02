@@ -59,6 +59,16 @@ describe('agent-readable fixtures', () => {
     expect(mainText(fixture)).toBe('# Flow & Loads\n\nRead this first.\nThen continue.\n\n## Method\n\nCheck inputs.\nRead limits.\n\nItem State\nInput Known');
   });
 
+  test.each([
+    ['damping-and-sizing.html', '10 13 16 20 23 26 40 forcing period (s)'],
+    ['damping-and-sizing.html', '2 5 10 15 20 25 30 conduit area Ac (m²)'],
+    ['damping-and-sizing.html', '0.711 roll 10 deg, period 13 s'],
+    ['index.html', '16 18 20 22 24 26 forcing period (s)'],
+  ])('keeps SVG labels and titles separate in %s: %s', (file, expected) => {
+    const page = path.join(__dirname, '../../content/reports/sloshing', file);
+    expect(mainText(fs.readFileSync(page, 'utf8'))).toContain(expected);
+  });
+
   test('superscripts keep exponents explicit instead of joining digits', () => {
     // Hand transcription: 6.0×10^10 must not read as 6.0×1010.
     expect(mainText('<main><p>a = 6.0&times;10<sup>10</sup>; N = S<sup>&minus;m</sup></p></main>'))

@@ -405,6 +405,49 @@ test('source metadata meets the required coverage floors', () => {
   for (const count of Object.values(counts)) expect(count).toBeGreaterThanOrEqual(107);
 });
 
+// Wind and fatigue pages: every site-relative link resolves to a built file,
+// and no review status, sign-off or LinkedIn placeholder reaches the public page.
+test('offshore wind series pages link only to built pages and carry no review notes', () => {
+  for (const page of ['blog/installation-weather-windows-for-offshore-wind-farms.html',
+    'series/fatigue.html',
+    'blog/fatigue-of-welded-details-in-offshore-wind-foundations.html',
+    'blog/governing-welds-in-monopiles-and-transition-pieces.html']) {
+    const doc = documents.get(page);
+    expect(doc).toBeDefined();
+    const broken = [];
+    for (const link of doc.querySelectorAll('a[href]')) {
+      const href = link.getAttribute('href');
+      if (/^(?:[a-z]+:|\/\/)/i.test(href)) continue;
+      const url = new URL(href, 'https://www.aceengineer.com/' + page);
+      const target = url.pathname.slice(1) + (url.pathname.endsWith('/') ? 'index.html' : '');
+      if (!documents.has(target) && !fs.existsSync(path.join(distDir, target))) broken.push(href);
+      else if (url.hash && !documents.get(target)?.getElementById(url.hash.slice(1))) broken.push(href);
+    }
+    expect({ page, broken }).toEqual({ page, broken: [] });
+    const text = doc.body.textContent;
+    for (const marker of ['owner review', '[link]', 'For LinkedIn', 'One part a week']) {
+      expect(text).not.toContain(marker);
+    }
+  }
+});
+
+// digitalmodel #5011 (19 Dec 2026): assess_weather_window()["workability_pct"] counts only hours in
+// windows at least the job long; calm_hours_pct counts every hour within the limit. January 2022 at
+// Hs 2.0 m, 12 h job, 744 hours: 541 calm hours = 72.7%, 518 hours in usable windows = 69.6%.
+test('weather windows article prints the current digitalmodel workability result', () => {
+  const doc = documents.get('blog/installation-weather-windows-for-offshore-wind-farms.html');
+  const code = Array.from(doc.querySelectorAll('pre code'), node => node.textContent).join('\n');
+  expect(code).toContain('r["calm_hours_pct"], r["workability_pct"]');
+  expect(code).toContain(`# ${(100 * 541 / 744).toFixed(1)}, ${(100 * 518 / 744).toFixed(1)}, 119.0, 19, 13`);
+  const text = doc.body.textContent.replace(/\s+/g, ' ');
+  expect(text).toContain('both give 69.6% (518 of 744 hours)');
+  for (const stale of ['counts every hour within the limit.', 'gives 72.7% workability',
+    'The MCP tool reports workability as hours in long enough windows only', 'is clipped at 6 m',
+    'open, not merged']) {
+    expect(text).not.toContain(stale);
+  }
+});
+
 test('every built page has a nonempty meta description', () => {
   const missing = pages.filter(page => !documents.get(page).querySelector('meta[name="description"]')?.content.trim());
   expect(missing).toEqual([]);

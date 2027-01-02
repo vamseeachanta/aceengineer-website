@@ -1,0 +1,38 @@
+[
+  {
+    "id": "compressor_stage_power-1",
+    "question": "A compressor stage takes 24 MMscf/d of natural gas of specific gravity 0.66 from 150 psia and 80 degF to 450 psia. The specific heat ratio is 1.28. What brake horsepower does a centrifugal stage need, and what does a reciprocating stage of overall efficiency 0.82 need?",
+    "tools": [
+      "compressor_stage_power"
+    ],
+    "recorded": [
+      {
+        "name": "compressor_stage_power",
+        "arguments": {
+          "rate_mmscfd": 24,
+          "suction_t_f": 80,
+          "suction_p_psia": 150,
+          "discharge_p_psia": 450,
+          "gas_sg": 0.66,
+          "k_ratio": 1.28,
+          "reciprocating_efficiency": 0.82
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "compressor_stage_power.result.cen_brake_hp",
+        "value": 2054.36,
+        "tolerance": 0.01
+      },
+      {
+        "source": "compressor_stage_power.result.rec_brake_hp",
+        "value": 1629.828,
+        "tolerance": 0.01
+      }
+    ],
+    "warning": [
+      "not confirmed"
+    ]
+  }
+]

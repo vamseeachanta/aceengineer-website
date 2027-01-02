@@ -1,0 +1,15 @@
+{
+  "guidance": ["Hall-Yarborough","centrifugal","reciprocating"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["rate_mmscfd","suction_t_f","suction_p_psia","discharge_p_psia","gas_sg","k_ratio","reciprocating_efficiency"]},
+    "$.rate_mmscfd": {"type":"number","exclusiveMinimum":0,"maximum":2000,"unit":"MMscf/d"},
+    "$.suction_t_f": {"type":"number","minimum":-100,"maximum":500,"unit":"degF"},
+    "$.suction_p_psia": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"psia"},
+    "$.discharge_p_psia": {"type":"number","exclusiveMinimum":0,"maximum":20000,"unit":"psia"},
+    "$.gas_sg": {"type":"number","exclusiveMinimum":0,"maximum":2,"unit":"-"},
+    "$.k_ratio": {"type":"number","exclusiveMinimum":1,"maximum":2,"unit":"-"},
+    "$.reciprocating_efficiency": {"type":"number","exclusiveMinimum":0,"maximum":1,"unit":"-"},
+    "$.base_t_f": {"type":"number","minimum":-100,"maximum":500,"default":60,"unit":"degF","statedDefault":60},
+    "$.base_p_psia": {"type":"number","exclusiveMinimum":0,"maximum":20,"default":14.7,"unit":"psia","statedDefault":14.7}
+  }
+}

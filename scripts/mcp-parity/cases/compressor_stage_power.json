@@ -1,0 +1,186 @@
+{
+ "tool": "compressor_stage_power",
+ "ported_from": [
+  "digitalmodel.production_engineering.gas_compressor.centrifugal_stage_power",
+  "digitalmodel.production_engineering.gas_compressor.reciprocating_stage_power",
+  "digitalmodel.production_engineering.gas_pvt.pseudo_critical_linear"
+ ],
+ "outputs": {
+  "tpc_linear_r": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "ppc_linear_psia": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "z1": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_inlet_acfm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_ep_first": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_t2_first_f": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_z2": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_inlet_corrected_acfm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_ep": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_exponent": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_t2_f": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_gas_hp": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_brake_hp": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "cen_poly_head_ft_lbf_lbm": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "rec_hp_per_mmscfd": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "rec_brake_hp": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "rec_t2_f": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "rec_t_avg_f": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  },
+  "rec_cp_btu_lbmol_f": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic and the same Hall-Yarborough Newton iteration in both engines; differences come from operation order only"
+  }
+ },
+ "not_compared": "rec_heat_btu_d (withheld because the engine uses half the temperature rise), warnings, assumptions and references.",
+ "cases": [
+  {
+   "label": "the tool example: digitalmodel #7837 golden case 1 (synthetic), 24 MMscf/d from 150 to 450 psia",
+   "arguments": {
+    "rate_mmscfd": 24,
+    "suction_t_f": 80,
+    "suction_p_psia": 150,
+    "discharge_p_psia": 450,
+    "gas_sg": 0.66,
+    "k_ratio": 1.28,
+    "reciprocating_efficiency": 0.82
+   }
+  },
+  {
+   "label": "digitalmodel #7837 golden case 2 (synthetic), 50 MMscf/d from 400 to 1100 psia",
+   "arguments": {
+    "rate_mmscfd": 50,
+    "suction_t_f": 95,
+    "suction_p_psia": 400,
+    "discharge_p_psia": 1100,
+    "gas_sg": 0.72,
+    "k_ratio": 1.27,
+    "reciprocating_efficiency": 0.78,
+    "base_t_f": 60,
+    "base_p_psia": 14.7
+   }
+  },
+  {
+   "label": "digitalmodel #7837 golden case 3 (synthetic), 10 MMscf/d from 80 to 300 psia, base 14.73 psia",
+   "arguments": {
+    "rate_mmscfd": 10,
+    "suction_t_f": 60,
+    "suction_p_psia": 80,
+    "discharge_p_psia": 300,
+    "gas_sg": 0.62,
+    "k_ratio": 1.31,
+    "reciprocating_efficiency": 0.84,
+    "base_t_f": 60,
+    "base_p_psia": 14.73
+   }
+  },
+  {
+   "label": "invented: high-pressure stage, 1000 to 3000 psia at 120 degF, sg 0.65",
+   "arguments": {
+    "rate_mmscfd": 80,
+    "suction_t_f": 120,
+    "suction_p_psia": 1000,
+    "discharge_p_psia": 3000,
+    "gas_sg": 0.65,
+    "k_ratio": 1.26,
+    "reciprocating_efficiency": 0.8
+   }
+  },
+  {
+   "label": "invented: low ratio 1.2, heavy gas sg 1.0, cold suction 40 degF",
+   "arguments": {
+    "rate_mmscfd": 5,
+    "suction_t_f": 40,
+    "suction_p_psia": 500,
+    "discharge_p_psia": 600,
+    "gas_sg": 1.0,
+    "k_ratio": 1.22,
+    "reciprocating_efficiency": 0.75
+   }
+  },
+  {
+   "label": "invented: small rate 0.2 MMscf/d, ratio 4, base 15.025 psia and 60 degF",
+   "arguments": {
+    "rate_mmscfd": 0.2,
+    "suction_t_f": 90,
+    "suction_p_psia": 50,
+    "discharge_p_psia": 200,
+    "gas_sg": 0.6,
+    "k_ratio": 1.3,
+    "reciprocating_efficiency": 0.85,
+    "base_t_f": 60,
+    "base_p_psia": 15.025
+   }
+  }
+ ]
+}

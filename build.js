@@ -15,6 +15,7 @@ const { renderCards, capabilityDetailDocument, detailFileName, detailHref, isRel
 const { loadSamples, validateSamples, sampleLocals, buildSamplePages } = require('./scripts/render-samples');
 const { mainText, renderReportRows, validateReportTargets } = require('./scripts/agent-readable');
 const { loadChartBundles, expandCharts } = require('./scripts/data-charts');
+const articleParts = require('./scripts/article-parts');
 const { addSocialMetadata } = require('./scripts/social-metadata');
 
 const srcDir = './content';
@@ -28,6 +29,7 @@ const SITE_ORIGIN = 'https://www.aceengineer.com';
 // Explicit unlisted paths shared by the sitemap and the reachability gate.
 // Each must have a reason, carry noindex and stay out of internal navigation.
 const SITEMAP_EXCLUDE = {
+  'data/_article-parts/index.html': 'Synthetic article component tests (noindex)',
   'data/_example/index.html': 'component worked example — noindex',
   'deckhand.html': 'noindex redirect stub -> /mcp/',
   'deckhand-api.html': 'retired Deckhand page — noindex',
@@ -343,6 +345,7 @@ async function renderHtml(content, locals) {
     // Home and About share the public catalogue summary.
     expressions({ locals: { activeNav: '', samplesPublished: false, moduleSummary: loadModuleSummary(), ...locals } }),
     markNavigation(locals),
+    articleParts,
   ]).process(content);
   return result.html;
 }

@@ -6890,6 +6890,114 @@
       ]
     },
     {
+      "name": "ppa_vs_grid_cost_screen",
+      "title": "PPA against grid cost screen (levelised price, hourly CFE match)",
+      "domain": "economics",
+      "purpose": "Levelised PPA and grid price, hourly carbon-free match and avoided t CO2e from your prices and shapes; no price data held.",
+      "inputs": [
+        {
+          "name": "contract_price_per_mwh",
+          "type": "number",
+          "unit": "USD/MWh",
+          "required": true,
+          "description": "[USD/MWh]"
+        },
+        {
+          "name": "term_years",
+          "type": "integer",
+          "unit": "yr",
+          "required": true,
+          "description": "[yr]"
+        },
+        {
+          "name": "escalation_pct",
+          "type": "number",
+          "unit": "%",
+          "required": true,
+          "description": "[%]"
+        },
+        {
+          "name": "load_shape_mwh",
+          "type": "array",
+          "unit": "MWh",
+          "required": true,
+          "description": "[MWh]"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "carbon_free_shape_mwh",
+          "type": "array",
+          "unit": "MWh",
+          "required": true,
+          "description": "[MWh]"
+        },
+        {
+          "name": "discount_rate",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "grid_price_per_mwh",
+          "type": "number",
+          "unit": "USD/MWh",
+          "required": false,
+          "description": "[USD/MWh]"
+        },
+        {
+          "name": "grid_escalation_pct",
+          "type": "number",
+          "unit": "%",
+          "required": false,
+          "description": "[%]"
+        },
+        {
+          "name": "emission_factor_t_per_mwh",
+          "type": "number",
+          "unit": "t CO2e/MWh",
+          "required": false,
+          "description": "[t CO2e/MWh]"
+        },
+        {
+          "name": "price_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "emission_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        }
+      ],
+      "method_references": [
+        "Levelised price of an escalating contract with equal energy each year, end-of-year discounting at the caller's real rate, as digitalmodel economics.ppa_vs_grid_screen",
+        "Prices, shapes and emission factor: caller supplied with their source (no EIA, ISO or EPA eGRID values held)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example (3-year contract at 50 USD/MWh escalating 2 %, discount rate 7 %, four hours of 10 MWh load against 0, 5, 10 and 20 MWh carbon-free supply, grid 55 USD/MWh, 0.4 t/MWh), worked by hand: prices 50, 51, 52.02 USD/MWh, discount factors 0.934579, 0.873439, 0.816298, levelised 133.7382 / 2.624316 = 50.961 USD/MWh; hourly match min(load, supply) = 0 + 5 + 10 + 10 = 25 of 40 MWh = 62.5 %, 25 x 0.4 = 10 t CO2e. The tool values. Golden values are digitalmodel economics.ppa_vs_grid_screen.ppa_vs_grid_cost_screen on main. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Contract price, escalation, discount rate, grid price and emission factor are the caller's; no market or grid data is held.",
+        "The hourly match takes the load and supply shapes as given; storage, curtailment and settlement rules are not modelled.",
+        "The levelised contract price is compared with the levelised grid price at the same rate; basis risk and shape-dependent prices are not established."
+      ]
+    },
+    {
       "name": "production_profile",
       "title": "Field production profile: build-up, plateau and decline",
       "domain": "field_development",

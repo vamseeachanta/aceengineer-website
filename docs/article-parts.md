@@ -6,7 +6,9 @@ All examples below use fictional sample data. See the [sample source](../content
 
 ## Range bars
 
-Use one unit and one scale per figure. Supply the median from the source data. The ring marks that value.
+Use one unit and one scale per figure. Supply the median from the source data. The ring marks that value. For an open-ended wait set `openEnd: true` on the row. The high value is then a plotting threshold. Explain the median and threshold in the accompanying text.
+
+A calculator can call `window.ArticleParts.updateRange(figure, data)` with the built figure and the same data format after a valid input change. Keep the default JSON in the page so the chart still works without JavaScript.
 
 ```html
 <script type="application/json" data-article-part="range">
@@ -31,7 +33,7 @@ Give the events in reading order. Keep each date short.
 
 ## Bubble chart
 
-Position gives the year. Area gives the size, which must be positive. Name each group and mark exactly one worked case.
+Position gives the year. Area gives the size, which must be positive. Name each group and mark exactly one worked case. For a second distinction such as supply type, give every row a `category`. Up to three categories appear in the colour key and the text labels. Add `"refs":[1,2]` to link a row to the article’s numbered references.
 
 ```html
 <script type="application/json" data-article-part="bubble">
@@ -75,6 +77,12 @@ List the parts in order. Mark one current part and give each other part a site p
   {"label":"Station layout","href":"#layout"},{"label":"Flow rates","current":true}
 ]}
 </script>
+```
+
+The AI data center series shares one ordered map. Set `part` to the current number when including it.
+
+```html
+<include src="partials/ai-data-center-series.html" locals='{"part":6}'></include>
 ```
 
 ## Appendix

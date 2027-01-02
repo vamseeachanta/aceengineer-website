@@ -1,0 +1,851 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="For a 100 MW AI campus, compare fuel cells from 2027 at about USD 195 per MWh, gas turbines in 2029 to 2030 (assumed) at about USD 130 and grid power in 2028 to 2031 or later at USD 85 to 117.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Powering AI data centers">
+    <meta property="og:description" content="For a 100 MW AI campus, compare fuel cells from 2027 at about USD 195 per MWh, gas turbines in 2029 to 2030 (assumed) at about USD 130 and grid power in 2028 to 2031 or later at USD 85 to 117.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/powering-ai-data-centers-grid-gas-turbines-nuclear.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Powering AI data centers">
+    <meta name="twitter:description" content="For a 100 MW AI campus, compare fuel cells from 2027 at about USD 195 per MWh, gas turbines in 2029 to 2030 (assumed) at about USD 130 and grid power in 2028 to 2031 or later at USD 85 to 117.">
+
+    <title>Powering AI data centers | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/powering-ai-data-centers-grid-gas-turbines-nuclear.html#article",
+    "headline": "Powering AI data centers",
+    "description": "For a 100 MW AI campus, compare fuel cells from 2027 at about USD 195 per MWh, gas turbines in 2029 to 2030 (assumed) at about USD 130 and grid power in 2028 to 2031 or later at USD 85 to 117.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-16",
+    "dateModified": "2027-01-02",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/powering-ai-data-centers-grid-gas-turbines-nuclear.html",
+    "articleSection": "Energy Street · Megaprojects",
+    "wordCount": "8744"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Powering AI data centers",
+            "item": "https://www.aceengineer.com/blog/powering-ai-data-centers-grid-gas-turbines-nuclear.html"
+        }
+    ]
+}
+    </script>
+
+<style>
+#power-article *{box-sizing:border-box}
+#power-article{font:1.664rem/1.5 Georgia,"Times New Roman",serif;color:#1d2733;background:#fff;max-width:860px;margin:3.2rem auto;padding:0 1.6rem}
+#power-article h1,#power-article h2,#power-article .label,#power-article .masthead,#power-article .part,#power-article .revhist{font-family:"Segoe UI",Arial,sans-serif}
+#power-article h1{font-size:3.4rem;line-height:1.14;color:#0b3d5c;margin:0.4rem 0 1.04rem}
+#power-article h2{font-size:1.952rem;line-height:1.22;border-top:1px solid #d5dde5;padding-top:1.04rem;margin:2.08rem 0 0.72rem;color:#173f56}
+#power-article p{margin:0.8rem 0}
+#power-article :is(ul,ol):not(.ap *){padding-left:1.3em;margin:.6em 0}
+#power-article li:not(.ap *){margin:.3em 0}
+#power-article a{color:#1d5fa8;text-underline-offset:.13em}
+#power-article .label{font-size:1.36rem;letter-spacing:.055em;text-transform:uppercase;color:#245476;margin:1.92rem 0 0.4rem}
+#power-article .part{font-size:1.6rem;color:#245476;margin:-.3rem 0 0.96rem}
+#power-article .masthead{font-size:1.456rem;color:#49616d;margin:0.16rem 0}
+#power-article .chartfig{margin:1.6rem 0}
+#power-article .chartfig svg.chart{display:block;width:100%;height:auto;border:1px solid #d5dde5;background:#fff}
+#power-article .chartfig figcaption,#power-article caption{font:600 1.44rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0;text-align:left}
+#power-article caption{caption-side:bottom}
+#power-article .fignote{font:1.408rem/1.4 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.64rem 0 0.32rem}
+#power-article table{border-collapse:collapse;width:100%;margin:1.28rem 0;font:1.44rem/1.35 "Segoe UI",Arial,sans-serif}
+#power-article th,#power-article td{border-bottom:1px solid #d5dde5;padding:.3em .5em;text-align:right}
+#power-article th:first-child,#power-article td:first-child{text-align:left}
+#power-article thead th{border-bottom:2px solid #245476;color:#173f56;vertical-align:bottom}
+#power-article table.text th,#power-article table.text td{text-align:left;vertical-align:top}
+#power-article table.text tbody th{font-weight:600}
+#power-article .refs ol{font:1.36rem/1.4 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+#power-article .revhist{font-size:1.44rem;margin-top:1.92rem}
+#power-article .notice{border-left:4px solid #c2410c;background:#fff7ed;padding:.4em .8em;font-family:"Segoe UI",Arial,sans-serif}
+#power-article .tool-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1.2rem;align-items:end;font:1.6rem/1.35 "Segoe UI",Arial,sans-serif;margin:1.2rem 0}
+#power-article .tool-form label{display:block;font-weight:600;margin-bottom:.25rem}
+#power-article .tool-form input{width:100%;font:inherit;padding:.35em .5em;border:1px solid #7b8c96;border-radius:4px;background:#fff;color:#1d2733}
+#power-article .tool-form input:focus-visible,#power-article .tool-form button:focus-visible,#power-article summary:focus-visible{outline:3px solid #1d5fa8;outline-offset:2px}
+#power-article .tool-form button{font:600 1.5rem "Segoe UI",Arial,sans-serif;padding:.45em 1em;border:0;border-radius:4px;background:#245476;color:#fff;cursor:pointer;justify-self:start}
+#power-article .tool-answer{font-size:1.76rem;background:#f4f8fb;border-left:4px solid #245476;padding:.6em .9em}
+#power-article .tablewrap{overflow-x:auto;max-width:100%}
+#power-article .tool-table{min-width:640px}
+#power-article .tool-table .src{display:block;font-size:1.36rem;color:#49616d;margin-top:.2em}
+#power-article .verdict{font-weight:600}
+#power-article .verdict-likely{color:#0a713b}
+#power-article .verdict-possible{color:#805200}
+#power-article .verdict-late{color:#a52520}
+#power-article blockquote.prompt{margin:1rem 0;padding:.5em 1em;border-left:4px solid #7fa8c4;background:#f4f8fb;font-family:"Segoe UI",Arial,sans-serif}
+#power-article article{overflow-wrap:anywhere}
+#power-article section{padding:0}
+#power-article h1,#power-article h2{font-weight:650}
+#power-article .label{padding:0}
+#power-article #figure-1{max-width:680px;margin:1.6rem auto}
+#power-article .ap-series h2{color:#173f56}
+#power-article :is(h2,h3,[id]){scroll-margin-top:90px}
+#power-article summary{font-weight:600;cursor:pointer;padding:.65em 0;line-height:1.4}
+#power-article .ap-appendix h3{font:600 1.7rem/1.3 var(--font-ui);margin:1em 0 .5em}
+#power-article .ap-appendix table{overflow-wrap:normal}
+#power-article .tablewrap:focus-visible{outline:3px solid #1d5fa8}
+#power-article .ap-appendix code{white-space:normal;overflow-wrap:anywhere}
+#power-article .ap{padding:1.6rem;border:1px solid #d5dde5;border-radius:6px;margin:1.6rem 0}
+#power-article .ap h2{border:0;padding:0;margin:0 0 1rem}
+#power-article .ap-range .ap-axis{gap:4px}
+#power-article .ap-appendix .chartfig{color:#1d2733;background:#fff;overflow-x:auto}
+#power-article [hidden]{display:none}
+@media(max-width:600px){
+#power-article .tool-form{grid-template-columns:1fr}
+#power-article .tool-form input,#power-article .tool-form button{min-height:42px}
+#power-article .ap{padding:1.1rem}
+#power-article .ap-appendix{padding:.4rem 1rem}
+#power-article .ap-range .ap-axis{font-size:12px}
+#power-article .ap-timeline li{grid-template-columns:5.6em 1fr}
+#power-article .ap-appendix table:not(.tool-table){min-width:54rem}
+#power-article .ap-appendix .chartfig svg.chart{min-width:70rem}
+#power-article{margin:1.6rem auto}
+#power-article h1{font-size:2.8rem}
+#power-article table{font-size:1.3rem}
+#power-article th,#power-article td{padding:.3em .25em}
+#power-article .tool-table{min-width:0}
+#power-article .tool-table thead{display:none}
+#power-article .tool-table tr,#power-article .tool-table tbody th,#power-article .tool-table td{display:block;width:100%}
+#power-article .tool-table tr{border-top:2px solid #245476;padding:.4em 0}
+#power-article .tool-table td{border:0}
+#power-article .tool-table td::before{content:attr(data-label);display:block;font-weight:600;color:#245476}
+}
+/* Keep the shared plots and technical appendices on a light surface. */
+#power-article :is(.ap,.ap-appendix){color-scheme:light;background:#fff;color:#1d2733}
+#power-article .ap-appendix{border:1px solid #d5dde5;border-radius:5px;background:#f4f8fb}
+#power-article .ap-appendix blockquote.prompt{background:#fff}
+@media (prefers-color-scheme: dark){
+#power-article:not([data-theme="light"]){color-scheme:dark;color:#e4edf2;background:#061a28}
+#power-article:not([data-theme="light"]) :is(h1,h2):not(.ap *){color:#fff;border-color:#33607a}
+#power-article:not([data-theme="light"]) a:not(.ap *,.ap-appendix *){color:#8cc8ff}
+#power-article:not([data-theme="light"]) header :is(.label,.part){color:#7fd3cc}
+#power-article:not([data-theme="light"]) :is(.masthead,.fignote,figcaption):not(.ap *,.ap-appendix *){color:#b7c8d3}
+#power-article:not([data-theme="light"]) .notice{background:#2a1a0c;border-color:#f08a4b}
+#power-article:not([data-theme="light"]) .tool-answer{background:#0b2638;border-color:#7fd3cc}
+#power-article:not([data-theme="light"]) .tool-form input{background:#0b2638;color:#e4edf2;border-color:#7fa8c4}
+}
+@page {size:letter;margin:.62in .72in}
+@media print{
+#power-article{margin:0;max-width:none;padding:0;font-size:10.5pt;line-height:1.32}
+#power-article h1{font-size:20pt}
+#power-article h2{font-size:13pt;break-after:avoid}
+#power-article .chartfig,#power-article table{break-inside:avoid}
+}
+</style>
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="power-article" class="hs-doc ae-article-scope">
+<main id="main" class="art"><article>
+<header>
+<p class="label">Energy Street · Megaprojects</p>
+<h1 id="title">Powering AI data centers</h1>
+<p class="part">Part 6 of the series · First power and cost for a US campus</p>
+<p class="masthead">Vamsee Achanta, P.E. · 16 December 2026, revised 1 January 2027 · <a href="#revision-history">Revision history</a></p>
+</header>
+
+<section id="summary" aria-labelledby="summary-h">
+<h2 id="summary-h">Executive summary</h2>
+<p>For a 100 MW AI campus that needs power in 2029, fuel cells could start in 2027 to 2028 at about USD 195 per MWh. Eight 35 MW gas turbines could start in 2029 to 2030 (assumed) at about <strong>USD 130 per MWh</strong> (108 to 216). Gas engines take about as long. Grid power costs USD 85 to 117 per MWh, with first power in 2028 to 2031 or later. Both dated nuclear restarts are sold to others. New reactors could start from 2030. Campus planners should apply for a grid connection now and check suppliers' installation schedules. This is a screen. It does not size a plant or set a contract price.</p>
+</section>
+
+<script type="application/json" data-article-part="timeline">
+{"title":"First power after a January 2027 decision","rows":[
+  {"date":"2027–28","text":"Fuel cells could start first."},
+  {"date":"2028–31+","text":"Grid service depends on the utility. The wait can exceed four years."},
+  {"date":"2029–30","text":"Small gas turbines or engines, including installation (assumed)."},
+  {"date":"2030–35","text":"New nuclear projects could start supplying power."},
+  {"date":"No offer","text":"Both dated nuclear restarts already have buyers."}
+]}
+</script>
+
+<section id="what" aria-labelledby="what-h">
+<h2 id="what-h">What you can do here</h2>
+<ul>
+<li>Compare first power and cost for a US campus using 25 to 1,000 MW of IT load.</li>
+<li>Enter the IT load and target year. Add a turbine cost and delivered gas price if available.</li>
+<li>See which supplies could meet the date, their cost per MWh and what could delay them.</li>
+</ul>
+</section>
+
+<section id="tool" aria-labelledby="s1">
+<h2 id="s1">1. First power at the site</h2>
+<p class="notice"><strong>Screening result. Verify with a qualified engineer before use.</strong></p>
+<form id="power-tool" class="tool-form" novalidate>
+<div class="field"><label for="pt-it">IT load, MW (25 to 1,000)</label><input id="pt-it" name="itMw" type="number" inputmode="decimal" min="25" max="1000" step="any" value="100" required></div>
+<div class="field"><label for="pt-year">First power, year (2027 to 2040)</label><input id="pt-year" name="year" type="number" inputmode="numeric" min="2027" max="2040" step="1" value="2029" required></div>
+<div class="field"><label for="pt-capex">Turbine plant, USD/kW (optional)</label><input id="pt-capex" name="capex" type="number" inputmode="decimal" min="500" max="10000" step="any" placeholder="2275 (EIA)"></div>
+<div class="field"><label for="pt-gas">Delivered gas, USD/MMBtu (optional)</label><input id="pt-gas" name="gas" type="number" inputmode="decimal" min="1" max="20" step="any" placeholder="4.00"></div>
+<button type="submit">Show result</button>
+</form>
+<div id="power-tool-out" aria-live="polite">
+<!-- tool:start -->
+<p class="tool-answer"><strong>For 100 MW wanted in 2029</strong>, fuel cells (150 MW) could start first in 2027 to 2028 at USD 195 per MWh, ahead of gas turbines (8 × 35 MW) in 2029 to 2030 (assumed) at USD 130 per MWh.</p>
+<figure class="chartfig" id="figure-1"><svg xmlns="http://www.w3.org/2000/svg" class="chart" viewBox="0 0 480 270" role="img" aria-labelledby="tool-chart-t" aria-describedby="tool-chart-d" font-family="Segoe UI,Arial,sans-serif"><title id="tool-chart-t">Figure 1. Earliest likely first power by supply, against the wanted year</title><desc id="tool-chart-d">Years of first power. Grid connection: 2028 to 2031 or later; Gas turbines on site (8 × 35 MW): 2029 to 2030 (assumed); Fuel cells on site (150 MW): 2027 to 2028; Nuclear: an existing plant or a restart: No dated output on offer; Nuclear: a new reactor: 2030 to 2035. Wanted year 2029.</desc><rect width="480" height="270" fill="#fff"/><line x1="142.0" x2="142.0" y1="22" y2="222" stroke="#dfe6ea"/><text x="153.7" y="244" font-size="16" text-anchor="middle" fill="#49616d">2027</text><line x1="165.4" x2="165.4" y1="22" y2="222" stroke="#dfe6ea"/><line x1="188.9" x2="188.9" y1="22" y2="222" stroke="#dfe6ea"/><text x="200.6" y="244" font-size="16" text-anchor="middle" fill="#49616d">2029</text><line x1="212.3" x2="212.3" y1="22" y2="222" stroke="#dfe6ea"/><line x1="235.7" x2="235.7" y1="22" y2="222" stroke="#dfe6ea"/><text x="247.4" y="244" font-size="16" text-anchor="middle" fill="#49616d">2031</text><line x1="259.1" x2="259.1" y1="22" y2="222" stroke="#dfe6ea"/><line x1="282.6" x2="282.6" y1="22" y2="222" stroke="#dfe6ea"/><text x="294.3" y="244" font-size="16" text-anchor="middle" fill="#49616d">2033</text><line x1="306.0" x2="306.0" y1="22" y2="222" stroke="#dfe6ea"/><line x1="329.4" x2="329.4" y1="22" y2="222" stroke="#dfe6ea"/><text x="341.1" y="244" font-size="16" text-anchor="middle" fill="#49616d">2035</text><line x1="352.9" x2="352.9" y1="22" y2="222" stroke="#dfe6ea"/><line x1="376.3" x2="376.3" y1="22" y2="222" stroke="#dfe6ea"/><text x="388.0" y="244" font-size="16" text-anchor="middle" fill="#49616d">2037</text><line x1="399.7" x2="399.7" y1="22" y2="222" stroke="#dfe6ea"/><line x1="423.1" x2="423.1" y1="22" y2="222" stroke="#dfe6ea"/><text x="434.9" y="244" font-size="16" text-anchor="middle" fill="#49616d">2039</text><line x1="446.6" x2="446.6" y1="22" y2="222" stroke="#dfe6ea"/><text x="134" y="41" font-size="16" text-anchor="end" fill="#1d2733">Grid</text><rect x="165.4" y="30" width="93.7" height="14" rx="3" fill="#2a6fdb"><title>Grid connection: 2028 to 2031 or later</title></rect><path d="M259.1 30 l8 7 l-8 7z" fill="#2a6fdb"/><text x="134" y="81" font-size="16" text-anchor="end" fill="#1d2733">Gas turbines</text><rect x="188.9" y="70" width="46.8" height="14" rx="3" fill="#c2410c"><title>Gas turbines on site (8 × 35 MW): 2029 to 2030 (assumed)</title></rect><text x="134" y="121" font-size="16" text-anchor="end" fill="#1d2733">Fuel cells</text><rect x="142.0" y="110" width="46.9" height="14" rx="3" fill="#7a5af5"><title>Fuel cells on site (150 MW): 2027 to 2028</title></rect><text x="134" y="161" font-size="16" text-anchor="end" fill="#1d2733">Nuclear, existing</text><text x="148" y="161" font-size="16" fill="#49616d">No dated output on offer</text><text x="134" y="201" font-size="16" text-anchor="end" fill="#1d2733">Nuclear, new</text><rect x="212.3" y="190" width="140.6" height="14" rx="3" fill="#0a8f7a"><title>Nuclear: a new reactor: 2030 to 2035</title></rect><path d="M212.3 16V140 M212.3 174V222" stroke="#1d2733" stroke-width="2" stroke-dasharray="5 3"/><text x="212.3" y="12" font-size="13" text-anchor="middle" fill="#1d2733">Target · end of 2029</text><text x="306" y="262" font-size="16" text-anchor="middle" fill="#1d2733">First power after January 2027</text></svg><figcaption>Figure 1. First power by supply against the wanted year. The gas turbine dates are assumed and gas engines take about as long.</figcaption></figure>
+<!-- tool:end -->
+</div>
+<p class="fignote" id="tool-note">Site inputs update <a href="#figure-1">Figure 1</a> and <a href="#table-1">Table 1</a>. The project cost per kW sets the turbine price and capital. Gas price affects both plants. The bars keep the published cost assumptions.</p>
+</section>
+
+<section id="comparison" aria-labelledby="s2">
+<h2 id="s2">2. Supply options compared</h2>
+<script type="application/json" data-article-part="range">
+{"title":"Cost for 100 MW of IT load","unit":"USD/MWh","rows":[
+  {"label":"Grid","low":85,"median":91.6,"high":117,"source":"EIA and PJM","year":2026},
+  {"label":"Gas turbines","low":108,"median":130.06,"high":216,"source":"EIA and plant estimate","year":2026},
+  {"label":"Fuel cells","low":166,"median":195.26,"high":244,"source":"EIA","year":2026},
+  {"label":"Existing nuclear · no offer","low":70,"median":92.5,"high":115,"source":"Utility Dive range midpoint","year":2025},
+  {"label":"New nuclear","low":175,"median":215,"high":255,"source":"Lazard range midpoint","year":2026}
+]}
+</script>
+<script type="application/json" data-article-part="range">
+{"title":"Years to first power · Target 2029","unit":"years","rows":[
+  {"label":"Grid · Possible","openEnd":true,"low":1,"median":3,"high":4,"source":"Turner & Townsend and JLL","year":2026},
+  {"label":"Gas turbines · Possible","low":2,"median":2.5,"high":3,"source":"EPRI, assumed start","year":2026},
+  {"label":"Fuel cells · Likely by then","low":0.5,"median":0.75,"high":1,"source":"Bloom, assumed allowance","year":2024},
+  {"label":"New nuclear · Not by then: 1 year late at best","low":3,"median":6,"high":8,"source":"Google, Meta and EIA","year":2026}
+]}
+</script>
+<p>Fuel cells have the earliest start. Check the grid date before buying turbines. Allow time after delivery for installation and commissioning <a href="#ref-11">[11]</a>.</p>
+<p>The grid ring is the median of ten monthly industrial prices <a href="#ref-9">[9]</a>; the gas and fuel cell rings are the middle of three cases; the nuclear rings are only the midpoints of the quoted ranges. <a href="#appendix-a">Appendix A</a> gives the inputs and sources. Neither restart has power on offer <a href="#ref-26">[26]</a> <a href="#ref-27">[27]</a>.</p>
+</section>
+
+<section id="plants" aria-labelledby="s3">
+<h2 id="s3">3. On-site power plants</h2>
+<p>Vantage VA2 in Virginia is reported to have started eight 16.5 MW turbines in April 2024 (assumed: source not opened) <a href="#ref-47">[47]</a>. Each of the eight hypothetical turbines has more than twice that rating.</p>
+<script type="application/json" data-article-part="schematic">
+{"title":"Vantage VA2 · Turbines supply the campus","path":"M27 72H181 M181 72H219 M210 66L219 72L210 78 M219 32H306V112H219Z M231 44H251V100H231Z M274 44H294V100H274Z M231 58H251 M274 58H294 M231 72H251 M274 72H294 M231 86H251 M274 86H294 M13 13h28v24h-28Z M27 37V72 M13 107h28v24h-28Z M27 107V72 M62 13h28v24h-28Z M76 37V72 M62 107h28v24h-28Z M76 107V72 M111 13h28v24h-28Z M125 37V72 M111 107h28v24h-28Z M125 107V72 M160 13h28v24h-28Z M174 37V72 M160 107h28v24h-28Z M174 107V72","rows":[
+  {"x":27,"y":25,"text":"VA2 · 8 × 16.5 MW = 132 MW of gas turbines."},
+  {"x":263,"y":72,"text":"Data center · Supply role assumed."}
+]}
+</script>
+<p class="fignote">Conceptual power flow; rating and role as reported by Virginia DEQ, assumed <a href="#ref-47">[47]</a>. The worked plant has 8 × 35 MW = 280 MW installed to cover a 120 MW peak with units out. Its <a href="#s4-2">reliability target</a> allows fewer than 8.76 hours of shortfall per year.</p>
+<script type="application/json" data-article-part="bubble">
+{"title":"On-site generation by operating year or target year","unit":"MW","rows":[
+  {"label":"Vantage VA2, VA","category":"Gas turbines","group":"Running","year":2024,"size":132,"refs":[47]},
+  {"label":"Socrates South, OH","category":"Turbines and engines","group":"Running","year":2026,"size":200,"refs":[39,48]},
+  {"label":"Socrates North, OH","category":"Turbines and engines","group":"Under construction","year":2026,"size":200,"refs":[39,48]},
+  {"label":"Homer City, PA","category":"Gas turbines","group":"Under construction","year":2028,"size":4400,"refs":[49,50]},
+  {"label":"Ohio 34SG order","category":"Gas engines","group":"Planned","year":2028,"size":412,"refs":[19]},
+  {"label":"Kilby, TX","category":"Gas turbines","group":"Planned","year":2028,"size":2670,"refs":[51]},
+  {"label":"US 50SG order","category":"Gas engines","group":"Planned","year":2029,"size":282,"refs":[20]},
+  {"label":"100 MW IT campus","category":"Gas turbines","group":"Hypothetical","year":2029,"size":280,"worked":true}
+]}
+</script>
+<p>Dates show actual or target operation as reported. Full capacity may come later. The worked case uses its earliest assumed start. <a href="#plant-notes">Project notes</a> explain the dates and ratings.</p>
+<p>For the 100 MW example at 96 MW average draw, the median grid price gives an annual bill of <strong>USD 77.0 million</strong>. Turbines cost USD 109.4 million and fuel cells USD 164.2 million a year. An idle year costs USD 450 million.</p>
+<p>On the assumed middle dates (turbines July 2029, grid January 2030), turbines would start six months earlier. Compare the <a href="#s4-1">cost of waiting</a> with the full cost of keeping the plant. The <a href="#series-economics">1 GW calculation</a> uses the same grid price.</p>
+</section>
+
+<section id="trust" aria-labelledby="trust-h">
+<h2 id="trust-h">Why you can trust it</h2>
+<p>The page and <a href="#deckhand">Deckhand</a> both give 1.27 hours a year short of peak load and USD 130.06 per MWh. Differences are below 0.01 in each unit. Both use the same equations.</p>
+<p>The high turbine case uses USD 3,370 per kW, 1.48 times the EIA value. The report names no equipment, so its use for turbines is assumed <a href="#ref-15">[15]</a> <a href="#ref-21">[21]</a>.</p>
+</section>
+
+<section id="limits" aria-labelledby="limits-h">
+<h2 id="limits-h">Limits</h2>
+<p>Confirm the date and tariff with the utility. The outage calculation holds load at peak and excludes planned maintenance, shared failures and loss of gas supply.</p>
+<p>At 100 MW of IT load, 19 engines could also meet the reliability target at USD 104 to 132 per MWh. EIA gives no engine cost, so that figure assumes the aeroderivative cost per kW.</p>
+</section>
+
+<section id="improve" aria-labelledby="improve-h">
+<h2 id="improve-h">Continual improvement</h2>
+<ul>
+<li>Replace diesel outage rates and assumed engine costs with measured gas engine data.</li>
+<li>Include planned maintenance and hourly loads in the outage check.</li>
+<li>Use governor response data to test the battery size needed after a trip.</li>
+</ul>
+</section>
+
+<include src="partials/ai-data-center-series.html" locals='{"part":6}'></include>
+
+<section id="method" aria-labelledby="method-h">
+<h2 id="method-h">Appendices</h2>
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"A","title":"Supply options and median inputs"}
+</script>
+<p>In <a href="#table-1">Table 1</a>, the peak is 1.2 times IT load. Average demand is 80 % of peak. Each annual cost uses 8,760 hours at that demand and the unrounded median price. Project overrides appear separately.</p>
+<div id="table-1">
+<!-- table:start -->
+<div class="tablewrap"><table class="text tool-table">
+<thead><tr><th scope="col">Supply</th><th scope="col">Earliest likely first power</th><th scope="col">Cost of power, USD per MWh</th><th scope="col">Capital</th><th scope="col">Longest lead item</th></tr></thead>
+<tbody>
+<tr><th scope="row">Grid connection</th><td data-label="Earliest likely first power">2028 to 2031 or later<br><span class="verdict verdict-possible">Possible</span><br><span class="src">Half of builders report one to two years for a utility connection; primary markets wait more than four. Turner &amp; Townsend survey, 2026 <a href="#ref-3">[3]</a>; JLL, 2026 <a href="#ref-2">[2]</a></span></td><td data-label="Cost of power, USD per MWh">85 to 117, median 91.60<br>USD 77.0 million a year at the median<br><span class="src">Median of US industrial monthly prices, January to October 2026. The range includes the 2025 US average and the January to July 2026 PJM wholesale cost. EIA industrial prices, 2026 <a href="#ref-9">[9]</a>; PJM market monitor, 2026 <a href="#ref-10">[10]</a></span></td><td data-label="Capital">Substation and upgrade security; no public cost per kW</td><td data-label="Longest lead item">Large power transformer: 80 to 210 weeks<br><span class="src">Wood Mackenzie, 2024 <a href="#ref-4">[4]</a></span></td></tr>
+<tr><th scope="row">Gas turbines on site (8 × 35 MW)</th><td data-label="Earliest likely first power">2029 to 2030 (assumed)<br><span class="verdict verdict-possible">Possible</span><br><span class="src">EPRI gives 18 to 36 months for small turbine delivery. For a January 2027 order, that means delivery from July 2028 to January 2030. The assumed start allows for installation and commissioning. Separately, EPRI put the average start for a gas turbine ordered in March 2026 at 2031. EPRI, 2026 <a href="#ref-11">[11]</a></span></td><td data-label="Cost of power, USD per MWh">108 to 216, median 130.06<br>USD 109.4 million a year at the median<br><span class="src">EIA aeroderivative cost and heat rate; 8 units run at 34 % of their rating; 7 to 12 % cost of capital, gas USD 2.91 to 6.00 per MMBtu; high end at USD 3,370 per kW, from a reported gas plant whose source names no equipment, assumed for turbines. EIA AEO2026, 2026 <a href="#ref-15">[15]</a>; behind-the-meter gas plant report, 2026 <a href="#ref-21">[21]</a>; EIA STEO, 2026 <a href="#ref-28">[28]</a></span></td><td data-label="Capital">USD 637 million (EIA) to 944 million (assumed high end, USD 3,370 per kW) for 280 MW<br><span class="src">EIA AEO2026, 2026 <a href="#ref-15">[15]</a>; behind-the-meter gas plant report, 2026 <a href="#ref-21">[21]</a></span></td><td data-label="Longest lead item">Delivery takes 18 to 36 months for small turbines and more than five years for large turbines. GE Vernova was taking reservations for 2032 delivery. The report gives no size for those turbines.<br><span class="src">EPRI, 2026 <a href="#ref-11">[11]</a>; GE Vernova, 2026 <a href="#ref-12">[12]</a></span></td></tr>
+<tr><th scope="row">Fuel cells on site (150 MW)</th><td data-label="Earliest likely first power">2027 to 2028<br><span class="verdict verdict-likely">Likely by then</span><br><span class="src">The maker says a site can be online in as little as six to nine months; the range allows to 2028. AEP and Bloom Energy, 2024 <a href="#ref-23">[23]</a></span></td><td data-label="Cost of power, USD per MWh">166 to 244, median 195.26<br>USD 164.2 million a year at the median<br><span class="src">EIA fuel cell cost and heat rate; 25 % spare units above the peak (assumed), run at 64 % of their rating; 7 to 12 % cost of capital, gas USD 2.91 to 6.00 per MMBtu. EIA AEO2026, 2026 <a href="#ref-15">[15]</a>; EIA STEO, 2026 <a href="#ref-28">[28]</a></span></td><td data-label="Capital">USD 1.24 billion at EIA's USD 8,287 per kW for 150 MW<br><span class="src">EIA AEO2026, 2026 <a href="#ref-15">[15]</a></span></td><td data-label="Longest lead item">Confirm delivery with the supplier. AEP agreed to buy up to 1 GW from Bloom Energy. The report gives no price.<br><span class="src">AEP and Bloom Energy, 2024 <a href="#ref-23">[23]</a></span></td></tr>
+<tr><th scope="row">Nuclear: an existing plant or a restart</th><td data-label="Earliest likely first power">No dated output on offer<br><span class="verdict verdict-none">No date: no output on offer</span><br><span class="src">Both restarts with announced dates are contracted to others: Crane (835 MW, possibly 2027) to Microsoft; Duane Arnold (615 MW, by the first quarter of 2029) to Google, with CIPCO buying the rest. Crane restart, 2025 <a href="#ref-26">[26]</a>; Duane Arnold restart, 2025 <a href="#ref-27">[27]</a></span></td><td data-label="Cost of power, USD per MWh">70 to 115, median 92.50<br>USD 77.8 million a year at the median<br><span class="src">Analyst estimates of contract values, not contract terms; only where a plant has output to sell. Utility Dive, 2025 <a href="#ref-25">[25]</a></span></td><td data-label="Capital">None directly; a long purchase contract</td><td data-label="Longest lead item">A plant with output to sell: the sources here show none for a new campus<br><span class="src">Crane restart, 2025 <a href="#ref-26">[26]</a>; Duane Arnold restart, 2025 <a href="#ref-27">[27]</a></span></td></tr>
+<tr><th scope="row">Nuclear: a new reactor</th><td data-label="Earliest likely first power">2030 to 2035<br><span class="verdict verdict-late">Not by then: 1 year late at best</span><br><span class="src">The first deals of 2025 and 2026 aim at 2030 to 2035. Google and Kairos, 2025 <a href="#ref-44">[44]</a>; Meta nuclear deals, 2026 <a href="#ref-43">[43]</a></span></td><td data-label="Cost of power, USD per MWh">175 to 255, median 215.00<br>USD 180.8 million a year at the median<br><span class="src">Unsubsidized range for new nuclear. Lazard LCOE+, 2026 <a href="#ref-17">[17]</a></span></td><td data-label="Capital">No public figure for part of one reactor's output</td><td data-label="Longest lead item">The reactor build: six years in EIA planning data<br><span class="src">EIA AEO2026, 2026 <a href="#ref-15">[15]</a></span></td></tr>
+</tbody>
+<caption>Table 1. Supply options for 100 MW of IT load (120 MW peak) wanted in 2029. Source and year under each value; the capital only where a public figure exists.</caption>
+</table></div>
+<!-- table:end -->
+</div>
+<h3>Power prices</h3>
+<ul>
+<li>Grid. The US industrial prices in USD per MWh from January to October 2026 were 92.9, 89.4, 85.6, 86.0, 86.8, 91.6, 97.7, 96.4, 95.2 and 91.6. The two middle readings are both 91.6 <a href="#ref-9">[9]</a>. The range extends to the 2025 annual average and the PJM wholesale comparison <a href="#ref-10">[10]</a>. Neither enters the median.</li>
+<li>Gas turbines and fuel cells. Rank the three <a href="#cost-basis">cost cases</a> from low to high. The middle case uses 9 % capital, USD 4.00 per MMBtu and EIA equipment costs <a href="#ref-15">[15]</a>. Choose the fewest turbines that keep the shortfall below <a href="#s4-2">8.76 hours a year</a> at peak load using PJM’s 0.07954 outage rate <a href="#ref-35">[35]</a>. Fuel cells carry an assumed 25 % spare above peak.</li>
+<li>Nuclear. Only the two endpoints are available for each band <a href="#ref-25">[25]</a> <a href="#ref-17">[17]</a>. Their two-value medians are USD 92.50 and 215 per MWh. The existing-plant figure only shows scale. Both dated restart contracts have buyers.</li>
+</ul>
+<h3>Time to first power</h3>
+<p>These are medians of three planning cases, measured from January 2027. They describe the scenarios. They cannot establish how often projects finish on time.</p>
+<ul>
+<li>Fuel cells take 6, 9 or 12 months. The supplier quotes as little as six to nine months <a href="#ref-23">[23]</a>. The last allows an extra quarter.</li>
+<li>Grid service takes 1, 3 or more than 4 years. The early and late cases come from connection reports <a href="#ref-3">[3]</a> <a href="#ref-2">[2]</a>. The middle case is the <a href="ai-data-center-appendix-a-cost-method-sources.html#table-a9">series schedule</a>. The bar stops at four years. A later start remains possible.</li>
+<li>Small turbines take 2, 2.5 or 3 years by assumption. Delivery alone can take 18 to 36 months <a href="#ref-11">[11]</a>. The series schedule gives about three years for turbines, which is the late case here. The middle case, 2.5 years, is the midpoint of the 2 and 3 year cases, not a survey value. Allow for commissioning and check the actual slot.</li>
+<li>On the assumed middle dates, turbines start in July 2029 and the grid in January 2030. On the series schedule of about three years for both, turbines have no lead.</li>
+<li>New nuclear takes 3, 6 or 8 years. Project targets bound the range <a href="#ref-44">[44]</a> <a href="#ref-43">[43]</a>. The middle case uses EIA’s planning lead time <a href="#ref-15">[15]</a>.</li>
+</ul>
+<p>“Possible” means the target falls inside the window. A grid connection stays in that category however late the target, since the wait has no upper bound.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"B","title":"Terms and campus inputs"}
+</script>
+<p><a href="#table-2">Table 2</a> explains the terms and abbreviations.</p>
+<div class="tablewrap" role="region" aria-label="Data table 2" tabindex="0">
+<table class="text" id="table-2">
+<thead><tr><th scope="col">Term</th><th scope="col">Meaning in this article</th></tr></thead>
+<tbody>
+<tr><th scope="row">IT load</th><td>The power drawn by the servers, accelerators, storage and network. A "100 MW campus" has 100 MW of IT load.</td></tr>
+<tr><th scope="row">PUE</th><td>Power usage effectiveness: total facility power divided by IT power.</td></tr>
+<tr><th scope="row">Bridge plant</th><td>On-site generation that powers the campus until the grid connection is ready, and then serves as backup.</td></tr>
+<tr><th scope="row">Aeroderivative</th><td>A light gas turbine derived from an aircraft engine. A gas engine is a reciprocating engine generator set.</td></tr>
+<tr><th scope="row">Forced outage rate</th><td>The share of time a unit is unavailable because of an unplanned failure. PJM publishes it as EFORd.</td></tr>
+<tr><th scope="row">LOLP, LOLE</th><td>Loss-of-load probability: the chance that the units in service cannot carry the load. Loss-of-load expectation: that chance times 8,760 hours, in hours a year.</td></tr>
+<tr><th scope="row">LCOE</th><td>Levelized cost of energy: the constant price per MWh that repays capital, fuel and operating cost over the life of the plant.</td></tr>
+<tr><th scope="row">Heat rate</th><td>Fuel energy in per unit of power out, in Btu per kWh. Lower is better.</td></tr>
+<tr><th scope="row">H, droop, RoCoF</th><td>Inertia constant in seconds; the governor's speed change from no load to full load, in %; rate of change of frequency after a sudden change in load, in Hz per second.</td></tr>
+</tbody>
+<caption>Table 2. Terms and abbreviations.</caption>
+</table>
+</div>
+<h3>100 MW of IT load</h3>
+<p>The 100 MW campus is hypothetical. <a href="#table-3">Table 3</a> lists its inputs and where each comes from.</p>
+<div class="tablewrap" role="region" aria-label="Data table 3" tabindex="0">
+<table class="text" id="table-3">
+<thead><tr><th scope="col">Input</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><th scope="row">IT load</th><td>100 MW</td><td>Case definition</td></tr>
+<tr><th scope="row">PUE; peak draw</th><td>1.2; 120 MW</td><td>Same basis as <a href="ai-data-center-megaproject-cost-and-constraints.html">Part 1</a></td></tr>
+<tr><th scope="row">Average IT use; average facility draw; energy a year</th><td>80 %; 96 MW (80 % × 120 MW); 0.84 TWh</td><td>Part 1 basis; 96 MW × 8,760 h. About 0.5 % of the 176 TWh all US data centers used in 2023 <a href="#ref-34">[34]</a></td></tr>
+<tr><th scope="row">Campus cost with IT equipment</th><td>USD 4.5 billion</td><td>Part 1: USD 45 billion per GW, scaled to 100 MW</td></tr>
+<tr><th scope="row">Cost of capital for waiting</th><td>10 %</td><td>Part 1 basis</td></tr>
+<tr><th scope="row">Decision date; site</th><td>January 2027; a US market with a gas pipeline within reach</td><td>Case definition</td></tr>
+<tr><th scope="row">Plant costs, heat rates, O&amp;M</th><td><a href="#s2">Section 2</a>, <a href="#table-4">Table 4</a> and <a href="#table-7">Table 7</a></td><td>EIA AEO2026 <a href="#ref-15">[15]</a>; market reports <a href="#ref-13">[13]</a>, <a href="#ref-14">[14]</a>, <a href="#ref-21">[21]</a></td></tr>
+<tr><th scope="row">Delivered gas price</th><td>USD 2.91, 4.00, 6.00 per MMBtu (low, central, high)</td><td><a href="#cost-basis">Cost assumptions</a></td></tr>
+<tr><th scope="row">Forced outage rates</th><td>0.0795 (turbines 20 to 49 MW); 0.1019 (engines, nearest class)</td><td>PJM class averages, 2020 to 2024 <a href="#ref-35">[35]</a></td></tr>
+<tr><th scope="row">Inertia constant H; droop</th><td>H 0.2 to 2 s (engines), 0.07 to 9.3 s (turbines); droop 5 %</td><td>ERCOT <a href="#ref-36">[36]</a>; NERC guideline <a href="#ref-37">[37]</a></td></tr>
+</tbody>
+<caption>Table 3. Inputs of the worked case and their sources.</caption>
+</table>
+</div>
+<p>The screen compares start dates, checks capacity with units out and tests the frequency change after one unit trips. Batteries can cover seconds to minutes. A long outage needs spare generation.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"C","title":"Supply evidence and plant records"}
+</script>
+<p><strong>The grid.</strong> Connection timing varies by market.</p>
+<ul>
+<li>ERCOT tracked about 474 GW of large loads seeking to connect as of June 2026, about 90 % of them data centers <a href="#ref-1">[1]</a>.</li>
+<li>JLL reported grid waits of more than four years in primary markets <a href="#ref-2">[2]</a>. In Turner &amp; Townsend's 2026 survey, 53 % report one to two years for a utility connection and 32 % more than two <a href="#ref-3">[3]</a>.</li>
+<li>Transformer lead times rose from about 50 weeks in 2021 to an average of 120 weeks in 2024. Large substation and generator step-up transformers took 80 to 210 weeks that year <a href="#ref-4">[4]</a>. In Q2 2025 power transformers averaged about 128 weeks <a href="#ref-5">[5]</a>.</li>
+<li>The rules now ask more of large loads. Texas SB 6 applies from 75 MW: curtailment equipment, disclosure of backup generation, and the grid operator may call on that backup <a href="#ref-6">[6]</a>. FERC's June 2026 orders ask grid operators for faster studies and financial security <a href="#ref-7">[7]</a>. The AEP Ohio data center tariff, above 25 MW, charges at least 85 % of subscribed capacity for up to 12 years <a href="#ref-8">[8]</a>. Check the rules in the site’s jurisdiction.</li>
+<li>Price: the US average industrial retail price was 8.51 cents per kWh in 2025 and 8.56 to 9.77 cents in the months of 2026 to October <a href="#ref-9">[9]</a>, that is USD 85 to 98 per MWh. In PJM, total wholesale cost was USD 116.53 per MWh for January to July 2026 <a href="#ref-10">[10]</a>.</li>
+</ul>
+<p><strong>Gas turbines and engines.</strong> Small turbines have shorter delivery times.</p>
+<ul>
+<li>Large gas turbines take more than five years from order to delivery; smaller turbines 18 to 36 months <a href="#ref-11">[11]</a>. GE Vernova reported taking reservations for 2032 delivery <a href="#ref-12">[12]</a>.</li>
+<li>Engine plants ordered in 2026 are due to run in early 2028 and in 2029: 412 MW of 40 engines, and 282 MW of 15 engines <a href="#ref-19">[19]</a>, <a href="#ref-20">[20]</a>. The first gives the 10.3 MW unit used here. Engine makers take some large orders for 2029 <a href="#ref-22">[22]</a>.</li>
+<li>An order of 29 aeroderivative units of about 35 MW each, nearly 1 GW, gives the 35 MW unit used here <a href="#ref-18">[18]</a>.</li>
+<li>Cost: EIA's 2026 planning cost for an aeroderivative plant is USD 2,275 per kW in 2025 dollars <a href="#ref-15">[15]</a>. EIA gives no row for natural gas engines. A recent behind-the-meter gas plant was reported at about USD 2.3 billion for 682 MW, about USD 3,370 per kW <a href="#ref-21">[21]</a>; the report names no equipment. Its use as the cost of an engine plant is assumed. Recent combined cycle projects report USD 2,000 per kW or more <a href="#ref-13">[13]</a>, about twice the EIA planning cost of USD 1,032 to 1,086 <a href="#ref-15">[15]</a>. One utility chief executive put new gas generation at USD 2,600 to 2,800 per kW <a href="#ref-14">[14]</a>.</li>
+</ul>
+<p><strong>Fuel cells.</strong> Bloom Energy says a site can be online in as little as six to nine months. The report on the AEP deal gives no price <a href="#ref-23">[23]</a>. The maker's datasheet gives 65 % electrical efficiency when new and 53 % at end of life, and NOx of 0.003 lb per MWh <a href="#ref-24">[24]</a>. EIA's planning cost is USD 8,287 per kW <a href="#ref-15">[15]</a>.</p>
+<p><strong>Nuclear.</strong> Analysts estimate prices of about USD 70 to 115 per MWh for power from existing plants and restarts <a href="#ref-25">[25]</a>. Two restarts with announced dates are 835 MW (about USD 1.6 billion, possibly from 2027) <a href="#ref-26">[26]</a> and 615 MW (by Q1 2029) <a href="#ref-27">[27]</a>. Both are contracted: Crane's power to Microsoft <a href="#ref-26">[26]</a>, and Duane Arnold's to Google, with CIPCO buying the rest <a href="#ref-27">[27]</a>. A new campus cannot buy from either on this evidence. New reactors carry a six-year lead time in EIA's planning data <a href="#ref-15">[15]</a> and arrive in the 2030s.</p>
+<p><strong>Batteries.</strong> EIA's planning cost for a four-hour battery is USD 1,521 per kW, with a one-year lead time <a href="#ref-15">[15]</a>. Batteries give ride-through until generators pick up, smooth the fast swings of training loads, and let the campus answer curtailment calls. They do not replace firm capacity.</p>
+<h3 id="plant-notes">Project notes</h3>
+<p>The <a href="ai-data-center-appendix-b-campus-tables.html">campus inventory</a> identifies sites. Each plotted point needs a separate public generator rating, technology, status and operating or target year. Campus load and fleet orders do not qualify.</p>
+<ul>
+<li>Vantage VA2. A Virginia DEQ assessment is reported to record eight 16.5 MW turbines in normal service from 1 April 2024 <a href="#ref-47">[47]</a>. The file refused automated access, so the rating, start date and role are assumed here until read. A public search supports eight turbines under a September 2023 permit. The schematic shows the supply path only.</li>
+<li>Socrates. The two adjacent plants each have a published site rating of 200 MW <a href="#ref-38">[38]</a> <a href="#ref-39">[39]</a>. The November filing of Williams says the two plants "together have an expected 556 MW of capacity" without splitting it, and "Socrates South was placed into service in late July 2026". North "remains under construction" with a fourth-quarter 2026 target <a href="#ref-48">[48]</a>. The target alone cannot confirm operation.</li>
+<li>Homer City. Two turbines were in place in September 2026. First power is due in early 2028. Up to 4,400 MW is the full campus plant <a href="#ref-49">[49]</a> <a href="#ref-50">[50]</a>.</li>
+<li>Kilby. The dedicated 2,670 MW plant has a 2028 first-power target and a phased build <a href="#ref-51">[51]</a>.</li>
+<li>Wärtsilä reports two distinct orders. Ohio’s 40 engines target commercial operation in early 2028 <a href="#ref-19">[19]</a>. The 15-engine project targets full operation in 2029 <a href="#ref-20">[20]</a>. Both stay planned until construction is documented.</li>
+</ul>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"D","title":"Equipment costs and delivery times"}
+</script>
+<div id="cost-basis">
+<p><a href="#figure-2">Figure 2</a> puts the options on one scale of USD per MWh. <a href="#figure-3">Figure 3</a> shows lead times for delivery or first power. The following assumptions apply.</p>
+<ul>
+<li>EIA's 2026 overnight costs, heat rates and operating costs <a href="#ref-15">[15]</a>; 80 % load factor; 20-year life (30 for nuclear); no tax credits; no interest during construction. Nuclear fuel is left out of the EIA-based nuclear row, which flatters it; the existing-plant row uses price estimates that include fuel.</li>
+<li>Cost of capital 7, 9 or 12 % with delivered gas at USD 2.91, 4.00 or 6.00 per MMBtu for the low, central and high values. USD 2.91 is EIA's Henry Hub forecast for 2027 <a href="#ref-28">[28]</a>. USD 4.00 adds an assumed USD 0.58 of transport to the 2026 forecast of USD 3.42. USD 6.00 allows for a view that Henry Hub approaches USD 5 in real terms by 2035 <a href="#ref-29">[29]</a>, plus transport.</li>
+<li>The basis is mixed: EIA costs are in 2025 dollars, gas prices are forecasts for 2026 and 2027, and grid prices are nominal for 2025 and 2026. Treat the comparison with the grid as approximate. The 9 % central cost of capital applies to the plant; the 10 % of <a href="#s4-1">Section 4.1</a> is Part 1's carrying cost for the whole campus.</li>
+<li>The own combined cycle row has 25 % spare capacity at about USD 2,800 per kW and 7,000 Btu per kWh. Its band runs from a capital cost of USD 1,450 per kW <a href="#ref-16">[16]</a> to about USD 4,000 per kW, the ratio for an off-grid plant reported at about USD 1.6 billion for 400 MW committed <a href="#ref-38">[38]</a>, <a href="#ref-39">[39]</a>.</li>
+</ul>
+<figure class="chartfig" id="figure-2" tabindex="0">
+<svg xmlns="http://www.w3.org/2000/svg" id="fig-cost" class="chart" viewBox="0 0 700 644" role="img" aria-labelledby="fig-cost-t" aria-describedby="fig-cost-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="fig-cost-t">Figure 2. Cost of power by supply option, USD per MWh</title>
+<desc id="fig-cost-d">Range chart in USD per MWh. Grid, US industrial average: 85 to 98; Grid, PJM total wholesale: 80 to 117; Combined cycle, Lazard 2026: 51 to 129; Combined cycle, EIA cost: 39 to 64; Combined cycle, market cost: 60 to 95; Own CC plant, 25 % spare: 63 to 113; Aeroderivative, run flat out: 66 to 108; Gas peaker, Lazard 2026: 144 to 276; Fuel cell, EIA cost: 137 to 203; Existing nuclear or restart: 70 to 115; New nuclear, Lazard 2026: 175 to 255; Small modular reactor, EIA cost: 135 to 196.</desc>
+<rect width="700" height="644" fill="#fff"/>
+<g font-size="12" fill="#1d2733">
+<rect x="270" y="14" width="22" height="10" rx="3" fill="#2a6fdb"/><text x="298" y="23">Grid</text>
+<rect x="348" y="14" width="22" height="10" rx="3" fill="#c2410c"/><text x="376" y="23">Gas</text>
+<rect x="419" y="14" width="22" height="10" rx="3" fill="#7a5af5"/><text x="447" y="23">Fuel cell</text>
+<rect x="532" y="14" width="22" height="10" rx="3" fill="#0a8f7a"/><text x="560" y="23">Nuclear</text>
+<circle cx="276" cy="40" r="4.5" fill="#fff" stroke="#1d2733" stroke-width="2"/><text x="286" y="44">Central or average value</text>
+</g>
+<line x1="270.0" x2="270.0" y1="52" y2="586" stroke="#49616d" stroke-width="1"/><text x="270.0" y="602" font-size="12" fill="#49616d" text-anchor="middle">0</text>
+<line x1="331.7" x2="331.7" y1="52" y2="586" stroke="#dfe6ea" stroke-width="1"/><text x="331.7" y="602" font-size="12" fill="#49616d" text-anchor="middle">50</text>
+<line x1="393.3" x2="393.3" y1="52" y2="586" stroke="#dfe6ea" stroke-width="1"/><text x="393.3" y="602" font-size="12" fill="#49616d" text-anchor="middle">100</text>
+<line x1="455.0" x2="455.0" y1="52" y2="586" stroke="#dfe6ea" stroke-width="1"/><text x="455.0" y="602" font-size="12" fill="#49616d" text-anchor="middle">150</text>
+<line x1="516.7" x2="516.7" y1="52" y2="586" stroke="#dfe6ea" stroke-width="1"/><text x="516.7" y="602" font-size="12" fill="#49616d" text-anchor="middle">200</text>
+<line x1="578.3" x2="578.3" y1="52" y2="586" stroke="#dfe6ea" stroke-width="1"/><text x="578.3" y="602" font-size="12" fill="#49616d" text-anchor="middle">250</text>
+<line x1="640.0" x2="640.0" y1="52" y2="586" stroke="#dfe6ea" stroke-width="1"/><text x="640.0" y="602" font-size="12" fill="#49616d" text-anchor="middle">300</text>
+<text x="455" y="624" font-size="13" fill="#1d2733" text-anchor="middle">USD per MWh (nominal 2025 to 2026; EIA-based rows in 2025 dollars)</text>
+<text x="260" y="72" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Grid, US industrial average</text><text x="260" y="87" font-size="11.5" fill="#49616d" text-anchor="end">EIA, 2025 to Oct 2026</text>
+<rect x="375.0" y="66" width="15.5" height="14" rx="4" fill="#2a6fdb"><title>Grid, US industrial average: 85 to 98</title></rect>
+<circle cx="375.0" cy="73" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Grid, US industrial average: 85 to 98</title></circle>
+<text x="396.5" y="78" font-size="11.5" fill="#1d2733">85 to 98</text>
+<text x="260" y="116" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Grid, PJM total wholesale</text><text x="260" y="131" font-size="11.5" fill="#49616d" text-anchor="end">monitor, Jan to Jul 2025 and 2026</text>
+<rect x="368.2" y="110" width="45.5" height="14" rx="4" fill="#2a6fdb"><title>Grid, PJM total wholesale: 80 to 117</title></rect>
+<text x="419.7" y="122" font-size="11.5" fill="#1d2733">80 to 117</text>
+<text x="260" y="160" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Combined cycle, Lazard 2026</text><text x="260" y="175" font-size="11.5" fill="#49616d" text-anchor="end">unsubsidized range, average 90</text>
+<rect x="332.9" y="154" width="96.2" height="14" rx="4" fill="#c2410c"><title>Combined cycle, Lazard 2026: 51 to 129</title></rect>
+<circle cx="381.0" cy="161" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Combined cycle, Lazard 2026: 51 to 129</title></circle>
+<text x="435.1" y="166" font-size="11.5" fill="#1d2733">51 to 129</text>
+<text x="260" y="204" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Combined cycle, EIA cost</text><text x="260" y="219" font-size="11.5" fill="#49616d" text-anchor="end">this article, USD 1,086 per kW</text>
+<rect x="318.1" y="198" width="30.8" height="14" rx="4" fill="#c2410c"><title>Combined cycle, EIA cost: 39 to 64</title></rect>
+<circle cx="329.2" cy="205" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Combined cycle, EIA cost: 39 to 64</title></circle>
+<text x="354.9" y="210" font-size="11.5" fill="#1d2733">39 to 64</text>
+<text x="260" y="248" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Combined cycle, market cost</text><text x="260" y="263" font-size="11.5" fill="#49616d" text-anchor="end">this article, USD 2,700 per kW</text>
+<rect x="344.0" y="242" width="43.2" height="14" rx="4" fill="#c2410c"><title>Combined cycle, market cost: 60 to 95</title></rect>
+<circle cx="360.0" cy="249" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Combined cycle, market cost: 60 to 95</title></circle>
+<text x="393.2" y="254" font-size="11.5" fill="#1d2733">60 to 95</text>
+<text x="260" y="292" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Own CC plant, 25 % spare</text><text x="260" y="307" font-size="11.5" fill="#49616d" text-anchor="end">this article, 25 % spare units</text>
+<rect x="347.7" y="286" width="61.7" height="14" rx="4" fill="#c2410c"><title>Own CC plant, 25 % spare: 63 to 113</title></rect>
+<circle cx="379.8" cy="293" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Own CC plant, 25 % spare: 63 to 113</title></circle>
+<text x="415.4" y="298" font-size="11.5" fill="#1d2733">63 to 113</text>
+<text x="260" y="336" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Aeroderivative, run flat out</text><text x="260" y="351" font-size="11.5" fill="#49616d" text-anchor="end">this article, EIA cost</text>
+<rect x="351.4" y="330" width="51.8" height="14" rx="4" fill="#c2410c"><title>Aeroderivative, run flat out: 66 to 108</title></rect>
+<circle cx="369.9" cy="337" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Aeroderivative, run flat out: 66 to 108</title></circle>
+<text x="409.2" y="342" font-size="11.5" fill="#1d2733">66 to 108</text>
+<text x="260" y="380" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Gas peaker, Lazard 2026</text><text x="260" y="395" font-size="11.5" fill="#49616d" text-anchor="end">runs 10 to 15 % of the year</text>
+<rect x="447.6" y="374" width="162.8" height="14" rx="4" fill="#c2410c"><title>Gas peaker, Lazard 2026: 144 to 276</title></rect>
+<circle cx="529.0" cy="381" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Gas peaker, Lazard 2026: 144 to 276</title></circle>
+<text x="616.4" y="386" font-size="11.5" fill="#1d2733">144 to 276</text>
+<text x="260" y="424" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Fuel cell, EIA cost</text><text x="260" y="439" font-size="11.5" fill="#49616d" text-anchor="end">this article, USD 8,287 per kW</text>
+<rect x="439.0" y="418" width="81.4" height="14" rx="4" fill="#7a5af5"><title>Fuel cell, EIA cost: 137 to 203</title></rect>
+<circle cx="469.8" cy="425" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Fuel cell, EIA cost: 137 to 203</title></circle>
+<text x="526.4" y="430" font-size="11.5" fill="#1d2733">137 to 203</text>
+<text x="260" y="468" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Existing nuclear or restart</text><text x="260" y="483" font-size="11.5" fill="#49616d" text-anchor="end">analyst price estimates</text>
+<rect x="356.3" y="462" width="55.5" height="14" rx="4" fill="#0a8f7a"><title>Existing nuclear or restart: 70 to 115</title></rect>
+<text x="417.8" y="474" font-size="11.5" fill="#1d2733">70 to 115</text>
+<text x="260" y="512" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">New nuclear, Lazard 2026</text><text x="260" y="527" font-size="11.5" fill="#49616d" text-anchor="end">unsubsidized range</text>
+<rect x="485.8" y="506" width="98.7" height="14" rx="4" fill="#0a8f7a"><title>New nuclear, Lazard 2026: 175 to 255</title></rect>
+<text x="590.5" y="518" font-size="11.5" fill="#1d2733">175 to 255</text>
+<text x="260" y="556" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Small modular reactor, EIA cost</text><text x="260" y="571" font-size="11.5" fill="#49616d" text-anchor="end">this article, excludes fuel</text>
+<rect x="436.5" y="550" width="75.2" height="14" rx="4" fill="#0a8f7a"><title>Small modular reactor, EIA cost: 135 to 196</title></rect>
+<circle cx="464.9" cy="557" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Small modular reactor, EIA cost: 135 to 196</title></circle>
+<text x="517.7" y="562" font-size="11.5" fill="#1d2733">135 to 196</text>
+</svg>
+
+<p class="fignote">Sources: EIA industrial prices <a href="#ref-9">[9]</a>; PJM monitor <a href="#ref-10">[10]</a>; Lazard 2026 <a href="#ref-17">[17]</a>, <a href="#ref-16">[16]</a>; EIA costs and heat rates <a href="#ref-15">[15]</a>; nuclear price estimates <a href="#ref-25">[25]</a>; market cost per kW from <a href="#ref-14">[14]</a> and <a href="#ref-13">[13]</a>. This article's rows: low, central and high use 7, 9 and 12 % cost of capital with gas at USD 2.91, 4.00 and 6.00 per MMBtu, 80 % load factor, no tax credits. The own CC plant row is the exception: its band is a capital cost of USD 1,450 to 4,000 per kW at 9 % and USD 4.00 per MMBtu, with 25 % spare units. Each of these rows was repeated with the live <code>energy_tech_screen</code> tool and agrees.</p>
+<figcaption>Figure 2. Cost of power by supply option, USD per MWh</figcaption>
+</figure>
+
+<ul>
+<li><strong>Gas is the cheapest firm supply that can be built for one customer.</strong> At EIA's planning cost a combined cycle plant run flat out makes power at about USD 48 per MWh; at a market cost near USD 2,700 per kW, still flat out and without spare units, about USD 73. An aeroderivative plant run flat out costs about USD 81 at EIA cost.</li>
+<li><strong>Grid power costs more than these flat-out figures:</strong> USD 85 to 98 per MWh at the US industrial average and up to USD 117 in PJM in 2026. That is close to an own plant with 25 % spare units (about USD 89).</li>
+<li><strong>Fuel cells cost about twice an aeroderivative plant</strong> per MWh (USD 162 against 81 at the central values) and about 3.4 times a combined cycle plant at EIA cost.</li>
+<li><strong>Existing nuclear is good value where it can be had</strong>, at an estimated USD 70 to 115 per MWh, but there is little of it to buy.</li>
+</ul>
+
+<figure class="chartfig" id="figure-3" tabindex="0">
+<svg xmlns="http://www.w3.org/2000/svg" id="fig-time" class="chart" viewBox="0 0 700 512" role="img" aria-labelledby="fig-time-t" aria-describedby="fig-time-d" font-family="Segoe UI,Arial,sans-serif">
+<title id="fig-time-t">Figure 3. Time to equipment delivery or first power, years</title>
+<desc id="fig-time-d">Range chart in years. Fuel cells: 6 to 9 months; Aeroderivatives, small turbines: 1.5 to 3 years to delivery; Reciprocating engines: about 2 to 3; Grid connection: 1 to more than 4; Large power transformer: 1.5 to 4; average 2.5; Nuclear restart: about 3 to 3.5; Large combined cycle: 5 to 6 or more; New nuclear, SMR and advanced: 4 to 9; Large nuclear, Vogtle 3 and 4: 14 to 15.</desc>
+<rect width="700" height="512" fill="#fff"/>
+<g font-size="12" fill="#1d2733">
+<rect x="270" y="14" width="22" height="10" rx="3" fill="#2a6fdb"/><text x="298" y="23">Grid</text>
+<rect x="348" y="14" width="22" height="10" rx="3" fill="#c2410c"/><text x="376" y="23">Gas</text>
+<rect x="419" y="14" width="22" height="10" rx="3" fill="#7a5af5"/><text x="447" y="23">Fuel cell</text>
+<rect x="532" y="14" width="22" height="10" rx="3" fill="#0a8f7a"/><text x="560" y="23">Nuclear</text>
+<circle cx="276" cy="40" r="4.5" fill="#fff" stroke="#1d2733" stroke-width="2"/><text x="286" y="44">Central or average value</text>
+</g>
+<line x1="270.0" x2="270.0" y1="52" y2="454" stroke="#49616d" stroke-width="1"/><text x="270.0" y="470" font-size="12" fill="#49616d" text-anchor="middle">0</text>
+<line x1="316.2" x2="316.2" y1="52" y2="454" stroke="#dfe6ea" stroke-width="1"/><text x="316.2" y="470" font-size="12" fill="#49616d" text-anchor="middle">2</text>
+<line x1="362.5" x2="362.5" y1="52" y2="454" stroke="#dfe6ea" stroke-width="1"/><text x="362.5" y="470" font-size="12" fill="#49616d" text-anchor="middle">4</text>
+<line x1="408.8" x2="408.8" y1="52" y2="454" stroke="#dfe6ea" stroke-width="1"/><text x="408.8" y="470" font-size="12" fill="#49616d" text-anchor="middle">6</text>
+<line x1="455.0" x2="455.0" y1="52" y2="454" stroke="#dfe6ea" stroke-width="1"/><text x="455.0" y="470" font-size="12" fill="#49616d" text-anchor="middle">8</text>
+<line x1="501.2" x2="501.2" y1="52" y2="454" stroke="#dfe6ea" stroke-width="1"/><text x="501.2" y="470" font-size="12" fill="#49616d" text-anchor="middle">10</text>
+<line x1="547.5" x2="547.5" y1="52" y2="454" stroke="#dfe6ea" stroke-width="1"/><text x="547.5" y="470" font-size="12" fill="#49616d" text-anchor="middle">12</text>
+<line x1="593.8" x2="593.8" y1="52" y2="454" stroke="#dfe6ea" stroke-width="1"/><text x="593.8" y="470" font-size="12" fill="#49616d" text-anchor="middle">14</text>
+<line x1="640.0" x2="640.0" y1="52" y2="454" stroke="#dfe6ea" stroke-width="1"/><text x="640.0" y="470" font-size="12" fill="#49616d" text-anchor="middle">16</text>
+<text x="455" y="492" font-size="13" fill="#1d2733" text-anchor="middle">Years from decision or order to delivery or first power</text>
+<text x="260" y="72" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Fuel cells</text><text x="260" y="87" font-size="11.5" fill="#49616d" text-anchor="end">site online, as reported</text>
+<rect x="281.6" y="66" width="5.8" height="14" rx="4" fill="#7a5af5"><title>Fuel cells: 6 to 9 months</title></rect>
+<text x="293.3" y="78" font-size="11.5" fill="#1d2733">6 to 9 months</text>
+<text x="260" y="116" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Aeroderivatives, small turbines</text><text x="260" y="131" font-size="11.5" fill="#49616d" text-anchor="end">order to delivery</text>
+<rect x="304.7" y="110" width="34.7" height="14" rx="4" fill="#c2410c"><title>Aeroderivatives, small turbines: 1.5 to 3</title></rect>
+<text x="345.4" y="122" font-size="11.5" fill="#1d2733">1.5 to 3</text>
+<text x="260" y="160" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Reciprocating engines</text><text x="260" y="175" font-size="11.5" fill="#49616d" text-anchor="end">order to operation, 2026 orders</text>
+<rect x="310.5" y="154" width="28.9" height="14" rx="4" fill="#c2410c"><title>Reciprocating engines: about 2 to 3</title></rect>
+<text x="345.4" y="166" font-size="11.5" fill="#1d2733">about 2 to 3</text>
+<text x="260" y="204" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Grid connection</text><text x="260" y="219" font-size="11.5" fill="#49616d" text-anchor="end">surveys and primary markets</text>
+<rect x="293.1" y="198" width="80.9" height="14" rx="4" fill="#2a6fdb"><title>Grid connection: 1 to more than 4</title></rect>
+<text x="380.1" y="210" font-size="11.5" fill="#1d2733">1 to more than 4</text>
+<text x="260" y="248" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Large power transformer</text><text x="260" y="263" font-size="11.5" fill="#49616d" text-anchor="end">range 2024, average Q2 2025</text>
+<rect x="304.7" y="242" width="57.8" height="14" rx="4" fill="#2a6fdb"><title>Large power transformer: 1.5 to 4; average 2.5</title></rect>
+<circle cx="327.8" cy="249" r="5" fill="#fff" stroke="#1d2733" stroke-width="2"><title>Large power transformer: 1.5 to 4; average 2.5</title></circle>
+<text x="368.5" y="254" font-size="11.5" fill="#1d2733">1.5 to 4; average 2.5</text>
+<text x="260" y="292" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Nuclear restart</text><text x="260" y="307" font-size="11.5" fill="#49616d" text-anchor="end">agreement to first power</text>
+<rect x="339.4" y="286" width="11.6" height="14" rx="4" fill="#0a8f7a"><title>Nuclear restart: about 3 to 3.5</title></rect>
+<text x="356.9" y="298" font-size="11.5" fill="#1d2733">about 3 to 3.5</text>
+<text x="260" y="336" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Large combined cycle</text><text x="260" y="351" font-size="11.5" fill="#49616d" text-anchor="end">turbine order and build</text>
+<rect x="385.6" y="330" width="34.7" height="14" rx="4" fill="#c2410c"><title>Large combined cycle: 5 to 6 or more</title></rect>
+<text x="426.3" y="342" font-size="11.5" fill="#1d2733">5 to 6 or more</text>
+<text x="260" y="380" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">New nuclear, SMR and advanced</text><text x="260" y="395" font-size="11.5" fill="#49616d" text-anchor="end">2026 deals to first power</text>
+<rect x="362.5" y="374" width="115.6" height="14" rx="4" fill="#0a8f7a"><title>New nuclear, SMR and advanced: 4 to 9</title></rect>
+<text x="484.1" y="386" font-size="11.5" fill="#1d2733">4 to 9</text>
+<text x="260" y="424" font-size="12.5" fill="#1d2733" text-anchor="end" font-weight="600">Large nuclear, Vogtle 3 and 4</text><text x="260" y="439" font-size="11.5" fill="#49616d" text-anchor="end">construction start to service</text>
+<rect x="593.8" y="418" width="23.1" height="14" rx="4" fill="#0a8f7a"><title>Large nuclear, Vogtle 3 and 4: 14 to 15</title></rect>
+<text x="622.9" y="430" font-size="11.5" fill="#1d2733">14 to 15</text>
+</svg>
+<p class="fignote">Sources: fuel cells <a href="#ref-23">[23]</a>; turbines <a href="#ref-11">[11]</a>, <a href="#ref-14">[14]</a>, <a href="#ref-12">[12]</a>; engines <a href="#ref-19">[19]</a>, <a href="#ref-22">[22]</a>; grid <a href="#ref-3">[3]</a>, <a href="#ref-2">[2]</a>; transformers <a href="#ref-4">[4]</a>, <a href="#ref-5">[5]</a>; restarts <a href="#ref-26">[26]</a>, <a href="#ref-27">[27]</a>; new nuclear <a href="#ref-43">[43]</a>, <a href="#ref-44">[44]</a>, <a href="#ref-45">[45]</a>; large nuclear <a href="#ref-46">[46]</a>. Bars are this article's reading of the reported dates.</p>
+<figcaption>Figure 3. Time to equipment delivery or first power, years</figcaption>
+</figure>
+
+<p>Fuel cells can be online in months (<a href="#figure-3">Figure 3</a>). The small turbine bar ends at delivery. Allowing for installation and commissioning, this comparison assumes two to three years to first power for aeroderivatives, about as long as for engines. Grid connections take one to more than four years and large combined cycle plants five to six years or more. The earliest new nuclear deals announced in 2026 aim for power in four years, against six years in EIA's planning data.</p>
+<p><a href="#table-4">Table 4</a> sets out the options for the 100 MW campus. The bridge rows come from <a href="#s4">Section 4</a>.</p>
+<div class="tablewrap" role="region" aria-label="Data table 4" tabindex="0">
+<table class="text" id="table-4">
+<thead><tr><th scope="col">Option</th><th scope="col">First power</th><th scope="col">Capital the campus funds</th><th scope="col">Power cost, USD per MWh</th><th scope="col">Main limit</th></tr></thead>
+<tbody>
+<tr><th scope="row">A. Grid only</th><td>2028 to 2031 or later</td><td>Substation and upgrade security; not sourced per kW</td><td>85 to 117 <a href="#ref-9">[9]</a>, <a href="#ref-10">[10]</a></td><td>The queue and the transformers set the date</td></tr>
+<tr><th scope="row">B. Gas engines as a bridge, then the grid</th><td>2029 to 2030 (assumed)</td><td>USD 445 to 660 million for 19 × 10.3 MW</td><td>104 to 132 while bridging (86 to 170); afterwards the grid price plus 60 to 88 of fixed cost</td><td>Gas supply, air permit, engine slots</td></tr>
+<tr><th scope="row">C. Aeroderivatives as a bridge, then the grid</th><td>2029 to 2030 (assumed)</td><td>USD 637 to 944 million for 8 × 35 MW</td><td>130 to 170 while bridging (108 to 216); afterwards the grid price plus 86 to 126 of fixed cost</td><td>As B, and a 35 MW trip is a large step for this plant</td></tr>
+<tr><th scope="row">D. Fuel cells</th><td>2027 to 2028</td><td>About USD 1.2 billion for 150 MW at EIA's USD 8,287 per kW</td><td>137 to 203 run flat out; 166 to 244 with 25 % spare units</td><td>The report on the AEP deal gives no price <a href="#ref-23">[23]</a></td></tr>
+<tr><th scope="row">E. Output of an existing nuclear plant or restart</th><td>No dated output on offer: both dated restarts are contracted to others</td><td>None directly; a long contract</td><td>70 to 115, analyst estimates <a href="#ref-25">[25]</a></td><td>Few plants; delivery rules; the campus is a small buyer</td></tr>
+</tbody>
+<caption>Table 4. Power options for the generic 100 MW IT campus. Capital and power cost of B and C from <a href="#s4">Section 4</a>. D is this article's arithmetic on EIA's cost <a href="#ref-15">[15]</a>, with 25 % spare above the 120 MW peak.</caption>
+</table>
+</div>
+</div>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"E","title":"Worked plant and series economics"}
+</script>
+<h3 id="s4">4. Bridge plant checks</h3>
+<p>The detailed calls used the public Deckhand server on 31 December 2026 (server 1.0.0, commit 0bb65ad). The digitalmodel engine gave the same values. Every reply carries the notice "Screening result. Verify with a qualified engineer before use."</p>
+<h3 id="s4-1">4.1 Cost of waiting</h3>
+<p>The campus costs USD 4.5 billion with its IT equipment (<a href="#table-3">Table 3</a>). At 10 %, the carrying cost is about USD 0.45 billion a year, or USD 1.2 million a day.</p>
+<p>At the grid median of USD 91.60 per MWh, 96 MW × 8,760 hours × 91.60 gives USD 77.0 million per year. One year of carrying costs equals 5.84 years of grid bills.</p>
+<p>At 840,960 MWh, the turbine and fuel cell medians give annual costs of USD 109.4 million and USD 164.2 million respectively. The calculation retains full precision until the last step.</p>
+<p>The assumed middle dates put turbines in July 2029 and the grid in January 2030. For a campus ready in July, saving those six months would avoid USD 225 million of carrying cost; if turbines also take three years, there is no saving. Confirm both dates and account for the plant’s remaining fixed cost before ordering.</p>
+<div id="series-economics">
+<h3>1 GW campus returns at the grid median</h3>
+<p>This rerun of <a href="ai-data-center-megaproject-cost-and-constraints.html#return">Part 1</a> changes only the power price in <a href="ai-data-center-appendix-a-cost-method-sources.html#economics">the series cash flows</a>, from USD 85.10 to 91.60 per MWh.</p>
+<p>The three-year grid median keeps both 500 MW blocks on their original schedule, a year apart.</p>
+<p>At full operation, 960 MW × 8,760 hours × USD 91.60 per MWh costs USD 770.3 million a year. For each year subtract the extra USD 6.50 per MWh times energy used, less the 21 % tax saving. Discount net cash at midyear.</p>
+<p>After-tax net present values below are in USD billion at 8, 10 and 12 %, in that order. The last number is the internal rate of return.</p>
+<ul>
+<li>2025 contracts · −4.44, −6.85, −8.57 · 5.5 %.</li>
+<li>Late 2026 contracts and equipment · 17.86, 10.87, 5.55 · 14.9 %.</li>
+</ul>
+<p>The original pages retain the 2025 industrial average. The facility-only landlord passes power through to the tenant. Parts 2 to 5 compare budgets, equipment and campuses without pricing annual electricity.</p>
+</div>
+<h3 id="s4-2">4.2 Unit count and size</h3>
+<p>A common screening rule is to cover the peak with the two largest units out. For 120 MW it needs 6 aeroderivatives of 35 MW (140 MW left) or 14 engines of 10.3 MW (123.6 MW left). The rule ignores how often units fail. The tool <code>generation_capacity_reliability</code> adds that. <a href="#table-5">Table 5</a> gives the call and <a href="#table-6">Table 6</a> the results.</p>
+<div class="tablewrap" role="region" aria-label="Data table 5" tabindex="0">
+<table class="text" id="table-5">
+<tbody>
+<tr><th scope="row">Tool</th><td><code>generation_capacity_reliability</code> (<a href="#ref-40">documentation</a>)</td></tr>
+<tr><th scope="row">Question typed</th><td>"An off-grid plant has 14 gas engines of 10.3 MW, each with a forced outage rate of 0.10185, and serves a constant 120 MW load. What is the loss-of-load probability, and does it pass N+2?"</td></tr>
+<tr><th scope="row">Inputs</th><td><code>unit_ratings_mw</code> 14 × 10.3; <code>forced_outage_rates</code> 14 × 0.10185; <code>load_mw</code> 120; <code>n_plus_k</code> 2</td></tr>
+<tr><th scope="row">Result</th><td>N+2 passes with 123.6 MW left (margin 3.6 MW). LOLP 0.165; LOLE about 1,443 hours a year at constant peak.</td></tr>
+<tr><th scope="row">Repeated</th><td>The same question for other unit counts; <a href="#table-6">Table 6</a> shows selected counts.</td></tr>
+</tbody>
+<caption>Table 5. Tool call for Step 2.</caption>
+</table>
+</div>
+<div class="tablewrap" role="region" aria-label="Data table 6" tabindex="0">
+<table class="text" id="table-6">
+<thead><tr><th scope="col">Plant</th><th scope="col">Installed, MW</th><th scope="col">N+2 margin, MW</th><th scope="col">LOLE at 120 MW, h a year</th></tr></thead>
+<tbody>
+<tr><th scope="row">6 × 35 MW aeroderivatives</th><td>210</td><td>20</td><td>73.4</td></tr>
+<tr><th scope="row">7 × 35 MW</th><td>245</td><td>55</td><td>10.1</td></tr>
+<tr><th scope="row">8 × 35 MW</th><td>280</td><td>90</td><td>1.27</td></tr>
+<tr><th scope="row">14 × 10.3 MW engines</th><td>144.2</td><td>3.6</td><td>1,443</td></tr>
+<tr><th scope="row">16 × 10.3 MW</th><td>164.8</td><td>24.2</td><td>160</td></tr>
+<tr><th scope="row">18 × 10.3 MW</th><td>185.4</td><td>44.8</td><td>11.5</td></tr>
+<tr><th scope="row">19 × 10.3 MW</th><td>195.7</td><td>55.1</td><td>2.72</td></tr>
+</tbody>
+<caption>Table 6. Capacity adequacy of the bridge plant by unit size and count. Forced outage rates 0.07954 for turbines of 20 to 49 MW and 0.10185 for engines <a href="#ref-35">[35]</a>; load held at the 120 MW peak all year.</caption>
+</table>
+</div>
+<p><strong>Hand check.</strong> 19 engines carry 120 MW while 12 or more are in service (12 × 10.3 = 123.6 MW). Load is lost when 8 or more are out. The leading term is C(19, 8) × 0.10185<sup>8</sup> × 0.89815<sup>11</sup> = 75,582 × 1.158 × 10<sup>-8</sup> × 0.3068 = 2.685 × 10<sup>-4</sup>. The terms for 9 and more add about 0.4 × 10<sup>-4</sup>, so LOLP is about 3.1 × 10<sup>-4</sup>, or 2.7 hours a year. The tool gives 3.10 × 10<sup>-4</sup> and 2.72 hours.</p>
+<p><strong>What it means.</strong> This article takes "under 8.76 hours a year at constant peak", 0.1 % of the hours, as the screening target. It is a choice made for this case, not a rule; an owner sets its own. 19 engines (196 MW) or 8 aeroderivatives (280 MW) meet it. The N+2 rule alone would have chosen 14 engines and missed the target by a factor of about 165. At the 96 MW average draw, 19 engines give about 0.04 hours a year.</p>
+
+<h3 id="s4-3">4.3 Cost of bridge power</h3>
+<p><a href="#table-7">Table 7</a> gives the call for the 19-engine plant.</p>
+<div class="tablewrap" role="region" aria-label="Data table 7" tabindex="0">
+<table class="text" id="table-7">
+<tbody>
+<tr><th scope="row">Tool</th><td><code>energy_tech_screen</code> (<a href="#ref-41">documentation</a>)</td></tr>
+<tr><th scope="row">Question typed</th><td>"Screen the levelized cost of a 195.7 MW gas engine plant at USD 2,275 per kW, fixed O&amp;M USD 9.99 per kW-year, variable O&amp;M USD 5.97 per MWh, fuel USD 37.79 per MWh, capacity factor 0.4905, 9 % cost of capital, 20 years, with the cost of capital from 7 to 12 %."</td></tr>
+<tr><th scope="row">Inputs</th><td><code>capex_usd_per_kw</code> 2275; <code>fixed_om_usd_per_kw_yr</code> 9.99; <code>variable_om_usd_per_mwh</code> 5.97; <code>fuel_usd_per_mwh</code> 37.788 (9,447 Btu per kWh × USD 4.00 per MMBtu); <code>capacity_factor</code> 0.4905 (96 MW average ÷ 195.7 MW); <code>wacc</code> 0.09; <code>life_years</code> 20; <code>wacc_range</code> [0.07, 0.12]</td></tr>
+<tr><th scope="row">Result</th><td>USD 104.1 per MWh: capital 58.0, fixed O&amp;M 2.3, variable O&amp;M 6.0, fuel 37.8. Band at 7 and 12 %: USD 96.1 to 117.0.</td></tr>
+<tr><th scope="row">Repeated</th><td>At USD 3,370 per kW: USD 132.0. With gas at USD 2.91 and 6.00 and cost of capital at 7 and 12 %: USD 85.8 (low cost) to 170.0 (high cost). The 8-unit aeroderivative plant at capacity factor 0.343: USD 130.1 and 170.0.</td></tr>
+</tbody>
+<caption>Table 7. Tool call for Step 3. Costs from EIA's aeroderivative row <a href="#ref-15">[15]</a> and the reported behind-the-meter gas plant <a href="#ref-21">[21]</a>, both assumed for engines; EIA has no row for natural gas engines.</caption>
+</table>
+</div>
+<p><strong>Hand check.</strong> The capital recovery factor at 9 % over 20 years is 0.09 × 1.09<sup>20</sup> / (1.09<sup>20</sup> − 1) = 0.1095. A kW of plant makes 8.76 × 0.4905 = 4.297 MWh a year. Capital: 0.1095 × 2,275 / 4.297 = USD 58.0 per MWh. Fixed O&amp;M: 9.99 / 4.297 = 2.3. Fuel: 9.447 × 4.00 = 37.8. With variable O&amp;M of 6.0 the total is USD 104.1 per MWh.</p>
+<p><strong>What it means.</strong> Smaller units cut the installed capacity needed for the same firmness from 280 to 196 MW. With the cost per kW assumed equal for both, that cuts the capital by about 30 % (196/280 = 0.70). At the central gas price and cost of capital it cuts the cost per MWh by about USD 26 at EIA's cost per kW and USD 38 at the market cost. The plant's capital, USD 445 to 660 million, is about one to one and a half years of the waiting cost from <a href="#s4-1">Step 1</a>. After the grid arrives the plant stays as backup. Its fixed cost, USD 51 to 74 million a year, adds USD 60 to 88 per MWh to the campus's 0.84 TWh. Part of that buys backup the campus would need anyway.</p>
+
+<h3 id="s4-4">4.4 Island frequency after a trip</h3>
+<p><a href="#table-8">Table 8</a> gives the call. The step is the full rating of one unit, an upper bound: with 19 engines sharing 120 MW, each carries about 6.3 MW. Two dispatch cases bound the base that is left: all units in service, and only the units the N+2 rule needs.</p>
+<div class="tablewrap" role="region" aria-label="Data table 8" tabindex="0">
+<table class="text" id="table-8">
+<tbody>
+<tr><th scope="row">Tool</th><td><code>microgrid_load_step_screen</code> (<a href="#ref-42">documentation</a>)</td></tr>
+<tr><th scope="row">Question typed</th><td>"An islanded gas engine plant has 18 engines of 10.3 MW left in service, 185.4 MVA, after one engine trips at 120 MW load. Inertia constant 2 s, droop 5 %, spinning reserve 65.4 MW. What are the initial RoCoF and the steady-state frequency? Repeat with H of 0.2 s."</td></tr>
+<tr><th scope="row">Inputs</th><td><code>inertia_constant_h_s</code> 2 and 0.2; <code>droop_pct</code> 5; <code>system_mva</code> 185.4; <code>step_load_mw</code> 10.3; <code>spinning_reserve_mw</code> 65.4. No governor time constant and no limits were given, because no public value was found for them.</td></tr>
+<tr><th scope="row">Result</th><td>Step 0.056 per unit. RoCoF −0.83 Hz per second at H = 2 s and −8.3 Hz per second at H = 0.2 s. Steady state 59.83 Hz (−0.17 Hz). No load shed against the reserve. Nadir and settling time "not established" without the governor time constant.</td></tr>
+<tr><th scope="row">Repeated</th><td>8 aeroderivatives, one 35 MW unit tripping, 245 MVA left, 125 MW reserve, H = 9.3 s: step 0.143 per unit, RoCoF −0.46 Hz per second, steady state 59.57 Hz (−0.43 Hz). At H = 0.07 s, the low end of the public range, RoCoF is −61 Hz per second. With only 14 engines in service (133.9 MVA and 13.9 MW of reserve left after the trip, H = 2 s): RoCoF −1.15 Hz per second, steady state 59.77 Hz (−0.23 Hz). With only 6 aeroderivatives (175 MVA, 55 MW reserve, H = 9.3 s): RoCoF −0.65 Hz per second, steady state 59.40 Hz (−0.60 Hz).</td></tr>
+</tbody>
+<caption>Table 8. Tool call for Step 4. H ranges from ERCOT's table by resource type <a href="#ref-36">[36]</a>; droop 5 %, the maximum NERC's guideline gives for units other than combined cycle turbines <a href="#ref-37">[37]</a>. The MVA base is taken equal to the MW rating.</caption>
+</table>
+</div>
+<p><strong>Hand check.</strong> The step is 10.3 / 185.4 = 0.0556 per unit. Initial RoCoF = 0.0556 / (2 × 2) × 60 = 0.83 Hz per second. Steady-state change = 0.0556 × 0.05 × 60 = 0.17 Hz. Both equal the tool.</p>
+<p><strong>What it means.</strong> The steady-state result does not depend on H, so it is firm: a 10 MW unit trip moves the island by about 0.17 to 0.23 Hz, a 35 MW trip by about 0.43 to 0.60 Hz. Small units make small steps. The RoCoF result is not firm, because the public range of H spans a factor of ten for engines and more for turbines. The engine maker's H and governor data, and the limits the campus electrical design must meet, decide it. Batteries with fast frequency response are the usual way to hold RoCoF down on an island. AI training loads can also swing quickly; that step is a further input the designer supplies.</p>
+
+<h3 id="s4-5">4.5 The decision</h3>
+<ul>
+<li><strong>Apply for the grid connection on day one</strong> and accept the large-load terms: minimum take, financial security and curtailment.</li>
+<li><strong>Where the utility's date is four years or more away (2031 or later), order the on-site gas plant</strong>: 8 aeroderivatives of 35 MW, or about 19 gas engines of about 10 MW if the maker's cost and outage data confirm the figures assumed here. File the air permit at the same time. For a January 2027 order, the assumed 2029 to 2030 start would put first power one to two calendar years ahead of a 2031 grid connection. A 2030 grid connection leaves a gain of zero to one year. Whether the bridge pays depends on how much delay it avoids and what it costs to build, run and keep as backup.</li>
+<li><strong>Add batteries</strong> for ride-through, frequency support on the island and curtailment calls.</li>
+<li><strong>Get the maker's outage, inertia and governor data</strong> before the order, and rerun <a href="#s4-2">Step 2</a> and <a href="#s4-4">Step 4</a> with them.</li>
+<li><strong>Sign a nuclear or renewable contract</strong> for the energy over the decade, where one is available.</li>
+</ul>
+<p>A qualified engineer checks the plant size, protection and stability study before any order.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"F","title":"Emissions, fuel and permits"}
+</script>
+<div id="s5">
+<p><a href="#table-9">Table 9</a> gives the direct CO2 of each supply for the campus.</p>
+<div class="tablewrap" role="region" aria-label="Data table 9" tabindex="0">
+<table class="text" id="table-9">
+<thead><tr><th scope="col">Supply</th><th scope="col">CO2 per MWh</th><th scope="col">CO2 a year for 0.84 TWh</th></tr></thead>
+<tbody>
+<tr><th scope="row">Grid, US average 2023</th><td>767.2 lb, 0.35 t <a href="#ref-31">[31]</a></td><td>about 0.29 million t</td></tr>
+<tr><th scope="row">Gas bridge plant at 9,447 Btu per kWh</th><td>0.50 t</td><td>about 0.42 million t</td></tr>
+<tr><th scope="row">Solid oxide fuel cell</th><td>679 to 833 lb, 0.31 to 0.38 t <a href="#ref-24">[24]</a></td><td>about 0.26 to 0.32 million t</td></tr>
+<tr><th scope="row">Nuclear</th><td>none at the plant</td><td>none at the plant</td></tr>
+</tbody>
+<caption>Table 9. Direct CO2 by supply, metric tonnes. The gas row uses EPA's 53.06 kg CO2 per MMBtu <a href="#ref-32">[32]</a> and EIA's aeroderivative heat rate <a href="#ref-15">[15]</a>; this article's arithmetic.</caption>
+</table>
+</div>
+<ul>
+<li><strong>Gas.</strong> At the 96 MW average draw and 9,447 Btu per kWh, the bridge plant burns about 21,800 MMBtu a day, about 0.021 Bcf/d at 1,037 Btu per cubic foot <a href="#ref-30">[30]</a>. It needs firm transport and a lateral, booked with the engine order.</li>
+<li><strong>Permits.</strong> A PSD air permit can take 12 to 18 months <a href="#ref-33">[33]</a>. It should start the day the engines are ordered. Permit a bridge plant that will stay as backup under the terms for permanent units.</li>
+</ul>
+</div>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"G","title":"Tool limits and design checks"}
+</script>
+<div id="s6">
+<p><a href="#table-10">Table 10</a> lists the known limits of each tool used in <a href="#s4">Section 4</a>.</p>
+<div class="tablewrap" role="region" aria-label="Data table 10" tabindex="0">
+<table class="text" id="table-10">
+<thead><tr><th scope="col">Tool</th><th scope="col">Known limits</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>generation_capacity_reliability</code> <a href="#ref-40">[40]</a></th><td>Two-state, independent units. Common-cause outages, derated states, fuel supply limits and planned maintenance are left out; dependence between outages can move LOLP either way. Load is held constant, so holding the peak gives an upper bound. Outage rates come from the user. Up to 24 units.</td></tr>
+<tr><th scope="row"><code>energy_tech_screen</code> <a href="#ref-41">[41]</a></th><td>Real, before tax, constant annual energy. No degradation, tax, inflation, interest during construction, grid charges or end-of-life cost. Holds no cost data; every cost comes from the user with its source.</td></tr>
+<tr><th scope="row"><code>microgrid_load_step_screen</code> <a href="#ref-42">[42]</a></th><td>One equivalent machine with one governor lag. The governor output is not capped at the reserve. Engine or turbine dynamics beyond the lag, inverters, voltage-dependent load and protection are not modelled. Frequency and RoCoF limits come from the user. Without a governor time constant, the nadir and settling time are not established.</td></tr>
+</tbody>
+<caption>Table 10. Known limits of each tool, from its catalogue entry, its documentation and its reply warnings.</caption>
+</table>
+</div>
+<p>Limits of the inputs: PJM publishes no class for gas engines. The engine rate used here is PJM's "Diesel - Utility" class, the nearest public class; it covers diesel units. EIA gives no cost or heat rate for gas engines, so the aeroderivative row stands in for both. Both are reasons to ask the engine maker for data before an order.</p>
+</div>
+<h3 id="s7">Design checks</h3>
+<ul>
+<li>Design for time to power, then for cost. A full year of delay on the USD 4.5 billion campus costs about USD 450 million. That is close to the low estimate of USD 445 million for the engine plant and below the cost of the turbine plant.</li>
+<li>Check firmness with outage rates, not only with an N+k rule. Many small units with a high outage rate can pass N+2 and still fall short for weeks a year.</li>
+<li>Match the unit to the campus. At 100 MW, 10 MW engines give the same firmness as 35 MW turbines with 30 % less capital (assumed: same cost per kW) and a smaller trip step.</li>
+<li>Check the date of each cost per kW and what equipment and site work it covers before comparing it with EIA's planning cost.</li>
+</ul>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"H","title":"Reproduce it with Deckhand"}
+</script>
+<div id="deckhand">
+<blockquote class="prompt"><p>Run generation_capacity_reliability for 8 × 35 MW, outage rate 0.07954 each, 120 MW load and N+2. Run energy_tech_screen for turbines at USD 2,275/kW, fixed O&amp;M 9.99/kW-year, variable O&amp;M 5.97/MWh, fuel 37.788/MWh, capacity factor 0.342857, 20 years and 9 % capital (7 to 12 %).</p></blockquote>
+<p>Called on 31 December 2026 (server 1.0.0, commit 2db34b4), it returned a loss-of-load expectation of 1.27 hours a year, N+2 passing with 90 MW to spare, and USD 130.06 per MWh (118.58 at 7 % and 148.49 at 12 %). <a href="/mcp/">Connect to Deckhand</a>.</p>
+</div>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"I","title":"Source notes and revision history"}
+</script>
+<div id="s8">
+<ul>
+<li>Every money figure is nominal, in the year of its source, unless marked as 2025 dollars from EIA. No currency or year conversion is made.</li>
+<li>Press figures are reported or announced, not audited. Nuclear prices are analyst estimates as reported, not contract terms <a href="#ref-25">[25]</a>.</li>
+<li>The original links were checked on 31 December 2026. The new project sources and the monthly price series were checked on 1 January 2027.</li>
+<li>Not sourced: an installed cost per kW or a heat rate for gas engine plants from EIA; a public forced outage rate class for gas engines; a public governor time constant for either machine; a cost per kW of grid upgrades for large loads.</li>
+<li>Revision r4 took out the earlier 1 GW worked choice, the list of named gas, nuclear and campus deals, and the section on gas markets and LNG. The <a href="ai-data-center-appendix-b-campus-tables.html">series campus tables</a> carry the wider record.</li>
+</ul>
+</div>
+<section class="revhist" id="revision-history" aria-labelledby="rev-heading">
+<p class="label" id="rev-heading">Revision history</p>
+<ul><li>r1, 16 December 2026: First issue.</li>
+<li>r2, 16 December 2026: Made part 2 of the AI data centers series, with a series map. Added a comparison of which option fits which campus by size, date and location, and who builds and owns the power. Rechecked every source; corrected the LNG capacity of three terminals to 4.7 Bcf/d, the X-energy first plant, the Palisades date, the co-location payment rule, the survey share to 53 %, and the Michigan, Arkansas and VoltaGrid rows.</li>
+<li>r3, 25 December 2026: Numbered Part 6 of the published series and linked Parts 1 to 5 and the appendices. Pointed reference 102 at the published campus table. Separated the spare-unit and smaller-block steps of the USD 89 own-plant cost, gave the fuel cell ratios exactly, and stated why Part 2's gas plant figure differs.</li>
+<li>r4, 31 December 2026: Rewritten as an engineering report around one generic 100 MW campus. Added the worked case with three live Deckhand tools, hand checks and the known limits of each tool; public outage, inertia and droop sources; and a Continual improvement section. Took out the 1 GW worked choice, the lists of named gas, nuclear and campus deals, the sensitivity figure and the section on gas markets and LNG. Every tool result was recalculated with the digitalmodel engine and the live tools; the waiting cost, CO2, gas use and equipment lead times are hand arithmetic, and every link was reopened.</li>
+<li>r5, 31 December 2026: Rebuilt for a reader who chooses a campus power supply. Added the tool on the page (site size and wanted year give, for the grid, gas turbines and nuclear, the earliest likely first power, the cost range and the longest lead item, each with source and year, and the capital), the executive summary, "Why you can trust it" and "Reproduce it with Deckhand". The worked case is now 8 aeroderivatives of 35 MW at EIA's aeroderivative cost; the engine case stays in the folds. Reopened every source: EIA industrial prices now run to October 2026; no other number changed.</li>
+<li>r6, 31 December 2026: Added fuel cells to the tool (2027 to 2028, USD 166 to 244 per MWh, USD 1.24 billion for 150 MW at 25 % spare units, assumed), so the answer names both supplies an owner can order, and points to gas engines. The existing nuclear row now says both dated restarts are contracted to others and gives no date. An open-ended grid range never reads more than "Possible". Your own cost and gas price now set the answer and the turbine capital. The capital column cites its source where it has a figure, and the USD 3,370 per kW high end is marked assumed for turbines. Inputs are checked with the site's shared calculator input check.</li>
+<li>r7, 1 January 2027. Separated turbine delivery from assumed first power and clarified the cost of delay. Removed an unsupported size threshold for combined cycle and limited the fuel cell comparison to the reported agreement.</li>
+<li>r8, 1 January 2027. Added supply and plant charts, moved the supply table and Deckhand prompt to appendices and reran the worked and series costs with median inputs.</li>
+<li>r9, 2 January 2027. Marked the six-month turbine lead as an assumption, described the nuclear rings as range midpoints, quoted the Williams filing from SEC EDGAR and marked the Vantage VA2 rating, start and role as assumed.</li></ul>
+</section>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"J","title":"References"}
+</script>
+<div class="refs" id="references">
+<ol>
+<li id="ref-1">ERCOT. <a href="https://www.ercot.com/files/docs/2026/07/29/ERCOT-Senate-July-29-Panel-1-Assessing-The-Grid.pdf">Senate panel, 29 July: assessing the grid (slides, large load interconnection requests as of June 2026)</a>. 29 Jul 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-2">JLL. <a href="https://www.jll.com/en-us/insights/market-outlook/data-center-outlook">2026 Global Data Center Outlook</a>. 5 Jan 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-3">Turner &amp; Townsend. <a href="https://reports.turnerandtownsend.com/data-centre-construction-cost-index-2026-us/industry-challenges">Data Centre Construction Cost Index 2026-27, US edition: industry challenges</a>. Nov 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-4">Wood Mackenzie. <a href="https://www.woodmac.com/news/opinion/supply-shortages-and-an-inflexible-market-give-rise-to-high-power-transformer-lead-times/">Supply shortages and an inflexible market give rise to high power transformer lead times</a>. 2 Apr 2024. Accessed 1 Jan 2027.</li>
+<li id="ref-5">POWER Magazine, reporting Wood Mackenzie. <a href="https://powermag.com/transformers-in-2026-shortage-scramble-or-self-inflicted-crisis/">Transformers in 2026: shortage, scramble, or self-inflicted crisis?</a>. 2 Jan 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-6">Texas Legislature. <a href="https://capitol.texas.gov/tlodocs/89R/analysis/html/SB00006F.htm">Bill analysis, S.B. 6, 89th Legislature (regular session)</a>. 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-7">Foley &amp; Lardner. <a href="https://www.foley.com/insights/publications/2026/06/ferc-issues-six-tailored-show-cause-orders-to-accelerate-large-load-interconnection/">FERC issues six tailored show cause orders to accelerate large load interconnection</a>. Jun 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-8">POWER Magazine. <a href="https://www.powermag.com/regulator-approves-aep-ohios-landmark-data-center-tariff/">Regulator approves AEP Ohio's landmark data center tariff</a>. 10 Jul 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-9">US Energy Information Administration. <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_3">Electric Power Monthly, Table 5.3: average price of electricity to ultimate customers (industrial), data to October 2026</a>. 22 Dec 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-10">Utility Dive. <a href="https://www.utilitydive.com/news/data-center-pjm-wholesale-market/828917/">Report on the PJM market monitor's data center wholesale cost estimate</a>. Aug 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-11">Utility Dive (EPRI opinion). <a href="https://www.utilitydive.com/news/5-year-waits-and-rising-costs-how-demand-is-redefining-the-gas-turbine-mar/">5-year waits and rising costs: how demand is redefining the gas turbine market</a>. 23 Mar 2026. Accessed 1 Jan 2027.</li>
+<li id="ref-12">Utility Dive. <a href="https://www.utilitydive.com/news/ge-vernova-in-9b-deal-to-buy-high-voltage-manufacturer-as-gas-turbine-orde/873223/">GE Vernova in USD 9B deal to buy high-voltage manufacturer as gas turbine orders slow</a>. 29 Oct 2026. Accessed 1 Jan 2027.</li>
+<li id="ref-13">GridLab. <a href="https://gridlab.org/wp-content/uploads/2025/09/GridLab_Gas-Turbine-Costs-Report-1.pdf">The new reality of power generation: an analysis of increasing gas turbine costs in the US (PDF)</a>. Sep 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-14">Utility Dive. <a href="https://www.utilitydive.com/news/nextera-energy-ceo-urges-energy-pragmatism-amid-rising-costs-demand/746207">NextEra Energy CEO urges energy pragmatism amid rising costs, demand</a>. 24 Apr 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-15">US Energy Information Administration. <a href="https://www.eia.gov/outlooks/aeo/assumptions/pdf/EMM_Assumptions.pdf">Assumptions to the Annual Energy Outlook 2026: Electricity Market Module, Table 3 (PDF)</a>. Apr 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-16">Lazard. <a href="https://www.lazard.com/media/kcfconhf/lazards-lcoeplus_vf.pdf">Levelized Cost of Energy+ 2026, LCOE version 19.0 (PDF)</a>. Jul 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-17">Utility Dive, reporting Lazard LCOE+ 2026 (version 19.0). <a href="https://utilitydive.com/news/renewables-remain-cheapest-lcoe-rising-lazard/825443/">Renewables remain cheapest as LCOE rises: Lazard</a>. 16 Jul 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-18">GE Vernova. <a href="https://www.gevernova.com/news/press-releases/ge-vernova-crusoe-announce-major-29-unit-aeroderivative-gas-turbine-deliver-ai-data-centers">GE Vernova and Crusoe announce 29-unit aeroderivative gas turbine order to power AI data centers</a>. 22 Jul 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-19">Wärtsilä. <a href="https://www.wartsila.com/media/news/16-04-2026-wartsila-s-34sg-engine-makes-its-data-center-debut-with-new-412-mw-u-s-project-3740972">Wärtsilä's 34SG engine makes its data center debut with new 412 MW US project</a>. 16 Apr 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-20">Wärtsilä. <a href="https://www.wartsila.com/sgp/media/news/05-10-2026-wartsila-to-supply-282-mw-onsite-power-solution-for-a-u-s-data-center-as-ai-growth-intensifies-demand-for-reliable-power-3797450">Wärtsilä to supply 282 MW onsite power solution for a US data center</a>. 5 Oct 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-21">The Motley Fool (transcript). <a href="https://www.fool.com/earnings/call-transcripts/2026/05/05/williams-wmb-q1-2026-earnings-transcript/">Williams (WMB) Q1 2026 earnings call transcript</a>. 5 May 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-22">Baxtel. <a href="https://baxtel.com/news/caterpillar-ramps-engine-and-turbine-output-as-data-center-orders-reach-2029">Caterpillar ramps engine and turbine output as data center orders reach 2029</a>. 5 Nov 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-23">Utility Dive. <a href="https://www.utilitydive.com/news/aep-bloom-energy-fuel-cell-data-center/733150/">AEP, Bloom Energy 1-GW fuel cell deal to power data centers would set new record</a>. 18 Nov 2024. Accessed 1 Jan 2027.</li>
+<li id="ref-24">Bloom Energy. <a href="https://www.bloomenergy.com/wp-content/uploads/bloom-energy-server-datasheet-feb-2026.pdf">Bloom Energy Server datasheet (PDF)</a>. Feb 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-25">Utility Dive. <a href="https://www.utilitydive.com/news/meta-constellation-ppa-could-be-first-of-many-deals-for-existing-reactors/750567/">Meta-Constellation virtual PPA could be first of many deals for existing reactors</a>. 12 Jun 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-26">Utility Dive. <a href="https://www.utilitydive.com/news/doe-loan-constellation-crane-nuclear-restart/805923/">DOE loans Constellation USD 1B to restart Three Mile Island nuclear unit</a>. 19 Nov 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-27">NextEra Energy. <a href="https://investor.nexteraenergy.com/news-and-events/news-releases/2025/10-27-2025-203948689">News release on the Duane Arnold Energy Center restart agreement with Google</a>. 27 Oct 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-28">US Energy Information Administration. <a href="https://www.eia.gov/outlooks/steo/">Short-Term Energy Outlook, December 2026</a>. 8 Dec 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-29">World Oil, reporting Wood Mackenzie. <a href="https://worldoil.com/news/2026/7/2/wood-mackenzie-cheap-henry-hub-gas-era-is-ending/">Wood Mackenzie: cheap Henry Hub gas era is ending</a>. 2 Jul 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-30">US Energy Information Administration. <a href="https://www.eia.gov/tools/faqs/faq.php?id=45&t=8">Frequently asked questions: what are Ccf, Mcf, Btu and therms?</a>. 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-31">US Environmental Protection Agency. <a href="https://www.epa.gov/system/files/documents/2025-06/summary_tables_rev2.pdf">eGRID2023 summary tables, revision 2 (PDF)</a>. Jun 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-32">US Environmental Protection Agency. <a href="https://www.epa.gov/system/files/documents/2025-01/ghg-emission-factors-hub-2025.pdf">Emission factors for greenhouse gas inventories, 2025 (PDF)</a>. Jan 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-33">Power Engineering. <a href="https://www.power-eng.com/onsite-power/the-cloud-needs-an-air-permit/">The cloud needs an air permit</a>. 17 Sep 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-34">Lawrence Berkeley National Laboratory. <a href="https://eta-publications.lbl.gov/sites/default/files/2024-12/us_data_center_energy_usage_report_lbnl-2001637.pdf">2024 United States Data Center Energy Usage Report, LBNL-2001637 (PDF)</a>. Dec 2024. Accessed 31 Dec 2026.</li>
+<li id="ref-35">PJM. <a href="https://www.pjm.com/-/media/DotCom/planning/res-adeq/res-reports/2020-2024-pjm-generating-unit-class-average-values.pdf">PJM 2020 - 2024 weighted average EFORd by fuel type, class average values effective June 1, 2025 (PDF)</a>. 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-36">ERCOT. <a href="https://www.ercot.com/files/docs/2018/04/04/Inertia_Basic%20Concepts%20and%20Impacts%20on%20the%20ERCOT%20Grid_2024.docx">Inertia: basic concepts and impacts on the ERCOT grid, revision 2, Table 1 (Word document)</a>. 2 Dec 2024. Accessed 31 Dec 2026.</li>
+<li id="ref-37">NERC. <a href="https://nerc.com/comm/RSTC_Reliability_Guidelines/Primary_Frequency_Control_Reliability_Guideline_v_4.0_Clean_V3%20-%20DR.pdf">Reliability guideline: primary frequency control, chapter 4 (PDF)</a>. Sep 2023. Accessed 31 Dec 2026.</li>
+<li id="ref-38">POWER Magazine. <a href="https://www.powermag.com/new-200-mw-gas-fired-plant-in-ohio-will-power-meta-data-center">New 200-MW gas-fired plant in Ohio will power Meta data center</a>. 10 Jun 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-39">Williams. <a href="https://www.williams.com/wp-content/uploads/sites/8/2025/08/1355-Socrates-North-Fact-Sheet_v6.pdf">Socrates North fact sheet (PDF)</a>. Aug 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-40">AceEngineer. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/generation_capacity_reliability.md">Deckhand tool documentation: generation_capacity_reliability, capacity outage table, LOLP and N+k check</a>. Server 1.0.0. Accessed 31 Dec 2026.</li>
+<li id="ref-41">AceEngineer. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/energy_tech_screen.md">Deckhand tool documentation: energy_tech_screen, levelized cost screen</a>. Server 1.0.0. Accessed 31 Dec 2026.</li>
+<li id="ref-42">AceEngineer. <a href="https://github.com/vamseeachanta/aceengineer-website/blob/main/docs/mcp/tools/microgrid_load_step_screen.md">Deckhand tool documentation: microgrid_load_step_screen, island frequency after a load step</a>. Server 1.0.0. Accessed 31 Dec 2026.</li>
+<li id="ref-43">Meta. <a href="https://about.fb.com/news/2026/01/meta-nuclear-energy-projects-power-american-ai-leadership/">Meta announces nuclear energy projects, unlocking up to 6.6 GW</a>. 9 Jan 2026. Accessed 31 Dec 2026.</li>
+<li id="ref-44">Google. <a href="https://blog.google/company-news/outreach-and-initiatives/sustainability/google-first-advanced-nuclear-reactor-project-with-kairos-power-and-tennessee-valley-authority/">Google's first advanced nuclear reactor project with Kairos Power and TVA</a>. 18 Aug 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-45">Amazon. <a href="https://www.aboutamazon.com/news/sustainability/amazon-smr-nuclear-energy">Amazon SMR nuclear energy: key takeaways</a>. 16 Oct 2025. Accessed 31 Dec 2026.</li>
+<li id="ref-46">US Energy Information Administration. <a href="https://www.eia.gov/todayinenergy/detail.php?id=61963">Today in Energy: Plant Vogtle Unit 4 begins commercial operation</a>. 1 May 2024. Accessed 31 Dec 2026.</li>
+<li id="ref-47">Virginia Department of Environmental Quality. <a href="https://www.deq.virginia.gov/home/showpublisheddocument/35701/639132500689870000#page=3">Stationary source assessment for Vantage VA2</a>, p. 3 (PDF). April 2026. Unconfirmed: the file refused automated access and was not opened; statements citing it are marked assumed.</li>
+<li id="ref-48">Williams. <a href="https://www.sec.gov/Archives/edgar/data/107263/000010726326000036/wmb-20260930.htm">Third-quarter 2026 Form 10-Q</a>, Management’s Discussion and Analysis, "Power - Socrates" (SEC EDGAR). Filed 2 Nov 2026. Accessed 2 Jan 2027.</li>
+<li id="ref-49">Homer City Generation. <a href="https://www.homercityredevelopment.com/post/homer-city-generation-announces-delivery-of-first-two-ge-vernova-7ha-02-natural-gas-turbines">First two gas turbines installed at Homer City</a>. Nov 2026. Accessed 1 Jan 2027.</li>
+<li id="ref-50">Pennsylvania Department of Environmental Protection. <a href="https://www.pa.gov/agencies/dep/dep-regions/northwest-regional-office/homer-city-generation-redevelopment">Homer City generation site redevelopment</a>. Accessed 1 Jan 2027.</li>
+<li id="ref-51">Oil &amp; Gas Journal. <a href="https://www.ogj.com/general-interest/companies/news/55386032/chevron-to-build-gas-fired-west-texas-power-plant-supply-microsoft">Chevron’s dedicated West Texas plant for Microsoft</a>. 23 Jun 2026. Accessed 1 Jan 2027.</li>
+</ol>
+</div>
+</details>
+
+</section>
+<script src="{{ rootPath }}assets/js/calculator-inputs.js" defer></script>
+<script src="{{ rootPath }}assets/js/ai-power-options.js" defer></script>
+</article></main>
+
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

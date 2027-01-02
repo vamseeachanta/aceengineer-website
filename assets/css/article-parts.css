@@ -30,6 +30,14 @@
 .ap-timeline li:not(:last-child)::before { top: 20px; height: 100%; border-left: 2px solid var(--teal-deep); }
 .ap-timeline li::after { top: 13px; left: 0; width: 12px; height: 12px; background: var(--navy); border-radius: 50%; }
 
+.ap-categories { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 10px 0 16px; }
+.ap-categories span::before {
+  content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%;
+  margin-right: 6px; background: var(--blue);
+}
+.ap-bubble [data-category="0"]::before { background: var(--blue); }
+.ap-bubble [data-category="1"]::before { background: var(--teal-deep); }
+.ap-bubble [data-category="2"]::before { background: var(--warning-deep); }
 .ap-years { padding: 0 32px; }
 .ap-years strong { display: block; margin-left: -32px; color: var(--navy); }
 .ap-lane { position: relative; height: 86px; }
@@ -39,7 +47,8 @@
   content: ""; position: absolute; top: 30px; left: 50%; transform: translate(-50%, -50%);
   width: var(--diameter); height: var(--diameter); background: var(--blue); border-radius: 50%;
 }
-.ap-lane .ap-worked::before { background: var(--teal-deep); outline: 3px double var(--navy); outline-offset: 3px; }
+.ap-lane .ap-worked:not([data-category])::before { background: var(--teal-deep); }
+.ap-lane .ap-worked::before { outline: 3px double var(--navy); outline-offset: 3px; }
 .ap-years .ap-axis { margin: 0 -16px; }
 .ap-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px 16px; }
 .ap .ap-key { margin-top: 16px; }

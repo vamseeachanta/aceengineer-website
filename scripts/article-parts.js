@@ -1,6 +1,7 @@
 'use strict';
 
 // Expand at build time so the graphic and its text alternative share one source.
+const { range } = require('../assets/js/article-parts');
 const { escape } = require('../assets/js/data-chart');
 
 function check(ok, message) {
@@ -21,18 +22,9 @@ function exactlyOne(rows, flag) {
     && rows.filter(r => r[flag]).length === 1;
 }
 
-function range({ rows, unit }) {
-  const lo = Math.min(...rows.map(r => r.low));
-  const hi = Math.max(...rows.map(r => r.high));
-  const position = n => hi === lo ? 50 : round(100 * (n - lo) / (hi - lo));
-  return `<div class="ap-axis"><span>${lo} ${text(unit)}</span><b>Median</b><span>${hi} ${text(unit)}</span></div>
-    <ul>${list(rows, r => {
-      check([r.low, r.median, r.high].every(Number.isFinite) && r.low <= r.median &&
-        r.median <= r.high && Number.isInteger(r.year), 'low ≤ median ≤ high and a source year');
-      return `<li tabindex="0" data-ap-tip><span><strong>${text(r.label)}</strong> · ${r.low}–${r.high} ${text(unit)} · Median ${r.median} ${text(unit)}</span>
-        <span class="ap-source"> ${text(r.source)}, ${r.year}</span>
-        <div class="ap-track" aria-hidden="true"><i style="left:${position(r.low)}%;right:${round(100 - position(r.high))}%"></i><b style="left:${position(r.median)}%"></b></div></li>`;
-    })}</ul>`;
+function references(refs = []) {
+  check(Array.isArray(refs) && refs.every(n => Number.isSafeInteger(n) && n > 0), 'positive reference numbers');
+  return list(refs, n => ` <a href="#ref-${n}">[${n}]</a>`);
 }
 
 function timeline({ rows }) {
@@ -53,6 +45,12 @@ function bubble({ rows, unit }, id) {
   const last = Math.max(...rows.map(r => r.year));
   const max = Math.max(...rows.map(r => r.size));
   const groups = new Map();
+  const categories = [...new Set(rows.map(r => r.category).filter(Boolean))];
+  check(categories.length <= 3 && (!categories.length || rows.every(r => r.category)),
+    'a category for every bubble when used, with up to three categories');
+  const legend = categories.length
+    ? `<div class="ap-categories">${list(categories, (name, i) => `<span data-category="${i}">${text(name)}</span>`)}</div>`
+    : '';
   rows.forEach((r, i) => {
     const x = last === first ? 50 : round(100 * (r.year - first) / (last - first));
     if (!groups.has(r.group)) groups.set(r.group, []);
@@ -65,16 +63,20 @@ function bubble({ rows, unit }, id) {
     lane.push({ x, i, diameter: round(48 * Math.sqrt(r.size / max)), worked: r.worked });
   });
   function circle({ i, x, diameter, worked }) {
-    return `<span ${mark(`${id}-${i}`)} class="${worked ? 'ap-worked' : ''}"
+    const category = categories.length ? ` data-category="${categories.indexOf(rows[i].category)}"` : '';
+    return `<span ${mark(`${id}-${i}`)}${category} class="${worked ? 'ap-worked' : ''}"
       style="left:${x}%;--diameter:${diameter}px">${i + 1}</span>`;
   }
   function group([name, lanes]) {
     return `<strong>${text(name)}</strong>` + list(lanes, lane => `<div class="ap-lane">${list(lane, circle)}</div>`);
   }
-  const axis = first === last ? `<span></span>${first}<span></span>` : `<span>${first}</span><span>${last}</span>`;
-  const describe = r => `${text(r.label)} · ${text(r.group)}, ${r.year} · ${r.size} ${text(unit)}`
-    + (r.worked ? ' · <strong>Worked case</strong>' : '');
-  return `<p>Bubble area shows size in ${text(unit)}. The double ring marks the worked case.</p>
+  const years = last - first <= 5
+    ? Array.from({ length: last - first + 1 }, (_, i) => first + i)
+    : [first, last];
+  const axis = first === last ? `<span></span>${first}<span></span>` : list(years, y => `<span>${y}</span>`);
+  const describe = r => `${text(r.label)}${r.category ? ' · ' + text(r.category) : ''} · ${text(r.group)}, ${r.year} · ${r.size} ${text(unit)}`
+    + (r.worked ? ' · <strong>Worked case</strong>' : '') + references(r.refs);
+  return `<p>Bubble area shows size in ${text(unit)}. The double ring marks the worked case.</p>${legend}
     <div class="ap-years">${list([...groups], group)}<div class="ap-axis">${axis}</div></div>
     ${key(rows, id, describe)}`;
 }
@@ -160,7 +162,7 @@ function series({ rows }) {
   })}</ol>`;
 }
 
-const renderers = { range, timeline, bubble, history, schematic, series };
+const renderers = { range: data => range(data, text), timeline, bubble, history, schematic, series };
 
 module.exports = function articleParts(tree) {
   let count = 0;

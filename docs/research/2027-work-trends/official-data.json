@@ -1,0 +1,2989 @@
+{
+ "title": "Official series for the AI and work article",
+ "retrieved": "2027-01-01",
+ "cutoff": "2026-12-31",
+ "base_year": 2022,
+ "rules": {
+  "source_rating": {
+   "official": {
+    "official statistics": 1.0,
+    "official, experimental": 0.75,
+    "public institution research": 0.5,
+    "private": 0.25
+   },
+   "sample": [
+    [
+     100000,
+     1.0
+    ],
+    [
+     10000,
+     0.8
+    ],
+    [
+     1000,
+     0.6
+    ],
+    [
+     100,
+     0.4
+    ],
+    [
+     0,
+     0.2
+    ]
+   ],
+   "sample_not_stated": 0.5,
+   "recency_months": [
+    [
+     3,
+     1.0
+    ],
+    [
+     12,
+     0.7
+    ],
+    [
+     24,
+     0.4
+    ],
+    [
+     9999,
+     0.2
+    ]
+   ],
+   "funder": {
+    "public agency": 1.0,
+    "private, no stake in AI": 0.7,
+    "sells AI": 0.3
+   }
+  },
+  "weights": {
+   "Base": {
+    "official": 0.35,
+    "sample": 0.25,
+    "recency": 0.2,
+    "funder": 0.2
+   },
+   "Equal": {
+    "official": 0.25,
+    "sample": 0.25,
+    "recency": 0.25,
+    "funder": 0.25
+   },
+   "Official first": {
+    "official": 0.6,
+    "sample": 0.15,
+    "recency": 0.1,
+    "funder": 0.15
+   },
+   "Sample first": {
+    "official": 0.2,
+    "sample": 0.5,
+    "recency": 0.15,
+    "funder": 0.15
+   },
+   "Recent first": {
+    "official": 0.2,
+    "sample": 0.2,
+    "recency": 0.45,
+    "funder": 0.15
+   }
+  },
+  "verdict": "Supported at 0.75 or more; partly supported from 0.25; cannot be told above -0.25; not supported at -0.25 or less",
+  "pay_similar_points": 2.0,
+  "scores": {
+   "strength": {
+    "exposure": 0.5,
+    "ai_use": 0.5
+   },
+   "speed": {
+    "ai_use_change": 0.5,
+    "payroll_rel": 0.16666666666666666,
+    "openings_rel": 0.16666666666666666,
+    "hires_rel": 0.16666666666666666
+   },
+   "proxy_quality": 0.5
+  }
+ },
+ "totals": {
+  "payroll_change": 4.13,
+  "payroll_latest_month": "2026-11",
+  "private_pay_change": 16.42,
+  "openings_change": -35.58,
+  "hires_change": -17.95
+ },
+ "national_exposure": {
+  "mean": 0.1432,
+  "zero_share": 0.3655,
+  "coverage": 0.9058,
+  "employment_2025_thousands": 170267.2
+ },
+ "sectors": [
+  {
+   "name": "Energy",
+   "components": [
+    {
+     "naics": "211",
+     "name": "Oil and gas extraction",
+     "ces": "CES1021100001",
+     "ces_minus": null,
+     "ces_pay": "CES1021100003",
+     "jolts": "110099",
+     "jolts_name": "Mining and logging",
+     "btos": "21",
+     "matrix": [
+      "211000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 117.5,
+     "exposure": 12.1,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "213",
+     "name": "Support activities for mining",
+     "ces": "CES1021300001",
+     "ces_minus": null,
+     "ces_pay": "CES1021300003",
+     "jolts": "110099",
+     "jolts_name": "Mining and logging",
+     "btos": "21",
+     "matrix": [
+      "213000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 266.6,
+     "exposure": 5.5,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "324",
+     "name": "Petroleum and coal products",
+     "ces": "CES3232400001",
+     "ces_minus": null,
+     "ces_pay": null,
+     "jolts": "340000",
+     "jolts_name": "Nondurable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "324000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 109.7,
+     "exposure": 8.2,
+     "jolts_exact": false,
+     "btos_exact": false
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 488.2,
+    "payroll_change": 0.99,
+    "payroll_rel": -3.14,
+    "pay_latest": 44.01,
+    "pay_change": 16.06,
+    "pay_rel": -0.36,
+    "openings_rel": -2.3,
+    "hires_rel": 2.11,
+    "openings_change": -37.88,
+    "hires_change": -15.84,
+    "exposure": 7.6,
+    "ai_use": 12.9,
+    "ai_use_change": 4.4
+   },
+   "quality": {
+    "openings_rel": 0.0,
+    "hires_rel": 0.0,
+    "ai_use": 0.0,
+    "ai_use_change": 0.0
+   },
+   "exposure_detail": {
+    "mean": 0.0765,
+    "zero_share": 0.5251,
+    "coverage": 0.9581,
+    "employment_2025_thousands": 484.6
+   },
+   "pay_missing_components": [
+    "324"
+   ],
+   "btos_detail": {
+    "21": {
+     "latest": 9.5,
+     "latest_period": "202625",
+     "first_mean": 9.53,
+     "last_mean": 11.25,
+     "first_periods": [
+      "202525",
+      "202526",
+      "202601",
+      "202602"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 1.96
+    },
+    "31-33": {
+     "latest": 24.8,
+     "latest_period": "202625",
+     "first_mean": 12.15,
+     "last_mean": 24.07,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 12.96
+    }
+   },
+   "history": {
+    "2006": 512,
+    "2007": 555,
+    "2008": 601,
+    "2009": 551,
+    "2010": 564,
+    "2011": 632,
+    "2012": 690,
+    "2013": 711,
+    "2014": 743,
+    "2015": 676,
+    "2016": 549,
+    "2017": 555,
+    "2018": 601,
+    "2019": 602,
+    "2020": 484,
+    "2021": 443,
+    "2022": 483,
+    "2023": 514,
+    "2024": 504,
+    "2025": 494
+   },
+   "latest_month": "2026-11",
+   "normalised": {
+    "exposure": 0.6,
+    "ai_use": 0.0,
+    "ai_use_change": 0.0,
+    "payroll_rel": 42.0,
+    "openings_rel": 42.1,
+    "hires_rel": 23.6
+   },
+   "strength": 0.3,
+   "strength_confidence": 75,
+   "speed": 17.9,
+   "speed_confidence": 58,
+   "combined": 9.1,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 11
+  },
+  {
+   "name": "Materials",
+   "components": [
+    {
+     "naics": "212",
+     "name": "Mining, except oil and gas",
+     "ces": "CES1021200001",
+     "ces_minus": null,
+     "ces_pay": "CES1021200003",
+     "jolts": "110099",
+     "jolts_name": "Mining and logging",
+     "btos": "21",
+     "matrix": [
+      "212000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 188.9,
+     "exposure": 4.5,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "322",
+     "name": "Paper products",
+     "ces": "CES3232200001",
+     "ces_minus": null,
+     "ces_pay": "CES3232200003",
+     "jolts": "340000",
+     "jolts_name": "Nondurable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "322000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 355.0,
+     "exposure": 6.8,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "325 less 3254",
+     "name": "Chemicals, except pharmaceuticals",
+     "ces": "CES3232500001",
+     "ces_minus": "CES3232540001",
+     "ces_pay": "CES3232500003",
+     "jolts": "340000",
+     "jolts_name": "Nondurable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "325000"
+     ],
+     "matrix_minus": "325400",
+     "payroll_2025": 545.2,
+     "exposure": 10.2,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "327",
+     "name": "Nonmetallic mineral products",
+     "ces": "CES3132700001",
+     "ces_minus": null,
+     "ces_pay": "CES3132700003",
+     "jolts": "320000",
+     "jolts_name": "Durable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "327000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 417.0,
+     "exposure": 7.1,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "331",
+     "name": "Primary metals",
+     "ces": "CES3133100001",
+     "ces_minus": null,
+     "ces_pay": "CES3133100003",
+     "jolts": "320000",
+     "jolts_name": "Durable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "331000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 363.9,
+     "exposure": 5.8,
+     "jolts_exact": false,
+     "btos_exact": false
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 1872.6,
+    "payroll_change": -0.48,
+    "payroll_rel": -4.61,
+    "pay_latest": 37.03,
+    "pay_change": 15.82,
+    "pay_rel": -0.6,
+    "openings_rel": -7.03,
+    "hires_rel": -14.3,
+    "openings_change": -42.61,
+    "hires_change": -32.25,
+    "exposure": 7.4,
+    "ai_use": 23.2,
+    "ai_use_change": 11.85
+   },
+   "quality": {
+    "openings_rel": 0.0,
+    "hires_rel": 0.0,
+    "ai_use": 0.0,
+    "ai_use_change": 0.0
+   },
+   "exposure_detail": {
+    "mean": 0.0745,
+    "zero_share": 0.5987,
+    "coverage": 0.9457,
+    "employment_2025_thousands": 1860.8
+   },
+   "pay_missing_components": [],
+   "btos_detail": {
+    "21": {
+     "latest": 9.5,
+     "latest_period": "202625",
+     "first_mean": 9.53,
+     "last_mean": 11.25,
+     "first_periods": [
+      "202525",
+      "202526",
+      "202601",
+      "202602"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 1.96
+    },
+    "31-33": {
+     "latest": 24.8,
+     "latest_period": "202625",
+     "first_mean": 12.15,
+     "last_mean": 24.07,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 12.96
+    }
+   },
+   "history": {
+    "2006": 2238,
+    "2007": 2204,
+    "2008": 2134,
+    "2009": 1891,
+    "2010": 1842,
+    "2011": 1874,
+    "2012": 1880,
+    "2013": 1873,
+    "2014": 1887,
+    "2015": 1888,
+    "2016": 1858,
+    "2017": 1864,
+    "2018": 1892,
+    "2019": 1905,
+    "2020": 1814,
+    "2021": 1817,
+    "2022": 1882,
+    "2023": 1892,
+    "2024": 1879,
+    "2025": 1870
+   },
+   "latest_month": "2026-10",
+   "normalised": {
+    "exposure": 0.0,
+    "ai_use": 28.8,
+    "ai_use_change": 100.0,
+    "payroll_rel": 47.3,
+    "openings_rel": 53.9,
+    "hires_rel": 100.0
+   },
+   "strength": 14.4,
+   "strength_confidence": 75,
+   "speed": 83.5,
+   "speed_confidence": 58,
+   "combined": 49.0,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 5
+  },
+  {
+   "name": "Industrials",
+   "components": [
+    {
+     "naics": "23",
+     "name": "Construction",
+     "ces": "CES2000000001",
+     "ces_minus": null,
+     "ces_pay": "CES2000000003",
+     "jolts": "230000",
+     "jolts_name": "Construction",
+     "btos": "23",
+     "matrix": [
+      "230000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 8263.3,
+     "exposure": 7.4,
+     "jolts_exact": true,
+     "btos_exact": true
+    },
+    {
+     "naics": "332",
+     "name": "Fabricated metal products",
+     "ces": "CES3133200001",
+     "ces_minus": null,
+     "ces_pay": "CES3133200003",
+     "jolts": "320000",
+     "jolts_name": "Durable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "332000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 1436.2,
+     "exposure": 8.3,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "333",
+     "name": "Machinery",
+     "ces": "CES3133300001",
+     "ces_minus": null,
+     "ces_pay": "CES3133300003",
+     "jolts": "320000",
+     "jolts_name": "Durable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "333000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 1089.1,
+     "exposure": 12.0,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "335",
+     "name": "Electrical equipment and appliances",
+     "ces": "CES3133500001",
+     "ces_minus": null,
+     "ces_pay": "CES3133500003",
+     "jolts": "320000",
+     "jolts_name": "Durable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "335000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 429.0,
+     "exposure": 13.4,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "3364",
+     "name": "Aerospace products and parts",
+     "ces": "CES3133640001",
+     "ces_minus": null,
+     "ces_pay": "CES3133640003",
+     "jolts": "320000",
+     "jolts_name": "Durable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "336400"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 568.1,
+     "exposure": 13.2,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "48-49",
+     "name": "Transportation and warehousing",
+     "ces": "CES4300000001",
+     "ces_minus": null,
+     "ces_pay": "CES4300000003",
+     "jolts": "480099",
+     "jolts_name": "Transportation, warehousing and utilities",
+     "btos": "48-49",
+     "matrix": [
+      "48-490"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 6638.5,
+     "exposure": 6.4,
+     "jolts_exact": false,
+     "btos_exact": true
+    },
+    {
+     "naics": "5413",
+     "name": "Architectural and engineering services",
+     "ces": "CES6054130001",
+     "ces_minus": null,
+     "ces_pay": "CES6054130003",
+     "jolts": "540099",
+     "jolts_name": "Professional and business services",
+     "btos": "54",
+     "matrix": [
+      "541300"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 1729.0,
+     "exposure": 14.4,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "5416",
+     "name": "Management and technical consulting",
+     "ces": "CES6054160001",
+     "ces_minus": null,
+     "ces_pay": "CES6054160003",
+     "jolts": "540099",
+     "jolts_name": "Professional and business services",
+     "btos": "54",
+     "matrix": [
+      "541600"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 1862.7,
+     "exposure": 29.9,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "561",
+     "name": "Administrative and support services",
+     "ces": "CES6056100001",
+     "ces_minus": null,
+     "ces_pay": "CES6056100003",
+     "jolts": "540099",
+     "jolts_name": "Professional and business services",
+     "btos": "56",
+     "matrix": [
+      "561000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 8494.2,
+     "exposure": 14.2,
+     "jolts_exact": false,
+     "btos_exact": false
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 30611.8,
+    "payroll_change": 1.15,
+    "payroll_rel": -2.98,
+    "pay_latest": 37.42,
+    "pay_change": 18.48,
+    "pay_rel": 2.06,
+    "openings_rel": -1.88,
+    "hires_rel": 0.61,
+    "openings_change": -37.46,
+    "hires_change": -17.34,
+    "exposure": 11.1,
+    "ai_use": 21.0,
+    "ai_use_change": 7.76
+   },
+   "quality": {
+    "openings_rel": 0.27083912603852167,
+    "hires_rel": 0.27083912603852167,
+    "ai_use": 0.4884240582495314,
+    "ai_use_change": 0.4884240582495314
+   },
+   "exposure_detail": {
+    "mean": 0.1112,
+    "zero_share": 0.482,
+    "coverage": 0.9158,
+    "employment_2025_thousands": 30322.1
+   },
+   "pay_missing_components": [],
+   "btos_detail": {
+    "23": {
+     "latest": 15.6,
+     "latest_period": "202625",
+     "first_mean": 8.43,
+     "last_mean": 16.23,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 8.48
+    },
+    "31-33": {
+     "latest": 24.8,
+     "latest_period": "202625",
+     "first_mean": 12.15,
+     "last_mean": 24.07,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 12.96
+    },
+    "48-49": {
+     "latest": 11.8,
+     "latest_period": "202625",
+     "first_mean": 7.42,
+     "last_mean": 11.35,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 4.27
+    },
+    "54": {
+     "latest": 43.2,
+     "latest_period": "202625",
+     "first_mean": 33.45,
+     "last_mean": 41.75,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 9.02
+    },
+    "56": {
+     "latest": 22.5,
+     "latest_period": "202625",
+     "first_mean": 15.7,
+     "last_mean": 22.23,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 7.09
+    }
+   },
+   "history": {
+    "2006": 26147,
+    "2007": 26311,
+    "2008": 25465,
+    "2009": 22659,
+    "2010": 22179,
+    "2011": 22839,
+    "2012": 23555,
+    "2013": 24231,
+    "2014": 25067,
+    "2015": 25909,
+    "2016": 26469,
+    "2017": 27120,
+    "2018": 28023,
+    "2019": 28632,
+    "2020": 27331,
+    "2021": 28680,
+    "2022": 30264,
+    "2023": 30549,
+    "2024": 30589,
+    "2025": 30510
+   },
+   "latest_month": "2026-10",
+   "normalised": {
+    "exposure": 11.9,
+    "ai_use": 22.6,
+    "ai_use_change": 45.1,
+    "payroll_rel": 41.4,
+    "openings_rel": 41.0,
+    "hires_rel": 30.6
+   },
+   "strength": 17.2,
+   "strength_confidence": 75,
+   "speed": 41.4,
+   "speed_confidence": 58,
+   "combined": 29.3,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 7
+  },
+  {
+   "name": "Consumer discretionary",
+   "components": [
+    {
+     "naics": "3361-3",
+     "name": "Motor vehicles and parts",
+     "ces": "CES3133600101",
+     "ces_minus": null,
+     "ces_pay": "CES3133600103",
+     "jolts": "320000",
+     "jolts_name": "Durable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "336100",
+      "336300"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 967.4,
+     "exposure": 7.5,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "44-45 less 445",
+     "name": "Retail, except food and beverage",
+     "ces": "CES4200000001",
+     "ces_minus": "CES4244500001",
+     "ces_pay": "CES4200000003",
+     "jolts": "440000",
+     "jolts_name": "Retail trade",
+     "btos": "44-45",
+     "matrix": [
+      "44-450"
+     ],
+     "matrix_minus": "445000",
+     "payroll_2025": 12187.5,
+     "exposure": 17.8,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "72",
+     "name": "Accommodation and food services",
+     "ces": "CES7072000001",
+     "ces_minus": null,
+     "ces_pay": "CES7072000003",
+     "jolts": "720000",
+     "jolts_name": "Accommodation and food services",
+     "btos": "72",
+     "matrix": [
+      "720000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 14189.4,
+     "exposure": 2.6,
+     "jolts_exact": true,
+     "btos_exact": true
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 27453.3,
+    "payroll_change": 2.32,
+    "payroll_rel": -1.81,
+    "pay_latest": 24.91,
+    "pay_change": 16.47,
+    "pay_rel": 0.05,
+    "openings_rel": -3.68,
+    "hires_rel": -1.68,
+    "openings_change": -39.26,
+    "hires_change": -19.63,
+    "exposure": 9.5,
+    "ai_use": 16.1,
+    "ai_use_change": 6.95
+   },
+   "quality": {
+    "openings_rel": 0.5189152882046644,
+    "hires_rel": 0.5189152882046644,
+    "ai_use": 0.5189152882046644,
+    "ai_use_change": 0.5189152882046644
+   },
+   "exposure_detail": {
+    "mean": 0.0954,
+    "zero_share": 0.5077,
+    "coverage": 0.9718,
+    "employment_2025_thousands": 27166.7
+   },
+   "pay_missing_components": [],
+   "btos_detail": {
+    "31-33": {
+     "latest": 24.8,
+     "latest_period": "202625",
+     "first_mean": 12.15,
+     "last_mean": 24.07,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 12.96
+    },
+    "44-45": {
+     "latest": 20.2,
+     "latest_period": "202625",
+     "first_mean": 12.38,
+     "last_mean": 19.98,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 8.26
+    },
+    "72": {
+     "latest": 12.0,
+     "latest_period": "202625",
+     "first_mean": 8.05,
+     "last_mean": 13.03,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 5.41
+    }
+   },
+   "history": {
+    "2006": 24686,
+    "2007": 25028,
+    "2008": 24670,
+    "2009": 23423,
+    "2010": 23352,
+    "2011": 23902,
+    "2012": 24458,
+    "2013": 25098,
+    "2014": 25713,
+    "2015": 26341,
+    "2016": 26982,
+    "2017": 27334,
+    "2018": 27499,
+    "2019": 27561,
+    "2020": 23910,
+    "2021": 25220,
+    "2022": 26830,
+    "2023": 27411,
+    "2024": 27422,
+    "2025": 27344
+   },
+   "latest_month": "2026-11",
+   "normalised": {
+    "exposure": 6.7,
+    "ai_use": 8.9,
+    "ai_use_change": 34.2,
+    "payroll_rel": 37.1,
+    "openings_rel": 45.5,
+    "hires_rel": 41.3
+   },
+   "strength": 7.8,
+   "strength_confidence": 75,
+   "speed": 37.8,
+   "speed_confidence": 58,
+   "combined": 22.8,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 8
+  },
+  {
+   "name": "Consumer staples",
+   "components": [
+    {
+     "naics": "311",
+     "name": "Food manufacturing",
+     "ces": "CES3231100001",
+     "ces_minus": null,
+     "ces_pay": "CES3231100003",
+     "jolts": "340000",
+     "jolts_name": "Nondurable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "311000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 1782.9,
+     "exposure": 5.0,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "445",
+     "name": "Food and beverage retailers",
+     "ces": "CES4244500001",
+     "ces_minus": null,
+     "ces_pay": "CES4244500003",
+     "jolts": "440000",
+     "jolts_name": "Retail trade",
+     "btos": "44-45",
+     "matrix": [
+      "445000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 3254.0,
+     "exposure": 9.8,
+     "jolts_exact": false,
+     "btos_exact": false
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 5023.5,
+    "payroll_change": 2.77,
+    "payroll_rel": -1.36,
+    "pay_latest": 25.11,
+    "pay_change": 18.11,
+    "pay_rel": 1.69,
+    "openings_rel": -1.28,
+    "hires_rel": -8.04,
+    "openings_change": -36.86,
+    "hires_change": -25.99,
+    "exposure": 8.1,
+    "ai_use": 21.8,
+    "ai_use_change": 9.92
+   },
+   "quality": {
+    "openings_rel": 0.0,
+    "hires_rel": 0.0,
+    "ai_use": 0.0,
+    "ai_use_change": 0.0
+   },
+   "exposure_detail": {
+    "mean": 0.0812,
+    "zero_share": 0.5473,
+    "coverage": 0.9659,
+    "employment_2025_thousands": 5032.8
+   },
+   "pay_missing_components": [],
+   "btos_detail": {
+    "31-33": {
+     "latest": 24.8,
+     "latest_period": "202625",
+     "first_mean": 12.15,
+     "last_mean": 24.07,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 12.96
+    },
+    "44-45": {
+     "latest": 20.2,
+     "latest_period": "202625",
+     "first_mean": 12.38,
+     "last_mean": 19.98,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 8.26
+    }
+   },
+   "history": {
+    "2006": 4368,
+    "2007": 4394,
+    "2008": 4407,
+    "2009": 4347,
+    "2010": 4317,
+    "2011": 4338,
+    "2012": 4386,
+    "2013": 4460,
+    "2014": 4547,
+    "2015": 4635,
+    "2016": 4709,
+    "2017": 4746,
+    "2018": 4755,
+    "2019": 4779,
+    "2020": 4777,
+    "2021": 4810,
+    "2022": 4888,
+    "2023": 4959,
+    "2024": 5000,
+    "2025": 5037
+   },
+   "latest_month": "2026-11",
+   "normalised": {
+    "exposure": 2.2,
+    "ai_use": 24.9,
+    "ai_use_change": 74.1,
+    "payroll_rel": 35.5,
+    "openings_rel": 39.5,
+    "hires_rel": 70.9
+   },
+   "strength": 13.5,
+   "strength_confidence": 75,
+   "speed": 61.4,
+   "speed_confidence": 58,
+   "combined": 37.5,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 6
+  },
+  {
+   "name": "Health care",
+   "components": [
+    {
+     "naics": "621-623",
+     "name": "Health care (ambulatory, hospitals, nursing)",
+     "ces": "CES6562000101",
+     "ces_minus": null,
+     "ces_pay": "CES6562000103",
+     "jolts": "620000",
+     "jolts_name": "Health care and social assistance",
+     "btos": "62",
+     "matrix": [
+      "621000",
+      "622000",
+      "623000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 18105.2,
+     "exposure": 10.7,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "3254",
+     "name": "Pharmaceuticals and medicines",
+     "ces": "CES3232540001",
+     "ces_minus": null,
+     "ces_pay": "CES3232540003",
+     "jolts": "340000",
+     "jolts_name": "Nondurable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "325400"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 355.3,
+     "exposure": 12.0,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "3391",
+     "name": "Medical equipment and supplies",
+     "ces": "CES3133910001",
+     "ces_minus": null,
+     "ces_pay": "CES3133910003",
+     "jolts": "320000",
+     "jolts_name": "Durable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "339100"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 325.8,
+     "exposure": 13.4,
+     "jolts_exact": false,
+     "btos_exact": false
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 19121.2,
+    "payroll_change": 12.55,
+    "payroll_rel": 8.42,
+    "pay_latest": 39.82,
+    "pay_change": 13.78,
+    "pay_rel": -2.64,
+    "openings_rel": 5.73,
+    "hires_rel": 7.19,
+    "openings_change": -29.85,
+    "hires_change": -10.76,
+    "exposure": 10.8,
+    "ai_use": 26.3,
+    "ai_use_change": 5.73
+   },
+   "quality": {
+    "openings_rel": 0.0,
+    "hires_rel": 0.0,
+    "ai_use": 0.0,
+    "ai_use_change": 0.0
+   },
+   "exposure_detail": {
+    "mean": 0.1078,
+    "zero_share": 0.3106,
+    "coverage": 0.8617,
+    "employment_2025_thousands": 19919.3
+   },
+   "pay_missing_components": [],
+   "btos_detail": {
+    "62": {
+     "latest": 26.4,
+     "latest_period": "202625",
+     "first_mean": 20.43,
+     "last_mean": 25.45,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 5.46
+    },
+    "31-33": {
+     "latest": 24.8,
+     "latest_period": "202625",
+     "first_mean": 12.15,
+     "last_mean": 24.07,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 12.96
+    }
+   },
+   "history": {
+    "2006": 13197,
+    "2007": 13547,
+    "2008": 13890,
+    "2009": 14134,
+    "2010": 14357,
+    "2011": 14604,
+    "2012": 14860,
+    "2013": 15073,
+    "2014": 15261,
+    "2015": 15632,
+    "2016": 16009,
+    "2017": 16320,
+    "2018": 16578,
+    "2019": 16901,
+    "2020": 16480,
+    "2021": 16654,
+    "2022": 16988,
+    "2023": 17631,
+    "2024": 18315,
+    "2025": 18786
+   },
+   "latest_month": "2026-10",
+   "normalised": {
+    "exposure": 10.9,
+    "ai_use": 37.4,
+    "ai_use_change": 17.9,
+    "payroll_rel": 0.0,
+    "openings_rel": 22.0,
+    "hires_rel": 0.0
+   },
+   "strength": 24.1,
+   "strength_confidence": 75,
+   "speed": 12.6,
+   "speed_confidence": 58,
+   "combined": 18.4,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 10
+  },
+  {
+   "name": "Financials",
+   "components": [
+    {
+     "naics": "52",
+     "name": "Finance and insurance",
+     "ces": "CES5552000001",
+     "ces_minus": null,
+     "ces_pay": null,
+     "jolts": "520000",
+     "jolts_name": "Finance and insurance",
+     "btos": "52",
+     "matrix": [
+      "520000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 6738.9,
+     "exposure": 32.7,
+     "jolts_exact": true,
+     "btos_exact": true
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 6674.6,
+    "payroll_change": -0.04,
+    "payroll_rel": -4.17,
+    "pay_latest": null,
+    "pay_change": null,
+    "pay_rel": null,
+    "openings_rel": 14.53,
+    "hires_rel": -6.66,
+    "openings_change": -21.05,
+    "hires_change": -24.61,
+    "exposure": 32.7,
+    "ai_use": 36.5,
+    "ai_use_change": 9.62
+   },
+   "quality": {
+    "openings_rel": 1.0,
+    "hires_rel": 1.0,
+    "ai_use": 1.0,
+    "ai_use_change": 1.0
+   },
+   "exposure_detail": {
+    "mean": 0.3269,
+    "zero_share": 0.0206,
+    "coverage": 0.9765,
+    "employment_2025_thousands": 6728.1
+   },
+   "pay_missing_components": [
+    "52"
+   ],
+   "btos_detail": {
+    "52": {
+     "latest": 36.5,
+     "latest_period": "202625",
+     "first_mean": 30.12,
+     "last_mean": 38.98,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 9.62
+    }
+   },
+   "history": {
+    "2006": 6194,
+    "2007": 6179,
+    "2008": 6076,
+    "2009": 5844,
+    "2010": 5761,
+    "2011": 5769,
+    "2012": 5828,
+    "2013": 5886,
+    "2014": 5931,
+    "2015": 6035,
+    "2016": 6148,
+    "2017": 6262,
+    "2018": 6336,
+    "2019": 6433,
+    "2020": 6489,
+    "2021": 6544,
+    "2022": 6677,
+    "2023": 6717,
+    "2024": 6704,
+    "2025": 6739
+   },
+   "latest_month": "2026-11",
+   "normalised": {
+    "exposure": 81.1,
+    "ai_use": 65.9,
+    "ai_use_change": 70.1,
+    "payroll_rel": 45.7,
+    "openings_rel": 0.0,
+    "hires_rel": 64.4
+   },
+   "strength": 73.5,
+   "strength_confidence": 100,
+   "speed": 53.4,
+   "speed_confidence": 100,
+   "combined": 63.5,
+   "missing": [
+    "market_value",
+    "pay_rel"
+   ],
+   "rank": 3
+  },
+  {
+   "name": "Information technology",
+   "components": [
+    {
+     "naics": "334",
+     "name": "Computer and electronic products",
+     "ces": "CES3133400001",
+     "ces_minus": null,
+     "ces_pay": "CES3133400003",
+     "jolts": "320000",
+     "jolts_name": "Durable goods manufacturing",
+     "btos": "31-33",
+     "matrix": [
+      "334000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 997.7,
+     "exposure": 21.2,
+     "jolts_exact": false,
+     "btos_exact": false
+    },
+    {
+     "naics": "5132",
+     "name": "Software publishers",
+     "ces": "CES5051320001",
+     "ces_minus": null,
+     "ces_pay": "CES5051320003",
+     "jolts": "510000",
+     "jolts_name": "Information",
+     "btos": "51",
+     "matrix": [
+      "513200"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 654.3,
+     "exposure": 44.9,
+     "jolts_exact": true,
+     "btos_exact": false
+    },
+    {
+     "naics": "518",
+     "name": "Computing infrastructure and data processing",
+     "ces": "CES5051800001",
+     "ces_minus": null,
+     "ces_pay": "CES5051800003",
+     "jolts": "510000",
+     "jolts_name": "Information",
+     "btos": "51",
+     "matrix": [
+      "518000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 479.9,
+     "exposure": 42.3,
+     "jolts_exact": true,
+     "btos_exact": false
+    },
+    {
+     "naics": "5415",
+     "name": "Computer systems design",
+     "ces": "CES6054150001",
+     "ces_minus": null,
+     "ces_pay": "CES6054150003",
+     "jolts": "540099",
+     "jolts_name": "Professional and business services",
+     "btos": "54",
+     "matrix": [
+      "541500"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 2399.4,
+     "exposure": 42.6,
+     "jolts_exact": false,
+     "btos_exact": false
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 4482.7,
+    "payroll_change": -2.64,
+    "payroll_rel": -6.77,
+    "pay_latest": 59.15,
+    "pay_change": 14.38,
+    "pay_rel": -2.04,
+    "openings_rel": -9.05,
+    "hires_rel": -5.59,
+    "openings_change": -44.63,
+    "hires_change": -23.54,
+    "exposure": 38.6,
+    "ai_use": 40.5,
+    "ai_use_change": 10.48
+   },
+   "quality": {
+    "openings_rel": 0.2503135586051148,
+    "hires_rel": 0.2503135586051148,
+    "ai_use": 0.0,
+    "ai_use_change": 0.0
+   },
+   "exposure_detail": {
+    "mean": 0.3858,
+    "zero_share": 0.0436,
+    "coverage": 0.8877,
+    "employment_2025_thousands": 4498.9
+   },
+   "pay_missing_components": [],
+   "btos_detail": {
+    "31-33": {
+     "latest": 24.8,
+     "latest_period": "202625",
+     "first_mean": 12.15,
+     "last_mean": 24.07,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 12.96
+    },
+    "51": {
+     "latest": 48.7,
+     "latest_period": "202625",
+     "first_mean": 36.83,
+     "last_mean": 47.3,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 11.39
+    },
+    "54": {
+     "latest": 43.2,
+     "latest_period": "202625",
+     "first_mean": 33.45,
+     "last_mean": 41.75,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 9.02
+    }
+   },
+   "history": {
+    "2006": 3101,
+    "2007": 3167,
+    "2008": 3205,
+    "2009": 3060,
+    "2010": 3039,
+    "2011": 3146,
+    "2012": 3240,
+    "2013": 3322,
+    "2014": 3417,
+    "2015": 3572,
+    "2016": 3674,
+    "2017": 3757,
+    "2018": 3885,
+    "2019": 4041,
+    "2020": 4086,
+    "2021": 4288,
+    "2022": 4604,
+    "2023": 4661,
+    "2024": 4591,
+    "2025": 4531
+   },
+   "latest_month": "2026-10",
+   "normalised": {
+    "exposure": 100.0,
+    "ai_use": 77.1,
+    "ai_use_change": 81.6,
+    "payroll_rel": 55.2,
+    "openings_rel": 58.9,
+    "hires_rel": 59.5
+   },
+   "strength": 88.5,
+   "strength_confidence": 75,
+   "speed": 69.7,
+   "speed_confidence": 58,
+   "combined": 79.1,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 2
+  },
+  {
+   "name": "Communication services",
+   "components": [
+    {
+     "naics": "5131",
+     "name": "Newspaper, periodical and book publishers",
+     "ces": "CES5051310001",
+     "ces_minus": null,
+     "ces_pay": "CES5051310003",
+     "jolts": "510000",
+     "jolts_name": "Information",
+     "btos": "51",
+     "matrix": [
+      "513100"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 252.5,
+     "exposure": 30.7,
+     "jolts_exact": true,
+     "btos_exact": false
+    },
+    {
+     "naics": "512",
+     "name": "Motion picture and sound recording",
+     "ces": "CES5051200001",
+     "ces_minus": null,
+     "ces_pay": "CES5051200003",
+     "jolts": "510000",
+     "jolts_name": "Information",
+     "btos": "51",
+     "matrix": [
+      "512000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 354.5,
+     "exposure": 13.1,
+     "jolts_exact": true,
+     "btos_exact": false
+    },
+    {
+     "naics": "516",
+     "name": "Broadcasting and content providers",
+     "ces": "CES5051600001",
+     "ces_minus": null,
+     "ces_pay": "CES5051600003",
+     "jolts": "510000",
+     "jolts_name": "Information",
+     "btos": "51",
+     "matrix": [
+      "516000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 341.5,
+     "exposure": 26.8,
+     "jolts_exact": true,
+     "btos_exact": false
+    },
+    {
+     "naics": "517",
+     "name": "Telecommunications",
+     "ces": "CES5051700001",
+     "ces_minus": null,
+     "ces_pay": "CES5051700003",
+     "jolts": "510000",
+     "jolts_name": "Information",
+     "btos": "51",
+     "matrix": [
+      "517000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 596.6,
+     "exposure": 24.2,
+     "jolts_exact": true,
+     "btos_exact": false
+    },
+    {
+     "naics": "519",
+     "name": "Web search portals and other information",
+     "ces": "CES5051900001",
+     "ces_minus": null,
+     "ces_pay": "CES5051900003",
+     "jolts": "510000",
+     "jolts_name": "Information",
+     "btos": "51",
+     "matrix": [
+      "519000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 181.6,
+     "exposure": 40.0,
+     "jolts_exact": true,
+     "btos_exact": false
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 1663.1,
+    "payroll_change": -14.99,
+    "payroll_rel": -19.12,
+    "pay_latest": 48.22,
+    "pay_change": 14.62,
+    "pay_rel": -1.8,
+    "openings_rel": -25.48,
+    "hires_rel": -5.77,
+    "openings_change": -61.06,
+    "hires_change": -23.72,
+    "exposure": 25.0,
+    "ai_use": 48.7,
+    "ai_use_change": 11.39
+   },
+   "quality": {
+    "openings_rel": 1.0,
+    "hires_rel": 1.0,
+    "ai_use": 0.0,
+    "ai_use_change": 0.0
+   },
+   "exposure_detail": {
+    "mean": 0.2504,
+    "zero_share": 0.1382,
+    "coverage": 0.8994,
+    "employment_2025_thousands": 1702.5
+   },
+   "pay_missing_components": [],
+   "btos_detail": {
+    "51": {
+     "latest": 48.7,
+     "latest_period": "202625",
+     "first_mean": 36.83,
+     "last_mean": 47.3,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 11.39
+    }
+   },
+   "history": {
+    "2006": 2531,
+    "2007": 2509,
+    "2008": 2460,
+    "2009": 2297,
+    "2010": 2203,
+    "2011": 2156,
+    "2012": 2133,
+    "2013": 2135,
+    "2014": 2131,
+    "2015": 2120,
+    "2016": 2132,
+    "2017": 2113,
+    "2018": 2090,
+    "2019": 2055,
+    "2020": 1853,
+    "2021": 1896,
+    "2022": 1956,
+    "2023": 1869,
+    "2024": 1797,
+    "2025": 1727
+   },
+   "latest_month": "2026-10",
+   "normalised": {
+    "exposure": 56.4,
+    "ai_use": 100.0,
+    "ai_use_change": 93.8,
+    "payroll_rel": 100.0,
+    "openings_rel": 100.0,
+    "hires_rel": 60.3
+   },
+   "strength": 78.2,
+   "strength_confidence": 75,
+   "speed": 90.3,
+   "speed_confidence": 75,
+   "combined": 84.2,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 1
+  },
+  {
+   "name": "Utilities",
+   "components": [
+    {
+     "naics": "22",
+     "name": "Utilities",
+     "ces": "CES4422000001",
+     "ces_minus": null,
+     "ces_pay": "CES4422000003",
+     "jolts": "480099",
+     "jolts_name": "Transportation, warehousing and utilities",
+     "btos": "22",
+     "matrix": [
+      "221000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 601.2,
+     "exposure": 13.4,
+     "jolts_exact": false,
+     "btos_exact": true
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 607.9,
+    "payroll_change": 8.72,
+    "payroll_rel": 4.59,
+    "pay_latest": 55.55,
+    "pay_change": 17.08,
+    "pay_rel": 0.66,
+    "openings_rel": -2.15,
+    "hires_rel": 4.76,
+    "openings_change": -37.73,
+    "hires_change": -13.19,
+    "exposure": 13.4,
+    "ai_use": 18.4,
+    "ai_use_change": 6.62
+   },
+   "quality": {
+    "openings_rel": 0.0,
+    "hires_rel": 0.0,
+    "ai_use": 1.0,
+    "ai_use_change": 1.0
+   },
+   "exposure_detail": {
+    "mean": 0.1339,
+    "zero_share": 0.3935,
+    "coverage": 0.9525,
+    "employment_2025_thousands": 597.9
+   },
+   "pay_missing_components": [],
+   "btos_detail": {
+    "22": {
+     "latest": 18.4,
+     "latest_period": "202625",
+     "first_mean": 13.53,
+     "last_mean": 19.43,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202602"
+     ],
+     "last_periods": [
+      "202621",
+      "202622",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 6.62
+    }
+   },
+   "history": {
+    "2006": 548,
+    "2007": 553,
+    "2008": 559,
+    "2009": 560,
+    "2010": 553,
+    "2011": 553,
+    "2012": 553,
+    "2013": 552,
+    "2014": 551,
+    "2015": 556,
+    "2016": 556,
+    "2017": 555,
+    "2018": 553,
+    "2019": 549,
+    "2020": 543,
+    "2021": 545,
+    "2022": 559,
+    "2023": 576,
+    "2024": 592,
+    "2025": 601
+   },
+   "latest_month": "2026-11",
+   "normalised": {
+    "exposure": 19.2,
+    "ai_use": 15.4,
+    "ai_use_change": 29.8,
+    "payroll_rel": 13.9,
+    "openings_rel": 41.7,
+    "hires_rel": 11.3
+   },
+   "strength": 17.3,
+   "strength_confidence": 100,
+   "speed": 26.1,
+   "speed_confidence": 83,
+   "combined": 21.7,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 9
+  },
+  {
+   "name": "Real estate",
+   "components": [
+    {
+     "naics": "531",
+     "name": "Real estate",
+     "ces": "CES5553100001",
+     "ces_minus": null,
+     "ces_pay": "CES5553100003",
+     "jolts": "530000",
+     "jolts_name": "Real estate and rental and leasing",
+     "btos": "53",
+     "matrix": [
+      "531000"
+     ],
+     "matrix_minus": null,
+     "payroll_2025": 1857.3,
+     "exposure": 19.8,
+     "jolts_exact": true,
+     "btos_exact": false
+    }
+   ],
+   "indicators": {
+    "market_value": null,
+    "payroll_latest": 1849.6,
+    "payroll_change": 1.66,
+    "payroll_rel": -2.47,
+    "pay_latest": 35.72,
+    "pay_change": 9.81,
+    "pay_rel": -6.61,
+    "openings_rel": -13.11,
+    "hires_rel": -11.57,
+    "openings_change": -48.69,
+    "hires_change": -29.52,
+    "exposure": 19.8,
+    "ai_use": 29.9,
+    "ai_use_change": 8.37
+   },
+   "quality": {
+    "openings_rel": 1.0,
+    "hires_rel": 1.0,
+    "ai_use": 0.0,
+    "ai_use_change": 0.0
+   },
+   "exposure_detail": {
+    "mean": 0.1984,
+    "zero_share": 0.2973,
+    "coverage": 0.9749,
+    "employment_2025_thousands": 1823.4
+   },
+   "pay_missing_components": [],
+   "btos_detail": {
+    "53": {
+     "latest": 29.9,
+     "latest_period": "202625",
+     "first_mean": 23.77,
+     "last_mean": 31.48,
+     "first_periods": [
+      "202524",
+      "202525",
+      "202526",
+      "202601"
+     ],
+     "last_periods": [
+      "202622",
+      "202623",
+      "202624",
+      "202625"
+     ],
+     "change_pp_per_year": 8.37
+    }
+   },
+   "history": {
+    "2006": 1499,
+    "2007": 1500,
+    "2008": 1484,
+    "2009": 1420,
+    "2010": 1396,
+    "2011": 1401,
+    "2012": 1420,
+    "2013": 1458,
+    "2014": 1487,
+    "2015": 1517,
+    "2016": 1557,
+    "2017": 1605,
+    "2018": 1662,
+    "2019": 1717,
+    "2020": 1696,
+    "2021": 1751,
+    "2022": 1819,
+    "2023": 1852,
+    "2024": 1859,
+    "2025": 1857
+   },
+   "latest_month": "2026-11",
+   "normalised": {
+    "exposure": 39.7,
+    "ai_use": 47.5,
+    "ai_use_change": 53.3,
+    "payroll_rel": 39.5,
+    "openings_rel": 69.1,
+    "hires_rel": 87.3
+   },
+   "strength": 43.6,
+   "strength_confidence": 75,
+   "speed": 59.3,
+   "speed_confidence": 75,
+   "combined": 51.5,
+   "missing": [
+    "market_value"
+   ],
+   "rank": 4
+  }
+ ],
+ "people": {
+  "LNS14000000": {
+   "series": "LNS14000000",
+   "title": "Unemployment rate (U-3), seasonally adjusted",
+   "history": {
+    "2006": 4.608,
+    "2007": 4.617,
+    "2008": 5.8,
+    "2009": 9.283,
+    "2010": 9.608,
+    "2011": 8.933,
+    "2012": 8.075,
+    "2013": 7.358,
+    "2014": 6.158,
+    "2015": 5.275,
+    "2016": 4.875,
+    "2017": 4.358,
+    "2018": 3.892,
+    "2019": 3.675,
+    "2020": 8.1,
+    "2021": 5.35,
+    "2022": 3.65,
+    "2023": 3.625,
+    "2024": 4.025,
+    "2025": null
+   },
+   "latest": 4.0,
+   "latest_month": "2026-11",
+   "base_2022": 3.6,
+   "mean_2019": 3.7
+  },
+  "LNS13327709": {
+   "series": "LNS13327709",
+   "title": "U-6 rate: unemployed, marginally attached and part time for economic reasons, seasonally adjusted",
+   "history": {
+    "2006": 8.233,
+    "2007": 8.333,
+    "2008": 10.55,
+    "2009": 16.258,
+    "2010": 16.742,
+    "2011": 15.933,
+    "2012": 14.683,
+    "2013": 13.792,
+    "2014": 12.033,
+    "2015": 10.45,
+    "2016": 9.625,
+    "2017": 8.517,
+    "2018": 7.725,
+    "2019": 7.15,
+    "2020": 13.667,
+    "2021": 9.408,
+    "2022": 6.875,
+    "2023": 6.883,
+    "2024": 7.525,
+    "2025": null
+   },
+   "latest": 7.5,
+   "latest_month": "2026-11",
+   "base_2022": 6.9,
+   "mean_2019": 7.2
+  },
+  "LNU05026645": {
+   "series": "LNU05026645",
+   "title": "Discouraged workers, not seasonally adjusted (thousands)",
+   "history": {
+    "2006": 381.083,
+    "2007": 369.417,
+    "2008": 461.583,
+    "2009": 777.75,
+    "2010": 1172.75,
+    "2011": 989.0,
+    "2012": 908.917,
+    "2013": 861.167,
+    "2014": 739.0,
+    "2015": 664.417,
+    "2016": 553.25,
+    "2017": 475.833,
+    "2018": 423.5,
+    "2019": 381.833,
+    "2020": 574.083,
+    "2021": 510.333,
+    "2022": 406.833,
+    "2023": 370.333,
+    "2024": 408.083,
+    "2025": null
+   },
+   "latest": 358.0,
+   "latest_month": "2026-11",
+   "base_2022": 406.8,
+   "mean_2019": 381.8
+  },
+  "LNU05026642": {
+   "series": "LNU05026642",
+   "title": "Marginally attached to the labor force, not seasonally adjusted (thousands)",
+   "history": {
+    "2006": 1447.833,
+    "2007": 1395.333,
+    "2008": 1613.583,
+    "2009": 2226.25,
+    "2010": 2487.417,
+    "2011": 2572.75,
+    "2012": 2516.417,
+    "2013": 2359.5,
+    "2014": 2207.25,
+    "2015": 1955.417,
+    "2016": 1803.5,
+    "2017": 1587.167,
+    "2018": 1517.167,
+    "2019": 1403.333,
+    "2020": 1962.167,
+    "2021": 1782.083,
+    "2022": 1483.583,
+    "2023": 1458.583,
+    "2024": 1557.75,
+    "2025": null
+   },
+   "latest": 1532.0,
+   "latest_month": "2026-11",
+   "base_2022": 1483.6,
+   "mean_2019": 1403.3
+  },
+  "LNS15026639": {
+   "series": "LNS15026639",
+   "title": "Not in the labor force, want a job now, seasonally adjusted (thousands)",
+   "history": {
+    "2006": 4784.833,
+    "2007": 4697.25,
+    "2008": 4988.333,
+    "2009": 5895.0,
+    "2010": 6065.25,
+    "2011": 6434.75,
+    "2012": 6561.25,
+    "2013": 6390.0,
+    "2014": 6322.75,
+    "2015": 6080.833,
+    "2016": 5848.5,
+    "2017": 5516.833,
+    "2018": 5247.917,
+    "2019": 5042.583,
+    "2020": 7122.167,
+    "2021": 6328.667,
+    "2022": 5639.167,
+    "2023": 5330.333,
+    "2024": 5590.167,
+    "2025": null
+   },
+   "latest": 5477.0,
+   "latest_month": "2026-11",
+   "base_2022": 5639.2,
+   "mean_2019": 5042.6
+  },
+  "LNS11300060": {
+   "series": "LNS11300060",
+   "title": "Labor force participation rate, ages 25 to 54, seasonally adjusted",
+   "history": {
+    "2006": 82.908,
+    "2007": 83.0,
+    "2008": 83.108,
+    "2009": 82.65,
+    "2010": 82.15,
+    "2011": 81.583,
+    "2012": 81.442,
+    "2013": 81.008,
+    "2014": 80.917,
+    "2015": 80.858,
+    "2016": 81.3,
+    "2017": 81.675,
+    "2018": 82.042,
+    "2019": 82.5,
+    "2020": 81.417,
+    "2021": 81.558,
+    "2022": 82.45,
+    "2023": 83.275,
+    "2024": 83.592,
+    "2025": null
+   },
+   "latest": 83.5,
+   "latest_month": "2026-11",
+   "base_2022": 82.5,
+   "mean_2019": 82.5
+  },
+  "LNS12032192": {
+   "series": "LNS12032192",
+   "title": "Self-employed, unincorporated, nonagricultural industries, seasonally adjusted (thousands)",
+   "history": {
+    "2006": 9689.5,
+    "2007": 9558.417,
+    "2008": 9218.0,
+    "2009": 8993.25,
+    "2010": 8858.667,
+    "2011": 8603.0,
+    "2012": 8749.5,
+    "2013": 8619.083,
+    "2014": 8604.167,
+    "2015": 8664.417,
+    "2016": 8750.583,
+    "2017": 8736.0,
+    "2018": 8941.917,
+    "2019": 8798.917,
+    "2020": 8512.667,
+    "2021": 9226.667,
+    "2022": 9128.833,
+    "2023": 9032.333,
+    "2024": 9258.333,
+    "2025": null
+   },
+   "latest": 8933.0,
+   "latest_month": "2026-11",
+   "base_2022": 9128.8,
+   "mean_2019": 8798.9
+  },
+  "SNAP": {
+   "series": "USDA FNS SNAP annual summary",
+   "title": "SNAP average monthly participation, fiscal year (thousands)",
+   "history": {
+    "2006": 26549.0,
+    "2007": 26316.0,
+    "2008": 28223.0,
+    "2009": 33490.0,
+    "2010": 40302.0,
+    "2011": 44709.0,
+    "2012": 46609.0,
+    "2013": 47636.0,
+    "2014": 46664.0,
+    "2015": 45767.0,
+    "2016": 44220.0,
+    "2017": 42317.0,
+    "2018": 40776.0,
+    "2019": 35702.0,
+    "2020": 39853.0,
+    "2021": 41604.0,
+    "2022": 41208.0,
+    "2023": 42177.0,
+    "2024": 41709.0,
+    "2025": 42142.0
+   },
+   "latest": 42142.0,
+   "latest_month": "FY2025",
+   "base_2022": 41208.0,
+   "mean_2019": 35702.0,
+   "as_of": "December 11, 2026"
+  }
+ },
+ "dol_weekly": {
+  "source": "U.S. Department of Labor, Unemployment Insurance Weekly Claims news release, 31 December 2026",
+  "url": "https://www.dol.gov/ui/data.pdf",
+  "week_ending": "2026-12-19",
+  "insured_unemployment_sa": 1637000,
+  "insured_unemployment_sa_prior_year": 1860000,
+  "insured_unemployment_rate_sa": 1.1,
+  "insured_unemployment_rate_sa_prior_year": 1.2,
+  "history": null,
+  "history_note": "The yearly series (oui.doleta.gov claims data) refused automated reading on 1 January 2027."
+ },
+ "contractors": {
+  "source": "BLS, Contingent and Alternative Employment Arrangements, July 2023 (USDL-24-2267, released 8 November 2024)",
+  "url": "https://www.bls.gov/news.release/conemp.nr0.htm",
+  "table_url": "https://www.bls.gov/news.release/conemp.t05.htm",
+  "surveys": [
+   {
+    "survey": "May 2017",
+    "share_of_employment": 6.9,
+    "count_thousands": null
+   },
+   {
+    "survey": "July 2023",
+    "share_of_employment": 7.4,
+    "count_thousands": 11904
+   }
+  ],
+  "cadence": "Prior to July 2023, data on contingent and alternative employment arrangements were collected periodically between February 1995 and May 2017."
+ },
+ "ssdi": {
+  "source": "Social Security Administration, disabled-worker beneficiaries",
+  "url": "https://www.ssa.gov/oact/STATS/dibStat.html",
+  "history": null,
+  "history_note": "ssa.gov refused automated reading on 1 January 2027; the series is left out until it can be read."
+ },
+ "market_value": {
+  "source": "S&P Dow Jones Indices, S&P 500 sector weights",
+  "url": "https://www.spglobal.com/spdji/en/indices/equity/sp-500/",
+  "values": null,
+  "note": "spglobal.com refused automated reading of the index page, factsheet and sector dashboard on 1 January 2027. No official series gives market value by sector."
+ },
+ "claims": [
+  {
+   "id": "use",
+   "claim": "AI use centres on computing, office and finance work.",
+   "items": [
+    {
+     "source": "Anthropic",
+     "stance": 1,
+     "text": "Computing leads, then office, writing and teaching tasks.",
+     "data_end": "2026-10",
+     "series": null,
+     "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+     "rating": {
+      "official": 0.25,
+      "sample": 1.0,
+      "recency": 1.0,
+      "funder": 0.3,
+      "age_months": 2
+     },
+     "n": 1000000
+    },
+    {
+     "source": "BTOS",
+     "stance": 1,
+     "text": "Highest AI use: Communication services 48.7%, Information technology 40.5%, Financials 36.5%; lowest Energy 12.9% of firms (Dec 2026).",
+     "data_end": "2026-12",
+     "series": "BTOS Sector.xlsx, question 7",
+     "url": null,
+     "rating": {
+      "official": 0.75,
+      "sample": 0.5,
+      "recency": 1.0,
+      "funder": 1.0,
+      "age_months": 0
+     },
+     "n": null
+    }
+   ],
+   "verdicts": {
+    "Base": [
+     1.0,
+     "Supported"
+    ],
+    "Equal": [
+     1.0,
+     "Supported"
+    ],
+    "Official first": [
+     1.0,
+     "Supported"
+    ],
+    "Sample first": [
+     1.0,
+     "Supported"
+    ],
+    "Recent first": [
+     1.0,
+     "Supported"
+    ],
+    "Base, Anthropic counted": [
+     1.0,
+     "Supported"
+    ]
+   }
+  },
+  {
+   "id": "assist",
+   "claim": "Most AI use helps staff rather than replaces them.",
+   "items": [
+    {
+     "source": "Anthropic",
+     "stance": 1,
+     "text": "52% of Claude.ai conversations augment rather than automate (Nov 2025).",
+     "data_end": "2025-11",
+     "series": null,
+     "url": "https://www.anthropic.com/research/anthropic-economic-index-january-2026-report",
+     "rating": {
+      "official": 0.25,
+      "sample": 1.0,
+      "recency": 0.4,
+      "funder": 0.3,
+      "age_months": 13
+     },
+     "n": 1000000
+    },
+    {
+     "source": "BTOS",
+     "stance": 1,
+     "text": "43.7% of AI users supplement staff tasks, 10.1% replace them; 87.9% saw no change in staff numbers.",
+     "data_end": "2026-12",
+     "series": "BTOS AI supplement Q3; National.xlsx question 9",
+     "url": null,
+     "rating": {
+      "official": 0.75,
+      "sample": 0.5,
+      "recency": 1.0,
+      "funder": 1.0,
+      "age_months": 0
+     },
+     "n": null
+    }
+   ],
+   "verdicts": {
+    "Base": [
+     1.0,
+     "Supported"
+    ],
+    "Equal": [
+     1.0,
+     "Supported"
+    ],
+    "Official first": [
+     1.0,
+     "Supported"
+    ],
+    "Sample first": [
+     1.0,
+     "Supported"
+    ],
+    "Recent first": [
+     1.0,
+     "Supported"
+    ],
+    "Base, Anthropic counted": [
+     1.0,
+     "Supported"
+    ]
+   }
+  },
+  {
+   "id": "unemployment",
+   "claim": "Unemployment has not risen faster for the workers most exposed to AI.",
+   "items": [
+    {
+     "source": "Anthropic",
+     "stance": 1,
+     "text": "No detectable rise for the most exposed workers (March); a stable gap between above- and below-average exposure (December).",
+     "data_end": "2026-11",
+     "series": null,
+     "url": "https://www.anthropic.com/research/labor-market-impacts",
+     "rating": {
+      "official": 0.25,
+      "sample": 0.8,
+      "recency": 1.0,
+      "funder": 0.3,
+      "age_months": 1
+     },
+     "n": 60000
+    },
+    {
+     "source": "CPS",
+     "stance": 0,
+     "text": "Unemployment 4.0% (Nov 2026) against 3.6% in Nov 2022. National totals do not separate exposure groups.",
+     "data_end": "2026-11",
+     "series": "LNS14000000",
+     "url": null,
+     "rating": {
+      "official": 1.0,
+      "sample": 0.8,
+      "recency": 1.0,
+      "funder": 1.0,
+      "age_months": 1
+     },
+     "n": 60000
+    }
+   ],
+   "verdicts": {
+    "Base": [
+     0.0,
+     "Cannot be told"
+    ],
+    "Equal": [
+     0.0,
+     "Cannot be told"
+    ],
+    "Official first": [
+     0.0,
+     "Cannot be told"
+    ],
+    "Sample first": [
+     0.0,
+     "Cannot be told"
+    ],
+    "Recent first": [
+     0.0,
+     "Cannot be told"
+    ],
+    "Base, Anthropic counted": [
+     0.37,
+     "Partly supported"
+    ]
+   }
+  },
+  {
+   "id": "demand",
+   "claim": "Overall demand for workers shows little AI effect so far.",
+   "items": [
+    {
+     "source": "Anthropic",
+     "stance": 1,
+     "text": "Overall demand for workers shows little AI effect so far.",
+     "data_end": "2026-11",
+     "series": null,
+     "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+     "rating": {
+      "official": 0.25,
+      "sample": 0.8,
+      "recency": 1.0,
+      "funder": 0.3,
+      "age_months": 1
+     },
+     "n": 60000
+    },
+    {
+     "source": "JOLTS",
+     "stance": 0.5,
+     "text": "Openings +0.8% and layoffs -6.1% against 2019 (12 months to Oct 2026). Cannot isolate AI.",
+     "data_end": "2026-10",
+     "series": "JTS000000000000000JOL, JTS000000000000000LDL",
+     "url": null,
+     "rating": {
+      "official": 1.0,
+      "sample": 0.8,
+      "recency": 1.0,
+      "funder": 1.0,
+      "age_months": 2
+     },
+     "n": 21000
+    },
+    {
+     "source": "Indeed",
+     "stance": 0.5,
+     "text": "All postings 107.1 on 4 Dec 2026 (1 Feb 2020 = 100); peak 161.2.",
+     "data_end": "2026-12",
+     "series": "aggregate_job_postings_US.csv",
+     "url": null,
+     "rating": {
+      "official": 0.25,
+      "sample": 0.5,
+      "recency": 1.0,
+      "funder": 0.7,
+      "age_months": 0
+     },
+     "n": null
+    }
+   ],
+   "verdicts": {
+    "Base": [
+     0.5,
+     "Partly supported"
+    ],
+    "Equal": [
+     0.5,
+     "Partly supported"
+    ],
+    "Official first": [
+     0.5,
+     "Partly supported"
+    ],
+    "Sample first": [
+     0.5,
+     "Partly supported"
+    ],
+    "Recent first": [
+     0.5,
+     "Partly supported"
+    ],
+    "Base, Anthropic counted": [
+     0.63,
+     "Partly supported"
+    ]
+   }
+  },
+  {
+   "id": "young",
+   "claim": "Hiring into exposed jobs has slowed, most for young workers.",
+   "items": [
+    {
+     "source": "Anthropic",
+     "stance": 1,
+     "text": "Job-finding into highly exposed jobs fell about 14% for ages 22 to 25 from 2022; barely significant.",
+     "data_end": "2026-01",
+     "series": null,
+     "url": "https://www.anthropic.com/research/labor-market-impacts",
+     "rating": {
+      "official": 0.25,
+      "sample": 0.8,
+      "recency": 0.7,
+      "funder": 0.3,
+      "age_months": 11
+     },
+     "n": 60000
+    },
+    {
+     "source": "JOLTS",
+     "stance": 0.5,
+     "text": "Information openings -61.1% and hires -23.7% against 2022. Industry, not age.",
+     "data_end": "2026-10",
+     "series": "JTS510000000000000JOL, JTS510000000000000HIL",
+     "url": null,
+     "rating": {
+      "official": 1.0,
+      "sample": 0.8,
+      "recency": 1.0,
+      "funder": 1.0,
+      "age_months": 2
+     },
+     "n": 21000
+    },
+    {
+     "source": "Indeed",
+     "stance": 0.5,
+     "text": "Software postings 82.0 on 4 Dec 2026 (1 Feb 2020 = 100).",
+     "data_end": "2026-12",
+     "series": "job_postings_by_sector_US.csv",
+     "url": null,
+     "rating": {
+      "official": 0.25,
+      "sample": 0.5,
+      "recency": 1.0,
+      "funder": 0.7,
+      "age_months": 0
+     },
+     "n": null
+    },
+    {
+     "source": "NY Fed",
+     "stance": 0.5,
+     "text": "Recent computer science graduates 7.0% unemployed against 4.2% for all recent graduates (2024 survey year).",
+     "data_end": "2024-12",
+     "series": "college-labor-outcomes-by-major-data.csv",
+     "url": null,
+     "rating": {
+      "official": 0.5,
+      "sample": 0.5,
+      "recency": 0.4,
+      "funder": 1.0,
+      "age_months": 24
+     },
+     "n": null
+    }
+   ],
+   "verdicts": {
+    "Base": [
+     0.5,
+     "Partly supported"
+    ],
+    "Equal": [
+     0.5,
+     "Partly supported"
+    ],
+    "Official first": [
+     0.5,
+     "Partly supported"
+    ],
+    "Sample first": [
+     0.5,
+     "Partly supported"
+    ],
+    "Recent first": [
+     0.5,
+     "Partly supported"
+    ],
+    "Base, Anthropic counted": [
+     0.59,
+     "Partly supported"
+    ]
+   }
+  },
+  {
+   "id": "hire_less",
+   "claim": "Many firms hire less because of AI.",
+   "items": [
+    {
+     "source": "Anthropic",
+     "stance": 1,
+     "text": "Two-thirds of 58 interviewed customers hire less because of AI.",
+     "data_end": "2026-10",
+     "series": null,
+     "url": "https://www.anthropic.com/research/working-with-ai",
+     "rating": {
+      "official": 0.25,
+      "sample": 0.2,
+      "recency": 1.0,
+      "funder": 0.3,
+      "age_months": 2
+     },
+     "n": 58
+    },
+    {
+     "source": "BTOS",
+     "stance": -1,
+     "text": "3.1% of firms say AI cut new hires; 2.0% say it raised them.",
+     "data_end": "2026-12",
+     "series": "BTOS National.xlsx question 10",
+     "url": null,
+     "rating": {
+      "official": 0.75,
+      "sample": 0.5,
+      "recency": 1.0,
+      "funder": 1.0,
+      "age_months": 0
+     },
+     "n": null
+    }
+   ],
+   "verdicts": {
+    "Base": [
+     -1.0,
+     "Not supported"
+    ],
+    "Equal": [
+     -1.0,
+     "Not supported"
+    ],
+    "Official first": [
+     -1.0,
+     "Not supported"
+    ],
+    "Sample first": [
+     -1.0,
+     "Not supported"
+    ],
+    "Recent first": [
+     -1.0,
+     "Not supported"
+    ],
+    "Base, Anthropic counted": [
+     -0.33,
+     "Not supported"
+    ]
+   }
+  },
+  {
+   "id": "headcount",
+   "claim": "Headcount in AI-exposed industries has fallen since 2023.",
+   "items": [
+    {
+     "source": "Anthropic",
+     "stance": 1,
+     "text": "Headcount in exposed industries fell after 2023.",
+     "data_end": "2026-06",
+     "series": null,
+     "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+     "rating": {
+      "official": 0.25,
+      "sample": 1.0,
+      "recency": 0.7,
+      "funder": 0.3,
+      "age_months": 6
+     },
+     "n": 119000
+    },
+    {
+     "source": "CES",
+     "stance": 1,
+     "text": "Information payrolls -12.2% from the Nov 2022 peak; computer systems design -5.3% from Mar 2023 (to Oct 2026).",
+     "data_end": "2026-10",
+     "series": "CES505131..CES505190 sum, CES6054150001",
+     "url": null,
+     "rating": {
+      "official": 1.0,
+      "sample": 1.0,
+      "recency": 1.0,
+      "funder": 1.0,
+      "age_months": 2
+     },
+     "n": 119000
+    }
+   ],
+   "verdicts": {
+    "Base": [
+     1.0,
+     "Supported"
+    ],
+    "Equal": [
+     1.0,
+     "Supported"
+    ],
+    "Official first": [
+     1.0,
+     "Supported"
+    ],
+    "Sample first": [
+     1.0,
+     "Supported"
+    ],
+    "Recent first": [
+     1.0,
+     "Supported"
+    ],
+    "Base, Anthropic counted": [
+     1.0,
+     "Supported"
+    ]
+   }
+  },
+  {
+   "id": "pay",
+   "claim": "Pay grows at similar rates for more and less exposed workers.",
+   "items": [
+    {
+     "source": "Anthropic",
+     "stance": 1,
+     "text": "Real hourly pay grew at similar rates for above- and below-average exposure.",
+     "data_end": "2026-11",
+     "series": null,
+     "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+     "rating": {
+      "official": 0.25,
+      "sample": 0.8,
+      "recency": 1.0,
+      "funder": 0.3,
+      "age_months": 1
+     },
+     "n": 60000
+    },
+    {
+     "source": "CES",
+     "stance": -0.5,
+     "text": "Hourly pay growth since 2022, the three most exposed sectors with pay data (Information technology, Communication services, Real estate) against the three least (Consumer staples, Energy, Materials): -3.7 points. Sector averages, not workers.",
+     "data_end": "2026-11",
+     "series": "CES \u202603 average hourly earnings",
+     "url": null,
+     "rating": {
+      "official": 1.0,
+      "sample": 1.0,
+      "recency": 1.0,
+      "funder": 1.0,
+      "age_months": 1
+     },
+     "n": 119000
+    }
+   ],
+   "verdicts": {
+    "Base": [
+     -0.5,
+     "Not supported"
+    ],
+    "Equal": [
+     -0.5,
+     "Not supported"
+    ],
+    "Official first": [
+     -0.5,
+     "Not supported"
+    ],
+    "Sample first": [
+     -0.5,
+     "Not supported"
+    ],
+    "Recent first": [
+     -0.5,
+     "Not supported"
+    ],
+    "Base, Anthropic counted": [
+     0.03,
+     "Cannot be told"
+    ]
+   }
+  },
+  {
+   "id": "productivity",
+   "claim": "Productivity is rising, partly because of AI.",
+   "items": [
+    {
+     "source": "Anthropic",
+     "stance": 1,
+     "text": "Output per hour rose over 20% in exposed industries since late 2022; AI adds 0.3 to 1 point a year.",
+     "data_end": "2026-06",
+     "series": null,
+     "url": "https://www.anthropic.com/research/economic-index-december-2026-report",
+     "rating": {
+      "official": 0.25,
+      "sample": 1.0,
+      "recency": 0.7,
+      "funder": 0.3,
+      "age_months": 6
+     },
+     "n": 119000
+    },
+    {
+     "source": "Productivity",
+     "stance": 0.5,
+     "text": "Output per hour 2.8% a year since 2022 Q4 against 1.6% in 2019 Q4 to 2022 Q4. AI share not measured.",
+     "data_end": "2026-09",
+     "series": "PRS85006093",
+     "url": null,
+     "rating": {
+      "official": 1.0,
+      "sample": 1.0,
+      "recency": 1.0,
+      "funder": 1.0,
+      "age_months": 3
+     },
+     "n": 119000
+    }
+   ],
+   "verdicts": {
+    "Base": [
+     0.5,
+     "Partly supported"
+    ],
+    "Equal": [
+     0.5,
+     "Partly supported"
+    ],
+    "Official first": [
+     0.5,
+     "Partly supported"
+    ],
+    "Sample first": [
+     0.5,
+     "Partly supported"
+    ],
+    "Recent first": [
+     0.5,
+     "Partly supported"
+    ],
+    "Base, Anthropic counted": [
+     0.67,
+     "Partly supported"
+    ]
+   }
+  }
+ ],
+ "sources": {
+  "bls_api": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "bls_matrix": "https://data.bls.gov/projections/nationalMatrix?queryParams=TE1000&ioType=i",
+  "btos_sector": "https://www.census.gov/hfp/btos/downloads/Sector.xlsx",
+  "btos_national": "https://www.census.gov/hfp/btos/downloads/National.xlsx",
+  "anthropic_exposure": "https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/main/labor_market_impacts/2026_12/job_exposure.csv",
+  "snap": "https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-annualsummary-12.pdf"
+ }
+}

@@ -1,4 +1,18 @@
-# Method and evidence log: Anthropic's reports on AI and work, tested against the hiring data (2027 to 2030)
+# Method and evidence log: AI and U.S. jobs by industry (draft)
+
+## Round 7 (owner review, 1 January 2027): official series, all 11 sectors
+
+The article now follows the site article standard (owner reviews of 31 December 2026 and 1 January 2027). Its numbers come from one data file, [official-data.json](official-data.json), built by scripts:
+
+- `scripts/articles/ai_work_fetch.py CACHE` downloads the BLS API series (CES payrolls and pay, JOLTS openings and hires, CPS, productivity), the BLS Employment Projections staffing matrix, Census BTOS, Anthropic's occupation exposure file, USDA SNAP, Indeed and NY Fed files.
+- `scripts/articles/ai_work_build.py CACHE` builds the data file: 11 GICS sectors mapped to NAICS industries (`ai_work_series.py`), yearly payroll averages 2006 to 2025, changes from the 2022 average to the latest 12 months, task exposure weighted by 2025 staffing, the score and verdict rules.
+- `scripts/articles/ai_work_render.py` writes the page blocks; `--check` fails when the page and the data differ.
+- [recorded-sources.json](recorded-sources.json) holds what was read by hand from pages that refuse scripts (DOL weekly claims, the BLS contractor release, survey sample sizes), and records what could not be read (SSA disability data, S&P sector market values).
+
+The rules for source ratings, verdicts and scores are in the data file (`rules`) and in Appendices A and D of the article. The sections below are the log of rounds 1 to 6; facts.csv is kept as that record.
+
+## Earlier rounds
+
 
 **Research cut-off:** 31 December 2026
 **Data table:** [facts.csv](facts.csv) (289 records, including 41 on Anthropic and the labour market tests)

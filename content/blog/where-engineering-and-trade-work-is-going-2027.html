@@ -7,76 +7,40 @@ rootPath: "../"
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <meta name="description" content="What Anthropic’s reports on AI and work say, whether U.S. job postings, openings, payrolls and pay moved that way, and five predictions to 2030 with the sign that would prove each wrong.">
-    <title>AI is changing tasks faster than jobs: Anthropic’s reports tested against hiring data (2027–2030) | AceEngineer</title>
+    <meta name="description" content="AI exposure, AI use and hiring in all 11 U.S. stock market sectors, scored from official BLS and Census series, with Anthropic's claims tested against other sources.">
+    <title>AI and U.S. jobs by industry, 2027 | AceEngineer</title>
 
     <include src="partials/head-common.html"></include>
 
-<style id="ae-work-trends-2027-reset">#ae-work-trends-2027 :where(*:not(svg, svg *)){all:revert}</style>
 <style>
-#ae-work-trends-2027 *{box-sizing:border-box}
-#ae-work-trends-2027{font:1.62rem/1.52 Georgia,"Times New Roman",serif;color:#1d2733;background:#fff;max-width:880px;margin:3.2rem auto;padding:0 1.6rem}
-#ae-work-trends-2027 h1,#ae-work-trends-2027 h2,#ae-work-trends-2027 h3,#ae-work-trends-2027 .label,#ae-work-trends-2027 .masthead,#ae-work-trends-2027 .tag{font-family:"Segoe UI",Arial,sans-serif}
-#ae-work-trends-2027 h1{font-size:3.0rem;line-height:1.15;color:#0b3d5c;margin:0.4rem 0 0.9rem}
-#ae-work-trends-2027 h2{font-size:1.92rem;line-height:1.22;border-top:1px solid #d5dde5;padding-top:1.0rem;margin:1.9rem 0 0.65rem;color:#173f56}
-#ae-work-trends-2027 h3{font-size:1.5rem;line-height:1.25;color:#0b3d5c;margin:1.0rem 0 0.35rem}
-#ae-work-trends-2027 p{margin:0.7rem 0}
-#ae-work-trends-2027 ul,#ae-work-trends-2027 ol{padding-left:1.3em;margin:0.45rem 0}
-#ae-work-trends-2027 li{margin:.25em 0}
-#ae-work-trends-2027 a{color:#1d5fa8;text-underline-offset:.13em}
-#ae-work-trends-2027 .label{font-size:1.24rem;letter-spacing:.055em;text-transform:uppercase;color:#245476;margin:1.1rem 0 0.25rem}
-#ae-work-trends-2027 .masthead{font-size:1.34rem;color:#49616d;margin:0.15rem 0 0.9rem}
-#ae-work-trends-2027 .answer{font-size:1.55rem;background:#f4f8fb;border-left:4px solid #0b3d5c;padding:0.65rem 0.95rem;margin:1.1rem 0}
-#ae-work-trends-2027 .opinion-box{background:#fafcfd;border:1px solid #d5dde5;border-left:4px solid #0d7680;padding:0.6rem 0.95rem;margin:1.1rem 0}
-#ae-work-trends-2027 .tag{display:inline-block;font-size:1.08rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:0.1rem 0.42rem;border-radius:3px;margin-right:0.3rem;vertical-align:baseline}
-#ae-work-trends-2027 .tag-data{background:#e4eff7;color:#0b3d5c}
-#ae-work-trends-2027 .tag-forecast{background:#e3f3f1;color:#0a5c63}
-#ae-work-trends-2027 .tag-opinion{background:#fbece6;color:#9a3412}
-#ae-work-trends-2027 .chartfig{margin:1.4rem 0}
-#ae-work-trends-2027 .chartfig svg.chart{display:block;width:100%;height:auto;border:1px solid #d5dde5;background:#fff}
-#ae-work-trends-2027 figcaption{font:600 1.36rem/1.36 "Segoe UI",Arial,sans-serif;color:#173f56;margin:0.45rem 0 0.18rem;text-align:left}
-#ae-work-trends-2027 .fignote{font:1.25rem/1.36 "Segoe UI",Arial,sans-serif;color:#415d69;margin:0.25rem 0 0.15rem}
-#ae-work-trends-2027 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:1.1rem 0}
-#ae-work-trends-2027 table{border-collapse:collapse;width:100%;min-width:620px;font:1.3rem/1.35 "Segoe UI",Arial,sans-serif}
-#ae-work-trends-2027 th,#ae-work-trends-2027 td{border-bottom:1px solid #d5dde5;padding:.42em .5em;text-align:left;vertical-align:top}
-#ae-work-trends-2027 thead th{border-bottom:2px solid #0b3d5c;color:#173f56}
-#ae-work-trends-2027 tbody th{font-weight:700;color:#0b3d5c;white-space:nowrap}
-#ae-work-trends-2027 .decisions{display:grid;grid-template-columns:repeat(3,1fr);gap:1.0rem;margin:0.9rem 0}
-#ae-work-trends-2027 .card{border:1px solid #d5dde5;background:#fafcfd;padding:0.75rem 0.9rem}
-#ae-work-trends-2027 .card h3{margin-top:0.1rem}
-#ae-work-trends-2027 .refs ol{font:1.22rem/1.38 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
-#ae-work-trends-2027 summary{cursor:pointer;font:600 1.4rem/1.4 "Segoe UI",Arial,sans-serif;color:#173f56;padding:.3rem 0}
-#ae-work-trends-2027 #claim-table tbody th{white-space:normal;font-weight:600;width:34%}
-#ae-work-trends-2027 .v{font-family:"Segoe UI",Arial,sans-serif}
-#ae-work-trends-2027 .v-yes{color:#0a5c63}
-#ae-work-trends-2027 .v-no{color:#9a3412}
-#ae-work-trends-2027 .v-cant{color:#49616d}
-#ae-work-trends-2027 .reads{font:1.25rem/1.4 "Segoe UI",Arial,sans-serif}
-#ae-work-trends-2027 .mcp-note{background:#f4f8fb;border:1px solid #d5dde5;padding:0.65rem 0.95rem;margin:1.2rem 0}
+#ae-ai-work{max-width:880px;margin:2.4rem auto;padding:0 1.6rem;color:var(--ink);font:1.6rem/1.55 var(--font-ui)}
+#ae-ai-work h1{font-size:3rem;line-height:1.15;color:var(--navy);margin:.4rem 0 .8rem}
+#ae-ai-work h2{font-size:2rem;line-height:1.25;color:var(--navy);border-top:1px solid var(--hairline);padding-top:1rem;margin:2rem 0 .6rem}
+#ae-ai-work p,#ae-ai-work li{margin:.55rem 0}
+#ae-ai-work ul,#ae-ai-work ol{padding-left:1.3em}
+#ae-ai-work .label{font-size:1.25rem;letter-spacing:.05em;text-transform:uppercase;color:var(--navy);margin:0}
+#ae-ai-work .masthead{font-size:1.35rem;margin:0 0 1rem}
+#ae-ai-work .answer{background:var(--tint);border-left:4px solid var(--navy);padding:.7rem 1rem}
+#ae-ai-work .notice{border:1px solid var(--hairline);border-left:4px solid var(--blue);padding:.6rem 1rem}
+#ae-ai-work .tablewrap{overflow-x:auto;margin:1rem 0}
+#ae-ai-work table{border-collapse:collapse;width:100%;font-size:1.35rem;line-height:1.4}
+#ae-ai-work caption{text-align:left;font-weight:700;color:var(--navy);padding:.3rem 0}
+#ae-ai-work th,#ae-ai-work td{border-bottom:1px solid var(--hairline);padding:.4em .5em;text-align:left;vertical-align:top}
+#ae-ai-work thead th{border-bottom:2px solid var(--navy)}
+#ae-ai-work td ul{margin:0;padding-left:1em}
+#ae-ai-work .v{white-space:nowrap}
+#ae-ai-work .v-yes{color:#0a5c63}#ae-ai-work .v-part{color:#245476}#ae-ai-work .v-cant{color:#49616d}#ae-ai-work .v-no{color:#9a3412}
+#ae-ai-work .miss{font-style:italic}
+#ae-ai-work .fold>summary,#ae-ai-work .ap-appendix>summary{cursor:pointer;font-weight:600;color:var(--navy);padding:.35rem 0}
+#ae-ai-work .fignote{font-size:1.3rem}
+#ae-ai-work .refs{font-size:1.3rem;overflow-wrap:anywhere}
 @media (max-width:720px){
-#ae-work-trends-2027{margin:1.6rem auto}
-#ae-work-trends-2027 table{min-width:0}
-#ae-work-trends-2027 thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-#ae-work-trends-2027 tbody tr{display:block;border-top:2px solid #0b3d5c;padding:.3em 0 .6em}
-#ae-work-trends-2027 tbody th,#ae-work-trends-2027 tbody td{display:block;border:0;padding:.25em 0;white-space:normal}
-#ae-work-trends-2027 tbody th{font-size:1.5rem}
-#ae-work-trends-2027 tbody td::before{content:attr(data-label);display:block;font-weight:700;font-size:1.15rem;text-transform:uppercase;letter-spacing:.04em;color:#245476}
-#ae-work-trends-2027 h1{font-size:2.4rem}
-#ae-work-trends-2027 .decisions{grid-template-columns:1fr}
-#ae-work-trends-2027 #claim-table tbody th{width:auto}
-}
-@media (prefers-color-scheme: dark){
-#ae-work-trends-2027:not([data-theme="light"]){color-scheme:dark;color:#e4edf2;background:#061a28}
-#ae-work-trends-2027:not([data-theme="light"]) h1,#ae-work-trends-2027:not([data-theme="light"]) h2,#ae-work-trends-2027:not([data-theme="light"]) h3,#ae-work-trends-2027:not([data-theme="light"]) tbody th{color:#ffffff;border-color:#33607a}
-#ae-work-trends-2027:not([data-theme="light"]) a{color:#8cc8ff}
-#ae-work-trends-2027:not([data-theme="light"]) .label{color:#7fd3cc}
-#ae-work-trends-2027:not([data-theme="light"]) .masthead,#ae-work-trends-2027:not([data-theme="light"]) .fignote,#ae-work-trends-2027:not([data-theme="light"]) figcaption{color:#b7c8d3}
-#ae-work-trends-2027:not([data-theme="light"]) .answer,#ae-work-trends-2027:not([data-theme="light"]) .opinion-box,#ae-work-trends-2027:not([data-theme="light"]) .card,#ae-work-trends-2027:not([data-theme="light"]) .mcp-note{background:#0b2638;border-color:#33607a}
-#ae-work-trends-2027:not([data-theme="light"]) th,#ae-work-trends-2027:not([data-theme="light"]) td{border-color:#33607a}
-#ae-work-trends-2027:not([data-theme="light"]) .v-yes{color:#7fd3cc}
-#ae-work-trends-2027:not([data-theme="light"]) .v-no{color:#ffb38a}
-#ae-work-trends-2027:not([data-theme="light"]) .v-cant{color:#b7c8d3}
-#ae-work-trends-2027:not([data-theme="light"]) thead th{color:#e4edf2;border-color:#7fd3cc}
+#ae-ai-work h1{font-size:2.4rem}
+#ae-ai-work table,#ae-ai-work tbody,#ae-ai-work caption{display:block}
+#ae-ai-work thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ae-ai-work tbody tr{display:block;border-top:2px solid var(--navy);padding:.3em 0 .6em}
+#ae-ai-work tbody th,#ae-ai-work tbody td{display:block;border:0;padding:.2em 0}
+#ae-ai-work tbody td::before{content:attr(data-label);display:block;font-weight:700;font-size:1.15rem;text-transform:uppercase;letter-spacing:.04em}
 }
 </style>
 </head>
@@ -84,302 +48,348 @@ rootPath: "../"
 
     <include src="partials/nav.html"></include>
 
-    <div id="ae-work-trends-2027" class="hs-doc ae-article-scope">
-<main id="main" class="art"><article>
+<main id="main"><article id="ae-ai-work">
 <header>
-<p class="label">Executive Brief · Draft</p>
-<h1 id="title">AI is changing tasks faster than jobs: Anthropic’s reports, the hiring data, and 2030</h1>
-<p class="masthead">AceEngineer · 31 December 2026</p>
+<p class="label">Draft for review</p>
+<h1 id="title">AI and U.S. jobs by industry, 2027</h1>
+<p class="masthead">AceEngineer · 1 January 2027 · data to November 2026</p>
 </header>
 
-<p class="answer"><strong>Answer.</strong> Software and IT job postings are below February 2020 levels, while engineering and trade postings are well above them. Anthropic finds no clear effect of AI on unemployment or pay, and sector pay figures alone cannot settle that question. Layoffs are below their 2019 average and total openings are back near it. Through 2030, plan for fewer entry-level office and software hires and steady demand for engineers and trades, and check that outlook against hiring data each quarter.</p>
+<h2 id="summary">Executive summary</h2>
+<!-- data:summary -->
+<p class="answer" id="summary-text">The question: where AI is changing U.S. work most, and whether official data back Anthropic’s reports. By our score, AI reaches communication services, information technology and financials most. Their tasks are the most exposed, their firms use AI most, and their payrolls grew less than all jobs since 2022. Utilities, health care and energy rank lowest. Official data agree that AI use is uneven and mostly helps staff. They do not back Anthropic’s interview finding that many firms hire less: only 3.1% of firms say so. Managers can use it to choose where to review hiring first. The scores are ours. They do not show that AI caused a change, and they are not a forecast or investment advice.</p>
+<!-- /data:summary -->
+<!-- data:summary-graphic -->
+<script type="application/json" data-article-part="range">
+{"title": "Share of tasks exposed to AI, by sector in rank order (low to high across its industries, median ringed)", "unit": "%", "rows": [{"label": "1. Communication services", "low": 13.1, "median": 26.8, "high": 40.0, "source": "Anthropic exposure, BLS 2025 staffing, 5 industries", "year": 2025}, {"label": "2. Information technology", "low": 21.2, "median": 42.5, "high": 44.9, "source": "Anthropic exposure, BLS 2025 staffing, 4 industries", "year": 2025}, {"label": "3. Financials", "low": 32.7, "median": 32.7, "high": 32.7, "source": "Anthropic exposure, BLS 2025 staffing, 1 industry", "year": 2025}, {"label": "4. Real estate", "low": 19.8, "median": 19.8, "high": 19.8, "source": "Anthropic exposure, BLS 2025 staffing, 1 industry", "year": 2025}, {"label": "5. Materials", "low": 4.5, "median": 6.8, "high": 10.2, "source": "Anthropic exposure, BLS 2025 staffing, 5 industries", "year": 2025}, {"label": "6. Consumer staples", "low": 5.0, "median": 7.4, "high": 9.8, "source": "Anthropic exposure, BLS 2025 staffing, 2 industries", "year": 2025}, {"label": "7. Industrials", "low": 6.4, "median": 13.2, "high": 29.9, "source": "Anthropic exposure, BLS 2025 staffing, 9 industries", "year": 2025}, {"label": "8. Consumer discretionary", "low": 2.6, "median": 7.5, "high": 17.8, "source": "Anthropic exposure, BLS 2025 staffing, 3 industries", "year": 2025}, {"label": "9. Utilities", "low": 13.4, "median": 13.4, "high": 13.4, "source": "Anthropic exposure, BLS 2025 staffing, 1 industry", "year": 2025}, {"label": "10. Health care", "low": 10.7, "median": 12.0, "high": 13.4, "source": "Anthropic exposure, BLS 2025 staffing, 3 industries", "year": 2025}, {"label": "11. Energy", "low": 5.5, "median": 8.2, "high": 12.1, "source": "Anthropic exposure, BLS 2025 staffing, 3 industries", "year": 2025}]}
+</script>
+<!-- /data:summary-graphic -->
 
 <h2 id="use">What you can do here</h2>
 <ul>
-<li><strong>Covered:</strong> Anthropic’s publications on AI and work to December 2026, tested against U.S. data to November 2026; six industries; predictions to 2030.</li>
-<li><strong>Bring:</strong> your own postings, hires or pay, to set against the national figures.</li>
-<li><strong>Get back:</strong> which claims hold, five predictions with the sign that would prove each wrong, and decisions for three roles.</li>
+<li><strong>Covered:</strong> all 11 U.S. stock market sectors, nine Anthropic claims and the people the headline unemployment rate leaves out, from official series to November 2026.</li>
+<li><strong>Bring:</strong> your own industry’s payrolls, openings or pay as yearly averages, to set against the history charts.</li>
+<li><strong>Get back:</strong> a verdict per claim, a ranking with a confidence per sector, and 20-year charts with averages.</li>
 </ul>
 
-<h2 id="anthropic">What Anthropic’s reports say</h2>
-<p>Anthropic compares Claude use with public data on jobs and pay <a href="#ref-12">[12]</a>.</p>
-<ul class="claims">
-<li><strong>Which work.</strong> Computing leads, then office, writing and teaching tasks. Occupations with a quarter of their tasks seen in Claude rose from 4.6% (April 2024) to 10.5% (October 2026), now including mechanical engineering.</li>
-<li><strong>Assist or automate.</strong> People mostly work with Claude rather than hand tasks over (52% of conversations in November 2025). Businesses that build Claude into their own systems mostly automate (77% of transcripts in August 2025).</li>
-<li><strong>Who is exposed.</strong> Computer programmers top the list, with 75% of tasks covered, then customer service and data entry. About 30% of workers have none. Anthropic estimates robots cost less than people for tasks accounting for only 0.3% of all U.S. work time.</li>
-<li><strong>Jobs and pay.</strong> The March study found no statistically detectable increase in unemployment for workers in the highest exposure quartile relative to those with zero exposure. The December report found a stable unemployment gap and similar real hourly pay growth for workers with above- and below-average exposure.</li>
-<li><strong>Hiring.</strong> For 22- to 25-year-olds, the rate of entry into highly exposed jobs fell about 14% from 2022, a barely significant change.</li>
-</ul>
+<h2 id="claims">Anthropic’s claims against other sources</h2>
+<p>Each source is rated by whether it is official, its sample, how recent it is and who pays for it. The ratings combine into one verdict per claim (<a href="#appendix-a">Appendix A</a>). Anthropic’s own evidence is shown but not counted.</p>
+<!-- data:claims -->
+<div class="tablewrap"><table id="table-1"><caption>Table 1. Anthropic’s claims against other sources</caption>
+<thead><tr><th scope="col">Claim</th><th scope="col">Anthropic says</th><th scope="col">Other sources say</th><th scope="col">Verdict</th></tr></thead><tbody>
+<tr id="claim-use"><th scope="row">AI use centres on computing, office and finance work.</th><td data-label="Anthropic says">Computing leads, then office, writing and teaching tasks. <a href="https://www.anthropic.com/research/economic-index-december-2026-report">Anthropic</a></td><td data-label="Other sources say"><ul><li><strong>BTOS</strong> <a href="#ref-3">[3]</a> (agrees): Highest AI use: Communication services 48.7%, Information technology 40.5%, Financials 36.5%; lowest Energy 12.9% of firms (Dec 2026).</li></ul></td><td data-label="Verdict"><strong class="v v-yes">Supported</strong> (1.00)</td></tr>
+<tr id="claim-assist"><th scope="row">Most AI use helps staff rather than replaces them.</th><td data-label="Anthropic says">52% of Claude.ai conversations augment rather than automate (Nov 2025). <a href="https://www.anthropic.com/research/anthropic-economic-index-january-2026-report">Anthropic</a></td><td data-label="Other sources say"><ul><li><strong>BTOS</strong> <a href="#ref-3">[3]</a> (agrees): 43.7% of AI users supplement staff tasks, 10.1% replace them; 87.9% saw no change in staff numbers.</li></ul></td><td data-label="Verdict"><strong class="v v-yes">Supported</strong> (1.00)</td></tr>
+<tr id="claim-unemployment"><th scope="row">Unemployment has not risen faster for the workers most exposed to AI.</th><td data-label="Anthropic says">No detectable rise for the most exposed workers (March); a stable gap between above- and below-average exposure (December). <a href="https://www.anthropic.com/research/labor-market-impacts">Anthropic</a></td><td data-label="Other sources say"><ul><li><strong>CPS</strong> <a href="#ref-1">[1]</a> (cannot tell): Unemployment 4.0% (Nov 2026) against 3.6% in Nov 2022. National totals do not separate exposure groups.</li></ul></td><td data-label="Verdict"><strong class="v v-cant">Cannot be told</strong> (0.00)</td></tr>
+<tr id="claim-demand"><th scope="row">Overall demand for workers shows little AI effect so far.</th><td data-label="Anthropic says">Overall demand for workers shows little AI effect so far. <a href="https://www.anthropic.com/research/economic-index-december-2026-report">Anthropic</a></td><td data-label="Other sources say"><ul><li><strong>JOLTS</strong> <a href="#ref-1">[1]</a> (consistent, cause not shown): Openings +0.8% and layoffs -6.1% against 2019 (12 months to Oct 2026). Cannot isolate AI.</li><li><strong>Indeed</strong> <a href="#ref-8">[8]</a> (consistent, cause not shown): All postings 107.1 on 4 Dec 2026 (1 Feb 2020 = 100); peak 161.2.</li></ul></td><td data-label="Verdict"><strong class="v v-part">Partly supported</strong> (0.50)</td></tr>
+<tr id="claim-young"><th scope="row">Hiring into exposed jobs has slowed, most for young workers.</th><td data-label="Anthropic says">Job-finding into highly exposed jobs fell about 14% for ages 22 to 25 from 2022; barely significant. <a href="https://www.anthropic.com/research/labor-market-impacts">Anthropic</a></td><td data-label="Other sources say"><ul><li><strong>JOLTS</strong> <a href="#ref-1">[1]</a> (consistent, cause not shown): Information openings -61.1% and hires -23.7% against 2022. Industry, not age.</li><li><strong>Indeed</strong> <a href="#ref-8">[8]</a> (consistent, cause not shown): Software postings 82.0 on 4 Dec 2026 (1 Feb 2020 = 100).</li><li><strong>NY Fed</strong> <a href="#ref-9">[9]</a> (consistent, cause not shown): Recent computer science graduates 7.0% unemployed against 4.2% for all recent graduates (2024 survey year).</li></ul></td><td data-label="Verdict"><strong class="v v-part">Partly supported</strong> (0.50)</td></tr>
+<tr id="claim-hire_less"><th scope="row">Many firms hire less because of AI.</th><td data-label="Anthropic says">Two-thirds of 58 interviewed customers hire less because of AI. <a href="https://www.anthropic.com/research/working-with-ai">Anthropic</a></td><td data-label="Other sources say"><ul><li><strong>BTOS</strong> <a href="#ref-3">[3]</a> (disagrees): 3.1% of firms say AI cut new hires; 2.0% say it raised them.</li></ul></td><td data-label="Verdict"><strong class="v v-no">Not supported</strong> (−1.00)</td></tr>
+<tr id="claim-headcount"><th scope="row">Headcount in AI-exposed industries has fallen since 2023.</th><td data-label="Anthropic says">Headcount in exposed industries fell after 2023. <a href="https://www.anthropic.com/research/economic-index-december-2026-report">Anthropic</a></td><td data-label="Other sources say"><ul><li><strong>CES</strong> <a href="#ref-1">[1]</a> (agrees): Information payrolls -12.2% from the Nov 2022 peak; computer systems design -5.3% from Mar 2023 (to Oct 2026).</li></ul></td><td data-label="Verdict"><strong class="v v-yes">Supported</strong> (1.00)</td></tr>
+<tr id="claim-pay"><th scope="row">Pay grows at similar rates for more and less exposed workers.</th><td data-label="Anthropic says">Real hourly pay grew at similar rates for above- and below-average exposure. <a href="https://www.anthropic.com/research/economic-index-december-2026-report">Anthropic</a></td><td data-label="Other sources say"><ul><li><strong>CES</strong> <a href="#ref-1">[1]</a> (partly disagrees): Hourly pay growth since 2022, the three most exposed sectors with pay data (Information technology, Communication services, Real estate) against the three least (Consumer staples, Energy, Materials): -3.7 points. Sector averages, not workers.</li></ul></td><td data-label="Verdict"><strong class="v v-no">Not supported</strong> (−0.50)</td></tr>
+<tr id="claim-productivity"><th scope="row">Productivity is rising, partly because of AI.</th><td data-label="Anthropic says">Output per hour rose over 20% in exposed industries since late 2022; AI adds 0.3 to 1 point a year. <a href="https://www.anthropic.com/research/economic-index-december-2026-report">Anthropic</a></td><td data-label="Other sources say"><ul><li><strong>Productivity</strong> <a href="#ref-1">[1]</a> (consistent, cause not shown): Output per hour 2.8% a year since 2022 Q4 against 1.6% in 2019 Q4 to 2022 Q4. AI share not measured.</li></ul></td><td data-label="Verdict"><strong class="v v-part">Partly supported</strong> (0.50)</td></tr>
+</tbody></table></div>
+<!-- /data:claims -->
 
-<h2 id="test">The test: did postings, openings, payrolls and pay move that way</h2>
-<p>Sources: BLS, the Census business survey and Indeed postings <a href="#ref-1">[1]</a> <a href="#ref-3">[3]</a> <a href="#ref-11">[11]</a> <a href="#ref-13">[13]</a>.</p>
-<div class="tablewrap">
-<table id="claim-table">
-<thead>
-<tr>
-<th scope="col">Anthropic’s claim</th>
-<th scope="col">What the data show</th>
-<th scope="col">Verdict</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th scope="row">AI use centres on computing, office and finance work.</th>
-<td data-label="What the data show">Highest in information (48.7% of firms), professional services (43.2%) and finance (36.5%); lowest in mining and oil and gas (9.5%).</td>
-<td data-label="Verdict"><strong class="v v-yes">Agrees.</strong></td>
-</tr>
-<tr>
-<th scope="row">Most AI use helps staff rather than replaces them.</th>
-<td data-label="What the data show">Of firms using AI, 43.7% use it to help staff and 10.1% to do staff tasks; 87.9% report no change in headcount.</td>
-<td data-label="Verdict"><strong class="v v-yes">Agrees.</strong></td>
-</tr>
-<tr>
-<th scope="row">The March study found no clear rise in unemployment for the highest exposure quartile relative to zero exposure.</th>
-<td data-label="What the data show">Unemployment is 4.0%, against 3.6% in November 2022; layoffs are 13.8% below their 2019 average.</td>
-<td data-label="Verdict"><strong class="v v-cant">Cannot be told.</strong> National totals do not distinguish exposure groups.</td>
-</tr>
-<tr>
-<th scope="row">Overall demand for workers shows little AI effect.</th>
-<td data-label="What the data show">All postings are 33.5% below their 2022 peak but 7.1% above February 2020; openings are 8.2% above 2019.</td>
-<td data-label="Verdict"><strong class="v v-yes">Agrees.</strong> The fall began before wide AI use.</td>
-</tr>
-<tr>
-<th scope="row">Hiring into exposed jobs has slowed, most for young workers.</th>
-<td data-label="What the data show">Information openings are 62% below 2022 and software postings below 2020. In 2024, unemployment was 6.99% for recent computer science graduates and 4.21% for all recent graduates.</td>
-<td data-label="Verdict"><strong class="v v-yes">Agrees</strong> on openings. <strong class="v v-cant">Cannot be told</strong> how hiring changed by age or how much AI contributed.</td>
-</tr>
-<tr>
-<th scope="row">Many firms hire less because of AI.</th>
-<td data-label="What the data show">Only 3.1% of firms using AI report fewer hires because of it; 2.0% report more.</td>
-<td data-label="Verdict"><strong class="v v-no">Does not agree</strong> in scale. Anthropic interviewed its own customers.</td>
-</tr>
-<tr>
-<th scope="row">Headcount in AI-exposed industries has fallen since 2023.</th>
-<td data-label="What the data show">Payrolls fell 12.1% in information and 5.3% in computer systems design from their respective peaks. Total payrolls grew 3.2% from November 2022 to November 2026.</td>
-<td data-label="Verdict"><strong class="v v-yes">Agrees.</strong></td>
-</tr>
-<tr>
-<th scope="row">The December report found similar real hourly pay growth for workers with above- and below-average exposure.</th>
-<td data-label="What the data show">Real median pay, 2020 to 2025: information +8.4%, finance +6.2%, professional services −3.0%.</td>
-<td data-label="Verdict"><strong class="v v-cant">Cannot be told.</strong> Sector medians do not distinguish exposure groups.</td>
-</tr>
-<tr>
-<th scope="row">Productivity is rising, partly because of AI.</th>
-<td data-label="What the data show">Output per hour: 2.8% a year since late 2022, against 1.6% in 2019 to 2022.</td>
-<td data-label="Verdict"><strong class="v v-yes">Agrees</strong> on the rise. <strong class="v v-cant">Cannot be told</strong> how much is AI.</td>
-</tr>
-</tbody>
-</table>
-</div>
+<h2 id="ranking">Sector ranking</h2>
+<p>“How strongly” averages task exposure to AI and the share of firms using AI. “How fast” weights the yearly rise in firms’ AI use by half, and payrolls, openings and hires since 2022 against all industries by a sixth each. Each input is scaled so the lowest of the 11 sectors scores 0 and the highest 100. The rank uses the mean of the two scores (<a href="#appendix-d">Appendix D</a>). A missing input stays missing: the score uses the inputs present and its confidence falls. Proxies from a broader industry count half. All inputs are in <a href="#appendix-c">Appendix C</a>, the sector mapping in <a href="#appendix-b">Appendix B</a>.</p>
+<p class="notice">The score is ours. It shows where AI reaches and where hiring shifted, not why. It is not a forecast or investment advice.</p>
+<!-- data:ranking -->
+<div class="tablewrap"><table id="table-2"><caption>Table 2. Sector ranking (our score, 0 to 100; not a forecast or investment advice)</caption>
+<thead><tr><th scope="col">Rank</th><th scope="col">Sector</th><th scope="col">How strongly</th><th scope="col">How fast</th><th scope="col">Confidence</th><th scope="col">Missing</th></tr></thead><tbody>
+<tr><td data-label="Rank">1</td><th scope="row"><a href="#history-communication-services">Communication services</a></th><td data-label="How strongly">78</td><td data-label="How fast">90</td><td data-label="Confidence">75% (medium)</td><td data-label="Missing">market value</td></tr>
+<tr><td data-label="Rank">2</td><th scope="row"><a href="#history-information-technology">Information technology</a></th><td data-label="How strongly">89</td><td data-label="How fast">70</td><td data-label="Confidence">58% (low)</td><td data-label="Missing">market value</td></tr>
+<tr><td data-label="Rank">3</td><th scope="row"><a href="#history-financials">Financials</a></th><td data-label="How strongly">74</td><td data-label="How fast">53</td><td data-label="Confidence">100% (high)</td><td data-label="Missing">market value, pay</td></tr>
+<tr><td data-label="Rank">4</td><th scope="row"><a href="#history-real-estate">Real estate</a></th><td data-label="How strongly">44</td><td data-label="How fast">59</td><td data-label="Confidence">75% (medium)</td><td data-label="Missing">market value</td></tr>
+<tr><td data-label="Rank">5</td><th scope="row"><a href="#history-materials">Materials</a></th><td data-label="How strongly">14</td><td data-label="How fast">84</td><td data-label="Confidence">58% (low)</td><td data-label="Missing">market value</td></tr>
+<tr><td data-label="Rank">6</td><th scope="row"><a href="#history-consumer-staples">Consumer staples</a></th><td data-label="How strongly">14</td><td data-label="How fast">61</td><td data-label="Confidence">58% (low)</td><td data-label="Missing">market value</td></tr>
+<tr><td data-label="Rank">7</td><th scope="row"><a href="#history-industrials">Industrials</a></th><td data-label="How strongly">17</td><td data-label="How fast">41</td><td data-label="Confidence">58% (low)</td><td data-label="Missing">market value</td></tr>
+<tr><td data-label="Rank">8</td><th scope="row"><a href="#history-consumer-discretionary">Consumer discretionary</a></th><td data-label="How strongly">8</td><td data-label="How fast">38</td><td data-label="Confidence">58% (low)</td><td data-label="Missing">market value</td></tr>
+<tr><td data-label="Rank">9</td><th scope="row"><a href="#history-utilities">Utilities</a></th><td data-label="How strongly">17</td><td data-label="How fast">26</td><td data-label="Confidence">83% (high)</td><td data-label="Missing">market value</td></tr>
+<tr><td data-label="Rank">10</td><th scope="row"><a href="#history-health-care">Health care</a></th><td data-label="How strongly">24</td><td data-label="How fast">13</td><td data-label="Confidence">58% (low)</td><td data-label="Missing">market value</td></tr>
+<tr><td data-label="Rank">11</td><th scope="row"><a href="#history-energy">Energy</a></th><td data-label="How strongly">0</td><td data-label="How fast">18</td><td data-label="Confidence">58% (low)</td><td data-label="Missing">market value</td></tr>
+</tbody></table></div>
+<!-- /data:ranking -->
 
-<figure class="chartfig" id="figure-1">
-<svg xmlns="http://www.w3.org/2000/svg" id="fig-ai-use" class="chart" viewBox="0 0 680 390" role="img" aria-labelledby="fig-ai-use-t" aria-describedby="fig-ai-use-d" font-family="Segoe UI,Arial,sans-serif">
-<title id="fig-ai-use-t">AI use is lowest in mining and oil and gas among the sectors shown</title>
-<desc id="fig-ai-use-d">Share of U.S. businesses using AI in any business function, early 2026 pooled supplement vs December 2026 (Census BTOS): Software and information 37.6% to 48.7%; Professional and technical services 34.2% to 43.2%; Finance and insurance 30.4% to 36.5%; Manufacturing 12.4% to 24.8%; All U.S. businesses 17.9% to 24.7%; Utilities 13.7% to 18.4%; Construction 9.2% to 15.6%; Mining and oil and gas 7.7% to 9.5%.</desc>
-<rect width="680" height="390" fill="#ffffff"/>
-<text x="16" y="26" font-size="16" font-weight="700" fill="#0b3d5c">AI use is lowest in mining and oil and gas among the sectors shown</text>
-<text x="16" y="45" font-size="12" fill="#49616d">Share of U.S. businesses using AI in any business function (%), U.S. Census BTOS</text>
-<rect x="215" y="57" width="16" height="10" rx="2" fill="#9fb9c9"/><text x="236" y="66" font-size="11.5" fill="#1d2733">Nov 2025–Feb 2026 (AI Supplement)</text>
-<rect x="448" y="57" width="16" height="10" rx="2" fill="#0b3d5c"/><text x="469" y="66" font-size="11.5" fill="#1d2733">Dec 2026 (period 202625)</text>
-<line x1="215.0" y1="80" x2="215.0" y2="344" stroke="#49616d" stroke-width="1"/>
-<text x="215.0" y="360" font-size="11" fill="#49616d" text-anchor="middle">0%</text>
-<line x1="282.5" y1="80" x2="282.5" y2="344" stroke="#e2e8ee" stroke-width="1"/>
-<text x="282.5" y="360" font-size="11" fill="#49616d" text-anchor="middle">10%</text>
-<line x1="350.0" y1="80" x2="350.0" y2="344" stroke="#e2e8ee" stroke-width="1"/>
-<text x="350.0" y="360" font-size="11" fill="#49616d" text-anchor="middle">20%</text>
-<line x1="417.5" y1="80" x2="417.5" y2="344" stroke="#e2e8ee" stroke-width="1"/>
-<text x="417.5" y="360" font-size="11" fill="#49616d" text-anchor="middle">30%</text>
-<line x1="485.0" y1="80" x2="485.0" y2="344" stroke="#e2e8ee" stroke-width="1"/>
-<text x="485.0" y="360" font-size="11" fill="#49616d" text-anchor="middle">40%</text>
-<line x1="552.5" y1="80" x2="552.5" y2="344" stroke="#e2e8ee" stroke-width="1"/>
-<text x="552.5" y="360" font-size="11" fill="#49616d" text-anchor="middle">50%</text>
-<line x1="620.0" y1="80" x2="620.0" y2="344" stroke="#e2e8ee" stroke-width="1"/>
-<text x="620.0" y="360" font-size="11" fill="#49616d" text-anchor="middle">60%</text>
-<text x="205" y="104" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Software &amp; information</text>
-<rect x="215" y="88" width="253.8" height="10" rx="2" fill="#9fb9c9"><title>Software &amp; information early 2026: 37.6%</title></rect>
-<rect x="215" y="99" width="328.7" height="12" rx="2" fill="#0b3d5c"><title>Software &amp; information Dec 2026: 48.7%</title></rect>
-<text x="549.7" y="109" font-size="11.5" font-weight="700" fill="#0b3d5c">48.7%</text>
-<text x="591.7" y="109" font-size="10.5" fill="#49616d">(from 37.6%)</text>
-<text x="205" y="136" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Professional &amp; tech services</text>
-<rect x="215" y="120" width="230.9" height="10" rx="2" fill="#9fb9c9"><title>Professional &amp; tech services early 2026: 34.2%</title></rect>
-<rect x="215" y="131" width="291.6" height="12" rx="2" fill="#0b3d5c"><title>Professional &amp; tech services Dec 2026: 43.2%</title></rect>
-<text x="512.6" y="141" font-size="11.5" font-weight="700" fill="#0b3d5c">43.2%</text>
-<text x="554.6" y="141" font-size="10.5" fill="#49616d">(from 34.2%)</text>
-<text x="205" y="168" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Finance &amp; insurance</text>
-<rect x="215" y="152" width="205.2" height="10" rx="2" fill="#9fb9c9"><title>Finance &amp; insurance early 2026: 30.4%</title></rect>
-<rect x="215" y="163" width="246.4" height="12" rx="2" fill="#0b3d5c"><title>Finance &amp; insurance Dec 2026: 36.5%</title></rect>
-<text x="467.4" y="173" font-size="11.5" font-weight="700" fill="#0b3d5c">36.5%</text>
-<text x="509.4" y="173" font-size="10.5" fill="#49616d">(from 30.4%)</text>
-<text x="205" y="200" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Manufacturing</text>
-<rect x="215" y="184" width="83.7" height="10" rx="2" fill="#9fb9c9"><title>Manufacturing early 2026: 12.4%</title></rect>
-<rect x="215" y="195" width="167.4" height="12" rx="2" fill="#0b3d5c"><title>Manufacturing Dec 2026: 24.8%</title></rect>
-<text x="388.4" y="205" font-size="11.5" font-weight="700" fill="#0b3d5c">24.8%</text>
-<text x="430.4" y="205" font-size="10.5" fill="#49616d">(from 12.4%)</text>
-<text x="205" y="232" font-size="12" font-weight="700" fill="#1d2733" text-anchor="end">All U.S. businesses</text>
-<rect x="215" y="216" width="120.8" height="10" rx="2" fill="#9fb9c9"><title>All U.S. businesses early 2026: 17.9%</title></rect>
-<rect x="215" y="227" width="166.7" height="12" rx="2" fill="#0d7680"><title>All U.S. businesses Dec 2026: 24.7%</title></rect>
-<text x="387.7" y="237" font-size="11.5" font-weight="700" fill="#0d7680">24.7%</text>
-<text x="429.7" y="237" font-size="10.5" fill="#49616d">(from 17.9%)</text>
-<text x="205" y="264" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Utilities (power)</text>
-<rect x="215" y="248" width="92.5" height="10" rx="2" fill="#9fb9c9"><title>Utilities (power) early 2026: 13.7%</title></rect>
-<rect x="215" y="259" width="124.2" height="12" rx="2" fill="#0b3d5c"><title>Utilities (power) Dec 2026: 18.4%</title></rect>
-<text x="345.2" y="269" font-size="11.5" font-weight="700" fill="#0b3d5c">18.4%</text>
-<text x="387.2" y="269" font-size="10.5" fill="#49616d">(from 13.7%)</text>
-<text x="205" y="296" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Construction</text>
-<rect x="215" y="280" width="62.1" height="10" rx="2" fill="#9fb9c9"><title>Construction early 2026: 9.2%</title></rect>
-<rect x="215" y="291" width="105.3" height="12" rx="2" fill="#0b3d5c"><title>Construction Dec 2026: 15.6%</title></rect>
-<text x="326.3" y="301" font-size="11.5" font-weight="700" fill="#0b3d5c">15.6%</text>
-<text x="368.3" y="301" font-size="10.5" fill="#49616d">(from 9.2%)</text>
-<text x="205" y="328" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Mining &amp; oil and gas</text>
-<rect x="215" y="312" width="52.0" height="10" rx="2" fill="#9fb9c9"><title>Mining &amp; oil and gas early 2026: 7.7%</title></rect>
-<rect x="215" y="323" width="64.1" height="12" rx="2" fill="#0b3d5c"><title>Mining &amp; oil and gas Dec 2026: 9.5%</title></rect>
-<text x="285.1" y="333" font-size="11.5" font-weight="700" fill="#0b3d5c">9.5%</text>
-<text x="327.1" y="333" font-size="10.5" fill="#49616d">(from 7.7%)</text>
-</svg>
-<figcaption>Figure 1. Share of U.S. firms using AI, by industry</figcaption>
-<p class="fignote">The U.S. Census business survey <a href="#ref-1">[1]</a> and Eurostat <a href="#ref-4">[4]</a> both show high AI use in information and professional services.</p>
-</figure>
+<h2 id="history">Payroll history by sector</h2>
+<p>Each chart gives 20 years of payroll jobs, with a switch to 10 and 5 years, the average for each window and a three-year moving average.</p>
+<!-- data:industry-history -->
+<details class="fold" id="history-communication-services"><summary>1. Communication services: payroll jobs 2006 to 2025, −15.0% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Communication services: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 2531, "2007": 2509, "2008": 2460, "2009": 2297, "2010": 2203, "2011": 2156, "2012": 2133, "2013": 2135, "2014": 2131, "2015": 2120, "2016": 2132, "2017": 2113, "2018": 2090, "2019": 2055, "2020": 1853, "2021": 1896, "2022": 1956, "2023": 1869, "2024": 1797, "2025": 1727}}
+</script>
+<p class="fignote">Sum of CES5051310001, CES5051200001, CES5051600001, CES5051700001, CES5051900001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-information-technology"><summary>2. Information technology: payroll jobs 2006 to 2025, −2.6% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Information technology: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 3101, "2007": 3167, "2008": 3205, "2009": 3060, "2010": 3039, "2011": 3146, "2012": 3240, "2013": 3322, "2014": 3417, "2015": 3572, "2016": 3674, "2017": 3757, "2018": 3885, "2019": 4041, "2020": 4086, "2021": 4288, "2022": 4604, "2023": 4661, "2024": 4591, "2025": 4531}}
+</script>
+<p class="fignote">Sum of CES3133400001, CES5051320001, CES5051800001, CES6054150001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-financials"><summary>3. Financials: payroll jobs 2006 to 2025, −0.0% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Financials: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 6194, "2007": 6179, "2008": 6076, "2009": 5844, "2010": 5761, "2011": 5769, "2012": 5828, "2013": 5886, "2014": 5931, "2015": 6035, "2016": 6148, "2017": 6262, "2018": 6336, "2019": 6433, "2020": 6489, "2021": 6544, "2022": 6677, "2023": 6717, "2024": 6704, "2025": 6739}}
+</script>
+<p class="fignote">Sum of CES5552000001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-real-estate"><summary>4. Real estate: payroll jobs 2006 to 2025, +1.7% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Real estate: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 1499, "2007": 1500, "2008": 1484, "2009": 1420, "2010": 1396, "2011": 1401, "2012": 1420, "2013": 1458, "2014": 1487, "2015": 1517, "2016": 1557, "2017": 1605, "2018": 1662, "2019": 1717, "2020": 1696, "2021": 1751, "2022": 1819, "2023": 1852, "2024": 1859, "2025": 1857}}
+</script>
+<p class="fignote">Sum of CES5553100001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-materials"><summary>5. Materials: payroll jobs 2006 to 2025, −0.5% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Materials: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 2238, "2007": 2204, "2008": 2134, "2009": 1891, "2010": 1842, "2011": 1874, "2012": 1880, "2013": 1873, "2014": 1887, "2015": 1888, "2016": 1858, "2017": 1864, "2018": 1892, "2019": 1905, "2020": 1814, "2021": 1817, "2022": 1882, "2023": 1892, "2024": 1879, "2025": 1870}}
+</script>
+<p class="fignote">Sum of CES1021200001, CES3232200001, CES3232500001 less CES3232540001, CES3132700001, CES3133100001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-consumer-staples"><summary>6. Consumer staples: payroll jobs 2006 to 2025, +2.8% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Consumer staples: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 4368, "2007": 4394, "2008": 4407, "2009": 4347, "2010": 4317, "2011": 4338, "2012": 4386, "2013": 4460, "2014": 4547, "2015": 4635, "2016": 4709, "2017": 4746, "2018": 4755, "2019": 4779, "2020": 4777, "2021": 4810, "2022": 4888, "2023": 4959, "2024": 5000, "2025": 5037}}
+</script>
+<p class="fignote">Sum of CES3231100001, CES4244500001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-industrials"><summary>7. Industrials: payroll jobs 2006 to 2025, +1.2% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Industrials: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 26147, "2007": 26311, "2008": 25465, "2009": 22659, "2010": 22179, "2011": 22839, "2012": 23555, "2013": 24231, "2014": 25067, "2015": 25909, "2016": 26469, "2017": 27120, "2018": 28023, "2019": 28632, "2020": 27331, "2021": 28680, "2022": 30264, "2023": 30549, "2024": 30589, "2025": 30510}}
+</script>
+<p class="fignote">Sum of CES2000000001, CES3133200001, CES3133300001, CES3133500001, CES3133640001, CES4300000001, CES6054130001, CES6054160001, CES6056100001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-consumer-discretionary"><summary>8. Consumer discretionary: payroll jobs 2006 to 2025, +2.3% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Consumer discretionary: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 24686, "2007": 25028, "2008": 24670, "2009": 23423, "2010": 23352, "2011": 23902, "2012": 24458, "2013": 25098, "2014": 25713, "2015": 26341, "2016": 26982, "2017": 27334, "2018": 27499, "2019": 27561, "2020": 23910, "2021": 25220, "2022": 26830, "2023": 27411, "2024": 27422, "2025": 27344}}
+</script>
+<p class="fignote">Sum of CES3133600101, CES4200000001 less CES4244500001, CES7072000001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-utilities"><summary>9. Utilities: payroll jobs 2006 to 2025, +8.7% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Utilities: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 548, "2007": 553, "2008": 559, "2009": 560, "2010": 553, "2011": 553, "2012": 553, "2013": 552, "2014": 551, "2015": 556, "2016": 556, "2017": 555, "2018": 553, "2019": 549, "2020": 543, "2021": 545, "2022": 559, "2023": 576, "2024": 592, "2025": 601}}
+</script>
+<p class="fignote">Sum of CES4422000001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-health-care"><summary>10. Health care: payroll jobs 2006 to 2025, +12.6% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Health care: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 13197, "2007": 13547, "2008": 13890, "2009": 14134, "2010": 14357, "2011": 14604, "2012": 14860, "2013": 15073, "2014": 15261, "2015": 15632, "2016": 16009, "2017": 16320, "2018": 16578, "2019": 16901, "2020": 16480, "2021": 16654, "2022": 16988, "2023": 17631, "2024": 18315, "2025": 18786}}
+</script>
+<p class="fignote">Sum of CES6562000101, CES3232540001, CES3133910001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<details class="fold" id="history-energy"><summary>11. Energy: payroll jobs 2006 to 2025, +1.0% since 2022 against +4.1% for all jobs</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Energy: payroll jobs, yearly average (thousands, BLS CES)", "unit": "thousand", "values": {"2006": 512, "2007": 555, "2008": 601, "2009": 551, "2010": 564, "2011": 632, "2012": 690, "2013": 711, "2014": 743, "2015": 676, "2016": 549, "2017": 555, "2018": 601, "2019": 602, "2020": 484, "2021": 443, "2022": 483, "2023": 514, "2024": 504, "2025": 494}}
+</script>
+<p class="fignote">Sum of CES1021100001, CES1021300001, CES3232400001. Yearly averages of seasonally adjusted months; 2026 is left out until its year is complete.</p></details>
+<!-- /data:industry-history -->
 
-<figure class="chartfig" id="figure-2">
-<svg xmlns="http://www.w3.org/2000/svg" id="fig-postings" class="chart" viewBox="0 0 680 416" role="img" aria-labelledby="fig-postings-t" aria-describedby="fig-postings-d" font-family="Segoe UI,Arial,sans-serif">
-<title id="fig-postings-t">Total job postings are back near 2020, engineering and trades far above it, software below it</title>
-<desc id="fig-postings-d">Indeed Hiring Lab U.S. job postings index on 4 December 2026 where February 2020 equals 100: Mechanical engineering 178.2; Electrical engineering 163.2; Construction 137.7; Production and manufacturing 135.0; Legal 126.9; Banking and finance 109.5; Accounting 107.5; All U.S. postings 107.1, down from a peak of 161.2 on 31 March 2022; Software development 82.0; IT infrastructure and support 72.7.</desc>
-<rect width="680" height="416" fill="#ffffff"/>
-<text x="16" y="26" font-size="16" font-weight="700" fill="#0b3d5c">Postings: engineering and trades high, all jobs near 2020, software below</text>
-<text x="16" y="45" font-size="12" fill="#49616d">U.S. job postings index on 4 December 2026 (Feb 2020 = 100), Indeed Hiring Lab</text>
-<line x1="215.0" y1="62" x2="215.0" y2="366" stroke="#49616d" stroke-width="1"/>
-<text x="215.0" y="382" font-size="11" fill="#49616d" text-anchor="middle">0</text>
-<line x1="317.5" y1="62" x2="317.5" y2="366" stroke="#e2e8ee" stroke-width="1"/>
-<text x="317.5" y="382" font-size="11" fill="#49616d" text-anchor="middle">50</text>
-<line x1="420.0" y1="62" x2="420.0" y2="366" stroke="#1d2733" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="420.0" y="382" font-size="11" fill="#49616d" text-anchor="middle">100 (Feb 2020)</text>
-<line x1="522.5" y1="62" x2="522.5" y2="366" stroke="#e2e8ee" stroke-width="1"/>
-<text x="522.5" y="382" font-size="11" fill="#49616d" text-anchor="middle">150</text>
-<line x1="625.0" y1="62" x2="625.0" y2="366" stroke="#e2e8ee" stroke-width="1"/>
-<text x="625.0" y="382" font-size="11" fill="#49616d" text-anchor="middle">200</text>
-<text x="205" y="84" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Mechanical engineering</text>
-<rect x="215" y="72" width="365.3" height="16" rx="2" fill="#0b3d5c"><title>Mechanical engineering: 178.2</title></rect>
-<text x="586.3" y="84.5" font-size="11.5" font-weight="700" fill="#0b3d5c">178.2</text>
-<text x="205" y="114" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Electrical engineering</text>
-<rect x="215" y="102" width="334.6" height="16" rx="2" fill="#0b3d5c"><title>Electrical engineering: 163.2</title></rect>
-<text x="555.6" y="114.5" font-size="11.5" font-weight="700" fill="#0b3d5c">163.2</text>
-<text x="205" y="144" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Construction</text>
-<rect x="215" y="132" width="282.3" height="16" rx="2" fill="#0b3d5c"><title>Construction: 137.7</title></rect>
-<text x="503.3" y="144.5" font-size="11.5" font-weight="700" fill="#0b3d5c">137.7</text>
-<text x="205" y="174" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Production &amp; manufacturing</text>
-<rect x="215" y="162" width="276.8" height="16" rx="2" fill="#0b3d5c"><title>Production &amp; manufacturing: 135.0</title></rect>
-<text x="497.8" y="174.5" font-size="11.5" font-weight="700" fill="#0b3d5c">135.0</text>
-<text x="205" y="204" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Legal</text>
-<rect x="215" y="192" width="260.1" height="16" rx="2" fill="#0b3d5c"><title>Legal: 126.9</title></rect>
-<text x="481.1" y="204.5" font-size="11.5" font-weight="700" fill="#0b3d5c">126.9</text>
-<text x="205" y="234" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Banking &amp; finance</text>
-<rect x="215" y="222" width="224.5" height="16" rx="2" fill="#0b3d5c"><title>Banking &amp; finance: 109.5</title></rect>
-<text x="445.5" y="234.5" font-size="11.5" font-weight="700" fill="#0b3d5c">109.5</text>
-<text x="205" y="264" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Accounting</text>
-<rect x="215" y="252" width="220.4" height="16" rx="2" fill="#0b3d5c"><title>Accounting: 107.5</title></rect>
-<text x="441.4" y="264.5" font-size="11.5" font-weight="700" fill="#0b3d5c">107.5</text>
-<text x="205" y="294" font-size="12" font-weight="700" fill="#1d2733" text-anchor="end">All U.S. postings</text>
-<rect x="215" y="282" width="219.6" height="16" rx="2" fill="#0d7680"><title>All U.S. postings: 107.1</title></rect>
-<text x="440.6" y="294.5" font-size="11.5" font-weight="700" fill="#0d7680">107.1</text>
-<text x="205" y="324" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">Software development</text>
-<rect x="215" y="312" width="168.1" height="16" rx="2" fill="#c2410c"><title>Software development: 82.0</title></rect>
-<text x="389.1" y="324.5" font-size="11.5" font-weight="700" fill="#c2410c">82.0</text>
-<text x="205" y="354" font-size="12" font-weight="600" fill="#1d2733" text-anchor="end">IT infrastructure &amp; support</text>
-<rect x="215" y="342" width="149.0" height="16" rx="2" fill="#c2410c"><title>IT infrastructure &amp; support: 72.7</title></rect>
-<text x="370.0" y="354.5" font-size="11.5" font-weight="700" fill="#c2410c">72.7</text>
-</svg>
-<figcaption>Figure 2. U.S. job postings against February 2020</figcaption>
-<p class="fignote">Data: Indeed Hiring Lab <a href="#ref-11">[11]</a>. All postings peaked at 161.2 in March 2022.</p>
-</figure>
-
-<h2 id="industries">Six industries side by side</h2>
-<div class="tablewrap">
-<table id="industry-table">
-<thead>
-<tr>
-<th scope="col">Industry</th>
-<th scope="col">AI exposure (Anthropic)</th>
-<th scope="col">What the official data show</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<th scope="row">Oil and gas</th>
-<td data-label="AI exposure (Anthropic)">Low: physical work, lowest AI use.</td>
-<td data-label="What the official data show">Estimated petroleum engineer employment fell 35.2% from 2020 to 2025. The causes remain uncertain.</td>
-</tr>
-<tr>
-<th scope="row">Power and data centres</th>
-<td data-label="AI exposure (Anthropic)">Indirect: demand for data centres and electrical equipment.</td>
-<td data-label="What the official data show">Data-centre building eleven times 2020; power jobs +12.6%.</td>
-</tr>
-<tr>
-<th scope="row">Manufacturing and shipbuilding</th>
-<td data-label="AI exposure (Anthropic)">Low: fabricated metals is among the least exposed.</td>
-<td data-label="What the official data show">Factory jobs +4.1%, shipbuilding jobs +8.7% and production postings +35.0% since 2020.</td>
-</tr>
-<tr>
-<th scope="row">Construction and skilled trades</th>
-<td data-label="AI exposure (Anthropic)">Low. Robots would cost about five times as much as welders for the same work.</td>
-<td data-label="What the official data show">Electrical contractor jobs +21.5% since 2020; postings 37.7% above 2020.</td>
-</tr>
-<tr>
-<th scope="row">Software</th>
-<td data-label="AI exposure (Anthropic)">Highest: programmers top the list.</td>
-<td data-label="What the official data show">Programmer jobs −48.2% since 2020; software postings below 2020.</td>
-</tr>
-<tr>
-<th scope="row">Finance and professional services</th>
-<td data-label="AI exposure (Anthropic)">High: banks, insurance and customer service.</td>
-<td data-label="What the official data show">Professional services flat since 2024; bookkeeping jobs −4.9%.</td>
-</tr>
-</tbody>
-</table>
-</div>
-
-<h2 id="future">What the future holds to 2030</h2>
-<p><span class="tag tag-opinion">Opinion</span> Anthropic’s scenarios run from a tenth of a point more unemployment by 2030 to one in five cognitive workers out of work <a href="#ref-12">[12]</a>; the data sit at the mild end. Our predictions, not forecasts or share advice:</p>
-<ol class="predictions">
-<li><strong>No AI-driven rise in unemployment.</strong> <em>Basis:</em> no clear increase among exposed workers. Layoffs remain below 2019 levels. <em>Confidence:</em> likely. <em>Wrong if:</em> information and professional-services unemployment rises one percentage point above the national rate.</li>
-<li><strong>Entry-level software, IT and routine office hiring stays below February 2020 levels.</strong> <em>Basis:</em> software postings remain below that level, fewer young workers enter exposed jobs and the junior share of Anthropic’s technical hires fell from 27% to 9%. <em>Confidence:</em> likely. <em>Wrong if:</em> Indeed software postings exceed their February 2020 level for a full quarter.</li>
-<li><strong>Demand for engineers, electricians and field trades stays above 2020.</strong> <em>Basis:</em> robots rarely cheaper; engineering postings far above 2020; record data-centre building. <em>Confidence:</em> likely. <em>Wrong if:</em> construction or electrical engineering postings drop below 2020, or data-centre building falls for two quarters.</li>
-<li><strong>Cuts come through hiring and contracts, not layoffs.</strong> <em>Basis:</em> Anthropic’s customers cut contractors and left roles unfilled. <em>Confidence:</em> even chance for the scale. <em>Wrong if:</em> over one in ten AI-using firms report cutting headcount, against 2.5% now.</li>
-<li><strong>Productivity grows over 2% a year, AI adding under a point.</strong> <em>Basis:</em> 2.8% a year since late 2022; Anthropic puts AI at 0.3 to 1 point. <em>Confidence:</em> even chance. <em>Wrong if:</em> BLS productivity growth averages below 1.5% from 2027 to 2029.</li>
-</ol>
-
-<h2 id="decide">What to decide now</h2>
-<p><span class="tag tag-opinion">Opinion</span></p>
-<div class="decisions">
-<section class="card">
-<h3>Chief executive</h3>
-<ul>
-<li>Expect AI to raise output per person before headcount falls.</li>
-<li>Check power and craft capacity before fixing site dates.</li>
-</ul>
-</section>
-<section class="card">
-<h3>Hiring manager</h3>
-<ul>
-<li>Trim junior intake, never to zero: juniors become the 2030 reviewers.</li>
-<li>Hire for judgement and checking over routine drafting.</li>
-</ul>
-</section>
-<section class="card">
-<h3>Team leader</h3>
-<ul>
-<li>Use AI for drafts and checks; a named person signs off.</li>
-<li>Measure time and errors before adding licences.</li>
-</ul>
-</section>
-</div>
+<h2 id="left-out">People the headline rate leaves out</h2>
+<p>The headline rate (U-3) counts only people who looked for work in the past four weeks. The measures below add those who stopped looking, work part time against their wish, work for themselves or live on support. Most rose after the 2008–09 recession and in 2020. None separates AI from other causes, so none is read as an AI effect here.</p>
+<!-- data:people-table -->
+<div class="tablewrap"><table id="table-3"><caption>Table 3. People the headline rate leaves out</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">What it measures</th><th scope="col">What it misses</th><th scope="col">Latest against 2022</th><th scope="col">What moves it</th></tr></thead><tbody>
+<tr><th scope="row"><a href="#people-broad-rate-u">Broad rate (U-6)</a></th><td data-label="What it measures">Unemployed plus marginally attached and part-time workers who want full-time work.</td><td data-label="What it misses">Workers in a worse job than they want, if they work full time.</td><td data-label="Latest against 2022">7.5% (Nov 2026) against 6.9%</td><td data-label="What moves it">Highest in 2010 after the 2008–09 recession, lowest in 2022. No series here separates AI.</td></tr>
+<tr><th scope="row"><a href="#people-discouraged-workers">Discouraged workers</a></th><td data-label="What it measures">People who want a job and stopped looking because they think none is available.</td><td data-label="What it misses">People who gave up for other reasons; not seasonally adjusted.</td><td data-label="Latest against 2022">358.0 thousand (Nov 2026) against 406.8 thousand</td><td data-label="What moves it">Highest in 2010 after the 2008–09 recession, lowest in 2007. No series here separates AI.</td></tr>
+<tr><th scope="row"><a href="#people-marginally-attached">Marginally attached</a></th><td data-label="What it measures">People who want a job, looked in the past year but not the past four weeks.</td><td data-label="What it misses">People who have not looked for over a year.</td><td data-label="Latest against 2022">1,532.0 thousand (Nov 2026) against 1,483.6 thousand</td><td data-label="What moves it">Highest in 2011 after the 2008–09 recession, lowest in 2007. No series here separates AI.</td></tr>
+<tr><th scope="row"><a href="#people-outside-the-labor-force-want-a-job">Outside the labor force, want a job</a></th><td data-label="What it measures">People outside the labor force who say they want a job now.</td><td data-label="What it misses">Why they are outside; it mixes students, carers, the ill and the discouraged.</td><td data-label="Latest against 2022">5,477.0 thousand (Nov 2026) against 5,639.2 thousand</td><td data-label="What moves it">Highest in 2020 in the 2020 pandemic, lowest in 2007. No series here separates AI.</td></tr>
+<tr><th scope="row"><a href="#people-participation-ages-to">Participation, ages 25 to 54</a></th><td data-label="What it measures">Share of prime-age people working or looking.</td><td data-label="What it misses">People who left for study, care or illness are not separated.</td><td data-label="Latest against 2022">83.5% (Nov 2026) against 82.5%</td><td data-label="What moves it">Highest in 2024, lowest in 2015. No series here separates AI.</td></tr>
+<tr><th scope="row"><a href="#people-self-employed-unincorporated">Self-employed, unincorporated</a></th><td data-label="What it measures">People whose main job is their own unincorporated business (the monthly proxy for contractors).</td><td data-label="What it misses">Most independent contractors: BLS measured them only in 1995 to 2005, 2017 and 2023.</td><td data-label="Latest against 2022">8,933.0 thousand (Nov 2026) against 9,128.8 thousand</td><td data-label="What moves it">Highest in 2006, lowest in 2020. No series here separates AI.</td></tr>
+<tr><th scope="row"><a href="#people-food-assistance-snap">Food assistance (SNAP)</a></th><td data-label="What it measures">Average monthly people receiving SNAP, by fiscal year.</td><td data-label="What it misses">Eligibility rules and benefit changes move it as much as jobs do.</td><td data-label="Latest against 2022">42,142.0 thousand (FY2025) against 41,208.0 thousand</td><td data-label="What moves it">Highest in 2013 after the 2008–09 recession, lowest in 2007. No series here separates AI.</td></tr>
+<tr><th scope="row">Unemployment insurance</th><td data-label="What it measures">People claiming state unemployment benefits (insured unemployment).</td><td data-label="What it misses">People without a claim: the self-employed, new entrants and those whose benefits ended.</td><td data-label="Latest against 2022">1,637 thousand (week to 2026-12-19) against 1,860 thousand a year earlier</td><td data-label="What moves it">Layoffs and benefit rules. The yearly series could not be read; no chart.</td></tr>
+<tr><th scope="row">Disability insurance (SSDI)</th><td data-label="What it measures">Disabled workers receiving Social Security benefits.</td><td data-label="What it misses">People waiting for a decision.</td><td data-label="Latest against 2022"><span class="miss">Missing</span>: the SSA page could not be read.</td><td data-label="What moves it">Age of the population and approval rules.</td></tr>
+</tbody></table></div>
+<!-- /data:people-table -->
+<!-- data:people-charts -->
+<details class="fold" id="people-broad-rate-u"><summary>Broad rate (U-6), 2006 to 2025</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Broad rate (U-6): yearly average (%, BLS CPS LNS13327709)", "unit": "%", "values": {"2006": 8.233, "2007": 8.333, "2008": 10.55, "2009": 16.258, "2010": 16.742, "2011": 15.933, "2012": 14.683, "2013": 13.792, "2014": 12.033, "2015": 10.45, "2016": 9.625, "2017": 8.517, "2018": 7.725, "2019": 7.15, "2020": 13.667, "2021": 9.408, "2022": 6.875, "2023": 6.883, "2024": 7.525, "2025": null}}
+</script>
+</details>
+<details class="fold" id="people-discouraged-workers"><summary>Discouraged workers, 2006 to 2025</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Discouraged workers: yearly average (thousand, BLS CPS LNU05026645)", "unit": "thousand", "values": {"2006": 381.083, "2007": 369.417, "2008": 461.583, "2009": 777.75, "2010": 1172.75, "2011": 989.0, "2012": 908.917, "2013": 861.167, "2014": 739.0, "2015": 664.417, "2016": 553.25, "2017": 475.833, "2018": 423.5, "2019": 381.833, "2020": 574.083, "2021": 510.333, "2022": 406.833, "2023": 370.333, "2024": 408.083, "2025": null}}
+</script>
+</details>
+<details class="fold" id="people-marginally-attached"><summary>Marginally attached, 2006 to 2025</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Marginally attached: yearly average (thousand, BLS CPS LNU05026642)", "unit": "thousand", "values": {"2006": 1447.833, "2007": 1395.333, "2008": 1613.583, "2009": 2226.25, "2010": 2487.417, "2011": 2572.75, "2012": 2516.417, "2013": 2359.5, "2014": 2207.25, "2015": 1955.417, "2016": 1803.5, "2017": 1587.167, "2018": 1517.167, "2019": 1403.333, "2020": 1962.167, "2021": 1782.083, "2022": 1483.583, "2023": 1458.583, "2024": 1557.75, "2025": null}}
+</script>
+</details>
+<details class="fold" id="people-outside-the-labor-force-want-a-job"><summary>Outside the labor force, want a job, 2006 to 2025</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Outside the labor force, want a job: yearly average (thousand, BLS CPS LNS15026639)", "unit": "thousand", "values": {"2006": 4784.833, "2007": 4697.25, "2008": 4988.333, "2009": 5895.0, "2010": 6065.25, "2011": 6434.75, "2012": 6561.25, "2013": 6390.0, "2014": 6322.75, "2015": 6080.833, "2016": 5848.5, "2017": 5516.833, "2018": 5247.917, "2019": 5042.583, "2020": 7122.167, "2021": 6328.667, "2022": 5639.167, "2023": 5330.333, "2024": 5590.167, "2025": null}}
+</script>
+</details>
+<details class="fold" id="people-participation-ages-to"><summary>Participation, ages 25 to 54, 2006 to 2025</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Participation, ages 25 to 54: yearly average (%, BLS CPS LNS11300060)", "unit": "%", "values": {"2006": 82.908, "2007": 83.0, "2008": 83.108, "2009": 82.65, "2010": 82.15, "2011": 81.583, "2012": 81.442, "2013": 81.008, "2014": 80.917, "2015": 80.858, "2016": 81.3, "2017": 81.675, "2018": 82.042, "2019": 82.5, "2020": 81.417, "2021": 81.558, "2022": 82.45, "2023": 83.275, "2024": 83.592, "2025": null}}
+</script>
+</details>
+<details class="fold" id="people-self-employed-unincorporated"><summary>Self-employed, unincorporated, 2006 to 2025</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Self-employed, unincorporated: yearly average (thousand, BLS CPS LNS12032192)", "unit": "thousand", "values": {"2006": 9689.5, "2007": 9558.417, "2008": 9218.0, "2009": 8993.25, "2010": 8858.667, "2011": 8603.0, "2012": 8749.5, "2013": 8619.083, "2014": 8604.167, "2015": 8664.417, "2016": 8750.583, "2017": 8736.0, "2018": 8941.917, "2019": 8798.917, "2020": 8512.667, "2021": 9226.667, "2022": 9128.833, "2023": 9032.333, "2024": 9258.333, "2025": null}}
+</script>
+</details>
+<details class="fold" id="people-food-assistance-snap"><summary>Food assistance (SNAP), 2006 to 2025</summary>
+<script type="application/json" data-article-part="history">
+{"title": "Food assistance (SNAP): yearly average (thousand, USDA FNS)", "unit": "thousand", "values": {"2006": 26549.0, "2007": 26316.0, "2008": 28223.0, "2009": 33490.0, "2010": 40302.0, "2011": 44709.0, "2012": 46609.0, "2013": 47636.0, "2014": 46664.0, "2015": 45767.0, "2016": 44220.0, "2017": 42317.0, "2018": 40776.0, "2019": 35702.0, "2020": 39853.0, "2021": 41604.0, "2022": 41208.0, "2023": 42177.0, "2024": 41709.0, "2025": 42142.0}}
+</script>
+</details>
+<p class="fignote">Independent contractors, BLS supplement: 6.9% of employment in May 2017, 7.4% (11.9 million) in July 2023 <a href="#ref-5">[5]</a>. Two points are too few for a chart.</p>
+<!-- /data:people-charts -->
 
 <h2 id="trust">Why you can trust it</h2>
-<p>The evidence log gives sources, dates and limits. Two-thirds of the 58 customers Anthropic interviewed hire less because of AI, against 3.1% of AI users in the national survey.</p>
-<p class="mcp-note">To see which engineering tools an AI assistant can already use with us, visit <a href="/mcp/">the MCP page</a>.</p>
+<ul>
+<li>Every number comes from a series named in <a href="#appendix-e">Appendix E</a>. A script downloads the series and builds the data file. A second script writes the page from that file, and a test fails if the two differ.</li>
+<li>Our sum of the information industries falls 12.2% from the November 2022 peak, against 12.1% in the BLS information total used earlier. Census’s national share of firms using AI, 24.7%, matches its own National table.</li>
+<li>Weighting Anthropic’s exposure by BLS staffing gives 36.6% of jobs with zero exposure, against Anthropic’s figure of about 30%. That is the largest difference found. Our base covers 90.6% of jobs and includes self-employed workers.</li>
+</ul>
 
-<h2 id="reads">The Anthropic publications we read</h2>
-<details id="anthropic-reads">
-<summary>All Anthropic publications on AI and work, with date, data and method</summary>
+<h2 id="limits">Limits</h2>
+<p>Stock market sectors do not match the industry codes exactly. Openings, hires and firms’ AI use often come from a broader industry, and <a href="#appendix-b">Appendix B</a> marks each one. Market value by sector is missing, because the index provider’s pages refused our script. Disability insurance is also missing for that reason, and for unemployment insurance there is only the latest week. Census AI-use estimates are fortnightly, experimental and cover one year. Anthropic sells AI, and its usage data cover its own customers.</p>
+
+<h2 id="improve">Continual improvement</h2>
+<ul>
+<li>Rerun both scripts each quarter with a BLS key, which gives 20 years in one request.</li>
+<li>Add market value by sector, disability insurance and the yearly claims series once a readable official or publisher source is found.</li>
+<li>Replace the broader JOLTS and Census proxies with finer industries as they are published.</li>
+</ul>
+
+<h2 id="appendices">Appendices</h2>
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">{"letter":"A","title":"Source ratings and how the verdicts change with the weights"}</script>
+<p>Rule. Each piece of evidence is rated 0 to 1 on four grounds. <strong>Official:</strong> official statistics 1, official but experimental 0.75, research by a public institution 0.5, private 0.25. <strong>Sample:</strong> 100,000 or more 1, 10,000 or more 0.8, 1,000 or more 0.6, 100 or more 0.4, fewer 0.2, not stated 0.5. <strong>Recency</strong> (months from the end of the data to December 2026): up to 3 is 1, up to 12 is 0.7, up to 24 is 0.4, older 0.2. <strong>Funder:</strong> public agency 1, private with no stake in AI 0.7, a firm that sells AI 0.3.</p>
+<p>The rating is the weighted sum of the four; base weights 0.35, 0.25, 0.2 and 0.2. Each source takes a stance: agrees +1, consistent but the cause is not shown +0.5, cannot tell 0, partly disagrees −0.5, disagrees −1. The claim’s score is the rating-weighted mean stance of the sources other than Anthropic. Supported at 0.75 or more, partly supported from 0.25, cannot be told above −0.25, not supported at −0.25 or less. For pay, “similar” means within 2 percentage points.</p>
+<!-- data:ratings -->
+<div class="tablewrap"><table id="table-a1"><caption>Table A1. Rating of each piece of evidence (0 to 1)</caption>
+<thead><tr><th scope="col">Claim</th><th scope="col">Source</th><th scope="col">Official</th><th scope="col">Sample</th><th scope="col">Recency</th><th scope="col">Funder</th><th scope="col">Stance</th></tr></thead><tbody>
+<tr><td data-label="Claim"><a href="#claim-use">use</a></td><th scope="row">Anthropic</th><td data-label="Official">0.25</td><td data-label="Sample">1.0 (n 1,000,000)</td><td data-label="Recency">1.0 (2 months)</td><td data-label="Funder">0.3</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-use">use</a></td><th scope="row">BTOS</th><td data-label="Official">0.75</td><td data-label="Sample">0.5 (n not stated)</td><td data-label="Recency">1.0 (0 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-assist">assist</a></td><th scope="row">Anthropic</th><td data-label="Official">0.25</td><td data-label="Sample">1.0 (n 1,000,000)</td><td data-label="Recency">0.4 (13 months)</td><td data-label="Funder">0.3</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-assist">assist</a></td><th scope="row">BTOS</th><td data-label="Official">0.75</td><td data-label="Sample">0.5 (n not stated)</td><td data-label="Recency">1.0 (0 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-unemployment">unemployment</a></td><th scope="row">Anthropic</th><td data-label="Official">0.25</td><td data-label="Sample">0.8 (n 60,000)</td><td data-label="Recency">1.0 (1 months)</td><td data-label="Funder">0.3</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-unemployment">unemployment</a></td><th scope="row">CPS</th><td data-label="Official">1.0</td><td data-label="Sample">0.8 (n 60,000)</td><td data-label="Recency">1.0 (1 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">+0.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-demand">demand</a></td><th scope="row">Anthropic</th><td data-label="Official">0.25</td><td data-label="Sample">0.8 (n 60,000)</td><td data-label="Recency">1.0 (1 months)</td><td data-label="Funder">0.3</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-demand">demand</a></td><th scope="row">JOLTS</th><td data-label="Official">1.0</td><td data-label="Sample">0.8 (n 21,000)</td><td data-label="Recency">1.0 (2 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">+0.5</td></tr>
+<tr><td data-label="Claim"><a href="#claim-demand">demand</a></td><th scope="row">Indeed</th><td data-label="Official">0.25</td><td data-label="Sample">0.5 (n not stated)</td><td data-label="Recency">1.0 (0 months)</td><td data-label="Funder">0.7</td><td data-label="Stance">+0.5</td></tr>
+<tr><td data-label="Claim"><a href="#claim-young">young</a></td><th scope="row">Anthropic</th><td data-label="Official">0.25</td><td data-label="Sample">0.8 (n 60,000)</td><td data-label="Recency">0.7 (11 months)</td><td data-label="Funder">0.3</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-young">young</a></td><th scope="row">JOLTS</th><td data-label="Official">1.0</td><td data-label="Sample">0.8 (n 21,000)</td><td data-label="Recency">1.0 (2 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">+0.5</td></tr>
+<tr><td data-label="Claim"><a href="#claim-young">young</a></td><th scope="row">Indeed</th><td data-label="Official">0.25</td><td data-label="Sample">0.5 (n not stated)</td><td data-label="Recency">1.0 (0 months)</td><td data-label="Funder">0.7</td><td data-label="Stance">+0.5</td></tr>
+<tr><td data-label="Claim"><a href="#claim-young">young</a></td><th scope="row">NY Fed</th><td data-label="Official">0.5</td><td data-label="Sample">0.5 (n not stated)</td><td data-label="Recency">0.4 (24 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">+0.5</td></tr>
+<tr><td data-label="Claim"><a href="#claim-hire_less">hire_less</a></td><th scope="row">Anthropic</th><td data-label="Official">0.25</td><td data-label="Sample">0.2 (n 58)</td><td data-label="Recency">1.0 (2 months)</td><td data-label="Funder">0.3</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-hire_less">hire_less</a></td><th scope="row">BTOS</th><td data-label="Official">0.75</td><td data-label="Sample">0.5 (n not stated)</td><td data-label="Recency">1.0 (0 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">−1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-headcount">headcount</a></td><th scope="row">Anthropic</th><td data-label="Official">0.25</td><td data-label="Sample">1.0 (n 119,000)</td><td data-label="Recency">0.7 (6 months)</td><td data-label="Funder">0.3</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-headcount">headcount</a></td><th scope="row">CES</th><td data-label="Official">1.0</td><td data-label="Sample">1.0 (n 119,000)</td><td data-label="Recency">1.0 (2 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-pay">pay</a></td><th scope="row">Anthropic</th><td data-label="Official">0.25</td><td data-label="Sample">0.8 (n 60,000)</td><td data-label="Recency">1.0 (1 months)</td><td data-label="Funder">0.3</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-pay">pay</a></td><th scope="row">CES</th><td data-label="Official">1.0</td><td data-label="Sample">1.0 (n 119,000)</td><td data-label="Recency">1.0 (1 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">−0.5</td></tr>
+<tr><td data-label="Claim"><a href="#claim-productivity">productivity</a></td><th scope="row">Anthropic</th><td data-label="Official">0.25</td><td data-label="Sample">1.0 (n 119,000)</td><td data-label="Recency">0.7 (6 months)</td><td data-label="Funder">0.3</td><td data-label="Stance">+1.0</td></tr>
+<tr><td data-label="Claim"><a href="#claim-productivity">productivity</a></td><th scope="row">Productivity</th><td data-label="Official">1.0</td><td data-label="Sample">1.0 (n 119,000)</td><td data-label="Recency">1.0 (3 months)</td><td data-label="Funder">1.0</td><td data-label="Stance">+0.5</td></tr>
+</tbody></table></div>
+<!-- /data:ratings -->
+<!-- data:sensitivity -->
+<div class="tablewrap"><table id="table-a2"><caption>Table A2. Verdicts under other weights</caption><thead><tr><th scope="col">Claim</th>
+<th scope="col">Base<br><small>0.35/0.25/0.2/0.2</small></th>
+<th scope="col">Equal<br><small>0.25/0.25/0.25/0.25</small></th>
+<th scope="col">Official first<br><small>0.6/0.15/0.1/0.15</small></th>
+<th scope="col">Sample first<br><small>0.2/0.5/0.15/0.15</small></th>
+<th scope="col">Recent first<br><small>0.2/0.2/0.45/0.15</small></th>
+<th scope="col">Base, Anthropic counted<br><small>0.35/0.25/0.2/0.2</small></th>
+</tr></thead><tbody>
+<tr><th scope="row">AI use centres on computing, office and finance work.</th><td data-label="Base">Supported (1.00)</td><td data-label="Equal">Supported (1.00)</td><td data-label="Official first">Supported (1.00)</td><td data-label="Sample first">Supported (1.00)</td><td data-label="Recent first">Supported (1.00)</td><td data-label="Base, Anthropic counted">Supported (1.00)</td></tr>
+<tr><th scope="row">Most AI use helps staff rather than replaces them.</th><td data-label="Base">Supported (1.00)</td><td data-label="Equal">Supported (1.00)</td><td data-label="Official first">Supported (1.00)</td><td data-label="Sample first">Supported (1.00)</td><td data-label="Recent first">Supported (1.00)</td><td data-label="Base, Anthropic counted">Supported (1.00)</td></tr>
+<tr><th scope="row">Unemployment has not risen faster for the workers most exposed to AI.</th><td data-label="Base">Cannot be told (0.00)</td><td data-label="Equal">Cannot be told (0.00)</td><td data-label="Official first">Cannot be told (0.00)</td><td data-label="Sample first">Cannot be told (0.00)</td><td data-label="Recent first">Cannot be told (0.00)</td><td data-label="Base, Anthropic counted">Partly supported (0.37) <strong>(changes)</strong></td></tr>
+<tr><th scope="row">Overall demand for workers shows little AI effect so far.</th><td data-label="Base">Partly supported (0.50)</td><td data-label="Equal">Partly supported (0.50)</td><td data-label="Official first">Partly supported (0.50)</td><td data-label="Sample first">Partly supported (0.50)</td><td data-label="Recent first">Partly supported (0.50)</td><td data-label="Base, Anthropic counted">Partly supported (0.63)</td></tr>
+<tr><th scope="row">Hiring into exposed jobs has slowed, most for young workers.</th><td data-label="Base">Partly supported (0.50)</td><td data-label="Equal">Partly supported (0.50)</td><td data-label="Official first">Partly supported (0.50)</td><td data-label="Sample first">Partly supported (0.50)</td><td data-label="Recent first">Partly supported (0.50)</td><td data-label="Base, Anthropic counted">Partly supported (0.59)</td></tr>
+<tr><th scope="row">Many firms hire less because of AI.</th><td data-label="Base">Not supported (−1.00)</td><td data-label="Equal">Not supported (−1.00)</td><td data-label="Official first">Not supported (−1.00)</td><td data-label="Sample first">Not supported (−1.00)</td><td data-label="Recent first">Not supported (−1.00)</td><td data-label="Base, Anthropic counted">Not supported (−0.33)</td></tr>
+<tr><th scope="row">Headcount in AI-exposed industries has fallen since 2023.</th><td data-label="Base">Supported (1.00)</td><td data-label="Equal">Supported (1.00)</td><td data-label="Official first">Supported (1.00)</td><td data-label="Sample first">Supported (1.00)</td><td data-label="Recent first">Supported (1.00)</td><td data-label="Base, Anthropic counted">Supported (1.00)</td></tr>
+<tr><th scope="row">Pay grows at similar rates for more and less exposed workers.</th><td data-label="Base">Not supported (−0.50)</td><td data-label="Equal">Not supported (−0.50)</td><td data-label="Official first">Not supported (−0.50)</td><td data-label="Sample first">Not supported (−0.50)</td><td data-label="Recent first">Not supported (−0.50)</td><td data-label="Base, Anthropic counted">Cannot be told (0.03) <strong>(changes)</strong></td></tr>
+<tr><th scope="row">Productivity is rising, partly because of AI.</th><td data-label="Base">Partly supported (0.50)</td><td data-label="Equal">Partly supported (0.50)</td><td data-label="Official first">Partly supported (0.50)</td><td data-label="Sample first">Partly supported (0.50)</td><td data-label="Recent first">Partly supported (0.50)</td><td data-label="Base, Anthropic counted">Partly supported (0.67)</td></tr>
+</tbody></table></div>
+<p>Weights under each heading: official, sample, recency, funder. Changing the weights changes no verdict, because the sources for each claim point the same way. Counting Anthropic’s own evidence changes 2 of 9.</p>
+<!-- /data:sensitivity -->
+</details>
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">{"letter":"B","title":"Sector mapping"}</script>
+<p>The 11 sectors follow the stock market (GICS) classification, mapped by hand to NAICS industries that BLS publishes. Beverage and tobacco products (NAICS 312) is left out because BLS has no monthly payroll series for it. Pharmaceuticals are taken out of chemicals and put under health care. A component’s openings, hires and AI use come from the JOLTS industry and Census sector shown. They are averaged with 2025 payroll weights.</p>
+<!-- data:mapping -->
+<div class="tablewrap"><table id="table-b1"><caption>Table B1. Stock market sectors mapped to labor statistics industries</caption>
+<thead><tr><th scope="col">Sector</th><th scope="col">NAICS industry</th><th scope="col">BLS payroll series</th><th scope="col">JOLTS industry</th><th scope="col">Census BTOS sector</th><th scope="col">Projections matrix</th></tr></thead><tbody>
+<tr><th scope="row">Energy</th><td data-label="NAICS industry">211 Oil and gas extraction</td><td data-label="BLS payroll series">CES1021100001</td><td data-label="JOLTS industry">Mining and logging (broader)</td><td data-label="Census BTOS sector">21 (broader)</td><td data-label="Projections matrix">211000</td></tr>
+<tr><th scope="row">Energy</th><td data-label="NAICS industry">213 Support activities for mining</td><td data-label="BLS payroll series">CES1021300001</td><td data-label="JOLTS industry">Mining and logging (broader)</td><td data-label="Census BTOS sector">21 (broader)</td><td data-label="Projections matrix">213000</td></tr>
+<tr><th scope="row">Energy</th><td data-label="NAICS industry">324 Petroleum and coal products</td><td data-label="BLS payroll series">CES3232400001</td><td data-label="JOLTS industry">Nondurable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">324000</td></tr>
+<tr><th scope="row">Materials</th><td data-label="NAICS industry">212 Mining, except oil and gas</td><td data-label="BLS payroll series">CES1021200001</td><td data-label="JOLTS industry">Mining and logging (broader)</td><td data-label="Census BTOS sector">21 (broader)</td><td data-label="Projections matrix">212000</td></tr>
+<tr><th scope="row">Materials</th><td data-label="NAICS industry">322 Paper products</td><td data-label="BLS payroll series">CES3232200001</td><td data-label="JOLTS industry">Nondurable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">322000</td></tr>
+<tr><th scope="row">Materials</th><td data-label="NAICS industry">325 less 3254 Chemicals, except pharmaceuticals</td><td data-label="BLS payroll series">CES3232500001 less CES3232540001</td><td data-label="JOLTS industry">Nondurable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">325000 less 325400</td></tr>
+<tr><th scope="row">Materials</th><td data-label="NAICS industry">327 Nonmetallic mineral products</td><td data-label="BLS payroll series">CES3132700001</td><td data-label="JOLTS industry">Durable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">327000</td></tr>
+<tr><th scope="row">Materials</th><td data-label="NAICS industry">331 Primary metals</td><td data-label="BLS payroll series">CES3133100001</td><td data-label="JOLTS industry">Durable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">331000</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="NAICS industry">23 Construction</td><td data-label="BLS payroll series">CES2000000001</td><td data-label="JOLTS industry">Construction</td><td data-label="Census BTOS sector">23</td><td data-label="Projections matrix">230000</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="NAICS industry">332 Fabricated metal products</td><td data-label="BLS payroll series">CES3133200001</td><td data-label="JOLTS industry">Durable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">332000</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="NAICS industry">333 Machinery</td><td data-label="BLS payroll series">CES3133300001</td><td data-label="JOLTS industry">Durable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">333000</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="NAICS industry">335 Electrical equipment and appliances</td><td data-label="BLS payroll series">CES3133500001</td><td data-label="JOLTS industry">Durable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">335000</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="NAICS industry">3364 Aerospace products and parts</td><td data-label="BLS payroll series">CES3133640001</td><td data-label="JOLTS industry">Durable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">336400</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="NAICS industry">48-49 Transportation and warehousing</td><td data-label="BLS payroll series">CES4300000001</td><td data-label="JOLTS industry">Transportation, warehousing and utilities (broader)</td><td data-label="Census BTOS sector">48-49</td><td data-label="Projections matrix">48-490</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="NAICS industry">5413 Architectural and engineering services</td><td data-label="BLS payroll series">CES6054130001</td><td data-label="JOLTS industry">Professional and business services (broader)</td><td data-label="Census BTOS sector">54 (broader)</td><td data-label="Projections matrix">541300</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="NAICS industry">5416 Management and technical consulting</td><td data-label="BLS payroll series">CES6054160001</td><td data-label="JOLTS industry">Professional and business services (broader)</td><td data-label="Census BTOS sector">54 (broader)</td><td data-label="Projections matrix">541600</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="NAICS industry">561 Administrative and support services</td><td data-label="BLS payroll series">CES6056100001</td><td data-label="JOLTS industry">Professional and business services (broader)</td><td data-label="Census BTOS sector">56 (broader)</td><td data-label="Projections matrix">561000</td></tr>
+<tr><th scope="row">Consumer discretionary</th><td data-label="NAICS industry">3361-3 Motor vehicles and parts</td><td data-label="BLS payroll series">CES3133600101</td><td data-label="JOLTS industry">Durable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">336100, 336300</td></tr>
+<tr><th scope="row">Consumer discretionary</th><td data-label="NAICS industry">44-45 less 445 Retail, except food and beverage</td><td data-label="BLS payroll series">CES4200000001 less CES4244500001</td><td data-label="JOLTS industry">Retail trade (broader)</td><td data-label="Census BTOS sector">44-45 (broader)</td><td data-label="Projections matrix">44-450 less 445000</td></tr>
+<tr><th scope="row">Consumer discretionary</th><td data-label="NAICS industry">72 Accommodation and food services</td><td data-label="BLS payroll series">CES7072000001</td><td data-label="JOLTS industry">Accommodation and food services</td><td data-label="Census BTOS sector">72</td><td data-label="Projections matrix">720000</td></tr>
+<tr><th scope="row">Consumer staples</th><td data-label="NAICS industry">311 Food manufacturing</td><td data-label="BLS payroll series">CES3231100001</td><td data-label="JOLTS industry">Nondurable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">311000</td></tr>
+<tr><th scope="row">Consumer staples</th><td data-label="NAICS industry">445 Food and beverage retailers</td><td data-label="BLS payroll series">CES4244500001</td><td data-label="JOLTS industry">Retail trade (broader)</td><td data-label="Census BTOS sector">44-45 (broader)</td><td data-label="Projections matrix">445000</td></tr>
+<tr><th scope="row">Health care</th><td data-label="NAICS industry">621-623 Health care (ambulatory, hospitals, nursing)</td><td data-label="BLS payroll series">CES6562000101</td><td data-label="JOLTS industry">Health care and social assistance (broader)</td><td data-label="Census BTOS sector">62 (broader)</td><td data-label="Projections matrix">621000, 622000, 623000</td></tr>
+<tr><th scope="row">Health care</th><td data-label="NAICS industry">3254 Pharmaceuticals and medicines</td><td data-label="BLS payroll series">CES3232540001</td><td data-label="JOLTS industry">Nondurable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">325400</td></tr>
+<tr><th scope="row">Health care</th><td data-label="NAICS industry">3391 Medical equipment and supplies</td><td data-label="BLS payroll series">CES3133910001</td><td data-label="JOLTS industry">Durable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">339100</td></tr>
+<tr><th scope="row">Financials</th><td data-label="NAICS industry">52 Finance and insurance</td><td data-label="BLS payroll series">CES5552000001</td><td data-label="JOLTS industry">Finance and insurance</td><td data-label="Census BTOS sector">52</td><td data-label="Projections matrix">520000</td></tr>
+<tr><th scope="row">Information technology</th><td data-label="NAICS industry">334 Computer and electronic products</td><td data-label="BLS payroll series">CES3133400001</td><td data-label="JOLTS industry">Durable goods manufacturing (broader)</td><td data-label="Census BTOS sector">31-33 (broader)</td><td data-label="Projections matrix">334000</td></tr>
+<tr><th scope="row">Information technology</th><td data-label="NAICS industry">5132 Software publishers</td><td data-label="BLS payroll series">CES5051320001</td><td data-label="JOLTS industry">Information</td><td data-label="Census BTOS sector">51 (broader)</td><td data-label="Projections matrix">513200</td></tr>
+<tr><th scope="row">Information technology</th><td data-label="NAICS industry">518 Computing infrastructure and data processing</td><td data-label="BLS payroll series">CES5051800001</td><td data-label="JOLTS industry">Information</td><td data-label="Census BTOS sector">51 (broader)</td><td data-label="Projections matrix">518000</td></tr>
+<tr><th scope="row">Information technology</th><td data-label="NAICS industry">5415 Computer systems design</td><td data-label="BLS payroll series">CES6054150001</td><td data-label="JOLTS industry">Professional and business services (broader)</td><td data-label="Census BTOS sector">54 (broader)</td><td data-label="Projections matrix">541500</td></tr>
+<tr><th scope="row">Communication services</th><td data-label="NAICS industry">5131 Newspaper, periodical and book publishers</td><td data-label="BLS payroll series">CES5051310001</td><td data-label="JOLTS industry">Information</td><td data-label="Census BTOS sector">51 (broader)</td><td data-label="Projections matrix">513100</td></tr>
+<tr><th scope="row">Communication services</th><td data-label="NAICS industry">512 Motion picture and sound recording</td><td data-label="BLS payroll series">CES5051200001</td><td data-label="JOLTS industry">Information</td><td data-label="Census BTOS sector">51 (broader)</td><td data-label="Projections matrix">512000</td></tr>
+<tr><th scope="row">Communication services</th><td data-label="NAICS industry">516 Broadcasting and content providers</td><td data-label="BLS payroll series">CES5051600001</td><td data-label="JOLTS industry">Information</td><td data-label="Census BTOS sector">51 (broader)</td><td data-label="Projections matrix">516000</td></tr>
+<tr><th scope="row">Communication services</th><td data-label="NAICS industry">517 Telecommunications</td><td data-label="BLS payroll series">CES5051700001</td><td data-label="JOLTS industry">Information</td><td data-label="Census BTOS sector">51 (broader)</td><td data-label="Projections matrix">517000</td></tr>
+<tr><th scope="row">Communication services</th><td data-label="NAICS industry">519 Web search portals and other information</td><td data-label="BLS payroll series">CES5051900001</td><td data-label="JOLTS industry">Information</td><td data-label="Census BTOS sector">51 (broader)</td><td data-label="Projections matrix">519000</td></tr>
+<tr><th scope="row">Utilities</th><td data-label="NAICS industry">22 Utilities</td><td data-label="BLS payroll series">CES4422000001</td><td data-label="JOLTS industry">Transportation, warehousing and utilities (broader)</td><td data-label="Census BTOS sector">22</td><td data-label="Projections matrix">221000</td></tr>
+<tr><th scope="row">Real estate</th><td data-label="NAICS industry">531 Real estate</td><td data-label="BLS payroll series">CES5553100001</td><td data-label="JOLTS industry">Real estate and rental and leasing</td><td data-label="Census BTOS sector">53 (broader)</td><td data-label="Projections matrix">531000</td></tr>
+</tbody></table></div>
+<!-- /data:mapping -->
+</details>
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">{"letter":"C","title":"Industry matrix with all inputs"}</script>
+<p>Changes run from the 2022 yearly average to the latest 12 months (to November 2026 for payrolls, October 2026 for openings and hires). “Against all” subtracts the change for all industries. Pay is average hourly earnings, not adjusted for prices; BLS publishes no such series for finance and insurance, so that cell stays missing. Task exposure is Anthropic’s observed exposure for each occupation (December 2026 release), weighted by the occupation’s 2025 jobs in the industry. Firms using AI is the Census share answering yes to question 7 in the last fortnight of 2026. AI use change compares the mean of the first four fortnights (from November 2025) with the last four, per year.</p>
+<!-- data:matrix -->
+<div class="tablewrap"><table id="table-c1"><caption>Table C1. Industry matrix: all inputs (changes from the 2022 average to the latest 12 months)</caption>
+<thead><tr><th scope="col">Sector</th><th scope="col">Market value</th><th scope="col">Payroll jobs (thousand)</th><th scope="col">Task exposure</th><th scope="col">Openings</th><th scope="col">Hires</th><th scope="col">Payrolls</th><th scope="col">Hourly pay</th><th scope="col">Firms using AI</th><th scope="col">AI use change</th></tr></thead><tbody>
+<tr><th scope="row">Communication services</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">1,663</td><td data-label="Task exposure">25.0%</td><td data-label="Openings">−61.1% (−25.5 pt against all)</td><td data-label="Hires">−23.7% (−5.8 pt against all)</td><td data-label="Payrolls">−15.0% (−19.1 pt against all)</td><td data-label="Hourly pay">+14.6% (−1.8 pt against all)</td><td data-label="Firms using AI">48.7%</td><td data-label="AI use change">+11.4 pt a year</td></tr>
+<tr><th scope="row">Information technology</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">4,483</td><td data-label="Task exposure">38.6%</td><td data-label="Openings">−44.6% (−9.1 pt against all)</td><td data-label="Hires">−23.5% (−5.6 pt against all)</td><td data-label="Payrolls">−2.6% (−6.8 pt against all)</td><td data-label="Hourly pay">+14.4% (−2.0 pt against all)</td><td data-label="Firms using AI">40.5%</td><td data-label="AI use change">+10.5 pt a year</td></tr>
+<tr><th scope="row">Financials</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">6,675</td><td data-label="Task exposure">32.7%</td><td data-label="Openings">−21.1% (+14.5 pt against all)</td><td data-label="Hires">−24.6% (−6.7 pt against all)</td><td data-label="Payrolls">−0.0% (−4.2 pt against all)</td><td data-label="Hourly pay"><span class="miss">Missing</span> (<span class="miss">Missing</span> against all)</td><td data-label="Firms using AI">36.5%</td><td data-label="AI use change">+9.6 pt a year</td></tr>
+<tr><th scope="row">Real estate</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">1,850</td><td data-label="Task exposure">19.8%</td><td data-label="Openings">−48.7% (−13.1 pt against all)</td><td data-label="Hires">−29.5% (−11.6 pt against all)</td><td data-label="Payrolls">+1.7% (−2.5 pt against all)</td><td data-label="Hourly pay">+9.8% (−6.6 pt against all)</td><td data-label="Firms using AI">29.9%</td><td data-label="AI use change">+8.4 pt a year</td></tr>
+<tr><th scope="row">Materials</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">1,873</td><td data-label="Task exposure">7.4%</td><td data-label="Openings">−42.6% (−7.0 pt against all)</td><td data-label="Hires">−32.3% (−14.3 pt against all)</td><td data-label="Payrolls">−0.5% (−4.6 pt against all)</td><td data-label="Hourly pay">+15.8% (−0.6 pt against all)</td><td data-label="Firms using AI">23.2%</td><td data-label="AI use change">+11.9 pt a year</td></tr>
+<tr><th scope="row">Consumer staples</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">5,024</td><td data-label="Task exposure">8.1%</td><td data-label="Openings">−36.9% (−1.3 pt against all)</td><td data-label="Hires">−26.0% (−8.0 pt against all)</td><td data-label="Payrolls">+2.8% (−1.4 pt against all)</td><td data-label="Hourly pay">+18.1% (+1.7 pt against all)</td><td data-label="Firms using AI">21.8%</td><td data-label="AI use change">+9.9 pt a year</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">30,612</td><td data-label="Task exposure">11.1%</td><td data-label="Openings">−37.5% (−1.9 pt against all)</td><td data-label="Hires">−17.3% (+0.6 pt against all)</td><td data-label="Payrolls">+1.2% (−3.0 pt against all)</td><td data-label="Hourly pay">+18.5% (+2.1 pt against all)</td><td data-label="Firms using AI">21.0%</td><td data-label="AI use change">+7.8 pt a year</td></tr>
+<tr><th scope="row">Consumer discretionary</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">27,453</td><td data-label="Task exposure">9.5%</td><td data-label="Openings">−39.3% (−3.7 pt against all)</td><td data-label="Hires">−19.6% (−1.7 pt against all)</td><td data-label="Payrolls">+2.3% (−1.8 pt against all)</td><td data-label="Hourly pay">+16.5% (+0.1 pt against all)</td><td data-label="Firms using AI">16.1%</td><td data-label="AI use change">+7.0 pt a year</td></tr>
+<tr><th scope="row">Utilities</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">608</td><td data-label="Task exposure">13.4%</td><td data-label="Openings">−37.7% (−2.2 pt against all)</td><td data-label="Hires">−13.2% (+4.8 pt against all)</td><td data-label="Payrolls">+8.7% (+4.6 pt against all)</td><td data-label="Hourly pay">+17.1% (+0.7 pt against all)</td><td data-label="Firms using AI">18.4%</td><td data-label="AI use change">+6.6 pt a year</td></tr>
+<tr><th scope="row">Health care</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">19,121</td><td data-label="Task exposure">10.8%</td><td data-label="Openings">−29.9% (+5.7 pt against all)</td><td data-label="Hires">−10.8% (+7.2 pt against all)</td><td data-label="Payrolls">+12.6% (+8.4 pt against all)</td><td data-label="Hourly pay">+13.8% (−2.6 pt against all)</td><td data-label="Firms using AI">26.3%</td><td data-label="AI use change">+5.7 pt a year</td></tr>
+<tr><th scope="row">Energy</th><td data-label="Market value"><span class="miss">Missing</span></td><td data-label="Payroll jobs">488</td><td data-label="Task exposure">7.6%</td><td data-label="Openings">−37.9% (−2.3 pt against all)</td><td data-label="Hires">−15.8% (+2.1 pt against all)</td><td data-label="Payrolls">+1.0% (−3.1 pt against all)</td><td data-label="Hourly pay">+16.1% (−0.4 pt against all)</td><td data-label="Firms using AI">12.9%</td><td data-label="AI use change">+4.4 pt a year</td></tr>
+<tr><th scope="row">All industries</th><td data-label="Market value">—</td><td data-label="Payroll jobs">—</td><td data-label="Task exposure">14.3%</td><td data-label="Openings">−35.6%</td><td data-label="Hires">−18.0%</td><td data-label="Payrolls">+4.1%</td><td data-label="Hourly pay">+16.4%</td><td data-label="Firms using AI">—</td><td data-label="AI use change">—</td></tr>
+</tbody></table></div>
+<!-- /data:matrix -->
+</details>
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">{"letter":"D","title":"Score formula"}</script>
+<p>For each input x, the scaled value is 100 × (x − lowest) / (highest − lowest) across the sectors that have it. For payrolls, openings and hires, a larger fall against all industries scores higher. Strength = 0.5 × exposure + 0.5 × AI use. Speed = 0.5 × AI use change + 1/6 × payrolls + 1/6 × openings + 1/6 × hires. When an input is missing, the score uses the weights present, and confidence = 100 × (sum of the weights present, proxies counted at 0.5) / (sum of all weights). Rank score = (strength + speed) / 2. Confidence is high at 80% or more, medium from 60% and low below that.</p>
+<!-- data:scores -->
+<div class="tablewrap"><table id="table-d1"><caption>Table D1. Inputs scaled 0 to 100 across the 11 sectors, with the scores</caption>
+<thead><tr><th scope="col">Sector</th><th scope="col">Exposure</th><th scope="col">AI use</th><th scope="col">AI use change</th><th scope="col">Payrolls (fall)</th><th scope="col">Openings (fall)</th><th scope="col">Hires (fall)</th><th scope="col">Strength</th><th scope="col">Speed</th><th scope="col">Rank score</th></tr></thead><tbody>
+<tr><th scope="row">Communication services</th><td data-label="exposure">56</td><td data-label="ai_use">100</td><td data-label="ai_use_change">94</td><td data-label="payroll_rel">100</td><td data-label="openings_rel">100</td><td data-label="hires_rel">60</td><td data-label="Strength">78.2 (75%)</td><td data-label="Speed">90.3 (75%)</td><td data-label="Rank score">84.2</td></tr>
+<tr><th scope="row">Information technology</th><td data-label="exposure">100</td><td data-label="ai_use">77</td><td data-label="ai_use_change">82</td><td data-label="payroll_rel">55</td><td data-label="openings_rel">59</td><td data-label="hires_rel">60</td><td data-label="Strength">88.5 (75%)</td><td data-label="Speed">69.7 (58%)</td><td data-label="Rank score">79.1</td></tr>
+<tr><th scope="row">Financials</th><td data-label="exposure">81</td><td data-label="ai_use">66</td><td data-label="ai_use_change">70</td><td data-label="payroll_rel">46</td><td data-label="openings_rel">0</td><td data-label="hires_rel">64</td><td data-label="Strength">73.5 (100%)</td><td data-label="Speed">53.4 (100%)</td><td data-label="Rank score">63.5</td></tr>
+<tr><th scope="row">Real estate</th><td data-label="exposure">40</td><td data-label="ai_use">48</td><td data-label="ai_use_change">53</td><td data-label="payroll_rel">40</td><td data-label="openings_rel">69</td><td data-label="hires_rel">87</td><td data-label="Strength">43.6 (75%)</td><td data-label="Speed">59.3 (75%)</td><td data-label="Rank score">51.5</td></tr>
+<tr><th scope="row">Materials</th><td data-label="exposure">0</td><td data-label="ai_use">29</td><td data-label="ai_use_change">100</td><td data-label="payroll_rel">47</td><td data-label="openings_rel">54</td><td data-label="hires_rel">100</td><td data-label="Strength">14.4 (75%)</td><td data-label="Speed">83.5 (58%)</td><td data-label="Rank score">49.0</td></tr>
+<tr><th scope="row">Consumer staples</th><td data-label="exposure">2</td><td data-label="ai_use">25</td><td data-label="ai_use_change">74</td><td data-label="payroll_rel">36</td><td data-label="openings_rel">40</td><td data-label="hires_rel">71</td><td data-label="Strength">13.5 (75%)</td><td data-label="Speed">61.4 (58%)</td><td data-label="Rank score">37.5</td></tr>
+<tr><th scope="row">Industrials</th><td data-label="exposure">12</td><td data-label="ai_use">23</td><td data-label="ai_use_change">45</td><td data-label="payroll_rel">41</td><td data-label="openings_rel">41</td><td data-label="hires_rel">31</td><td data-label="Strength">17.2 (75%)</td><td data-label="Speed">41.4 (58%)</td><td data-label="Rank score">29.3</td></tr>
+<tr><th scope="row">Consumer discretionary</th><td data-label="exposure">7</td><td data-label="ai_use">9</td><td data-label="ai_use_change">34</td><td data-label="payroll_rel">37</td><td data-label="openings_rel">46</td><td data-label="hires_rel">41</td><td data-label="Strength">7.8 (75%)</td><td data-label="Speed">37.8 (58%)</td><td data-label="Rank score">22.8</td></tr>
+<tr><th scope="row">Utilities</th><td data-label="exposure">19</td><td data-label="ai_use">15</td><td data-label="ai_use_change">30</td><td data-label="payroll_rel">14</td><td data-label="openings_rel">42</td><td data-label="hires_rel">11</td><td data-label="Strength">17.3 (100%)</td><td data-label="Speed">26.1 (83%)</td><td data-label="Rank score">21.7</td></tr>
+<tr><th scope="row">Health care</th><td data-label="exposure">11</td><td data-label="ai_use">37</td><td data-label="ai_use_change">18</td><td data-label="payroll_rel">0</td><td data-label="openings_rel">22</td><td data-label="hires_rel">0</td><td data-label="Strength">24.1 (75%)</td><td data-label="Speed">12.6 (58%)</td><td data-label="Rank score">18.4</td></tr>
+<tr><th scope="row">Energy</th><td data-label="exposure">1</td><td data-label="ai_use">0</td><td data-label="ai_use_change">0</td><td data-label="payroll_rel">42</td><td data-label="openings_rel">42</td><td data-label="hires_rel">24</td><td data-label="Strength">0.3 (75%)</td><td data-label="Speed">17.9 (58%)</td><td data-label="Rank score">9.1</td></tr>
+</tbody></table></div>
+<!-- /data:scores -->
+</details>
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">{"letter":"E","title":"Series and retrieval"}</script>
+<!-- data:series -->
+<p>Retrieved 2027-01-01 from the BLS API <a href="#ref-1">[1]</a>: payrolls and pay (CES) CES1021100001, CES1021100003, CES1021200001, CES1021200003, CES1021300001, CES1021300003, CES2000000001, CES2000000003, CES3132700001, CES3132700003, CES3133100001, CES3133100003, CES3133200001, CES3133200003, CES3133300001, CES3133300003, CES3133400001, CES3133400003, CES3133500001, CES3133500003, CES3133600101, CES3133600103, CES3133640001, CES3133640003, CES3133910001, CES3133910003, CES3231100001, CES3231100003, CES3232200001, CES3232200003, CES3232400001, CES3232500001, CES3232500003, CES3232540001, CES3232540003, CES4200000001, CES4200000003, CES4244500001, CES4244500003, CES4300000001, CES4300000003, CES4422000001, CES4422000003, CES5051200001, CES5051200003, CES5051310001, CES5051310003, CES5051320001, CES5051320003, CES5051600001, CES5051600003, CES5051700001, CES5051700003, CES5051800001, CES5051800003, CES5051900001, CES5051900003, CES5552000001, CES5553100001, CES5553100003, CES6054130001, CES6054130003, CES6054150001, CES6054150003, CES6054160001, CES6054160003, CES6056100001, CES6056100003, CES6562000101, CES6562000103, CES7072000001, CES7072000003, CES0000000001, CES0500000003; JOLTS JTS000000000000000HIL, JTS000000000000000JOL, JTS000000000000000LDL, JTS110099000000000HIL, JTS110099000000000JOL, JTS230000000000000HIL, JTS230000000000000JOL, JTS320000000000000HIL, JTS320000000000000JOL, JTS340000000000000HIL, JTS340000000000000JOL, JTS440000000000000HIL, JTS440000000000000JOL, JTS480099000000000HIL, JTS480099000000000JOL, JTS510000000000000HIL, JTS510000000000000JOL, JTS520000000000000HIL, JTS520000000000000JOL, JTS530000000000000HIL, JTS530000000000000JOL, JTS540099000000000HIL, JTS540099000000000JOL, JTS620000000000000HIL, JTS620000000000000JOL, JTS720000000000000HIL, JTS720000000000000JOL; CPS LNS11300060, LNS12032192, LNS13327709, LNS14000000, LNS15026639, LNU05026642, LNU05026645; productivity PRS85006093. Each series opens at data.bls.gov/timeseries/ followed by its code. Staffing by industry: BLS Employment Projections matrix, 2025 <a href="#ref-2">[2]</a>. AI use: Census BTOS question 7, periods 202524 to 202625 <a href="#ref-3">[3]</a>. SNAP: USDA FNS annual summary, data as of December 11, 2026 <a href="#ref-6">[6]</a>.</p>
+<!-- /data:series -->
+<p>Files: <code>scripts/articles/ai_work_fetch.py</code> downloads the series, <code>ai_work_build.py</code> builds <code>docs/research/2027-work-trends/official-data.json</code>, and <code>ai_work_render.py</code> writes this page. Values read by hand from pages that refuse scripts are in <code>recorded-sources.json</code>.</p>
+</details>
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">{"letter":"F","title":"The Anthropic publications we read"}</script>
 <ol class="reads">
 <li>10 Feb 2025: <a href="https://www.anthropic.com/news/the-anthropic-economic-index">Introducing the Anthropic Economic Index</a>. The task coverage and augmentation analyses used 1 million Claude.ai Free and Pro conversations from 16 to 23 December 2024. A privacy-preserving classifier matched conversations to O*NET tasks.</li>
 <li>27 Mar 2025: <a href="https://www.anthropic.com/news/anthropic-economic-index-insights-from-claude-sonnet-3-7">Economic Index: insights from Claude 3.7 Sonnet</a>. 1 million Claude.ai conversations in the 11 days after the model launch, February to March 2025.</li>
@@ -406,109 +416,27 @@ rootPath: "../"
 <li>15 Dec 2026: <a href="https://www.anthropic.com/research/economic-index-december-2026-report">Economic Index report: undercurrents</a>. Figures 6 and 7 compare unemployment and real hourly pay growth for workers with above- and below-average exposure. The report also covers productivity in 63 U.S. industries, about 650 repeat survey respondents and enrolment.</li>
 <li>15 Dec 2026: <a href="https://www.anthropic.com/research/economic-index-data-release-december-2026">Economic Index data release: December 2026</a>. Monthly usage series to October 2026, a fresh baseline not comparable with earlier reports.</li>
 </ol>
-<p>Also opened, with summaries read but not used because they are not about jobs: working papers 2026-03 to 2026-05 on social science, research speed and science, Project Swap and the Economic Futures programme page. Method and limits of each are in <code>docs/research/2027-work-trends/method.md</code>.</p>
+
+<p>Also opened, with summaries read but not used because they are not about jobs: working papers 2026-03 to 2026-05 on social science, research speed and science, Project Swap and the Economic Futures programme page.</p>
+</details>
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">{"letter":"G","title":"Reproduce it"}</script>
+<p>Run <code>python3 scripts/articles/ai_work_fetch.py CACHE</code>, then <code>ai_work_build.py CACHE</code> and <code>ai_work_render.py</code>. Deckhand has no labor-market tool, so there is no Deckhand prompt for this article. Its engineering tools are listed on <a href="/mcp/">the MCP page</a>.</p>
 </details>
 
-<h2 id="figures">The figures behind each industry</h2>
-<details>
-<summary>All figures by industry, with what each index is measured against</summary>
-<p>Industry changes start in 2020 unless another year is shown. Company changes compare consecutive fiscal years. Pay changes are after inflation.</p>
-<p>A job-postings index from Indeed compares postings with February 2020, which is set to 100. A “yearly rate” is monthly construction spending, seasonally adjusted and scaled to a full year. The December 2026 U.S. Census survey asked about AI use in any business function in the previous two weeks. Eurostat’s 2025 figures show the share of enterprises using at least one AI technology among those with ten or more people employed.</p>
-<h3>Oil and gas</h3>
-<ul>
-<li>Petroleum engineer jobs: −35.2% (2020 to 2025). EU mining and quarrying job-vacancy rate: 0.62% (2025).</li>
-<li>Petroleum engineer median pay: USD 144,910, −15.2% after inflation; at oil and gas operators USD 180,080, +5.3%.</li>
-<li>AI use: 9.5% of U.S. mining and oil and gas firms, the lowest sector.</li>
-<li>In 2025, five Western oil majors returned USD 103.243B to shareholders through cash dividends and buybacks. That was 111.7% of their combined capital spending, which the companies define differently. The figures cannot show whether payouts displaced hiring.</li>
-<li><strong>SLB, FY2024 to FY2025.</strong> Total revenue fell (−2% to USD 35.7B). Digital revenue rose (+9% to USD 2.7B), as did Data Center Solutions revenue (+121%).</li>
-<li>Forecasts: extraction jobs −3.9% from 2025 to 2035 (BLS); 72.4% of oil producers surveyed would keep 2027 plans if oil beats budget (Dallas Fed).</li>
-</ul>
-<h3>Power and data centres</h3>
-<ul>
-<li>Electric power jobs: +12.6% to 428,700 (2020 to 2026). Computing infrastructure and data-processing jobs: +35.3% to 485,600 (2020 to 2025).</li>
-<li>Electrical engineering job-postings index: 163.2 (February 2020 = 100).</li>
-<li>Pay after inflation: computing infrastructure +7.7% (USD 107,510); power-line installers +2.1% (USD 95,320).</li>
-<li>Data-centre building: USD 105.2B a year in October 2026, elevenfold the 2020 level.</li>
-<li>AI use: 18.4% of U.S. utilities; 33.6% of EU electricity and gas firms.</li>
-<li><strong>GE Vernova, FY2024 to FY2025.</strong> Order backlog rose to USD 150.2B (+26%).</li>
-<li>Forecasts: computing infrastructure jobs +25.1% and power jobs +13.1% from 2025 to 2035 (BLS); data-centre electricity use 192 TWh in 2024 to 649 TWh in 2030 (Lawrence Berkeley National Laboratory).</li>
-</ul>
-<h3>Manufacturing and shipbuilding</h3>
-<ul>
-<li>Manufacturing jobs averaged 12.63 million from January to November 2026, 4.1% above the 2020 average. Median pay USD 55,080, +0.4% after inflation. EU hourly labour cost: EUR 35.0.</li>
-<li>Shipbuilding jobs averaged 108,400 from January to October 2026, up 8.7% from the 2020 average. Industrial engineer jobs rose 26.0% from 2020 to 2025.</li>
-<li>AI use: 24.8% of U.S. manufacturers; 17.3% in the EU.</li>
-<li>Factory construction: from a 2024 peak of USD 243.2B a year to USD 166.3B a year in October 2026.</li>
-<li>HII, 2025 annual filing: backlog USD 53.1B, with 44,000 staff. GAO, citing the Department of Defense: 174,000 new shipbuilding workers needed over a decade.</li>
-<li>BLS projects that employment in electrical equipment, appliance, and component manufacturing will grow 11.5% from 2025 to 2035. It projects 0.6% growth for manufacturing overall and 17.8% for industrial machinery mechanics.</li>
-</ul>
-<h3>Construction and skilled trades</h3>
-<ul>
-<li>Construction jobs: +14.9% to 8.33 million. Electrical contractors: +21.5% to 1.15 million.</li>
-<li>Construction job-postings index: 137.7 (February 2020 = 100). EU construction job-vacancy rate: 2.77%, the second-highest sector.</li>
-<li>Hourly pay: USD 41.32 in construction, +1.4% after inflation; USD 43.16 at electrical contractors.</li>
-<li>Welders: national median USD 53,750, −2.2% after inflation; at gas pipeline operators USD 90,090, +16.7% (310 jobs).</li>
-<li>AI use: 15.6% of U.S. construction firms; 10.8% in the EU.</li>
-<li><strong>Quanta Services, FY2024 to FY2025.</strong> Backlog rose to USD 43.98B (+27.3%) and staff to about 69,500 (+19.0%).</li>
-<li>BLS projects 9.2% job growth for electricians from 2025 to 2035.</li>
-<li>BLS projects 40,300 annual openings for welders, cutters, solderers and brazers from 2025 to 2035, 11.6% below its earlier forecast of 45,600 for 2024 to 2034. The revision does not measure actual hiring growth. The American Welding Society projects 80,000 a year across six occupations through 2029.</li>
-</ul>
-<h3>Software</h3>
-<ul>
-<li>Information-sector job openings: −62% from 2022 to 84,800. Software development job-postings index: 82.0 (February 2020 = 100).</li>
-<li>Computer programmer jobs: −48.2% to 92,200. The EU information and communication vacancy rate averaged 2.33% in 2025, 44% below 2022 (4.15%).</li>
-<li>In the 2024 American Community Survey, unemployment was 6.99% for recent computer science graduates and 4.21% for all recent graduates. The New York Fed published the comparison in 2026.</li>
-<li>Median pay in the information sector: USD 95,970, +8.4% after inflation, while programmer jobs shrank; software developers USD 135,980.</li>
-<li>AI use: 48.7% of U.S. information firms, the highest sector; 62.5% in the EU.</li>
-<li><strong>Microsoft, FY2025 to FY2026.</strong> Microsoft ended FY2026 with about 223,000 full-time staff, 5,000 fewer than a year earlier. It spent USD 115.95B on property and equipment in FY2026.</li>
-<li>Forecasts, 2025 to 2035 (BLS): software developers +10.2%; programmers −7.3%.</li>
-</ul>
-<h3>Finance and professional services</h3>
-<ul>
-<li>Finance jobs: 6.67 million, −1.0% against 2025. Professional services: 10.83 million, flat since 2024.</li>
-<li>Bookkeeping clerks: −4.9%. Customer service representatives: −8.4%.</li>
-<li>Pay after inflation: finance +6.2% (USD 77,030); professional services −3.0% (USD 87,530).</li>
-<li>AI use: 43.2% of U.S. professional-services firms and 36.5% of finance firms, the second and third highest.</li>
-<li>UK finance firms surveyed by the Bank of England and FCA: 86% use AI; 80% use AI agents that support decisions; 2% use agents with broad autonomy.</li>
-<li><strong>JPMorgan Chase, FY2024 to FY2025.</strong> Technology, communications and equipment expense rose to USD 11.03B (+12.2%). The bank ended FY2025 with 318,512 staff.</li>
-<li><strong>Accenture, FY2025 to FY2026.</strong> Staff rose to about 814,000 (+4.5%).</li>
-<li>Forecasts, 2025 to 2035 (BLS): professional services +8.6%; finance +2.3%; bookkeeping −5.6%.</li>
-</ul>
-</details>
-
-<h2 id="limits">Limits</h2>
-<p>Anthropic sells AI. Its Claude usage samples cannot represent the whole economy. Public series cannot split AI from interest rates, oil prices or mergers, and none splits openings into junior and senior roles. BLS changed its occupational employment and wage estimator in 2021, so comparisons across that year are approximate. Nothing here is advice to buy or sell shares.</p>
 <h2 id="references">References</h2>
-<div class="refs">
-<ol>
-<li id="ref-1">Census BTOS: <a href="https://www.census.gov/hfp/btos/downloads/National.xlsx">National</a>, <a href="https://www.census.gov/hfp/btos/downloads/Sector.xlsx">Sector</a>, <a href="https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx">AI Supp</a>.</li>
-<li id="ref-2">Census <a href="https://www.census.gov/construction/c30/xlsx/privsatime.xlsx">C30</a>.</li>
-<li id="ref-3">BLS: <a href="https://www.bls.gov/oes/special-requests/oesm25nat.zip">OEWS</a>, <a href="https://www.bls.gov/oes/oes_ques.htm">methods</a>, <a href="https://www.bls.gov/oes/special-requests/oesm25in4.zip">Industry</a>, <a href="https://api.bls.gov/publicAPI/v2/timeseries/data/">CES/JOLTS</a>, <a href="https://www.bls.gov/emp/tables/industry-employment-and-output.htm">industry employment projections</a>, occupational openings for <a href="https://www.bls.gov/careeroutlook/2026/article/manufacturing.htm">2024–34</a> and <a href="https://www.bls.gov/emp/tables/occupational-projections-and-characteristics.htm">2025–35</a>.</li>
-<li id="ref-4">Eurostat: <a href="https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_eb_ain2?geo=EU27_2020&amp;indic_is=E_AI_TANY&amp;sinceTimePeriod=2023">AI 25</a>, <a href="https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/isoc_e_aian?geo=EU27_2020&amp;unit=PC_ENT&amp;sinceTimePeriod=2025">AI 26</a>, <a href="https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/jvs_q_nace2?geo=EU27_2020&amp;nace_r2=F&amp;s_adj=NSA&amp;sizeclas=TOTAL&amp;indic_em=JVR&amp;sinceTimePeriod=2019-Q1">JVS</a>, <a href="https://ec.europa.eu/eurostat/web/products-euro-indicators/w/3-18032026-bp">2025 vacancies by sector</a>, <a href="https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lc_lci_lev?geo=EU27_2020&amp;lcstruct=D1_D4_MD5&amp;unit=EUR&amp;sinceTimePeriod=2020">LCI</a>.</li>
-<li id="ref-5"><a href="https://www.bankofengland.co.uk/report/2026/artificial-intelligence-in-uk-financial-services-2026">BoE/FCA (2026)</a>.</li>
-<li id="ref-6"><a href="https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure">ILO WP 140</a>.</li>
-<li id="ref-7"><a href="https://www.eia.gov/finance/review/pdf/2024%20Annual%20Financial%20Review%20Upstream%20FINAL.pdf">EIA</a>; <a href="https://www.osti.gov/servlets/purl/3374245">LBNL</a>; <a href="https://www.gao.gov/assets/gao-25-106286.pdf">GAO</a>.</li>
-<li id="ref-8"><a href="https://www.dallasfed.org/research/surveys/des/2026/2604">Dallas Fed</a>, New York Fed <a href="https://www.newyorkfed.org/research/college-labor-market">method</a> and <a href="https://www.newyorkfed.org/medialibrary/research/interactives/data/college-labor-market/college-labor-outcomes-by-major-data.csv">outcomes by major</a>, <a href="https://labs.tryopendata.ai/canary-in-the-codebase">ACS survey year</a>.</li>
-<li id="ref-9"><a href="https://weldingworkforcedata.com/">AWS</a>; <a href="https://www.naceweb.org/job-market/compensation/starting-salaries-climb-for-the-class-of-2025">NACE</a>; <a href="https://www.getireport.com/">GETI</a>.</li>
-<li id="ref-10">SEC 10-K/20-F: <a href="https://www.sec.gov/Archives/edgar/data/87347/000119312526021017/slb-20251231.htm">SLB</a>, <a href="https://www.sec.gov/Archives/edgar/data/34088/000003408826000045/xom-20251231.htm">XOM</a>, <a href="https://www.sec.gov/Archives/edgar/data/93410/000009341026000078/cvx-20251231.htm">CVX</a>, <a href="https://www.sec.gov/Archives/edgar/data/1163165/000116316526000009/cop-20251231.htm">COP</a>, <a href="https://www.sec.gov/Archives/edgar/data/313807/000031380726000006/bp-20251231.htm">BP</a>, <a href="https://www.sec.gov/Archives/edgar/data/1306965/000162828026017024/shel-20251231.htm">SHEL</a>, <a href="https://www.sec.gov/Archives/edgar/data/1996810/000199681026000015/gev-20251231.htm">GEV</a>, <a href="https://www.sec.gov/Archives/edgar/data/1501585/000150158526000006/hii-20251231.htm">HII</a>, <a href="https://www.sec.gov/Archives/edgar/data/1050915/000105091526000006/pwr-20251231.htm">PWR</a>, <a href="https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm">MSFT</a>, <a href="https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm">GOOGL</a>, <a href="https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm">META</a>, <a href="https://www.sec.gov/Archives/edgar/data/19617/000162828026008131/jpm-20251231.htm">JPM</a>, <a href="https://www.sec.gov/Archives/edgar/data/1467373/000146737326000049/acn-20260831.htm">ACN</a>.</li>
-<li id="ref-11">Indeed Hiring Lab: <a href="https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/job_postings_by_sector_US.csv">by sector</a>, <a href="https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master/US/aggregate_job_postings_US.csv">all postings</a> (4 Dec 2026).</li>
-<li id="ref-12">Anthropic: <a href="https://www.anthropic.com/research/economic-index-december-2026-report">Economic Index report, Dec 2026</a>, <a href="https://www.anthropic.com/research/economic-index-data-release-december-2026">data release, Dec 2026</a>, <a href="https://www.anthropic.com/research/labor-market-impacts">labour market impacts</a>, <a href="https://www.anthropic.com/research/working-with-ai">Working with AI</a>, <a href="https://www.anthropic.com/research/what-work-can-robots-do">robots</a>, <a href="https://www.anthropic.com/research/working-papers/2026-02">scenarios</a>; the full list is under <a href="#reads">the publications we read</a>.</li>
-<li id="ref-13">BLS series: <a href="https://data.bls.gov/timeseries/JTS000000000000000JOL">openings</a>, <a href="https://data.bls.gov/timeseries/JTS000000000000000LDL">layoffs</a>, <a href="https://data.bls.gov/timeseries/LNS14000000">unemployment</a>, <a href="https://data.bls.gov/timeseries/PRS85006093">productivity</a>, <a href="https://data.bls.gov/timeseries/CES5000000001">information payrolls</a>, <a href="https://data.bls.gov/timeseries/CES6054150001">computer systems design</a>, <a href="https://data.bls.gov/timeseries/CES0000000001">total payrolls</a>.</li>
-</ol>
-</div>
-
-<section aria-labelledby="improve">
-<h2 id="improve">Continual improvement</h2>
-<ul>
-<li>Re-run the claim table each quarter as Anthropic, BLS, Census and Indeed update.</li>
-<li>Track the five signs that would prove a prediction wrong.</li>
-<li>Add usage studies from other AI makers and independent researchers.</li>
-<li>Add OECD and IEA series once their tables open without blocks.</li>
-</ul>
-</section>
-
+<div class="refs"><ol>
+<li id="ref-1">U.S. Bureau of Labor Statistics, <a href="https://api.bls.gov/publicAPI/v2/timeseries/data/">Public Data API</a> (CES, JOLTS, CPS and productivity series; each at data.bls.gov/timeseries/ and the series code, for example <a href="https://data.bls.gov/timeseries/LNS13327709">LNS13327709</a>). Samples: <a href="https://www.bls.gov/web/empsit/cestn.htm">CES</a>, <a href="https://www.bls.gov/jlt/jltover.htm">JOLTS</a>, <a href="https://www.bls.gov/cps/cps_htgm.htm">CPS</a>.</li>
+<li id="ref-2">BLS Employment Projections, <a href="https://data.bls.gov/projections/nationalMatrix?queryParams=TE1000&amp;ioType=i">National Employment Matrix, employment by industry and occupation, 2025</a>.</li>
+<li id="ref-3">U.S. Census Bureau, Business Trends and Outlook Survey: <a href="https://www.census.gov/hfp/btos/downloads/Sector.xlsx">Sector</a>, <a href="https://www.census.gov/hfp/btos/downloads/National.xlsx">National</a>, <a href="https://www.census.gov/hfp/btos/downloads/AI_Supplement_Table_2026.xlsx">AI supplement 2026</a>.</li>
+<li id="ref-4">Anthropic, <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex/blob/main/labor_market_impacts/2026_12/job_exposure.csv">observed exposure by occupation, December 2026</a>; publications in <a href="#appendix-f">Appendix F</a>.</li>
+<li id="ref-5">BLS, <a href="https://www.bls.gov/news.release/conemp.nr0.htm">Contingent and Alternative Employment Arrangements, July 2023</a> (released 8 November 2024).</li>
+<li id="ref-6">USDA Food and Nutrition Service, <a href="https://fns-prod.azureedge.us/sites/default/files/resource-files/snap-annualsummary-12.pdf">SNAP participation and costs, annual summary</a>.</li>
+<li id="ref-7">U.S. Department of Labor, <a href="https://www.dol.gov/ui/data.pdf">Unemployment Insurance Weekly Claims, 31 December 2026</a>.</li>
+<li id="ref-8">Indeed Hiring Lab, <a href="https://github.com/hiring-lab/job_postings_tracker">job postings tracker</a> (data to 4 December 2026).</li>
+<li id="ref-9">Federal Reserve Bank of New York, <a href="https://www.newyorkfed.org/research/college-labor-market">The Labor Market for Recent College Graduates</a>.</li>
+</ol></div>
 </article></main>
-    </div>
 
     <include src="partials/footer.html"></include>
 

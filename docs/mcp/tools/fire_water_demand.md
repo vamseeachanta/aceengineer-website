@@ -1,6 +1,12 @@
 # `fire_water_demand`
 
-`fire_water_demand` returns the fire-water demand of one design fire area: each deluge zone flows its area times its application rate, and the hydrants add their count times the flow per hydrant. The rates and the hydrant flow are inputs, each with its cited basis (standard, edition, clause); the tool holds no rate table. With a `ring_main`, the demand splits between two open paths of the same bore so that their Darcy-Weisbach head losses are equal, and with `remote_pressure_required_kpa` the tool adds ρ g (head loss + rise) to give the pump discharge pressure and head. Ring mains with several offtakes, sectioning valves or cross-connections, fitting tables, service velocity limits and the pump-redundancy check are not ported. It is a port of digitalmodel `process_piping.floater_screen.fire_water_demand`, demand and two-path ring main only.
+The tool adds each deluge zone’s area times its application rate to the simultaneous hydrant flow. Supply a `rate_basis` and, for positive flow per hydrant, a `hydrant_basis`. Each citation gives the standard or design basis, edition and clause. The user supplies the rates.
+
+A `ring_main` can have two open paths to one offtake or a single loop of segments with several offtakes and sectioning valves. The two paths balance Darcy-Weisbach losses. For a loop the governing offtake has the largest sum of friction loss and rise. With `remote_pressure_required_kpa`, the tool adds ρ g times that sum to the remote pressure to obtain pump discharge pressure, then converts it to head. The tool supports caller-supplied fitting loss coefficients and velocity limits. Cross-connections, additional supplies and lookup tables for fittings or service limits are outside this screen.
+
+To check pump redundancy, pass `demand_m3_h`, `pump_discharge_pressure_kpa` and the same `ring_main.density_kg_m3` to [`fire_pump_redundancy`](fire_pump_redundancy.md).
+
+## Worked demand and pressure example
 
 Prompt:
 
@@ -88,4 +94,8 @@ Result:
 
 Warning: velocity check not established: velocity limit by service not supplied; no public table held
 
-The two zones flow 240 and 180 m3/h, so the demand is 420 m3/h. The shorter path carries the larger share of the flow, and the pump pressure is the 700 kPa at the remote node plus the ring head loss and the 15 m rise. The rates in the example are made up; a real screen takes them from the governing standard with its clause.
+The two zones flow 240 and 180 m3/h, so the demand is 420 m3/h. The shorter path carries the larger share of the flow, and the pump pressure is the 700 kPa at the remote node plus the ring head loss and the 15 m rise. The example rates are illustrative. For design work, cite the governing standard and clause.
+
+## Continual improvement
+
+Add clause-specific application rates when verified sources are available.

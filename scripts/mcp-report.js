@@ -99,6 +99,8 @@ function reportView(envelope, tool) {
   if (failed) pass = false;
   else if (withheld) pass = null;
   else if (checks.length && checks.every(v => result[v.field] === v.pass)) pass = true;
+  // A report entry can read a nested Boolean decision outside the top-level verdicts.
+  else if (!checks.length && !problem) pass = entryFor(tool.name).nestedVerdict?.(result);
   return { ...envelope, result, warnings, pass };
 }
 

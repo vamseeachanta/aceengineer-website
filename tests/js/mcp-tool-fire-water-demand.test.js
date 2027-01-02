@@ -16,6 +16,28 @@ const RING = { ...PIPE, path_a_length_m: 120, path_b_length_m: 360, elevation_ch
 describe('fire_water_demand', () => {
   const tool = () => TOOLS.find(t => t.name === 'fire_water_demand');
 
+  test('the reply, catalogue and printable report direct pump checks to the separate tool', () => {
+    const demand = tool();
+    const reply = server().call(demand.name, demand.example).structuredContent;
+    const entry = require('../../mcp-server/catalogue.json').tools.find(t => t.name === demand.name);
+    const report = require('../../scripts/mcp/report-tools/fire_water_demand').plot();
+    for (const lines of [reply.validity_range, demand.evidence.known_limits, entry.known_limits, [report.still]]) {
+      expect(lines.join(' ')).not.toMatch(/pump-redundancy check (is|are) not ported/i);
+      expect(lines.join(' ')).toContain('fire_pump_redundancy');
+    }
+  });
+
+  test('direct calls refuse missing or invalid zone data before calculating demand', () => {
+    const demand = tool();
+    const deluge_zones = ZONES.map(({ name, area_m2 }) => ({ name, area_m2 }));
+    expect(() => demand.compute({ ...demand.example, deluge_zones }))
+      .toThrow(/deluge_zones\.0\.application_rate_lpm_m2: field required.*deluge_zones\.1\.application_rate_lpm_m2: field required/);
+    for (const area_m2 of [true, false, NaN, Infinity, null, '400 m2', '2026-12-31', 'PT1H', { re: 1, im: 2 }]) {
+      expect(() => demand.compute({ deluge_zones: [{ ...ZONES[0], area_m2 }], rate_basis: BASIS }))
+        .toThrow('deluge_zones.0.area_m2');
+    }
+  });
+
   test('adds area times rate over the zones and the hydrant flow', () => {
     const r = server().call('fire_water_demand', {
       deluge_zones: ZONES, rate_basis: BASIS, hydrant_count: 2, hydrant_flow_m3_h: 60, hydrant_basis: BASIS,

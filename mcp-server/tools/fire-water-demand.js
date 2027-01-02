@@ -10,13 +10,16 @@
 //                  S_i the offtake at nodes 1..i; Q0 by bisection so that the signed head losses sum to zero,
 //                  or, with closed sectioning valves, two branches fed from node 0 by continuity
 //   pump           p = p_remote + rho g (h + dz) / 1000   [kPa], h and dz to the governing offtake node
-// The engine's ring_main_mesh (pipes) mode, the fittings and service inputs, and the pump-redundancy check
-// (pump_systems, redundancy) are not ported; they are refused as unknown fields.
+// This tool omits ring_main_mesh and lookup tables for fittings and service limits.
+// Pass the demand, discharge pressure and ring density to fire_pump_redundancy for the pump check.
 const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 const { fsum } = require('../numeric');
 const linePressureDrop = require('./line-pressure-drop');
 
 const GRAVITY_M_S2 = 9.80665; // standard gravity (CGPM 1901), as in digitalmodel
+const RING_LIMITS = 'This tool covers two paths or a single loop with one supply and no cross-connections. '
+  + 'It has no lookup tables for fitting losses or service velocity limits. Check pump redundancy with fire_pump_redundancy.';
 
 const REFERENCES = [
   'Deluge demand = sum(area x application rate); rates from the caller\'s cited basis',
@@ -393,7 +396,11 @@ function finiteLeaves(value) {
   return true;
 }
 
+// Accept the published JSON schema for one fire area with cited rates, optional hydrants
+// and an optional two-path or single-loop ring. Validate direct calls before arithmetic.
 function compute(args) {
+  const invalid = validate(inputSchema, args);
+  if (invalid) throw new RefusedInput(invalid);
   const zones = args.deluge_zones.map((zone, i) => ({
     name: zone.name === undefined ? `zone ${i + 1}` : zone.name,
     area_m2: zone.area_m2,
@@ -468,8 +475,7 @@ function compute(args) {
       'Steady, incompressible flow; one bore throughout; one supply node (node 0 with segments).',
     ],
     validity_range: [
-      'Ring mains with cross-connections or further supplies, fitting tables, service velocity limits and the '
-        + 'pump-redundancy check are not ported; digitalmodel fire_water_demand and ring_main_mesh hold them.',
+      RING_LIMITS,
       'With segments: 2 to 50 segments in a single loop; an offtake between two closed valves is refused.',
       'Up to 20 zones; tool limits on the pipe are those of line_pressure_drop.',
     ],
@@ -511,7 +517,7 @@ module.exports = {
     },
     known_limits: [
       'Application rates and hydrant flows are the user\'s; no clause-located rate table is held.',
-      'Two-path or single-loop ring main only: cross-connections, further supplies and the pump-redundancy check are not ported.',
+      RING_LIMITS,
     ],
   },
   catalog: {

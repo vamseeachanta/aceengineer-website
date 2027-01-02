@@ -1,0 +1,201 @@
+{
+ "tool": "fire_pump_redundancy",
+ "review_basis": "Pump results from digitalmodel.foam_system.pump_redundancy.screen_pump_redundancy at 8b41d1e0. Hand calculation gives 420 or 210 m3/h per system and 854.5043718740756 × 1000 / (1025 × 9.80665) = 85.0099475180991 m. Reference labels and refusal text follow Deckhand.",
+ "cases": [
+  {
+   "label": "pump check: two independent 450 m3/h systems at 120 m meet N 2, f 1 (the tool example)",
+   "arguments": {
+    "demand_m3_h": 420.0,
+    "pump_discharge_pressure_kpa": 854.5043718740756,
+    "density_kg_m3": 1025,
+    "pump_systems": [
+     {
+      "name": "P1",
+      "flow_m3_h": 450,
+      "head_m": 120,
+      "common_mode": {
+       "power": "gen 1",
+       "driver": "diesel A"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P2",
+      "flow_m3_h": 450,
+      "head_m": 120,
+      "common_mode": {
+       "power": "gen 2",
+       "driver": "diesel B"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     }
+    ],
+    "required_independent_systems": 2,
+    "capacity_fraction": 1,
+    "redundancy_basis": {
+     "standard": "project basis",
+     "edition": "rev 1",
+     "clause": "fire pumps"
+    }
+   },
+   "outcome": {
+    "result": {
+     "pump_redundancy": {
+      "required_flow_m3_h": 420,
+      "required_head_m": 85.0099475180991,
+      "independent_set": [
+       "P1",
+       "P2"
+      ],
+      "meets_requirement": true,
+      "shortfall": 0,
+      "common_mode_pairs": [],
+      "criteria": "project basis (rev 1) fire pumps"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel.foam_system.pump_redundancy.screen_pump_redundancy",
+     "Assumed project criteria: project basis (rev 1) fire pumps",
+     "Assumed pump record for P1: vendor pump curve (rev A) test record",
+     "Assumed pump record for P2: vendor pump curve (rev A) test record"
+    ]
+   }
+  },
+  {
+   "label": "pump check: f 0.5, N 3; one system short of flow, one short of head; shortfall 2",
+   "arguments": {
+    "demand_m3_h": 420.0,
+    "pump_discharge_pressure_kpa": 854.5043718740756,
+    "density_kg_m3": 1025,
+    "pump_systems": [
+     {
+      "name": "P1",
+      "flow_m3_h": 210,
+      "head_m": 120,
+      "common_mode": {
+       "power": "g1",
+       "driver": "d1"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P2",
+      "flow_m3_h": 200,
+      "head_m": 120,
+      "common_mode": {
+       "power": "g2",
+       "driver": "d2"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P3",
+      "flow_m3_h": 300,
+      "head_m": 80,
+      "common_mode": {
+       "power": "g3",
+       "driver": "d3"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     }
+    ],
+    "required_independent_systems": 3,
+    "capacity_fraction": 0.5,
+    "redundancy_basis": {
+     "standard": "project basis",
+     "edition": "rev 1",
+     "clause": "fire pumps"
+    }
+   },
+   "outcome": {
+    "result": {
+     "pump_redundancy": {
+      "required_flow_m3_h": 210,
+      "required_head_m": 85.0099475180991,
+      "independent_set": [
+       "P1"
+      ],
+      "meets_requirement": false,
+      "shortfall": 2,
+      "common_mode_pairs": [],
+      "criteria": "project basis (rev 1) fire pumps"
+     }
+    },
+    "warnings": [],
+    "references": [
+     "digitalmodel.foam_system.pump_redundancy.screen_pump_redundancy",
+     "Assumed project criteria: project basis (rev 1) fire pumps",
+     "Assumed pump record for P1: vendor pump curve (rev A) test record",
+     "Assumed pump record for P2: vendor pump curve (rev A) test record",
+     "Assumed pump record for P3: vendor pump curve (rev A) test record"
+    ]
+   }
+  },
+  {
+   "label": "missing pump discharge pressure",
+   "arguments": {
+    "demand_m3_h": 420.0,
+    "density_kg_m3": 1025,
+    "pump_systems": [
+     {
+      "name": "P1",
+      "flow_m3_h": 450,
+      "head_m": 120,
+      "common_mode": {
+       "power": "gen 1",
+       "driver": "diesel A"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     },
+     {
+      "name": "P2",
+      "flow_m3_h": 450,
+      "head_m": 120,
+      "common_mode": {
+       "power": "gen 2",
+       "driver": "diesel B"
+      },
+      "basis": {
+       "standard": "vendor pump curve",
+       "edition": "rev A",
+       "clause": "test record"
+      }
+     }
+    ],
+    "required_independent_systems": 2,
+    "capacity_fraction": 1,
+    "redundancy_basis": {
+     "standard": "project basis",
+     "edition": "rev 1",
+     "clause": "fire pumps"
+    }
+   },
+   "refused": "Input refused. pump_discharge_pressure_kpa: field required, not given. Add it as a number greater than 0 kPa."
+  }
+ ]
+}

@@ -5,9 +5,10 @@ const { declaredUnit } = require('./unit-check');
 
 // Checks tool arguments against the same JSON Schema that tools/list publishes.
 // Covers the subset the tools use: object (properties, required,
-// additionalProperties false), array (items, minItems, maxItems), number and
+// minProperties, maxProperties, additionalProperties false or a schema),
+// array (items, minItems, maxItems), number and
 // integer (minimum, maximum, exclusiveMinimum, exclusiveMaximum, multipleOf),
-// string (maxLength, pattern), enum and null. A value outside its bounds is refused, never
+// string (minLength, maxLength, pattern), enum and null. A value outside its bounds is refused, never
 // clipped. An inclusive bound allows for rounding (limits.js).
 //
 // Each message names the input, the value received, what is allowed with its unit (the unit
@@ -18,6 +19,8 @@ const { declaredUnit } = require('./unit-check');
 
 const MAX_REPORTED_ERRORS = 10;
 const MAX_SHOWN_TEXT = 40;
+// In Unicode mode a valid surrogate pair is one code point outside this range (including on Node 18).
+const UNPAIRED_SURROGATE = /[\ud800-\udfff]/u;
 
 function typeName(value) {
   if (value === null) return 'null';
@@ -125,6 +128,8 @@ function exampleAt(sample, key) {
   return undefined;
 }
 
+// A node in the tool schema and the corresponding JSON value. Text and dynamic
+// property names must be well-formed Unicode. String bounds count code points.
 function check(schema, value, where, errors, ctx) {
   const unit = unitOf(schema, ctx.unit);
   const here = { ...ctx, unit };
@@ -138,7 +143,9 @@ function check(schema, value, where, errors, ctx) {
   const types = allowedTypes(schema);
   const actual = typeName(value);
   const wantedText = accepted(schema, unit);
-  if (actual === 'null') {
+  // A caller-named map entry needs a value of its declared type. Give the
+  // usual type error there instead of suggesting omission of a named field.
+  if (actual === 'null' && !ctx.mapEntry) {
     if (!types.includes('null')) errors.push(`${where}: must not be null. Give ${wantedText || 'a value'}, or leave the field out where it is optional.`);
     return;
   }
@@ -168,8 +175,17 @@ function check(schema, value, where, errors, ctx) {
     return;
   }
   if (actual === 'string') {
-    if (schema.maxLength !== undefined && Array.from(value).length > schema.maxLength) {
-      errors.push(`${where}: must have at most ${schema.maxLength} characters${ctx.quiet ? '' : `, received ${Array.from(value).length}`}. Shorten it.`);
+    if (UNPAIRED_SURROGATE.test(value)) {
+      errors.push(`${where}: enter valid Unicode text without unpaired surrogates.`);
+      return;
+    }
+    const length = Array.from(value).length;
+    if (schema.minLength !== undefined && length < schema.minLength) {
+      errors.push(`${where}: must have at least ${schema.minLength} character${schema.minLength === 1 ? '' : 's'}. Enter a longer value.`);
+      return;
+    }
+    if (schema.maxLength !== undefined && length > schema.maxLength) {
+      errors.push(`${where}: must have at most ${schema.maxLength} characters${ctx.quiet ? '' : `, received ${length}`}. Shorten it.`);
       return;
     }
     if (schema.pattern && !new RegExp(schema.pattern).test(value)) {
@@ -191,11 +207,27 @@ function check(schema, value, where, errors, ctx) {
   if (actual === 'object') {
     const props = schema.properties || {};
     const quiet = ctx.quiet || where === 'code_values' || where.startsWith('code_values.');
-    for (const key of Object.keys(value)) {
-      if (!Object.prototype.hasOwnProperty.call(props, key) && schema.additionalProperties === false) {
+    const keys = Object.keys(value);
+    if (schema.minProperties !== undefined && keys.length < schema.minProperties) {
+      errors.push(`${where}: must have at least ${schema.minProperties} field${schema.minProperties === 1 ? '' : 's'}. Add the missing entries.`);
+    }
+    if (schema.maxProperties !== undefined && keys.length > schema.maxProperties) {
+      errors.push(`${where}: must have at most ${schema.maxProperties} fields. Reduce the number of entries.`);
+      return;
+    }
+    for (const key of keys) {
+      if (Object.hasOwn(props, key)) continue;
+      if (schema.additionalProperties === false) {
         const name = quiet ? '' : ` ${shown(key, '')}${where ? ` in ${where}` : ''}`;
         const names = Object.keys(props);
         errors.push(`unknown field${name}: use only the fields in the tool's schema${quiet || !names.length ? '' : ` (${names.join(', ')})`}.`);
+      } else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') {
+        if (UNPAIRED_SURROGATE.test(key)) {
+          errors.push(`${where}: use valid Unicode field names without unpaired surrogates.`);
+          continue;
+        }
+        const path = quiet ? where : where ? `${where}.${key}` : key;
+        check(schema.additionalProperties, value[key], path, errors, { ...here, quiet, mapEntry: true, example: exampleAt(ctx.example, key) });
       }
     }
     for (const key of schema.required || []) {

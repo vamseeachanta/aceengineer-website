@@ -47,8 +47,22 @@ describe('mooring_chain_mbl', () => {
     expect(r.proof_formula).toBe('0.0192*d^2*(44-0.08*d)');
   });
 
+  // Second read of IACS UR W22 Rev.6 (June 2016), Table 5, page 18 of 33 (issue #915), read from the PDF on 2 Jan 2027,
+  // independently of the worldenergydata table: break constant by grade, proof constant by grade and link type.
   test.each([
-    ['R6 grade', { grade: 'R6', diameter_mm: 120, link_type: 'studless' }, /R6 is not in the curated table/],
+    ['R3', 'stud-link', 0.0223, 0.0148], ['R3', 'studless', 0.0223, 0.0148],
+    ['R3S', 'stud-link', 0.0249, 0.0180], ['R3S', 'studless', 0.0249, 0.0174],
+    ['R4', 'stud-link', 0.0274, 0.0216], ['R4', 'studless', 0.0274, 0.0192],
+    ['R4S', 'stud-link', 0.0304, 0.0240], ['R4S', 'studless', 0.0304, 0.0213],
+    ['R5', 'stud-link', 0.0320, 0.0251], ['R5', 'studless', 0.0320, 0.0223],
+  ])('%s %s uses the Table 5 constants (second read)', (grade, link, kb, kp) => {
+    const r = result({ grade, diameter_mm: 120, link_type: link });
+    expect(r.mbl_constant).toBe(kb);
+    expect(r.proof_constant).toBe(kp);
+  });
+
+  test.each([
+    ['R6 grade', { grade: 'R6', diameter_mm: 120, link_type: 'studless' }, /R6 is not a grade of IACS UR W22 Rev\.6: Table 5 gives R3 to R5/],
     ['unknown grade', { grade: 'Q3', diameter_mm: 120, link_type: 'studless' }, /grade "Q3" is not covered/],
     ['diameter below the table', { grade: 'R3', diameter_mm: 49, link_type: 'studless' }, /diameter_mm must be from 50 to 222/],
     ['diameter above the table', { grade: 'R3', diameter_mm: 223, link_type: 'studless' }, /diameter_mm must be from 50 to 222/],

@@ -371,6 +371,17 @@ describe('deckhand_status', () => {
     expect(result.domain).toBe('geotechnical');
   });
 
+  test('a filtered reply says counts.live.now covers only the domain given', () => {
+    const all = call('deckhand_status', {}).structuredContent;
+    const well = call('deckhand_status', { domain: 'well' }).structuredContent;
+    expect(well.result.counts.live.now).toBeLessThan(all.result.counts.live.now);
+    for (const reply of [all, well]) {
+      const text = reply.assumptions.join(' ');
+      expect(text).not.toMatch(/number of tools this server serves/);
+      expect(text).toMatch(/counts\.live\.now is the number of live tools listed: every tool this server serves, or those of the domain given\./);
+    }
+  });
+
   test('the committed snapshot compresses only the GitHub stages under 4096 bytes', () => {
     const text = fs.readFileSync(SNAPSHOT, 'utf8');
     expect(Buffer.byteLength(text)).toBeLessThan(4096);

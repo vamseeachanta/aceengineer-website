@@ -132,7 +132,7 @@ function compute(args) {
     references: ['scripts/mcp/deckhand-picture.js (registry and parity fixture counts)',
       'scripts/mcp/build-deckhand-status.js (snapshot and go-live dates)'],
     assumptions: [
-      'Live means a tool of this release; counts.live.now is the number of tools this server serves. live_since is the UTC date '
+      'Live means a tool of this release; counts.live.now is the number of live tools listed: every tool this server serves, or those of the domain given. live_since is the UTC date '
         + 'the first-parent commit of main added its file at its current path (renames are not followed, so a tool moved '
         + 'from an older file shows the move date), as recorded up to live_utc; "date not recorded" for a tool whose date '
         + 'is not recorded yet.',

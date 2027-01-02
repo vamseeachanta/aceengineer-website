@@ -4,6 +4,7 @@
  * (data/modules/hse/incident_statistics/annual_counts.csv, data/modules/hse/uk_offshore/annual_counts.csv), not the tool's.
  */
 const { server, ROOT } = require('./mcp-tools/_helpers');
+const { renderReport } = require('../../scripts/mcp-report');
 
 const doc = require('node:fs').readFileSync(require('node:path').join(ROOT, 'docs/mcp/tools/offshore_incident_statistics.md'), 'utf8');
 const SPILL_NOTE = 'The numbers in the Spills column include spills of oil, drilling mud, and other chemicals.';
@@ -47,6 +48,13 @@ describe('offshore_incident_statistics golden rows (issue #916)', () => {
     const row = one('uk', 'releases_non_process', 2025, 'calendar_year');
     expect(row).toMatchObject({ published_count: 17, unit: 'incidents', locator: 'figure 9, report page 15 (PDF page 17)' });
     expect(doc).toMatch(/\brates\b[^.]*\bwork-hours or production\b/);
+  });
+
+  test('the built report names production, not installations, as a possible rate basis (HSE figure 9)', () => {
+    const env = call({ region: 'uk', category: 'releases_non_process', start_year: 2016, end_year: 2025 }).structuredContent;
+    const html = renderReport(JSON.stringify(env));
+    expect(html).toContain('the exposure basis (such as work-hours or production) of any rate');
+    expect(html).not.toMatch(/installations\) of any rate/);
   });
 
   test('HSE figures 8 and 9 count overlapping groups of UK releases', () => {

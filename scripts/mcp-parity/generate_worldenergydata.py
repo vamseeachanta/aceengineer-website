@@ -28,6 +28,7 @@ from unittest.mock import patch
 from generate import ROOT, git, leaves, pattern
 
 sys.path.insert(0, str(ROOT / "scripts" / "mcp"))
+sys.path.insert(0, str(ROOT))
 
 CASES = ROOT / "scripts" / "mcp-parity" / "cases-worldenergydata.json"
 OUT = ROOT / "tests" / "parity" / "mcp-parity-worldenergydata.json"
@@ -215,6 +216,55 @@ def cash_flow_value(a):
     }
 
 
+def after_tax_field_value(a):
+    import numpy as np
+    from worldenergydata.economics.field_valuation import (
+        after_tax_cash_flow,
+        economic_life,
+        internal_rate_of_return,
+        mid_year_npv,
+        tax_deductions,
+    )
+
+    # Unit rename only: USD/bbl x MMbbl = USD million.
+    revenue = np.asarray(a["production_mmbbl"], dtype=float) * np.asarray(a["price_usd_per_bbl"], dtype=float)
+    capex = a["capex_usd_million"]
+    cash = after_tax_cash_flow(
+        revenue, a["opex_usd_million"], capex, a["abandonment_usd_million"],
+        a["tax_rate_percent"] / 100.0, a["expensed_fraction"], a["amortisation_years"],
+    )
+    rate = a["discount_rate_percent"] / 100.0
+    irr = internal_rate_of_return(cash.net)
+    return {
+        "revenue_usd_million": revenue.tolist(),
+        "tax_deductions_usd_million": tax_deductions(capex, a["expensed_fraction"], a["amortisation_years"]).tolist(),
+        "tax_usd_million": cash.tax.tolist(),
+        "net_cash_flow_usd_million": cash.net.tolist(),
+        "total_tax_usd_million": float(cash.tax.sum()),
+        "total_net_cash_flow_usd_million": float(cash.net.sum()),
+        "npv_usd_million": mid_year_npv(cash.net, rate, a.get("first_year_offset_years", 0.0)),
+        "irr_percent": None if irr is None else irr * 100.0,
+        "economic_life_years": economic_life(revenue, a["opex_usd_million"]),
+    }
+
+
+def development_type_compare(a):
+    from worldenergydata.economics.development_case_compare import DevelopmentCase, compare_cases
+
+    # Renames only: percent to fraction, label to name, each line to <line>_delta_usd_million.
+    out = compare_cases(
+        [DevelopmentCase(name=c["label"], **{k: v for k, v in c.items() if k != "label"}) for c in a["cases"]], a["price_usd_per_bbl"], a["discount_rate_percent"] / 100.0,
+        a["tax_rate_percent"] / 100.0, a["expensed_fraction"], a["amortisation_years"],
+    )
+    return {"cases": [
+        {"label": r.name, "npv_usd_million": r.npv_usd_million,
+         "break_even_price_usd_per_bbl": r.break_even_price_usd_per_bbl,
+         "difference_by_line": {f"{k}_delta_usd_million": v for k, v in r.difference_by_line_usd_million.items()},
+         "break_even_recovery_factor": r.break_even_recovery_factor, "break_even_uptime": r.break_even_uptime}
+        for r in out.cases
+    ]}
+
+
 def metocean_weibull_hs(a):
     from worldenergydata.metocean.ndbc_analysis import mcp_tool
 
@@ -269,13 +319,51 @@ def safety_incidence_rate(a):
     return out
 
 
+WORLDENERGYDATA = None  # the checkout given by --worldenergydata, set in main()
+MOORING_TABLE = "data/modules/subsea/curated/mooring_components.csv"
+
+
+def mooring_chain_mbl(a):
+    """Match one chain row by grade and link text and finite numeric size in mm.
+
+    Only tabulated sizes qualify for parity. Accept Python numbers and equivalent
+    NumPy integer and floating scalars, never arrays or durations.
+    """
+    from scripts.reusable.new_tool import keys, line, number
+    from worldenergydata.subsea.models.mooring import load_mooring_components
+
+    keys(a, "mooring_chain_mbl", ("grade", "link_type", "diameter_mm"))
+    grade = line(a["grade"], "grade")
+    link = line(a["link_type"], "link_type")
+    size = a["diameter_mm"]
+    if hasattr(size, "dtype"):
+        import numpy as np
+
+        # timedelta64 is an np.integer, but its dtype kind is 'm'.
+        if isinstance(size, np.generic) and size.dtype.kind in "iuf":
+            size = size.item()
+    size = number(size, "diameter_mm")
+
+    # The engine is the curated table: one chain row per grade, link type and diameter, with its formulas.
+    rows = [r for r in load_mooring_components(WORLDENERGYDATA / MOORING_TABLE)
+            if r.component_type == "chain" and r.grade == grade and r.link_type == link and r.size_mm == size]
+    if len(rows) != 1:
+        raise ValueError(f"mooring_chain_mbl: {len(rows)} table rows for {a}")
+    r = rows[0]
+    return {"mbl_kn": r.mbl_kn, "proof_load_kn": r.proof_load_kn, "mbl_formula": r.mbl_formula,
+            "proof_formula": r.proof_formula, "grade": r.grade, "link_type": r.link_type}
+
+
 ADAPTERS = {
     "offshore_incident_statistics": offshore_incident_statistics,
+    "mooring_chain_mbl": mooring_chain_mbl,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
+    "after_tax_field_value": after_tax_field_value,
+    "development_type_compare": development_type_compare,
     "safety_incidence_rate": safety_incidence_rate,
 }
 
@@ -284,6 +372,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--worldenergydata", required=True, type=Path, help="worldenergydata checkout")
     repo = ap.parse_args(argv).worldenergydata.resolve()
+    global WORLDENERGYDATA
+    WORLDENERGYDATA = repo
     if git(repo, "status", "--porcelain", "--untracked-files=no"):
         sys.exit("worldenergydata checkout has local changes; use a clean checkout of main")
 

@@ -21,7 +21,7 @@ module.exports = {
   },
   plot: () => ({
     checked: i => `published ${i.region} ${i.category} counts from ${i.start_year} to ${i.end_year}`,
-    still: 'the exposure basis (work-hours or installations) of any rate, and the authority\'s reporting rules for each year',
+    still: 'the exposure basis (such as work-hours or production) of any rate, and the authority\'s reporting rules for each year',
     limit: { none: 'No limit is an input: the tool reports published counts, it gives no verdict.' },
     sweep: { none: 'No input is swept: the tool reads published values.' },
   }),

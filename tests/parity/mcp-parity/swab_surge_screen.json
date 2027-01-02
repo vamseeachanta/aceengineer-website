@@ -1,0 +1,282 @@
+{
+ "tool": "swab_surge_screen",
+ "digitalmodel": {
+  "repository": "https://github.com/vamseeachanta/digitalmodel",
+  "commit": "b326acd108728faf6dd76e800fca2f3ed489abde",
+  "commit_is_origin_main": true,
+  "generated": "2026-12-30",
+  "python": "3.12.3"
+ },
+ "ported_from": [
+  "digitalmodel.well.drilling.swab_surge.SwabSurge.evaluate",
+  "digitalmodel.well.drilling.swab_surge.SwabSurge.max_safe_trip_speed"
+ ],
+ "outputs": {
+  "effective_velocity_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "pressure_psi": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "surge_emw_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "swab_emw_ppg": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "swab_limited_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "surge_limited_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  },
+  "governing_ft_min": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines in the same order; differences come from rounding only"
+  }
+ },
+ "cases": [
+  {
+   "label": "5-in closed pipe in 8.5-in hole at 10,000 ft, 90 ft/min (the tool example, made up)",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5
+   },
+   "expected": {
+    "effective_velocity_ft_min": 88.1190476190476,
+    "pressure_psi": 250.34281524998113,
+    "surge_emw_ppg": 12.481428490865348,
+    "swab_emw_ppg": 11.518571509134652,
+    "swab_limited_ft_min": 763.0753715212105,
+    "surge_limited_ft_min": 1412.0460145906513,
+    "governing_ft_min": 763.0753715212105
+   }
+  },
+  {
+   "label": "same, open-ended pipe",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5,
+    "pipe_end": "open"
+   },
+   "expected": {
+    "effective_velocity_ft_min": 49.72303745758549,
+    "pressure_psi": 234.6316965710544,
+    "surge_emw_ppg": 12.451214801098182,
+    "swab_emw_ppg": 11.548785198901818,
+    "swab_limited_ft_min": 1352.3203415993644,
+    "surge_limited_ft_min": 2502.4245573520952,
+    "governing_ft_min": 1352.3203415993644
+   }
+  },
+  {
+   "label": "same, pipe at rest",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 0,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5
+   },
+   "expected": {
+    "effective_velocity_ft_min": 0.0,
+    "pressure_psi": 0.0,
+    "surge_emw_ppg": 12.0,
+    "swab_emw_ppg": 12.0,
+    "swab_limited_ft_min": 763.0753715212105,
+    "surge_limited_ft_min": 1412.0460145906513,
+    "governing_ft_min": 763.0753715212105
+   }
+  },
+  {
+   "label": "clinging constant 0.3, 60 ft/min",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 60,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5,
+    "clinging_constant": 0.3
+   },
+   "expected": {
+    "effective_velocity_ft_min": 49.74603174603175,
+    "pressure_psi": 234.64110551727552,
+    "surge_emw_ppg": 12.45123289522553,
+    "swab_emw_ppg": 11.54876710477447,
+    "swab_limited_ft_min": 901.1301691129546,
+    "surge_limited_ft_min": 1667.5119017230377,
+    "governing_ft_min": 901.1301691129546
+   }
+  },
+  {
+   "label": "tight fracture margin 0.5 ppg",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 12.5
+   },
+   "expected": {
+    "effective_velocity_ft_min": 88.1190476190476,
+    "pressure_psi": 250.34281524998113,
+    "surge_emw_ppg": 12.481428490865348,
+    "swab_emw_ppg": 11.518571509134652,
+    "swab_limited_ft_min": 763.0753715212105,
+    "surge_limited_ft_min": 114.10472845176982,
+    "governing_ft_min": 114.10472845176982
+   }
+  },
+  {
+   "label": "no swab margin: mud weight equals pore pressure",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 12,
+    "fracture_emw_ppg": 13.5
+   },
+   "expected": {
+    "effective_velocity_ft_min": 88.1190476190476,
+    "pressure_psi": 250.34281524998113,
+    "surge_emw_ppg": 12.481428490865348,
+    "swab_emw_ppg": 11.518571509134652,
+    "swab_limited_ft_min": 0.0,
+    "surge_limited_ft_min": 1412.0460145906513,
+    "governing_ft_min": 0.0
+   }
+  },
+  {
+   "label": "yield point uses up the margin: YP 40, pore 11.9 ppg",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 40,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11.9,
+    "fracture_emw_ppg": 13.5
+   },
+   "expected": {
+    "effective_velocity_ft_min": 88.1190476190476,
+    "pressure_psi": 607.4856723928383,
+    "surge_emw_ppg": 13.168241677678536,
+    "swab_emw_ppg": 10.831758322321464,
+    "swab_limited_ft_min": 0.0,
+    "surge_limited_ft_min": 520.6028235611997,
+    "governing_ft_min": 0.0
+   }
+  },
+  {
+   "label": "5.5-in pipe in 6.125-in hole at 15,000 ft, 16 ppg mud, PV 45, YP 20 (made up)",
+   "arguments": {
+    "pipe_od_in": 5.5,
+    "pipe_id_in": 4.67,
+    "hole_diameter_in": 6.125,
+    "mud_density_ppg": 16,
+    "tvd_ft": 15000,
+    "plastic_viscosity_cp": 45,
+    "yield_point_lbf_100ft2": 20,
+    "trip_speed_ft_min": 30,
+    "pore_pressure_emw_ppg": 15.2,
+    "fracture_emw_ppg": 17.1
+   },
+   "expected": {
+    "effective_velocity_ft_min": 138.40322580645162,
+    "pressure_psi": 6396.002910502061,
+    "surge_emw_ppg": 24.2000037314129,
+    "swab_emw_ppg": 7.799996268587101,
+    "swab_limited_ft_min": 0.0,
+    "surge_limited_ft_min": 0.0,
+    "governing_ft_min": 0.0
+   }
+  },
+  {
+   "label": "7-in casing open-ended in 8.75-in hole at 8,000 ft (made up)",
+   "arguments": {
+    "pipe_od_in": 7,
+    "pipe_id_in": 6.276,
+    "hole_diameter_in": 8.75,
+    "mud_density_ppg": 10.5,
+    "tvd_ft": 8000,
+    "plastic_viscosity_cp": 18,
+    "yield_point_lbf_100ft2": 10,
+    "trip_speed_ft_min": 45,
+    "pore_pressure_emw_ppg": 9.6,
+    "fracture_emw_ppg": 12.2,
+    "pipe_end": "open"
+   },
+   "expected": {
+    "effective_velocity_ft_min": 26.710458741297852,
+    "pressure_psi": 249.55616829146,
+    "surge_emw_ppg": 11.09989463531601,
+    "swab_emw_ppg": 9.90010536468399,
+    "swab_limited_ft_min": 312.717041137353,
+    "surge_limited_ft_min": 1026.378501789367,
+    "governing_ft_min": 312.717041137353
+   }
+  }
+ ],
+ "not_compared": "laminar_critical_trip_speed_ft_min, the flow-regime warnings, warnings, assumptions and references. The engine has had a flow-regime check since digitalmodel c264f79061 (#9890, part of digitalmodel#9683); these cases pin the engine's laminar limits (*_limited_ft_min), which every engine revision has, and not its capped *_screened_ft_min limits.",
+ "known_drift": {
+  "issue": "digitalmodel#9683",
+  "outputs": [
+   "swab_limited_ft_min",
+   "surge_limited_ft_min",
+   "governing_ft_min"
+  ],
+  "basis": "The parity adapter compares the engine's laminar limits. The tool caps each laminar limit at the laminar critical trip speed (annular Re 2,100, criterion assumed); cases whose laminar limits lie below that speed still match the engine. Since digitalmodel c264f79061 the engine also returns capped limits (*_screened_ft_min); on the nine cases they agree with the tool's limits within 2.4e-6 relative, because the engine's yield term is 59850/200 = 299.25 and the tool's is 4.987527 x 60 = 299.2516. The capped values are checked by hand in tests/js/mcp-tool-swab-surge-screen.test.js."
+ }
+}

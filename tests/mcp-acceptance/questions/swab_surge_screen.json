@@ -1,0 +1,37 @@
+[
+  {
+    "id": "swab_surge_screen-1",
+    "question": "We trip 5-in drill pipe (4.276-in ID, float in the string) at 90 ft/min in an 8.5-in hole at 10,000 ft TVD with 12 ppg mud, PV 30 cP and YP 15 lbf/100 ft². Pore pressure is 11 ppg and fracture 13.5 ppg EMW. What are the swab and surge pressures and equivalent mud weights, and how fast can we pull out without swabbing below the pore pressure?",
+    "tools": [
+      "swab_surge_screen"
+    ],
+    "recorded": [
+      {
+        "name": "swab_surge_screen",
+        "arguments": {
+          "pipe_od_in": 5,
+          "pipe_id_in": 4.276,
+          "hole_diameter_in": 8.5,
+          "mud_density_ppg": 12,
+          "tvd_ft": 10000,
+          "plastic_viscosity_cp": 30,
+          "yield_point_lbf_100ft2": 15,
+          "trip_speed_ft_min": 90,
+          "pore_pressure_emw_ppg": 11,
+          "fracture_emw_ppg": 13.5,
+          "pipe_end": "closed"
+        }
+      }
+    ],
+    "numbers": [
+      { "source": "swab_surge_screen.result.pressure_psi", "value": 250.3, "tolerance": 0.1 },
+      { "source": "swab_surge_screen.result.surge_emw_ppg", "value": 12.48, "tolerance": 0.01 },
+      { "source": "swab_surge_screen.result.swab_emw_ppg", "value": 11.52, "tolerance": 0.01 },
+      { "source": "swab_surge_screen.result.swab_limited_ft_min", "value": 285, "tolerance": 1 },
+      { "source": "swab_surge_screen.result.laminar_critical_trip_speed_ft_min", "value": 285, "tolerance": 1 }
+    ],
+    "warning": [
+      "lies in turbulent flow.*capped|laminar critical trip speed|under-predict"
+    ]
+  }
+]

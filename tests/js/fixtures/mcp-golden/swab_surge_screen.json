@@ -1,0 +1,143 @@
+{
+ "tool": "swab_surge_screen",
+ "review_basis": "Generated 2026-12-30 from digitalmodel, not from the tool: each result except the three speed limits is SwabSurge(...).evaluate(trip_speed_ft_min) and .max_safe_trip_speed(pore, fracture) of well.drilling.swab_surge run directly at digitalmodel main 9c76f392, unchanged at b326acd1 (scripts/mcp-parity/adapters/swab_surge_screen.py). The speed limits are the engine's laminar limits capped by hand (independent Python, 31 Dec 2026) at the laminar critical trip speed, where the annular Reynolds number 927.687 rho V D / (PV + 4.987527 YP D / V), V = V_e/60 ft/s, D = Dh - Dod, reaches 2,100 (criterion assumed; the engine had no regime check at b326acd1 and has one since c264f79061, digitalmodel#9890, whose capped limits agree with these within 2.4e-6 relative): for the first case the quadratic gives V = 4.651172 ft/s, V_e = 279.070 ft/min and a pipe speed of 279.070/0.979101 = 285.027 ft/min, below the laminar 763.075 and 1,412.046. The warnings and references are the tool's text, filled from the engine values. Independent check by hand of the first case: Kc + Dod^2/(Dh^2 - Dod^2) = 0.45 + 25/47.25 = 0.979101, V_e = 90 x 0.979101 = 88.119 ft/min, dp = (30 x 88.119/(59850 x 3.5^2) + 15/(200 x 3.5)) x 10,000 = 36.057 + 214.286 = 250.343 psi, dEMW = 250.343/520 = 0.481 ppg (tests/js/mcp-tool-swab-surge-screen.test.js). The refusals are tool checks: the hole check is the engine's; the fracture-below-pore check is the tool's own.",
+ "cases": [
+  {
+   "label": "5-in closed pipe in 8.5-in hole at 10,000 ft, 90 ft/min (the tool example, made up)",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5
+   },
+   "outcome": {
+    "result": {
+     "effective_velocity_ft_min": 88.1190476190476,
+     "pressure_psi": 250.34281524998113,
+     "surge_emw_ppg": 12.481428490865348,
+     "swab_emw_ppg": 11.518571509134652,
+     "swab_limited_ft_min": 285.02723686620647,
+     "surge_limited_ft_min": 285.02723686620647,
+     "governing_ft_min": 285.02723686620647,
+     "laminar_critical_trip_speed_ft_min": 285.02723686620647
+    },
+    "warnings": [
+     "The laminar pulling-out (swab) limit 763.1 ft/min lies in turbulent flow, so it is capped at the laminar critical trip speed 285.0 ft/min, where the annular Reynolds number reaches 2100 (criterion assumed). Above that speed the laminar friction under-predicts the pressure.",
+     "The laminar running-in (surge) limit 1412.0 ft/min lies in turbulent flow, so it is capped at the laminar critical trip speed 285.0 ft/min, where the annular Reynolds number reaches 2100 (criterion assumed). Above that speed the laminar friction under-predicts the pressure."
+    ],
+    "references": [
+     "Burkhardt, J.A. (1961), Wellbore Pressure Surges Produced by Pipe Movement, JPT 13(6), SPE-1546-G (mud clinging constant); Bingham-plastic annular friction as digitalmodel well.drilling.hydraulics",
+     "digitalmodel well.drilling.swab_surge.SwabSurge, evaluate and max_safe_trip_speed"
+    ]
+   }
+  },
+  {
+   "label": "no swab margin: mud weight equals pore pressure",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 12,
+    "fracture_emw_ppg": 13.5
+   },
+   "outcome": {
+    "result": {
+     "effective_velocity_ft_min": 88.1190476190476,
+     "pressure_psi": 250.34281524998113,
+     "surge_emw_ppg": 12.481428490865348,
+     "swab_emw_ppg": 11.518571509134652,
+     "swab_limited_ft_min": 0.0,
+     "surge_limited_ft_min": 285.02723686620647,
+     "governing_ft_min": 0.0,
+     "laminar_critical_trip_speed_ft_min": 285.02723686620647
+    },
+    "warnings": [
+     "The mud weight 12 ppg is not above the pore pressure 12 ppg EMW: the well is underbalanced at rest and there is no swab margin, so the swab-limited speed is 0.",
+     "The laminar running-in (surge) limit 1412.0 ft/min lies in turbulent flow, so it is capped at the laminar critical trip speed 285.0 ft/min, where the annular Reynolds number reaches 2100 (criterion assumed). Above that speed the laminar friction under-predicts the pressure.",
+     "Pulling out at 90 ft/min, the swab EMW 11.519 ppg is below the pore pressure 12 ppg: influx (kick) risk."
+    ],
+    "references": [
+     "Burkhardt, J.A. (1961), Wellbore Pressure Surges Produced by Pipe Movement, JPT 13(6), SPE-1546-G (mud clinging constant); Bingham-plastic annular friction as digitalmodel well.drilling.hydraulics",
+     "digitalmodel well.drilling.swab_surge.SwabSurge, evaluate and max_safe_trip_speed"
+    ]
+   }
+  },
+  {
+   "label": "tight fracture margin 0.5 ppg",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 12.5
+   },
+   "outcome": {
+    "result": {
+     "effective_velocity_ft_min": 88.1190476190476,
+     "pressure_psi": 250.34281524998113,
+     "surge_emw_ppg": 12.481428490865348,
+     "swab_emw_ppg": 11.518571509134652,
+     "swab_limited_ft_min": 285.02723686620647,
+     "surge_limited_ft_min": 114.10472845176982,
+     "governing_ft_min": 114.10472845176982,
+     "laminar_critical_trip_speed_ft_min": 285.02723686620647
+    },
+    "warnings": [
+     "The laminar pulling-out (swab) limit 763.1 ft/min lies in turbulent flow, so it is capped at the laminar critical trip speed 285.0 ft/min, where the annular Reynolds number reaches 2100 (criterion assumed). Above that speed the laminar friction under-predicts the pressure."
+    ],
+    "references": [
+     "Burkhardt, J.A. (1961), Wellbore Pressure Surges Produced by Pipe Movement, JPT 13(6), SPE-1546-G (mud clinging constant); Bingham-plastic annular friction as digitalmodel well.drilling.hydraulics",
+     "digitalmodel well.drilling.swab_surge.SwabSurge, evaluate and max_safe_trip_speed"
+    ]
+   }
+  },
+  {
+   "label": "refused: hole smaller than the pipe",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 4.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 13.5
+   },
+   "refused": "Input refused. hole_diameter_in must exceed pipe_od_in. Received: pipe_od_in 5 in; hole_diameter_in 4.5 in. Correct the inputs named above and call again."
+  },
+  {
+   "label": "refused: fracture pressure below the pore pressure",
+   "arguments": {
+    "pipe_od_in": 5,
+    "pipe_id_in": 4.276,
+    "hole_diameter_in": 8.5,
+    "mud_density_ppg": 12,
+    "tvd_ft": 10000,
+    "plastic_viscosity_cp": 30,
+    "yield_point_lbf_100ft2": 15,
+    "trip_speed_ft_min": 90,
+    "pore_pressure_emw_ppg": 11,
+    "fracture_emw_ppg": 10.5
+   },
+   "refused": "Input refused. fracture_emw_ppg must exceed pore_pressure_emw_ppg. Received: pore_pressure_emw_ppg 11 ppg; fracture_emw_ppg 10.5 ppg. Correct the inputs named above and call again."
+  }
+ ]
+}

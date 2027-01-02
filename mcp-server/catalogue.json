@@ -8815,6 +8815,124 @@
       ]
     },
     {
+      "name": "swab_surge_screen",
+      "title": "Swab and surge pressure while tripping",
+      "domain": "well",
+      "purpose": "Swab/surge pressure, EMW, max trip speeds; pore/fracture window.",
+      "inputs": [
+        {
+          "name": "pipe_od_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "pipe_id_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "hole_diameter_in",
+          "type": "number",
+          "unit": "in",
+          "required": true,
+          "description": "[in]"
+        },
+        {
+          "name": "mud_density_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "tvd_ft",
+          "type": "number",
+          "unit": "ft",
+          "required": true,
+          "description": "[ft]"
+        },
+        {
+          "name": "plastic_viscosity_cp",
+          "type": "number",
+          "unit": "cP",
+          "required": true,
+          "description": "[cP]"
+        },
+        {
+          "name": "yield_point_lbf_100ft2",
+          "type": "number",
+          "unit": "lbf/100 ft2",
+          "required": true,
+          "description": "[lbf/100 ft2]"
+        },
+        {
+          "name": "trip_speed_ft_min",
+          "type": "number",
+          "unit": "ft/min",
+          "required": true,
+          "description": "[ft/min]"
+        },
+        {
+          "name": "pore_pressure_emw_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "fracture_emw_ppg",
+          "type": "number",
+          "unit": "ppg",
+          "required": true,
+          "description": "[ppg]"
+        },
+        {
+          "name": "clinging_constant",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "[-]"
+        },
+        {
+          "name": "pipe_end",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "values": [
+            "closed",
+            "open"
+          ]
+        }
+      ],
+      "method_references": [
+        "Burkhardt, J.A. (1961), Wellbore Pressure Surges Produced by Pipe Movement, JPT 13(6), SPE-1546-G (mud clinging constant); Bingham-plastic annular friction as digitalmodel well.drilling.hydraulics",
+        "digitalmodel well.drilling.swab_surge.SwabSurge, evaluate and max_safe_trip_speed"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.well.drilling.swab_surge.SwabSurge.evaluate",
+        "digitalmodel.well.drilling.swab_surge.SwabSurge.max_safe_trip_speed"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example worked by hand: Kc + 25 / (72.25 - 25) = 0.979101, V_e = 88.119 ft/min, dp = (30 x 88.119 / (59850 x 3.5^2) + 15 / (200 x 3.5)) x 10,000 = 250.343 psi, dEMW 0.481 ppg. The golden cases use digitalmodel well.drilling.swab_surge for velocity, pressure, equivalent mud weights and laminar limits. The speed limits use the lower of each laminar limit and the critical trip speed calculated by hand. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Steady laminar Bingham-plastic friction only: acceleration, transient (acoustic) surge and gel breaking are not included, and they can raise the real peak pressure above this result.",
+        "The model uses TVD for friction length. In a deviated well, with other model assumptions held constant, this gives a lower pressure change for moving pipe than using the longer measured depth.",
+        "Laminar friction only. Turbulent flow raises the pressure above the laminar result, so the speed limits are capped at the laminar critical trip speed (annular Re 2,100, criterion assumed) and a faster trip speed is warned.",
+        "Plastic viscosity must be positive. At zero viscosity the friction pressure for moving pipe is independent of speed.",
+        "One pipe and hole size over the whole depth: the bottom-hole assembly and casing changes are not modelled.",
+        "The clinging constant is an input (0.45 by default); the result depends on it directly."
+      ]
+    },
+    {
       "name": "thermal_growth",
       "title": "Free thermal growth (linear expansion)",
       "domain": "subsea",

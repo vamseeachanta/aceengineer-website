@@ -28,6 +28,7 @@ from unittest.mock import patch
 from generate import ROOT, git, leaves, pattern
 
 sys.path.insert(0, str(ROOT / "scripts" / "mcp"))
+sys.path.insert(0, str(ROOT))
 
 CASES = ROOT / "scripts" / "mcp-parity" / "cases-worldenergydata.json"
 OUT = ROOT / "tests" / "parity" / "mcp-parity-worldenergydata.json"
@@ -239,7 +240,43 @@ def safety_incidence_rate(a):
     return out
 
 
+WORLDENERGYDATA = None  # the checkout given by --worldenergydata, set in main()
+MOORING_TABLE = "data/modules/subsea/curated/mooring_components.csv"
+
+
+def mooring_chain_mbl(a):
+    """Match one chain row by grade and link text and finite numeric size in mm.
+
+    Only tabulated sizes qualify for parity. Accept Python numbers and equivalent
+    NumPy integer and floating scalars, never arrays or durations.
+    """
+    from scripts.reusable.new_tool import keys, line, number
+    from worldenergydata.subsea.models.mooring import load_mooring_components
+
+    keys(a, "mooring_chain_mbl", ("grade", "link_type", "diameter_mm"))
+    grade = line(a["grade"], "grade")
+    link = line(a["link_type"], "link_type")
+    size = a["diameter_mm"]
+    if hasattr(size, "dtype"):
+        import numpy as np
+
+        # timedelta64 is an np.integer, but its dtype kind is 'm'.
+        if isinstance(size, np.generic) and size.dtype.kind in "iuf":
+            size = size.item()
+    size = number(size, "diameter_mm")
+
+    # The engine is the curated table: one chain row per grade, link type and diameter, with its formulas.
+    rows = [r for r in load_mooring_components(WORLDENERGYDATA / MOORING_TABLE)
+            if r.component_type == "chain" and r.grade == grade and r.link_type == link and r.size_mm == size]
+    if len(rows) != 1:
+        raise ValueError(f"mooring_chain_mbl: {len(rows)} table rows for {a}")
+    r = rows[0]
+    return {"mbl_kn": r.mbl_kn, "proof_load_kn": r.proof_load_kn, "mbl_formula": r.mbl_formula,
+            "proof_formula": r.proof_formula, "grade": r.grade, "link_type": r.link_type}
+
+
 ADAPTERS = {
+    "mooring_chain_mbl": mooring_chain_mbl,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
@@ -253,6 +290,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--worldenergydata", required=True, type=Path, help="worldenergydata checkout")
     repo = ap.parse_args(argv).worldenergydata.resolve()
+    global WORLDENERGYDATA
+    WORLDENERGYDATA = repo
     if git(repo, "status", "--porcelain", "--untracked-files=no"):
         sys.exit("worldenergydata checkout has local changes; use a clean checkout of main")
 

@@ -1,6 +1,6 @@
 {
  "tool": "marine_incident_query",
- "review_basis": "Expected values are not the tool's: scripts/mcp/build_marine_incident_query_golden.py runs worldenergydata.marine_safety.incident_query_mcp.mcp_tool at a6f4ff07c57e on its snapshot and recounts every case with Python's csv module: MAIB groundings 2021 = 190, 2022 = 124; all occurrences 2020 to 2026 = 9,042; fishing vessels 2024 = 134. Warning, reference and refusal texts are this server's wording of the limits and refusals listed in issue #920.",
+ "review_basis": "Expected values are not the tool's: scripts/mcp/build_marine_incident_query_golden.py runs worldenergydata.marine_safety.incident_query_mcp.mcp_tool at 60f501b47463 on its snapshot and recounts every case with Python's csv module: MAIB groundings 2021 = 190, 2022 = 124; all occurrences 2020 to 2026 = 9,042; fishing vessels 2024 = 134. Warning, reference and refusal texts are this server's wording of the limits and refusals listed in issue #920.",
  "cases": [
   {
    "label": "MAIB groundings 2021 to 2022 (the tool example: 190 and 124)",
@@ -581,7 +581,7 @@
        "first_year": 2020,
        "last_year": 2026
       },
-      "worldenergydata_commit": "a6f4ff07c57ea0da5d585f02ff4a0a2bb50b3739"
+      "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
      }
     },
     "warnings": [
@@ -590,7 +590,7 @@
     ],
     "references": [
      "UK Marine Accident Investigation Branch (MAIB), occurrence data, https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv (retrieved 2026-12-19). Contains public sector information licensed under the Open Government Licence v3.0.",
-     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at a6f4ff07c57e, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
+     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at 60f501b47463, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
     ]
    }
   },
@@ -1516,7 +1516,7 @@
        "first_year": 2020,
        "last_year": 2026
       },
-      "worldenergydata_commit": "a6f4ff07c57ea0da5d585f02ff4a0a2bb50b3739"
+      "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
      }
     },
     "warnings": [
@@ -1526,7 +1526,7 @@
     ],
     "references": [
      "UK Marine Accident Investigation Branch (MAIB), occurrence data, https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv (retrieved 2026-12-19). Contains public sector information licensed under the Open Government Licence v3.0.",
-     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at a6f4ff07c57e, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
+     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at 60f501b47463, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
     ]
    }
   },
@@ -2130,7 +2130,7 @@
        "first_year": 2020,
        "last_year": 2026
       },
-      "worldenergydata_commit": "a6f4ff07c57ea0da5d585f02ff4a0a2bb50b3739"
+      "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
      }
     },
     "warnings": [
@@ -2139,7 +2139,7 @@
     ],
     "references": [
      "UK Marine Accident Investigation Branch (MAIB), occurrence data, https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv (retrieved 2026-12-19). Contains public sector information licensed under the Open Government Licence v3.0.",
-     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at a6f4ff07c57e, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
+     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at 60f501b47463, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
     ]
    }
   },
@@ -2208,7 +2208,7 @@
        "first_year": 2020,
        "last_year": 2026
       },
-      "worldenergydata_commit": "a6f4ff07c57ea0da5d585f02ff4a0a2bb50b3739"
+      "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
      }
     },
     "warnings": [
@@ -2216,7 +2216,7 @@
     ],
     "references": [
      "UK Marine Accident Investigation Branch (MAIB), occurrence data, https://maps.dft.gov.uk/maib-data-portal/csv-files/occurrences.csv (retrieved 2026-12-19). Contains public sector information licensed under the Open Government Licence v3.0.",
-     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at a6f4ff07c57e, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
+     "Snapshot: worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv at 60f501b47463, built by scripts/mcp/build_marine_incident_snapshot.py with worldenergydata.marine_safety.cross_database"
     ]
    }
   },

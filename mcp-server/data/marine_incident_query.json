@@ -3,7 +3,7 @@
  "about": "Gzipped, unchanged copy of worldenergydata data/modules/marine_safety/mcp/marine_incident_snapshot.csv (gzip -n -9). sidecar is that file's marine_incident_snapshot.json, unchanged. The tool checks gz_sha256 on the packed file and sidecar.csv_sha256 on the unpacked text.",
  "snapshot_file": "marine_incident_snapshot.csv.gz",
  "gz_sha256": "9d1b9975b0a15f1c868bb2ba0e251f8d3a12e3219671a9c6209548b47f4ec0cd",
- "worldenergydata_commit": "a6f4ff07c57ea0da5d585f02ff4a0a2bb50b3739",
+ "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd",
  "worldenergydata_path": "data/modules/marine_safety/mcp/marine_incident_snapshot.csv",
  "sidecar": {
   "builder": "scripts/mcp/build_marine_incident_snapshot.py",

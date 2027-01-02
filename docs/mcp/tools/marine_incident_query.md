@@ -598,7 +598,7 @@ Result:
       "first_year": 2020,
       "last_year": 2026
     },
-    "worldenergydata_commit": "a6f4ff07c57ea0da5d585f02ff4a0a2bb50b3739"
+    "worldenergydata_commit": "60f501b474638dccb334360cf206341cde9751bd"
   }
 }
 ```

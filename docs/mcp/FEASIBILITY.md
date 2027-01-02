@@ -98,8 +98,8 @@ chain line of 2,400 m at 140 kg/m and a 273.1 mm riser pipe.
 | Risers | `pipe_burst` | 90.67 MPa |
 | Risers | `pipe_collapse` | 81.25 MPa |
 | Installation | `weather_window` | workability 65 %, 2 windows long enough |
-| Installation | `bollard_pull_required` | 255.99 t |
-| Installation | `towline_load` | towline MBL 512 t |
+| Installation | `bollard_pull_required` | 256.12 t |
+| Installation | `towline_load` | towline MBL 514 t |
 | Installation | `sling_tension` | 1,154.7 kN per leg |
 | Cost | `cost_scope_crosscheck` | host tonnes within a published range; risers and project CAPEX without one |
 | Cost | `cost_escalation_factor` | factor 1.2614 from 2020 to 2026 |
@@ -113,7 +113,7 @@ Values carried by hand from one reply, or one input, into a later call:
 2. The seabed pressure, 12.062 MPa, into a comparison with `pipe_collapse.collapse_pressure_mpa`. No tool takes both.
 3. The Hs limit, 2.5 m, typed again into `weather_window.hs_limit_m` after `scatter_workability`.
 4. The current, 1.0 m/s, typed again into `bollard_pull_required.current_speed_m_s` after `current_drag`.
-5. The required bollard pull, 256 t rounded up to a tug, into `towline_load.continuous_bollard_pull_t`.
+5. The required bollard pull, 256.12 t, 257 t rounded up to a tug, into `towline_load.continuous_bollard_pull_t`.
 6. The water depth, 1,200 m, into `cost_scope_crosscheck.water_depth_m`, where it is recorded only.
 7. A host weight of 40,000 t, invented, into `cost_scope_crosscheck.quantities.host_tonnes`. No weight tool.
 8. The EUR and the escalated amount, which leave the server for an NPV. No economics tool.

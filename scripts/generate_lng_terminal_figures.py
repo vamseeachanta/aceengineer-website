@@ -82,7 +82,7 @@ APPENDICES = (
 )
 # Series-wide number used in the code -> (page key, number on that page)
 FIGURES = {
-    1: ("A", "A1"), 2: ("2", "2"), 3: ("1", "2"), 4: ("B", "B1"), 5: ("B", "B2"), 6: ("B", "B3"), 7: ("A", "A2"),
+    1: ("A", "A1"), 2: ("2", "4"), 3: ("1", "2"), 4: ("B", "B1"), 5: ("B", "B2"), 6: ("B", "B3"), 7: ("A", "A2"),
     8: ("3", "2"), 9: ("2", "3"), 10: ("5", "2"), 11: ("4", "2"), 12: ("4", "3"), 13: ("C", "C1"), 14: ("5", "3"),
 }
 TABLES = {
@@ -1372,21 +1372,21 @@ def blocks() -> tuple[dict[str, str], dict[str, str]]:
         "brownfield uses its fitted multiplier from Table 7. Estimate uncertainty is the 80% prediction range; overrun after FID spans the 10th to 90th percentile of completed North American projects (Figure 7). No floating bar is drawn: one project carries that factor. Bars do not add.",
     )
     out.update(export_blocks(econ, trade))
-    out.update(info_blocks(model, econ, trade, costs.ranges(points)))
+    out.update(info_blocks(model, econ, trade, points))
     return out, values
 
 
-def info_blocks(model: dict, econ: dict, trade: dict, ranges: tuple) -> dict[str, str]:
-    """Figure 1 of each part. Placed after relabelling, so links use page file names."""
+def info_blocks(model: dict, econ: dict, trade: dict, points: list) -> dict[str, str]:
+    """Figure 1 of each part. Placed after relabelling, so links use page file names.
+
+    Part 2 uses the shared range bars (docs/article-parts.md); the other parts keep their infographic.
+    """
     link = lambda key, text, anchor="": f'<a href="{PAGES[key][0]}.html{anchor}">{text}</a>'  # noqa: E731
     captions = {
         1: (info.lead(model, econ),
             f"A typical 10 mtpa US Gulf Coast plant in 2026 dollars. Build cost: median and 80% range of a cost tool fitted to {model['model']['n']} public projects {R(90)}, {R(101)}. "
             f"Fixed fee: USD 2.75 per MMBtu {R(121)} on 90% of output {R(128)}. Running cost: operations and maintenance at USD 0.81 per MMBtu {R(128)}. "
             f"Cargo value: 2025 gas price plus the fee. Payback assumes full recovery of gas and fuel costs. Workings: {link('A', 'Appendix A')} and {link('C', 'Appendix C')}."),
-        2: (info.cost(model, ranges),
-            f"Upper part: lowest and highest cost per tonne reported at the decision to build, in the money of the year. The 2019 range is Golden Pass alone. The recent US range excludes the EPC-only price for Corpus Christi Stage 3. Values and sources: {link('A', 'Table A2', '#table-a2')}. "
-            f"Box: the cost tool's median and 80% range {R(101)}. Lower part: published average shares of plant cost from 2014 {R(3)}."),
         3: (info.gates(trade),
             f"Sold share at Rio Grande Phase 1: 16.2 of 17.6 mtpa {R(11)}. The USD 21 billion at Plaquemines is the financing raised for both phases {R(37)}. Venture Global estimated their combined cost at USD 23.3 to 23.8 billion in its 2024 annual report {R(112)}. FERC approves onshore and nearshore sites {R(70)}. MARAD licensed the Delfin deepwater port {R(140)}. DOE reviews exports unless the destination qualifies for automatic treatment {R(139)}. "
             f"Build times run from the month of the decision to the month of first LNG, in the worldenergydata project table {R(90)}."),
@@ -1397,10 +1397,30 @@ def info_blocks(model: dict, econ: dict, trade: dict, ranges: tuple) -> dict[str
             f"Typical 10 mtpa plant at USD {num(model['typical']['total_usd_bn'])} billion, with 90% of output under contract and operations and maintenance at USD 0.81 per MMBtu {R(128)}. Fees: the lowest and highest at Sabine Pass {R(129)} and the IGU assumption {R(121)}. "
             f"The calculation assumes full recovery of gas and fuel costs and an 8% discount rate. No tax, interest or time to build. Calculation: {R(101)}; workings in {link('C', 'Table C2', '#table-c2')}."),
     }
-    return {
+    blocks = {
         f"fig-info-{n}": figure("1", svg, title, caption).replace('<figure id="figure-1">', '<figure id="figure-1" class="info-fig">')
         for n, ((title, svg), caption) in captions.items()
     }
+    blocks["fig-info-2"] = cost_ranges(model, points, link)
+    return blocks
+
+
+def cost_ranges(model: dict, points: list, link) -> str:
+    """Part 2, Figure 1: reported cost per tpa by group and the cost tool's value, as shared range bars."""
+    data = {"title": "Figure 1. Cost per tonne of yearly capacity: reported ranges and medians", "unit": "USD per tpa",
+            "rows": costs.range_rows(points, model["typical"])}
+    caption = (
+        "Bar: lowest to highest cost per tonne of yearly capacity reported at the decision to build (FID), in the money of each year. "
+        "Ring: the median project; a project reported as a range counts at its midpoint. "
+        "The recent US row leaves out the EPC-only price for Corpus Christi Stage 3. "
+        f"Values and sources: {link('A', 'Table A2', '#table-a2')}. "
+        f"Last row: the cost tool's median and 80% range {R(101)}; that median is the build cost used in {link('1', 'Part 1')} and {link('5', 'Part 5')}."
+    )
+    return (
+        '<div id="figure-1" class="info-fig ap-fig">\n'
+        f'<script type="application/json" data-article-part="range">\n{json.dumps(data, ensure_ascii=False)}\n</script>\n'
+        f'<p class="fig-note">{caption}</p>\n</div>'
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1449,25 +1469,20 @@ def relabel(html: str, page: str) -> str:
     return "".join(out)
 
 
-ICON = '<svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g">{}</g></svg>'
-DOT, ARROW = '<circle class="ic-fill" cx="22" cy="22" r="9"/>', '<path d="M14 22h15M24 17l5 5-5 5"/>'
-
-
 def road_map(page: str) -> str:
-    """The series road map at the foot of each part."""
-    def cell(cls, icon, head, items):
-        return (f'<li class="rm-c {cls}"><div class="rm-h">{ICON.format(icon)}<p class="rm-k"><strong>{head}</strong></p></div>\n<ul>'
-                + "\n".join(items) + "</ul></li>")
-    now = [f'<li aria-current="page">Part {n}: {title}{"" if title.endswith("?") else "."}</li>' for n, title in PARTS if n == page]
-    others = [f'<li><a href="{PAGES[n][0]}.html">Part {n}: {title}</a></li>' for n, title in PARTS if n != page]
-    later = [f"<li>Part {n}: {title}; {state}.</li>" for n, title, state in LATER]
+    """The series road map at the foot of each part: the shared series map (docs/article-parts.md),
+    then the parts still to come and the appendix pages."""
+    rows = [{"label": title, **({"current": True} if n == page else {"href": f"/blog/{PAGES[n][0]}.html"})}
+            for n, title in PARTS]
+    head = "Next in this series" if page == "1" else "LNG export terminals: the series"
+    data = json.dumps({"title": head, "rows": rows}, ensure_ascii=False)
+    later = "\n".join(f"<li>Part {n}: {title}; {state}.</li>" for n, title, state in LATER)
     apps = " · ".join(f'<a href="{PAGES[k][0]}.html">Appendix {k}: {title}</a>' for k, title in APPENDICES)
-    head = "Next in this series" if page == "1" else "The other parts"
     return (
-        '<section class="rm smap" id="road" aria-labelledby="road-h">\n'
-        f'<h2 id="road-h">{"Next in this series" if page == "1" else "LNG export terminals: the series"}</h2>\n<ol class="rm-row">\n'
-        + "\n".join((cell("rm-now", DOT, "This part", now), cell("rm-next", ARROW, head, others), cell("rm-next", ARROW, "Later", later)))
-        + f'\n</ol>\n<p class="rm-cat"><strong>The details.</strong> {apps}</p>\n</section>'
+        '<section class="rm smap" id="road">\n'
+        f'<script type="application/json" data-article-part="series">\n{data}\n</script>\n'
+        f'<p class="rm-cat"><strong>Later.</strong></p>\n<ul class="rm-later">\n{later}\n</ul>\n'
+        f'<p class="rm-cat"><strong>The details.</strong> {apps}</p>\n</section>'
     )
 
 

@@ -1,10 +1,11 @@
-"""Infographics for the five parts of the LNG export terminals series.
+"""Infographics for Parts 1, 3, 4 and 5 of the LNG export terminals series. Part 2 uses
+the shared range bars instead (generate_lng_terminal_figures.cost_ranges).
 
-Each function returns one portrait SVG, 360 by 426 units, so that 14 unit text
+Each gets one portrait SVG, 360 by 426 units, so that 14 unit text
 stays readable on a phone. Every mark carries its value as text and the fills
 differ in lightness, so the figures also read in black and white. Numbers come
 from the digitalmodel and worldenergydata outputs kept with the series, except
-the published values in ``AREA_GROUPS`` and ``SOLD_AT_FID_PCT``,
+the published value ``SOLD_AT_FID_PCT``,
 which the tests check against the appendix tables and text.
 """
 
@@ -16,13 +17,6 @@ W, H = 360, 426
 FONT = 'font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14"'
 BOLD = ' font-weight="700"'
 
-# Share of plant cost by area, OIES NG 83 (2014), grouped (Figure A1)
-AREA_GROUPS = (
-    ("Liquefaction and refrigeration", 42, "i-dark"),
-    ("Tanks, jetty and flare", 27, "i-mid"),
-    ("Power and utilities", 20, "i-lite"),
-    ("Gas treatment and site", 11, "i-open"),
-)
 SOLD_AT_FID_PCT = 92  # Rio Grande Phase 1, 16.2 of 17.6 mtpa under contract
 
 
@@ -101,49 +95,6 @@ def lead(model: dict, econ: dict) -> tuple[str, str]:
             o.append(f'<rect class="i-dark" x="{x + 1:.1f}" y="366" width="{(bw - 2) * part:.1f}" height="22"/>')
     o.append(_t(12, 405, f"{min(years):.0f} to {max(years):.0f} years over the range of public fees.", "c-mut"))
     o.append(_t(12, 421, "Before tax, interest and time to build.", "c-mut"))
-    o.append("</svg>")
-    return title, "\n".join(o)
-
-
-def cost(model: dict, rows: tuple) -> tuple[str, str]:
-    """Cost per tonne of capacity by wave, and where the money goes."""
-    title = "What an LNG export terminal costs per tonne of yearly capacity, and where the money goes"
-    ty = model["typical"]
-    desc = (
-        "Reported cost at sanction in US dollars per tonne per annum, money of the year: "
-        + "; ".join(f"{n}, {a:,} to {b:,}" for n, a, b, _ in rows)
-        + f". A typical new 10 mtpa US plant in 2026 dollars: {ty['usd_per_tpa']:,.0f}, 80% range {ty['low_usd_per_tpa']:,.0f} to {ty['high_usd_per_tpa']:,.0f}. "
-        + "Average shares of plant cost: " + "; ".join(f"{n} {s}%" for n, s, _ in AREA_GROUPS) + "."
-    )
-    o = _open(2, title, desc, ("What a terminal costs, in USD per", "tonne of yearly capacity"))
-    top, step = 66, 38
-    x0, k = 12, 336 / 4200
-    for i, (name, a, b, cls) in enumerate(rows):
-        y = top + i * step
-        o.append(_t(12, y + 12, name))
-        o.append(_t(348, y + 12, f"{a:,} to {b:,}", anchor="end", bold=True))
-        o.append(f'<line class="c-grid" x1="12" x2="348" y1="{y + 30}" y2="{y + 30}"/>')
-        o.append(_bar(x0 + a * k, y + 18, max(4, (b - a) * k), 12, cls, f"{name}: {a:,} to {b:,} USD per tpa at FID"))
-    y = top + len(rows) * step + 8
-    o.append(f'<rect class="b-in" x="6" y="{y - 6}" width="348" height="58" rx="6"/>')
-    o.append(_t(12, y + 12, "New 10 mtpa US plant, 2026 dollars", bold=True))
-    o.append(_t(348, y + 12, f"{ty['usd_per_tpa']:,.0f}", anchor="end", bold=True))
-    lo, hi = ty["low_usd_per_tpa"], ty["high_usd_per_tpa"]
-    o.append(_bar(x0 + lo * k, y + 20, (hi - lo) * k, 10, "i-lite", f"Typical new plant: 80% range {lo:,.0f} to {hi:,.0f} USD per tpa"))
-    o.append(f'<rect class="i-dark" x="{x0 + ty["usd_per_tpa"] * k - 2:.1f}" y="{y + 16}" width="4" height="18"/>')
-    o.append(_t(12, y + 46, f"mark: median; bar: likely range, {lo:,.0f} to {hi:,.0f}", "c-mut"))
-    y = 304
-    o.append(_t(12, y, "Where the money goes, % of plant cost", bold=True))
-    x = 12.0
-    for name, share, cls in AREA_GROUPS:
-        w = 336 * share / 100
-        o.append(_bar(x, y + 10, w - 2, 24, cls, f"{name}: {share}% of plant cost"))
-        x += w
-    for i, (name, share, cls) in enumerate(AREA_GROUPS):
-        yy = y + 54 + i * 18
-        o.append(f'<rect class="{cls}" x="12" y="{yy - 11}" width="12" height="12"/>')
-        o.append(_t(30, yy, name))
-        o.append(_t(348, yy, f"{share}%", anchor="end", bold=True))
     o.append("</svg>")
     return title, "\n".join(o)
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from html import escape
+from statistics import median
 
 
 @dataclass(frozen=True)
@@ -79,15 +80,6 @@ def bounds(data):
     return min(values), max(values)
 
 
-def ranges(data):
-    return (
-        ("US Gulf Coast, 2019", *bounds(p for p in data if p.region == "us" and p.year == 2019), "i-mid"),
-        ("Qatar, 2021", *bounds(p for p in data if p.name == "Qatar North Field East"), "i-mid"),
-        ("US Gulf Coast, 2022 to 2025", *bounds(recent_us(data)), "i-dark"),
-        ("Australia, 2009 to 2012", *bounds(p for p in data if p.region == "au"), "i-mid"),
-    )
-
-
 def _marker(region, x, y, *, small=False, later=False):
     cls = "m-" + region + (" open" if later else "")
     if region == "us":
@@ -150,3 +142,34 @@ def chart(data, font):
         out.extend(_marker(p.region, x(v), y, later=True) for v in changed)
         out.append("</g>")
     return "\n".join([*out, "</svg>"])
+
+
+def _half_up(value: float) -> int:
+    return int(value + 0.5)
+
+
+def range_rows(data, typical: dict) -> list[dict]:
+    """Part 2, Figure 1: rows for the shared range bars (docs/article-parts.md).
+
+    Low and high are the lowest and highest cost per tpa at FID in the group. The median is taken over projects. A project
+    reported as a range counts at its midpoint. The last row is the cost tool's median and
+    80% range for a new 10 mtpa US plant in 2026 dollars, the value used in Parts 1 and 5.
+    """
+    groups = (
+        ("US Gulf Coast, 2019 (Golden Pass)", [p for p in data if p.region == "us" and p.year == 2019]),
+        ("Qatar, 2021 (North Field East)", [p for p in data if p.name == "Qatar North Field East"]),
+        ("US Gulf Coast, 2022 to 2025 (5 projects)", recent_us(data)),
+        ("Australia, 2009 to 2012 (7 projects)", [p for p in data if p.region == "au"]),
+    )
+    rows = []
+    for label_, group in groups:
+        lo, hi = bounds(group)
+        middle = median(sum(p.fid) / len(p.fid) for p in group)
+        rows.append({"label": label_, "low": lo, "median": _half_up(middle), "high": hi,
+                     "source": "Reported at FID, money of the year, Table A2",
+                     "year": max(p.year for p in group)})
+    rows.append({"label": "New 10 mtpa US plant, cost tool, 2026 dollars",
+                 "low": _half_up(typical["low_usd_per_tpa"]), "median": _half_up(typical["usd_per_tpa"]),
+                 "high": _half_up(typical["high_usd_per_tpa"]),
+                 "source": "Cost tool fitted to public projects, 80% range", "year": 2026})
+    return rows

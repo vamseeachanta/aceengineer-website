@@ -316,3 +316,15 @@ def test_the_unpublished_pipeline_article_is_not_linked_and_the_pressure_label_i
     # The pipeline article is only on an unpublished draft; a link to it would 404 (second read s6).
     assert 'Project design pressure, net of outside pressure (MPa)<input id="rw-pressure"' in TEXT
     assert "/blog/pipeline-burst-pressure-api-rp-1111.html" not in TEXT
+
+
+def test_the_casing_range_says_how_many_records_are_models():
+    # Second read s6 note 5: most production casing walls behind the median are model walls.
+    casings = [r for r in _records() if r["wall_m"] and r["riser_type"] in ("single", "dual", "ttr-unknown")
+               and r["pipe"] != "tubing"]
+    bsee632 = [r for r in casings if r["source_title"].startswith("BSEE 632")]
+    installed = sorted(float(r["wall_m"]) * 1000 for r in casings if r["kind"] == "installed")
+    assert (len(casings), len(bsee632), len(installed)) == (11, 6, 4)
+    assert (len(casings) - len(bsee632) - len(installed)) == 1  # the BSEE 490 model
+    assert (f"Six of the {len(casings)} production casing records are one study’s model walls (BSEE 632)"
+            f" and one is a BSEE 490 model; the four installed walls are {installed[0]:.2f} to {installed[-1]:.2f} mm.") in TEXT

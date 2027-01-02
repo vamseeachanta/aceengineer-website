@@ -98,9 +98,8 @@ test('the tension section states each ratio against its own base and the tubing 
   const f2 = v => v.toFixed(2);
   const f3 = v => v.toFixed(3);
   const limit = 0.80 * 0.75 * r.burst_pressure_mpa;  // pipe_burst design limit, 37.42 MPa
-  expect(text).toContain(`Pressure is ${f3(r.pressure_ratio)} of the burst pressure, ${f2(r.burst_pressure_mpa)} MPa, and tension ${f3(r.tension_ratio)} of the yield tension, ${Math.round(r.yield_tension_kn).toLocaleString('en-US')} kN.`);
-  expect(text).toContain(`Against its design limit of ${f2(limit)} MPa (0.80 × 0.75 × ${f2(r.burst_pressure_mpa)}), pressure is at ${f3(34.5 / limit)}.`);
-  expect(text).toContain(`Combined, the root sum of squares is ${f3(r.combined_load_ratio)} against a limit of ${f2(r.combined_load_limit)}, a utilisation of ${f3(r.utilisation)}.`);
+  expect(text).toContain(`Pressure is ${f3(r.pressure_ratio)} of the burst pressure and tension ${f3(r.tension_ratio)} of the yield tension; combined, ${f3(r.combined_load_ratio)} against ${f2(r.combined_load_limit)}.`);
+  expect(text).toContain(`Pressure is ${f3(34.5 / limit)} of its ${f2(limit)} MPa design limit.`);
   expect(text).toContain('The tubing is the first barrier and needs its own check');
   expect(text).not.toMatch(/of their limits|second barrier|without tension/);
 });

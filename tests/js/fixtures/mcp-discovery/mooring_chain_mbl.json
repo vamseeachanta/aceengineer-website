@@ -1,0 +1,9 @@
+{
+  "guidance": ["IACS UR W22","R3 to R5"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["grade","diameter_mm","link_type"]},
+    "$.grade": {"type":"string"},
+    "$.diameter_mm": {"type":"number","minimum":0,"maximum":10000,"unit":"mm"},
+    "$.link_type": {"type":"string"}
+  }
+}

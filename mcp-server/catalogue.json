@@ -3244,6 +3244,95 @@
       "known_limits": null
     },
     {
+      "name": "energization_readiness_check",
+      "title": "Energization readiness screen (commissioning gates)",
+      "domain": "power",
+      "purpose": "Ready or not ready to energize one switchgear, transformer, UPS, generator, ATS, chiller, pump, cooling tower, AHU or CRAH, with each missing record or gate named. Not a sign-off.",
+      "inputs": [
+        {
+          "name": "equipment_type",
+          "type": "enum",
+          "unit": null,
+          "required": true,
+          "values": [
+            "air_handling_unit",
+            "automatic_transfer_switch",
+            "chiller",
+            "cooling_tower",
+            "crah",
+            "generator",
+            "pump",
+            "switchgear",
+            "transformer",
+            "ups"
+          ]
+        },
+        {
+          "name": "records_present",
+          "type": "array",
+          "unit": null,
+          "required": true,
+          "description": "Acceptance records on hand"
+        },
+        {
+          "name": "ground_ohm",
+          "type": "number",
+          "unit": "ohm",
+          "required": false,
+          "description": "Measured ground resistance; omit if none [ohm]"
+        },
+        {
+          "name": "protection_set",
+          "type": "boolean",
+          "unit": null,
+          "required": true,
+          "description": "Protection or interlock settings applied"
+        },
+        {
+          "name": "as_builts",
+          "type": "boolean",
+          "unit": null,
+          "required": true,
+          "description": "As-builts and one-line issued"
+        },
+        {
+          "name": "ground_limit_ohm",
+          "type": "number",
+          "unit": "ohm",
+          "required": false,
+          "description": "Project limit, default 5 [ohm]"
+        },
+        {
+          "name": "safe_work_confirmed",
+          "type": "boolean",
+          "unit": null,
+          "required": false,
+          "description": "NFPA 70E safe work condition confirmed (electrical), default false"
+        }
+      ],
+      "method_references": [
+        "ANSI/NETA ATS, Standard for Acceptance Testing Specifications for Electrical Power Equipment and Systems (field acceptance tests; the visual and mechanical inspection and electrical test categories are assumed, table of contents not confirmed)",
+        "ASHRAE Guideline 0, The Commissioning Process (phase structure and construction checklists; title and structure assumed, table of contents not confirmed)",
+        "assumed project screening rule informed by NFPA 70E, Standard for Electrical Safety in the Workplace (electrically safe work condition, approach boundaries)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.datacenter.commissioning.energization_readiness_check"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The golden cases worked against the engine gate list by hand: switchgear needs visual and mechanical inspection, insulation resistance, contact resistance, protective-device test and ground resistance; with all five, 2.4 ohm against the assumed 5 ohm default, settings applied, as-builts issued and the safe work condition confirmed, no gap is named and the verdict is ready; leaving the confirmation at its default names one gap; a transformer at 7.5 ohm names the 7.5 > 5 ohm gap; a chiller at 7.5 ohm, which has no ground record, is ready with a recorded-but-not-screened warning. The golden values are digitalmodel power.datacenter.commissioning.energization_readiness_check at the commit named in the parity fixture. No published worked example is pinned."
+      },
+      "known_limits": [
+        "The ground limit defaults to an assumed 5 ohm pending project confirmation; no standard edition or clause supports it.",
+        "Records named as present are taken as passed; the tool does not read the records or their measured values.",
+        "Acceptance values other than the ground resistance come from the project and the manufacturer and are not held.",
+        "Clause, section and table numbers of the cited documents are not established."
+      ]
+    },
+    {
       "name": "energy_tech_screen",
       "title": "Energy technology levelised cost screen (CRF, LCOE band)",
       "domain": "economics",

@@ -91,8 +91,9 @@ function reportView(envelope, tool) {
     result = withhold(doubtful, result);
     if (!warnings.includes(WITHHELD_WARNING)) warnings = [...warnings, WITHHELD_WARNING];
   }
+  // `fail` is one value or a list of them, for a screen with more than one failing grade (accept, repair, replace).
   const failed = checks.some(({ field, pass, fail = 'FAIL' }) =>
-    result[field] === (typeof pass === 'boolean' ? !pass : fail));
+    (typeof pass === 'boolean' ? [!pass] : [].concat(fail)).includes(result[field]));
   const withheld = checks.some(({ field }) => result[field] === CHECK_UNITS
     || (result[field] === null && warnings.some(w => w.includes(WITHHELD_WARNING))));
   let pass;

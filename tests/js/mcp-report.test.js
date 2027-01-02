@@ -447,7 +447,7 @@ test('the summary stands alone in five lines or fewer and every plot has named a
     }
     const verdict = document.querySelector('.verdict');
     expect(['ok', 'fail', 'warn', 'info'].some(s => verdict.classList.contains(s))).toBe(true);
-    expect(verdict.textContent).toMatch(/^(Within limit|Meets minimum|Limit exceeded|Below minimum|Verdict withheld|No verdict given|No limit checked)$/);
+    expect(verdict.textContent).toMatch(/^(Within limit|Meets minimum|Limit exceeded|Limit not met|Below minimum|Verdict withheld|No verdict given|No limit checked)$/);
   }
 });
 

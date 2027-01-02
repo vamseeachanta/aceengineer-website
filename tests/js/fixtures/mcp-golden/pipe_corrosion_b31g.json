@@ -1,0 +1,202 @@
+{
+ "tool": "pipe_corrosion_b31g",
+ "review_basis": "failure_pressure_mpa is the worldenergydata value, not the tool's: pipeline_safety.workflow._failure_pressure_b31g at worldenergydata main 63fa67f (unchanged at 3456e1c), called unrounded (assess_ffs rounds to 4 places). safe_pressure_mpa is ORNL/TM-2019/1192 equations 5 and 6 with their cap (sections 2.4.1 and 3.5): P' = min(P_f, 2 SMYS t / D) / safety factor, F = 1 / safety factor and T = 1; the engine divides without the cap. The verdict is the engine's _determine_verdict on that safe pressure. length_parameter_z, branch, folias_factor, flow_stress_mpa, pressure_cap_mpa, safe_pressure_capped, governing_condition and safe_pressure_to_maop are not returned by the engine; they are closed forms of ORNL equations 5, 6 and 8: z = L^2/(D t), long flaw when L > sqrt(20 D t), M = sqrt(1 + 0.8 z), flow stress 1.1 x SMYS, cap 2 SMYS t / D / safety factor. Values are evaluated in Python, not by the tool. Hand check of the tool example: z = 22500 / 3084.67 = 7.294; M = 2.614; P_f = 23.197 x 0.7 / (1 - 0.3 / 2.614) = 18.343 MPa, below the cap 358.5 / 17 = 21.088 MPa (2t/D = 19.05 / 323.85 = 1/17); 18.343 / 1.39 = 13.196 MPa >= MAOP 9.0 MPa: accept. Cap case: 5 % deep, 400 mm long is a long flaw, P_f = 23.197 x 0.95 = 22.037 MPa > 21.088 MPa, so P' = 21.088 / 1.39 = 15.171 MPa, not 22.037 / 1.39 = 15.854 MPa. The screen requires a positive bore, depth 0 to 80 % and a factor of at least 1.39 (ORNL sections 3.5 and 3.6).",
+ "cases": [
+  {
+   "label": "issue #914 case, short flaw: accept (the tool example)",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 9.525,
+    "depth_pct_wall": 45,
+    "length_mm": 150,
+    "smys_mpa": 358.5,
+    "maop_mpa": 9.0,
+    "safety_factor": 1.39
+   },
+   "outcome": {
+    "result": {
+     "failure_pressure_mpa": 18.34271754553716,
+     "safe_pressure_mpa": 13.196199673048318,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": false,
+     "length_parameter_z": 7.294132235323294,
+     "branch": "short flaw",
+     "folias_factor": 2.614441773736534,
+     "flow_stress_mpa": 394.35,
+     "verdict": "accept",
+     "governing_condition": "safe pressure",
+     "safe_pressure_to_maop": 1.4662444081164798
+    },
+    "warnings": [],
+    "references": [
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, 3.5 and 3.6, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
+    ]
+   }
+  },
+  {
+   "label": "long flaw, z > 20, at MAOP 10 MPa: repair",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 9.525,
+    "depth_pct_wall": 45,
+    "length_mm": 400,
+    "smys_mpa": 358.5,
+    "maop_mpa": 10,
+    "safety_factor": 1.39
+   },
+   "outcome": {
+    "result": {
+     "failure_pressure_mpa": 12.758382352941178,
+     "safe_pressure_mpa": 9.178692340245453,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": false,
+     "length_parameter_z": 51.869384784521195,
+     "branch": "long flaw",
+     "folias_factor": null,
+     "flow_stress_mpa": 394.35,
+     "verdict": "repair",
+     "governing_condition": "safe pressure",
+     "safe_pressure_to_maop": 0.9178692340245453
+    },
+    "warnings": [],
+    "references": [
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, 3.5 and 3.6, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
+    ]
+   }
+  },
+  {
+   "label": "80 % deep: replace",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 9.525,
+    "depth_pct_wall": 80,
+    "length_mm": 150,
+    "smys_mpa": 358.5,
+    "maop_mpa": 9.0,
+    "safety_factor": 1.39
+   },
+   "outcome": {
+    "result": {
+     "failure_pressure_mpa": 13.599532155411136,
+     "safe_pressure_mpa": 9.783836083029595,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": false,
+     "length_parameter_z": 7.294132235323294,
+     "branch": "short flaw",
+     "folias_factor": 2.614441773736534,
+     "flow_stress_mpa": 394.35,
+     "verdict": "replace",
+     "governing_condition": "depth",
+     "safe_pressure_to_maop": 1.0870928981143995
+    },
+    "warnings": [
+     "The defect reaches the 80 % depth limit. The screen calls for replacement regardless of pressure."
+    ],
+    "references": [
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, 3.5 and 3.6, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
+    ]
+   }
+  },
+  {
+   "label": "no metal loss: failure pressure = 1.1 SMYS 2t/D",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 9.525,
+    "depth_pct_wall": 0,
+    "length_mm": 150,
+    "smys_mpa": 358.5,
+    "maop_mpa": 9.0,
+    "safety_factor": 1.39
+   },
+   "outcome": {
+    "result": {
+     "failure_pressure_mpa": 23.197058823529414,
+     "safe_pressure_mpa": 15.171392297926367,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": true,
+     "length_parameter_z": 7.294132235323294,
+     "branch": "short flaw",
+     "folias_factor": 2.614441773736534,
+     "flow_stress_mpa": 394.35,
+     "verdict": "accept",
+     "governing_condition": "safe pressure",
+     "safe_pressure_to_maop": 1.685710255325152
+    },
+    "warnings": [],
+    "references": [
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, 3.5 and 3.6, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
+    ]
+   }
+  },
+  {
+   "label": "5 % deep, 400 mm long: safe pressure capped at 2 SMYS t / D / 1.39 = 15.171 MPa",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 9.525,
+    "depth_pct_wall": 5,
+    "length_mm": 400,
+    "smys_mpa": 358.5,
+    "maop_mpa": 9.0,
+    "safety_factor": 1.39
+   },
+   "outcome": {
+    "result": {
+     "failure_pressure_mpa": 22.037205882352943,
+     "safe_pressure_mpa": 15.171392297926367,
+     "pressure_cap_mpa": 15.171392297926367,
+     "safe_pressure_capped": true,
+     "length_parameter_z": 51.869384784521195,
+     "branch": "long flaw",
+     "folias_factor": null,
+     "flow_stress_mpa": 394.35,
+     "verdict": "accept",
+     "governing_condition": "safe pressure",
+     "safe_pressure_to_maop": 1.685710255325152
+    },
+    "warnings": [],
+    "references": [
+     "ORNL/TM-2019/1192 (2019), sections 2.1 to 2.4, 3.5 and 3.6, equations 2, 5, 6 and 8, https://www.osti.gov/servlets/purl/1855701, also https://info.ornl.gov/sites/publications/Files/Pub126720.pdf (public US government report checked 2027-01-01, no data bundled)"
+    ]
+   }
+  },
+  {
+   "label": "factor 1.25 at MAOP 14 MPa is below the original B31G minimum",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 9.525,
+    "depth_pct_wall": 45,
+    "length_mm": 150,
+    "smys_mpa": 358.5,
+    "maop_mpa": 14,
+    "safety_factor": 1.25
+   },
+   "refused": "Input refused. safety_factor: must be at least 1.39, received 1.25. Enter a value from 1.39 to 100."
+  },
+  {
+   "label": "85 % deep is outside the criterion and is refused",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 9.525,
+    "depth_pct_wall": 85,
+    "length_mm": 150,
+    "smys_mpa": 358.5,
+    "maop_mpa": 9.0,
+    "safety_factor": 1.39
+   },
+   "refused": "Input refused. depth_pct_wall: must be at most 80 percent, received 85 percent. Enter a value from 0 to 80 percent."
+  },
+  {
+   "label": "a wall of more than half the diameter is refused",
+   "arguments": {
+    "od_mm": 323.85,
+    "wall_mm": 200,
+    "depth_pct_wall": 45,
+    "length_mm": 150,
+    "smys_mpa": 358.5,
+    "maop_mpa": 9.0,
+    "safety_factor": 1.39
+   },
+   "refused": "Input refused. wall_mm must be less than half of od_mm, so that the pipe has a bore. Received: od_mm 323.85 mm; wall_mm 200 mm. Correct the inputs named above and call again."
+  }
+ ]
+}

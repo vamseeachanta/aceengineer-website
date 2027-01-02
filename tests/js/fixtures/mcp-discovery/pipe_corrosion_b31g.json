@@ -1,0 +1,13 @@
+{
+  "guidance": ["original B31G","1.1 SMYS","accept, repair or replace"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["od_mm","wall_mm","depth_pct_wall","length_mm","smys_mpa","maop_mpa","safety_factor"]},
+    "$.od_mm": {"type":"number","exclusiveMinimum":0,"maximum":10000,"unit":"mm"},
+    "$.wall_mm": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"mm"},
+    "$.depth_pct_wall": {"type":"number","minimum":0,"maximum":80,"unit":"%"},
+    "$.length_mm": {"type":"number","exclusiveMinimum":0,"maximum":100000,"unit":"mm"},
+    "$.smys_mpa": {"type":"number","exclusiveMinimum":0,"maximum":2000,"unit":"MPa"},
+    "$.maop_mpa": {"type":"number","exclusiveMinimum":0,"maximum":1000,"unit":"MPa"},
+    "$.safety_factor": {"type":"number","minimum":1.39,"maximum":100,"unit":"-"}
+  }
+}

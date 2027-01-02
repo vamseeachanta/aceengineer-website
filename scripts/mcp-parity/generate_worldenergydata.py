@@ -22,6 +22,7 @@ import functools
 import gzip
 import json
 import sys
+from numbers import Real
 from pathlib import Path
 from unittest.mock import patch
 
@@ -306,8 +307,39 @@ def mooring_chain_mbl(a):
     return {"mbl_kn": r.mbl_kn, "proof_load_kn": r.proof_load_kn, "mbl_formula": r.mbl_formula,
             "proof_formula": r.proof_formula, "grade": r.grade, "link_type": r.link_type}
 
+def pipe_corrosion_b31g(a):
+    """Seven finite MCP numbers, including NumPy integer and float scalars, with Fs in [1.39, 100]."""
+    from scripts.reusable.new_tool import keys, number, require
+
+    maxima = {"od_mm": 10000, "wall_mm": 1000, "depth_pct_wall": 80, "length_mm": 100000,
+              "smys_mpa": 2000, "maop_mpa": 1000, "safety_factor": 100}
+    keys(a, "pipe_corrosion_b31g", maxima)
+    a = a.copy()
+    for field, maximum in maxima.items():
+        value = a[field]
+        # NumPy timedelta64 is a Real too. Only unwrap integer and floating scalars.
+        if isinstance(value, Real) and hasattr(value, "dtype") and value.dtype.kind in "iuf":
+            value = value.item()
+        a[field] = number(value, field)
+        require(0 <= value <= maximum and (field == "depth_pct_wall" or value > 0), f"{field} outside range")
+    # ORNL sections 3.5 and 3.6 require this margin even though the engine accepts smaller divisors.
+    require(a["safety_factor"] >= 1.39, "safety_factor must be at least 1.39 for original B31G")
+    require(a["wall_mm"] < a["od_mm"] / 2, "wall_mm must be less than half of od_mm")
+
+    from worldenergydata.pipeline_safety.workflow import _determine_verdict, _failure_pressure_b31g
+    # Unrounded engine values: assess_ffs rounds both pressures to four places.
+    pf = _failure_pressure_b31g(a["depth_pct_wall"], a["length_mm"], a["od_mm"], a["wall_mm"], a["smys_mpa"])
+    # assess_ffs divides the failure pressure by the safety factor and applies no cap. ORNL/TM-2019/1192 equations 5
+    # and 6 cap P' at P = 2 S t F T / D (sections 2.4.1 and 3.5); with F = 1 / safety factor and T = 1 that is
+    # min(pf, 2 S t / D) / safety factor. The cap is the one step added to the engine; its verdict is the engine's.
+    intact = 2.0 * a["wall_mm"] / a["od_mm"] * a["smys_mpa"]
+    safe = min(pf, intact) / a["safety_factor"]
+    return {"failure_pressure_mpa": pf, "safe_pressure_mpa": safe,
+            "verdict": _determine_verdict(safe, a["maop_mpa"], a["depth_pct_wall"], pf)}
+
 
 ADAPTERS = {
+    "pipe_corrosion_b31g": pipe_corrosion_b31g,
     "mooring_chain_mbl": mooring_chain_mbl,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,

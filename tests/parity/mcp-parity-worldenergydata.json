@@ -13,7 +13,8 @@
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
   "offshore_operator_production": "worldenergydata has no rank or share function; the adapter ranks the operator rows of worldenergydata.offshore_value_chain.production.load_operated and divides by the region total row. months_covered, source addresses, locators, notes, warnings and the source block are copied from the table and the sidecar.",
-  "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles."
+  "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles.",
+  "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings."
  },
  "known_drift": {},
  "tools": {
@@ -709,6 +710,518 @@
       "payback_periods": 101,
       "payback_years": 101.0,
       "payback_falls_below_zero_again_at": null
+     }
+    }
+   ]
+  },
+  "after_tax_field_value": {
+   "ported_from": [
+    "worldenergydata.economics.field_valuation.tax_deductions",
+    "worldenergydata.economics.field_valuation.after_tax_cash_flow",
+    "worldenergydata.economics.field_valuation.economic_life",
+    "worldenergydata.economics.field_valuation.mid_year_npv",
+    "worldenergydata.economics.field_valuation.internal_rate_of_return"
+   ],
+   "outputs": {
+    "revenue_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "tax_deductions_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "tax_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "net_cash_flow_usd_million[]": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "total_tax_usd_million": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "total_net_cash_flow_usd_million": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "npv_usd_million": {
+     "rel": 1e-12,
+     "abs": 1e-09,
+     "basis": "Same tax and mid-year discounting formulas. Node keeps exact decimal cash flows until discounting. Python uses floating-point arithmetic throughout."
+    },
+    "irr_percent": {
+     "rel": 1e-09,
+     "abs": 1e-08,
+     "basis": "These cases have at most one rate on 0 % to 500 %. Python uses SciPy brentq (xtol 2e-12). Node isolates roots by sign variation and bisection and withholds an ambiguous IRR."
+    },
+    "economic_life_years": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string, boolean or null"
+    }
+   },
+   "cases": [
+    {
+     "label": "tool example: invented five-year field, 21 % tax, 85 % expensed",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "revenue_usd_million[0]": 0.0,
+      "revenue_usd_million[1]": 140.0,
+      "revenue_usd_million[2]": 105.0,
+      "revenue_usd_million[3]": 70.0,
+      "revenue_usd_million[4]": 35.0,
+      "tax_deductions_usd_million[0]": 132.0,
+      "tax_deductions_usd_million[1]": 4.500000000000001,
+      "tax_deductions_usd_million[2]": 4.500000000000001,
+      "tax_deductions_usd_million[3]": 4.500000000000001,
+      "tax_deductions_usd_million[4]": 4.500000000000001,
+      "tax_usd_million[0]": -27.72,
+      "tax_usd_million[1]": 24.255,
+      "tax_usd_million[2]": 17.325,
+      "tax_usd_million[3]": 10.395,
+      "tax_usd_million[4]": 1.3649999999999998,
+      "net_cash_flow_usd_million[0]": -122.28,
+      "net_cash_flow_usd_million[1]": 95.745,
+      "net_cash_flow_usd_million[2]": 69.675,
+      "net_cash_flow_usd_million[3]": 43.605000000000004,
+      "net_cash_flow_usd_million[4]": 9.635,
+      "total_tax_usd_million": 25.619999999999997,
+      "total_net_cash_flow_usd_million": 96.38000000000001,
+      "npv_usd_million": 58.81478818793923,
+      "irr_percent": 40.04038605261514,
+      "economic_life_years": 5
+     }
+    },
+    {
+     "label": "zero tax: agrees with cash_flow_value",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 0,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "revenue_usd_million[0]": 0.0,
+      "revenue_usd_million[1]": 140.0,
+      "revenue_usd_million[2]": 105.0,
+      "revenue_usd_million[3]": 70.0,
+      "revenue_usd_million[4]": 35.0,
+      "tax_deductions_usd_million[0]": 132.0,
+      "tax_deductions_usd_million[1]": 4.500000000000001,
+      "tax_deductions_usd_million[2]": 4.500000000000001,
+      "tax_deductions_usd_million[3]": 4.500000000000001,
+      "tax_deductions_usd_million[4]": 4.500000000000001,
+      "tax_usd_million[0]": -0.0,
+      "tax_usd_million[1]": 0.0,
+      "tax_usd_million[2]": 0.0,
+      "tax_usd_million[3]": 0.0,
+      "tax_usd_million[4]": 0.0,
+      "net_cash_flow_usd_million[0]": -150.0,
+      "net_cash_flow_usd_million[1]": 120.0,
+      "net_cash_flow_usd_million[2]": 87.0,
+      "net_cash_flow_usd_million[3]": 54.0,
+      "net_cash_flow_usd_million[4]": 11.0,
+      "total_tax_usd_million": 0.0,
+      "total_net_cash_flow_usd_million": 122.0,
+      "npv_usd_million": 75.39589595649777,
+      "irr_percent": 41.5361596233786,
+      "economic_life_years": 5
+     }
+    },
+    {
+     "label": "all capex amortised over 7 years, past the horizon, first year 2 years out",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0,
+      "amortisation_years": 7,
+      "discount_rate_percent": 10,
+      "first_year_offset_years": 2
+     },
+     "expected": {
+      "revenue_usd_million[0]": 0.0,
+      "revenue_usd_million[1]": 140.0,
+      "revenue_usd_million[2]": 105.0,
+      "revenue_usd_million[3]": 70.0,
+      "revenue_usd_million[4]": 35.0,
+      "tax_deductions_usd_million[0]": 21.428571428571427,
+      "tax_deductions_usd_million[1]": 21.428571428571427,
+      "tax_deductions_usd_million[2]": 21.428571428571427,
+      "tax_deductions_usd_million[3]": 21.428571428571427,
+      "tax_deductions_usd_million[4]": 64.28571428571428,
+      "tax_usd_million[0]": -4.499999999999999,
+      "tax_usd_million[1]": 20.7,
+      "tax_usd_million[2]": 13.77,
+      "tax_usd_million[3]": 6.839999999999999,
+      "tax_usd_million[4]": -11.189999999999998,
+      "net_cash_flow_usd_million[0]": -145.5,
+      "net_cash_flow_usd_million[1]": 99.3,
+      "net_cash_flow_usd_million[2]": 73.23,
+      "net_cash_flow_usd_million[3]": 47.160000000000004,
+      "net_cash_flow_usd_million[4]": 22.189999999999998,
+      "total_tax_usd_million": 25.619999999999997,
+      "total_net_cash_flow_usd_million": 96.38,
+      "npv_usd_million": 44.033788774333345,
+      "irr_percent": 31.773191377244203,
+      "economic_life_years": 5
+     }
+    },
+    {
+     "label": "no capex: no rate of return on 0 to 500 %",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       16,
+       14
+      ],
+      "capex_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "revenue_usd_million[0]": 0.0,
+      "revenue_usd_million[1]": 140.0,
+      "revenue_usd_million[2]": 105.0,
+      "revenue_usd_million[3]": 70.0,
+      "revenue_usd_million[4]": 35.0,
+      "tax_deductions_usd_million[0]": 0.0,
+      "tax_deductions_usd_million[1]": 0.0,
+      "tax_deductions_usd_million[2]": 0.0,
+      "tax_deductions_usd_million[3]": 0.0,
+      "tax_deductions_usd_million[4]": 0.0,
+      "tax_usd_million[0]": 0.0,
+      "tax_usd_million[1]": 25.2,
+      "tax_usd_million[2]": 18.27,
+      "tax_usd_million[3]": 11.34,
+      "tax_usd_million[4]": 2.31,
+      "net_cash_flow_usd_million[0]": 0.0,
+      "net_cash_flow_usd_million[1]": 94.8,
+      "net_cash_flow_usd_million[2]": 68.73,
+      "net_cash_flow_usd_million[3]": 42.66,
+      "net_cash_flow_usd_million[4]": 8.69,
+      "total_tax_usd_million": 57.120000000000005,
+      "total_net_cash_flow_usd_million": 214.88,
+      "npv_usd_million": 172.54807463123595,
+      "irr_percent": null,
+      "economic_life_years": 5
+     }
+    },
+    {
+     "label": "late opex ends the economic life at year 3",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       2,
+       1.5,
+       1,
+       0.5
+      ],
+      "price_usd_per_bbl": [
+       70,
+       70,
+       70,
+       70,
+       70
+      ],
+      "opex_usd_million": [
+       0,
+       20,
+       18,
+       80,
+       50
+      ],
+      "capex_usd_million": [
+       150,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       10
+      ],
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "revenue_usd_million[0]": 0.0,
+      "revenue_usd_million[1]": 140.0,
+      "revenue_usd_million[2]": 105.0,
+      "revenue_usd_million[3]": 70.0,
+      "revenue_usd_million[4]": 35.0,
+      "tax_deductions_usd_million[0]": 132.0,
+      "tax_deductions_usd_million[1]": 4.500000000000001,
+      "tax_deductions_usd_million[2]": 4.500000000000001,
+      "tax_deductions_usd_million[3]": 4.500000000000001,
+      "tax_deductions_usd_million[4]": 4.500000000000001,
+      "tax_usd_million[0]": -27.72,
+      "tax_usd_million[1]": 24.255,
+      "tax_usd_million[2]": 17.325,
+      "tax_usd_million[3]": -3.045,
+      "tax_usd_million[4]": -6.194999999999999,
+      "net_cash_flow_usd_million[0]": -122.28,
+      "net_cash_flow_usd_million[1]": 95.745,
+      "net_cash_flow_usd_million[2]": 69.675,
+      "net_cash_flow_usd_million[3]": -6.955,
+      "net_cash_flow_usd_million[4]": -18.805,
+      "total_tax_usd_million": 4.62,
+      "total_net_cash_flow_usd_million": 17.380000000000003,
+      "npv_usd_million": 4.075186110466735,
+      "irr_percent": 13.563697661947668,
+      "economic_life_years": 3
+     }
+    },
+    {
+     "label": "two-phase spend, varying price, 35 % tax",
+     "arguments": {
+      "production_mmbbl": [
+       0,
+       0,
+       3,
+       4,
+       3.5,
+       2.5,
+       1.5,
+       0.8
+      ],
+      "price_usd_per_bbl": [
+       65,
+       65,
+       60,
+       72,
+       80,
+       75,
+       70,
+       68
+      ],
+      "opex_usd_million": [
+       0,
+       0,
+       40,
+       45,
+       42,
+       38,
+       30,
+       25
+      ],
+      "capex_usd_million": [
+       200,
+       300,
+       50,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "abandonment_usd_million": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       30,
+       40
+      ],
+      "tax_rate_percent": 35,
+      "expensed_fraction": 0.3,
+      "amortisation_years": 4,
+      "discount_rate_percent": 12
+     },
+     "expected": {
+      "revenue_usd_million[0]": 0.0,
+      "revenue_usd_million[1]": 0.0,
+      "revenue_usd_million[2]": 180.0,
+      "revenue_usd_million[3]": 288.0,
+      "revenue_usd_million[4]": 280.0,
+      "revenue_usd_million[5]": 187.5,
+      "revenue_usd_million[6]": 105.0,
+      "revenue_usd_million[7]": 54.400000000000006,
+      "tax_deductions_usd_million[0]": 95.0,
+      "tax_deductions_usd_million[1]": 177.5,
+      "tax_deductions_usd_million[2]": 111.25,
+      "tax_deductions_usd_million[3]": 96.25,
+      "tax_deductions_usd_million[4]": 61.25,
+      "tax_deductions_usd_million[5]": 8.75,
+      "tax_deductions_usd_million[6]": 0.0,
+      "tax_deductions_usd_million[7]": 0.0,
+      "tax_usd_million[0]": -33.25,
+      "tax_usd_million[1]": -62.12499999999999,
+      "tax_usd_million[2]": 10.0625,
+      "tax_usd_million[3]": 51.3625,
+      "tax_usd_million[4]": 61.8625,
+      "tax_usd_million[5]": 49.262499999999996,
+      "tax_usd_million[6]": 15.749999999999998,
+      "tax_usd_million[7]": -3.7099999999999977,
+      "net_cash_flow_usd_million[0]": -166.75,
+      "net_cash_flow_usd_million[1]": -237.875,
+      "net_cash_flow_usd_million[2]": 79.9375,
+      "net_cash_flow_usd_million[3]": 191.6375,
+      "net_cash_flow_usd_million[4]": 176.1375,
+      "net_cash_flow_usd_million[5]": 100.23750000000001,
+      "net_cash_flow_usd_million[6]": 29.25,
+      "net_cash_flow_usd_million[7]": -6.889999999999997,
+      "total_tax_usd_million": 89.215,
+      "total_net_cash_flow_usd_million": 165.685,
+      "npv_usd_million": 1.426219793893324,
+      "irr_percent": 12.151005978723171,
+      "economic_life_years": 8
      }
     }
    ]
@@ -13779,6 +14292,173 @@
       "boe_rule": "6 thousand cubic feet = 1 boe",
       "region_total.total_kboed": 2104.547,
       "all_other_operators.total_kboed": 101.741
+     }
+    }
+   ]
+  },
+  "mooring_chain_mbl": {
+   "ported_from": [
+    "worldenergydata.subsea.models.mooring.load_mooring_components"
+   ],
+   "outputs": {
+    "mbl_kn": {
+     "rel": 0,
+     "abs": 0.5,
+     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
+    },
+    "proof_load_kn": {
+     "rel": 0,
+     "abs": 0.5,
+     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
+    },
+    "mbl_formula": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "proof_formula": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "grade": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "link_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "the tool example, 120 mm R4 studless",
+     "arguments": {
+      "grade": "R4",
+      "diameter_mm": 120,
+      "link_type": "studless"
+     },
+     "expected": {
+      "mbl_kn": 13573.0,
+      "proof_load_kn": 9511.0,
+      "mbl_formula": "0.0274*d^2*(44-0.08*d)",
+      "proof_formula": "0.0192*d^2*(44-0.08*d)",
+      "grade": "R4",
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "120 mm R3 stud-link",
+     "arguments": {
+      "grade": "R3",
+      "diameter_mm": 120,
+      "link_type": "stud-link"
+     },
+     "expected": {
+      "mbl_kn": 11047.0,
+      "proof_load_kn": 7331.0,
+      "mbl_formula": "0.0223*d^2*(44-0.08*d)",
+      "proof_formula": "0.0148*d^2*(44-0.08*d)",
+      "grade": "R3",
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "120 mm R4S stud-link",
+     "arguments": {
+      "grade": "R4S",
+      "diameter_mm": 120,
+      "link_type": "stud-link"
+     },
+     "expected": {
+      "mbl_kn": 15059.0,
+      "proof_load_kn": 11889.0,
+      "mbl_formula": "0.0304*d^2*(44-0.08*d)",
+      "proof_formula": "0.0240*d^2*(44-0.08*d)",
+      "grade": "R4S",
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "120 mm R3S studless (proof constant differs by link type)",
+     "arguments": {
+      "grade": "R3S",
+      "diameter_mm": 120,
+      "link_type": "studless"
+     },
+     "expected": {
+      "mbl_kn": 12334.0,
+      "proof_load_kn": 8619.0,
+      "mbl_formula": "0.0249*d^2*(44-0.08*d)",
+      "proof_formula": "0.0174*d^2*(44-0.08*d)",
+      "grade": "R3S",
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "smallest size, 50 mm R5 studless",
+     "arguments": {
+      "grade": "R5",
+      "diameter_mm": 50,
+      "link_type": "studless"
+     },
+     "expected": {
+      "mbl_kn": 3200.0,
+      "proof_load_kn": 2230.0,
+      "mbl_formula": "0.0320*d^2*(44-0.08*d)",
+      "proof_formula": "0.0223*d^2*(44-0.08*d)",
+      "grade": "R5",
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "76 mm R4 stud-link",
+     "arguments": {
+      "grade": "R4",
+      "diameter_mm": 76,
+      "link_type": "stud-link"
+     },
+     "expected": {
+      "mbl_kn": 6001.0,
+      "proof_load_kn": 4731.0,
+      "mbl_formula": "0.0274*d^2*(44-0.08*d)",
+      "proof_formula": "0.0216*d^2*(44-0.08*d)",
+      "grade": "R4",
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "210 mm R4S studless",
+     "arguments": {
+      "grade": "R4S",
+      "diameter_mm": 210,
+      "link_type": "studless"
+     },
+     "expected": {
+      "mbl_kn": 36465.0,
+      "proof_load_kn": 25550.0,
+      "mbl_formula": "0.0304*d^2*(44-0.08*d)",
+      "proof_formula": "0.0213*d^2*(44-0.08*d)",
+      "grade": "R4S",
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "largest size, 222 mm R3S stud-link",
+     "arguments": {
+      "grade": "R3S",
+      "diameter_mm": 222,
+      "link_type": "stud-link"
+     },
+     "expected": {
+      "mbl_kn": 32201.0,
+      "proof_load_kn": 23278.0,
+      "mbl_formula": "0.0249*d^2*(44-0.08*d)",
+      "proof_formula": "0.0180*d^2*(44-0.08*d)",
+      "grade": "R3S",
+      "link_type": "stud-link"
      }
     }
    ]

@@ -44,7 +44,9 @@ describe('resource_volumetrics', () => {
     // random.Random(7): triangular(1, 3, 2), then uniform(2, 5).
     const r7 = pythonRandom(7);
     expect(r7.triangular(1, 3, 2)).toBe(1.8047766955288433);
-    r7.random(); // gauss in CPython draws two values; here it stands for them in the stream
+    // The CPython reference called random.gauss(0, 1) here, which takes two random() values (its Box-Muller step).
+    // The tool never calls gauss; two random() calls advance the stream the same way before uniform.
+    r7.random();
     r7.random();
     expect(r7.uniform(2, 5)).toBe(2.2173088600026283);
     expect(pythonRandom(4294967295).random()).toBe(0.6353574441341173);
@@ -102,6 +104,39 @@ describe('resource_volumetrics', () => {
     expect(call('resource_volumetrics', { ...CONSTANT, seed: 0, draws: 100 }).isError).toBeFalsy();
     expect(call('resource_volumetrics', { ...CONSTANT, seed: '42' }).structuredContent.result.seed).toBe(42);
     expect(() => require('../../mcp-server/tools/resource-volumetrics').pythonRandom(4294967296)).toThrow(RangeError);
+  });
+
+  test('holds every range value to its schema limits exactly: no negative volume just past a limit', () => {
+    // validate.js counts a value within 1e-9 relative of a limit as at the limit. A water saturation of
+    // 1.0000000000000002 or 1.0000000005 then passed, and 1 - Sw < 0 gave a negative oil volume (#849 round 3).
+    // The engine refuses it: compute_ooip raises ValueError('water_saturation must be a fraction in [0, 1]').
+    const { call } = server();
+    const past = {
+      area_acres: [10000000.005, -1e-300], net_pay_ft: [10000.000005, -1e-300], porosity: [1.0000000000000002, -1e-300],
+      water_saturation: [1.0000000000000002, 1.0000000005, -1e-300], oil_fvf_rb_per_stb: [10.000000005, 0],
+      recovery_factor: [1.0000000000000002, 1.0000000005, -1e-300],
+    };
+    for (const [name, values] of Object.entries(past)) {
+      for (const v of values) {
+        for (const arg of [[v], [v, v], [v, v, v]]) {
+          const r = call('resource_volumetrics', { ...CONSTANT, [name]: arg });
+          expect([name, arg, r.isError]).toEqual([name, arg, true]);
+        }
+      }
+    }
+    expect(call('resource_volumetrics', { ...CONSTANT, water_saturation: [1.0000000000000002] }).content[0].text)
+      .toMatch(/water_saturation: each value must be from 0 to 1, received 1\.0000000000000002/);
+    expect(call('resource_volumetrics', { ...CONSTANT, oil_fvf_rb_per_stb: [1, 10.000000005] }).content[0].text)
+      .toMatch(/oil_fvf_rb_per_stb: each value must be greater than 0 and at most 10, received 10\.000000005/);
+    // The limits themselves stay accepted. Sw = 1 gives zero; 7758 x 1000 x 50 x 0.2 x 0.7 / 10 = 5,430,600 STB.
+    const full = call('resource_volumetrics', { ...CONSTANT, water_saturation: [1] }).structuredContent.result;
+    expect(full.oil_in_place_stb.p50_stb).toBe(0);
+    const bo = call('resource_volumetrics', { ...CONSTANT, oil_fvf_rb_per_stb: [10] }).structuredContent.result;
+    expect(bo.oil_in_place_stb.p50_stb).toBeCloseTo(5430600, 6);
+    for (const [name, v] of [['area_acres', 1e7], ['net_pay_ft', 1e4], ['porosity', 1], ['recovery_factor', 1],
+      ['area_acres', 0], ['net_pay_ft', 0], ['porosity', 0], ['water_saturation', 0], ['recovery_factor', 0]]) {
+      expect([name, v, call('resource_volumetrics', { ...CONSTANT, [name]: [v] }).isError === true]).toEqual([name, v, false]);
+    }
   });
 
   test('warns when a volume is the same in every draw: equalled with probability 1, exceeded with 0', () => {

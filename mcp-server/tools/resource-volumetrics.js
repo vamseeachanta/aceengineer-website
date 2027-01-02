@@ -112,8 +112,18 @@ const inputSchema = {
 
 // The schema check (validate.js) counts a value within 1e-9 relative of a limit as at the limit, which admits the
 // integers 4294967296 to 4294967299 as seeds; pythonRandom takes one 32-bit key word, so seed >>> 0 would wrap them
-// to another stream. Integer inputs are therefore held to their schema bounds exactly here.
+// to another stream. It also admits a water saturation of 1.0000000005, where 1 - Sw < 0 gives a negative oil
+// volume; the engine's compute_ooip refuses any fraction outside [0, 1]. Every input is therefore held to its schema
+// bounds exactly here, after validate.js has refused non-numbers, NaN, infinities and wrong lengths.
 const EXACT_INTEGERS = ['draws', 'seed'];
+
+function outsideRange(name, v) {
+  const { minimum, exclusiveMinimum, maximum } = inputSchema.properties[name].items;
+  if (exclusiveMinimum !== undefined ? v > exclusiveMinimum && v <= maximum : v >= minimum && v <= maximum) return null;
+  const rule = exclusiveMinimum !== undefined
+    ? `greater than ${exclusiveMinimum} and at most ${maximum}` : `from ${minimum} to ${maximum}`;
+  return `${name}: each value must be ${rule}, received ${v}. Enter values ${rule}.`;
+}
 
 function crossCheck(a) {
   for (const name of EXACT_INTEGERS) {
@@ -125,6 +135,10 @@ function crossCheck(a) {
   }
   for (const name of ORDER) {
     const v = a[name];
+    for (const x of v) {
+      const refusal = outsideRange(name, x);
+      if (refusal) return refusal;
+    }
     if (v.length === 2 && v[0] > v[1]) return `${name}: low must not exceed high`;
     if (v.length === 3 && !(v[0] <= v[1] && v[1] <= v[2])) return `${name}: low, most likely and high must be in order`;
   }

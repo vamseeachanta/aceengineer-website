@@ -41,10 +41,10 @@ const rows = (key, id) => Array.from(articles[key].querySelectorAll(`#${id} tbod
   row => Array.from(row.cells, cell => cell.textContent.trim()));
 const sectionText = (key, id) => articles[key].querySelector(`#${id}`).parentElement.textContent;
 const titles = (key, fig) => Array.from(articles[key].querySelectorAll(`#${fig} .pt title`), n => n.textContent);
-// Text a reader reads in a part: no figures, tables, road map, sources or fixed lines.
+// Text a reader reads in a part: no figures, tables, road map, appendix folds, sources or fixed lines.
 const bodyWords = article => {
   const copy = article.cloneNode(true);
-  copy.querySelectorAll('figure, .tbl-scroll, .smap, h1, .label, .small, .series-line, .signoff, .follow, [aria-labelledby="references"], a[href^="#ref-"]')
+  copy.querySelectorAll('figure, .tbl-scroll, .smap, details.ap-appendix, h1, .label, .small, .series-line, .signoff, .follow, [aria-labelledby="references"], a[href^="#ref-"]')
     .forEach(node => node.remove());
   return copy.textContent.trim().split(/\s+/).filter(word => /\w/.test(word)).length;
 };
@@ -55,7 +55,8 @@ test('each part keeps the agreed size: words, figures, one infographic first', (
     const words = bodyWords(article);
     const [lo, hi] = key === '1' ? [400, 700] : [500, 900];
     expect({ key, ok: words >= lo && words <= hi, words }).toEqual({ key, ok: true, words });
-    const figures = article.querySelectorAll('figure');
+    // Shared article parts (docs/article-parts.md) are unnumbered charts with their own text list.
+    const figures = article.querySelectorAll('figure:not(.ap)');
     expect(figures.length).toBeGreaterThanOrEqual(1);
     expect(figures.length).toBeLessThanOrEqual(3);
     expect(article.querySelectorAll('table').length).toBeLessThanOrEqual(1);
@@ -270,7 +271,7 @@ test('figures and tables are numbered in page order and every link inside the se
   for (const [key, article] of Object.entries(articles)) {
     const prefix = PARTS.includes(key) ? '' : key;
     for (const [tag, kind] of [['figure', 'Figure'], ['table', 'Table']]) {
-      const ids = Array.from(article.querySelectorAll(tag), el => el.id);
+      const ids = Array.from(article.querySelectorAll(tag === 'figure' ? 'figure:not(.ap)' : tag), el => el.id);
       expect(ids).toEqual(ids.map((_, i) => `${tag}-${prefix.toLowerCase()}${i + 1}`));
       ids.forEach((id, i) => {
         const label = new RegExp(`^${kind} ${prefix}${i + 1}\\. `);
@@ -309,7 +310,12 @@ test('every source cited is listed, every listed source is cited, and Appendix D
 });
 
 test('the series has no en or em dashes', () => {
-  for (const article of Object.values(articles)) expect(article.textContent).not.toMatch(/[\u2013\u2014]/);
+  // The shared article parts (.ap) keep the site-wide range format, for example 13.2–20.6 years.
+  for (const article of Object.values(articles)) {
+    const copy = article.cloneNode(true);
+    copy.querySelectorAll('.ap').forEach(node => node.remove());
+    expect(copy.textContent).not.toMatch(/[\u2013\u2014]/);
+  }
 });
 
 test('Figure A1 is labelled as construction (capital) cost and points to the operating cost section', () => {
@@ -362,6 +368,20 @@ test('Table C2 and the payback figure give the payback from the export economics
   expect(t10).toHaveLength(econ.payback.length);
   econ.payback.forEach((p, i) => expect(t10[i][4]).toBe(fmt(p.simple_years)));
   expect(articles['5'].querySelectorAll('#figure-3 .pt')).toHaveLength(econ.payback.length);
+});
+
+test('the Part 5 range bars give the payback from the export economics run and the cost range', () => {
+  const short = v => String(Number(v.toFixed(1)));
+  const bars = Array.from(articles['5'].querySelectorAll('#payback-range .ap-range li'), li => li.textContent);
+  expect(bars).toHaveLength(2);
+  const years = econ.payback.map(p => p.simple_years);
+  const base = econ.payback.find(p => p.fee_usd_per_mmbtu === econ.inputs.prices.fixed_fee_usd_per_mmbtu.value);
+  const mid = [...years].sort((x, y) => x - y)[1];
+  expect(mid).toBe(base.simple_years);
+  expect(bars[0]).toContain(`${short(Math.min(...years))}–${short(Math.max(...years))} years · Median ${short(mid)} years`);
+  const [lo, hi] = [model.typical.low_usd_bn, model.typical.high_usd_bn].map(bn => bn * 1e9 / base.annual_cash_usd);
+  expect(bars[1]).toContain(`${short(lo)}–${short(hi)} years · Median ${short(base.simple_years)} years`);
+  expect(articles['5'].textContent).toContain(`moves the payback from ${fmt(lo)} to ${fmt(hi)} years`);
 });
 
 test('the build times in Section A3 match the project table', () => {

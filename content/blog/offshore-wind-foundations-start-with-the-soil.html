@@ -1,0 +1,694 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Part 0 of the offshore wind series: site investigation, soil parameters, axial and lateral pile capacity methods, how the soil chooses between monopiles, jacket piles, suction buckets and anchors, and the limits of each method, worked with open code and a 150-farm public dataset.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Offshore wind foundations start with the soil">
+    <meta property="og:description" content="Part 0 of the offshore wind series: site investigation, soil parameters, axial and lateral pile capacity methods, how the soil chooses between monopiles, jacket piles, suction buckets and anchors, and the limits of each method, worked with open code and a 150-farm public dataset.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/offshore-wind-foundations-start-with-the-soil.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Offshore wind foundations start with the soil">
+    <meta name="twitter:description" content="Part 0 of the offshore wind series: site investigation, soil parameters, axial and lateral pile capacity methods, how the soil chooses between monopiles, jacket piles, suction buckets and anchors, and the limits of each method, worked with open code and a 150-farm public dataset.">
+
+    <title>Offshore wind foundations start with the soil | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/offshore-wind-foundations-start-with-the-soil.html#article",
+    "headline": "Offshore wind foundations start with the soil",
+    "description": "Part 0 of the offshore wind series: site investigation, soil parameters, axial and lateral pile capacity methods, how the soil chooses between monopiles, jacket piles, suction buckets and anchors, and the limits of each method, worked with open code and a 150-farm public dataset.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-25",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/offshore-wind-foundations-start-with-the-soil.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "4469"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Offshore wind foundations start with the soil",
+            "item": "https://www.aceengineer.com/blog/offshore-wind-foundations-start-with-the-soil.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-offshore-wind-foundations-start-with-the-soil-reset">#ae-offshore-wind-foundations-start-with-the-soil :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-offshore-wind-foundations-start-with-the-soil{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-offshore-wind-foundations-start-with-the-soil:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-offshore-wind-foundations-start-with-the-soil[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-offshore-wind-foundations-start-with-the-soil *{box-sizing:border-box}
+#ae-offshore-wind-foundations-start-with-the-soil{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-offshore-wind-foundations-start-with-the-soil a{color:var(--link);text-underline-offset:.13em}
+#ae-offshore-wind-foundations-start-with-the-soil .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-offshore-wind-foundations-start-with-the-soil .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-offshore-wind-foundations-start-with-the-soil .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-offshore-wind-foundations-start-with-the-soil h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-offshore-wind-foundations-start-with-the-soil h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-offshore-wind-foundations-start-with-the-soil h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-offshore-wind-foundations-start-with-the-soil ul,#ae-offshore-wind-foundations-start-with-the-soil ol{padding-left:1.4em}
+#ae-offshore-wind-foundations-start-with-the-soil li{margin:.3em 0}
+#ae-offshore-wind-foundations-start-with-the-soil li ul{margin:.2em 0}
+#ae-offshore-wind-foundations-start-with-the-soil .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-offshore-wind-foundations-start-with-the-soil .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-offshore-wind-foundations-start-with-the-soil figure{margin:22px 0}
+#ae-offshore-wind-foundations-start-with-the-soil .fig-scroll{overflow-x:auto}
+#ae-offshore-wind-foundations-start-with-the-soil svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-offshore-wind-foundations-start-with-the-soil figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-offshore-wind-foundations-start-with-the-soil .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-offshore-wind-foundations-start-with-the-soil .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-offshore-wind-foundations-start-with-the-soil table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-offshore-wind-foundations-start-with-the-soil caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-offshore-wind-foundations-start-with-the-soil th,#ae-offshore-wind-foundations-start-with-the-soil td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-offshore-wind-foundations-start-with-the-soil th:first-child,#ae-offshore-wind-foundations-start-with-the-soil td:first-child{text-align:left}
+#ae-offshore-wind-foundations-start-with-the-soil td.t,#ae-offshore-wind-foundations-start-with-the-soil th.t{text-align:left}
+#ae-offshore-wind-foundations-start-with-the-soil thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-offshore-wind-foundations-start-with-the-soil tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-offshore-wind-foundations-start-with-the-soil .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-offshore-wind-foundations-start-with-the-soil .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-offshore-wind-foundations-start-with-the-soil .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-offshore-wind-foundations-start-with-the-soil .follow{margin-top:28px}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-bg{fill:var(--bg)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-band{fill:var(--band)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-ink{fill:var(--ink)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-mut{fill:var(--muted)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .hit{fill:transparent}
+#ae-offshore-wind-foundations-start-with-the-soil svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .open{fill:var(--bg);stroke-width:2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .m-us.open{stroke:var(--s1)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .m-au.open{stroke:var(--s2)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .m-ot.open{stroke:var(--s3)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-offshore-wind-foundations-start-with-the-soil svg .l-us{stroke:var(--s1)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .l-au{stroke:var(--s2)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .l-ot{stroke:var(--s3)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .pt:hover .hit{fill:var(--grid)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .t-lo{fill:var(--s1)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .t-hi{fill:var(--s2)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .pt:hover .t-lo,#ae-offshore-wind-foundations-start-with-the-soil svg .pt:hover .t-hi{opacity:.85}
+#ae-offshore-wind-foundations-start-with-the-soil svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-offshore-wind-foundations-start-with-the-soil svg .b-track{fill:var(--track)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .b-bar{fill:var(--teal)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .c-arrow{fill:var(--ink2)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .g-tur{fill:var(--s1)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .g-bos{fill:var(--s2)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .g-soft{fill:var(--s3)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .sea{fill:var(--note-bg)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .land{fill:var(--band);stroke:var(--line)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-offshore-wind-foundations-start-with-the-soil svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-offshore-wind-foundations-start-with-the-soil svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-offshore-wind-foundations-start-with-the-soil svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .ev-c{fill:var(--s2)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .ev-p{fill:var(--s1)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .ev-f{fill:var(--s3)}
+@media print{
+#ae-offshore-wind-foundations-start-with-the-soil figure,#ae-offshore-wind-foundations-start-with-the-soil table{break-inside:avoid}
+#ae-offshore-wind-foundations-start-with-the-soil h2{break-after:avoid}
+}
+</style>
+<style>
+#ae-offshore-wind-foundations-start-with-the-soil{--s4:#8a5cc7}
+@media (prefers-color-scheme: dark){#ae-offshore-wind-foundations-start-with-the-soil:not([data-theme="light"]){--s4:#a989e0}}
+#ae-offshore-wind-foundations-start-with-the-soil[data-theme="dark"]{--s4:#a989e0}
+#ae-offshore-wind-foundations-start-with-the-soil svg .l-4{stroke:var(--s4)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .m-4{fill:var(--s4);stroke:var(--bg);stroke-width:2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .m-mut{fill:var(--ink2);stroke:var(--bg);stroke-width:2}
+#ae-offshore-wind-foundations-start-with-the-soil svg .l-mut{stroke:var(--ink2)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .bed{fill:var(--band);stroke:var(--ink2);stroke-width:1.5}
+#ae-offshore-wind-foundations-start-with-the-soil svg .soil{fill:var(--track)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .steel{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+#ae-offshore-wind-foundations-start-with-the-soil svg .steel-f{fill:var(--ink2)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .wl{stroke:var(--s1);stroke-width:1.5;stroke-dasharray:6 4}
+#ae-offshore-wind-foundations-start-with-the-soil svg .ln1{stroke:var(--s1);stroke-width:2.5;fill:none}
+#ae-offshore-wind-foundations-start-with-the-soil svg .ln2{stroke:var(--s2);stroke-width:2.5;fill:none}
+#ae-offshore-wind-foundations-start-with-the-soil svg .ln3{stroke:var(--s3);stroke-width:2.5;fill:none}
+#ae-offshore-wind-foundations-start-with-the-soil svg .anc{fill:var(--ink)}
+#ae-offshore-wind-foundations-start-with-the-soil svg .dim{stroke:var(--ink2);stroke-width:1}
+#ae-offshore-wind-foundations-start-with-the-soil pre{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre}
+#ae-offshore-wind-foundations-start-with-the-soil code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+</style>
+</head>
+<body class="theme-page">
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-offshore-wind-foundations-start-with-the-soil" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+<p class="label">Energy Street · Offshore wind · Part 0</p>
+<h1>Offshore wind foundations start with the soil</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>The soil decides what can be built, how it goes in and how much it carries.</strong> Every later part of this series (monopiles, jackets, anchors, fatigue, installation) rests on a soil profile and a capacity method. This part sets out that base first (<a href="#figure-1">Figure 1</a>).</li>
+<li><strong>What is installed.</strong> A new public dataset lists 150 commissioned offshore wind farms in 17 countries, with a source for every value. Monopiles carry 97 of the farms and 73% of the 43,512 MW listed. Published monopile diameters grew from 3.5 m (median, to 2005) to 8.2 m (median, 2022 to 2026), with 11.9 m approved for one 2026 farm (<a href="#figure-3">Figure 3</a>). Soil and hammer data are rarely published: soil summaries exist for 18 farms and hammer energy for 12.</li>
+<li><strong>Axial capacity methods agree when they mean the same thing.</strong> The API RP 2GEO alpha method in <code>digitalmodel</code> matches the open groundhog library to the last digit on a published clay profile once both cap alpha at 1.0, the API RP 2GEO limit as coded in groundhog and <code>digitalmodel</code> (not checked against the standard text). In sand, the <code>digitalmodel</code> method had no limiting friction or end bearing until 19 December 2026 and gave 73% more capacity than API RP 2GEO for a medium dense sand. It now takes the API RP 2GEO Table 1 limits and matches groundhog (<a href="#table-3">Table 3</a>).</li>
+<li><strong>Lateral response is where the method matters most.</strong> On a published soft clay pile test case the code agrees with LPILE and with openpile within about 2%. On an 8 m monopile the two common forms of the same clay curve differ by a factor of three in mudline deflection at working load (<a href="#figure-4">Figure 4</a>). That gap is why large monopiles are designed with PISA-type or finite element models calibrated to the site.</li>
+<li><strong>The soil picks the foundation.</strong> Drivable sand and clay suit monopiles; rock means drilling or a jacket on drilled or drive-drill-drive pin piles; soft clay over deep water suits suction anchors and drag anchors for floating units. Each method has a range outside which it is a screen, not a design (<a href="#table-6">Table 6</a>).</li>
+</ul>
+</section>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. Why geotechnics first</a> · <a href="#s2">2. What is installed</a> · <a href="#s3">3. Site investigation</a> · <a href="#s4">4. Soil types and design parameters</a> · <a href="#s5">5. Axial pile capacity</a> · <a href="#s6">6. Lateral pile response</a> · <a href="#s7">7. How the soil picks the foundation</a> · <a href="#s8">8. Limits of each method</a> · <a href="#s9">9. Data, code and tools</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. Why geotechnics first</h2>
+<ul>
+<li><strong>Foundations are designed against the soil, then against the sea.</strong> The capacity of a pile or anchor comes from the ground. Waves, wind and current set the demand. A load model without a soil model has nothing to be compared with.</li>
+<li><strong>The series follows one stream</strong> (<a href="#figure-1">Figure 1</a>): data on what is installed and on the ground, the engineering of capacity and response, databases that keep every input and output, the environmental conditions set against those capacities, and the articles and tools that come out of it.</li>
+<li><strong>This part covers the soil end of the stream:</strong> how soils are investigated, which parameters come out, how axial and lateral pile capacity are calculated, and how the soil drives the choice of foundation. Later parts take each foundation type in turn.</li>
+</ul>
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 270" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. The foundations stream: data, engineering, databases, environment against capacity, products</title>
+<desc id="f1-d">Flow diagram of five boxes left to right. 1 Data: installed foundations, soils from CPT, borings and laboratory tests, metocean. 2 Engineering: axial capacity, lateral response, installation, fatigue and scour. 3 Databases: inputs and outputs per subcategory. 4 Environment: site loads against capacity, giving utilisation. 5 Products: articles and MCP tools. A dashed box under Engineering lists the benchmarks: openpile, groundhog and OrcaFlex.</desc>
+<rect class="c-bg" width="760" height="270"/>
+<rect class="b-in" x="12" y="40" width="128" height="150" rx="6"/>
+<text class="c-ink" font-weight="700" x="76.0" y="64" text-anchor="middle">1. Data</text>
+<text class="c-ink" font-size="12" x="76.0" y="92" text-anchor="middle">Installed foundations</text>
+<text class="c-ink" font-size="12" x="76.0" y="112" text-anchor="middle">Soils: CPT, borings, lab</text>
+<text class="c-ink" font-size="12" x="76.0" y="132" text-anchor="middle">Metocean</text>
+<line class="c-flow" x1="142" x2="156" y1="115.0" y2="115.0"/>
+<path class="c-arrow" d="M160,115.0 l-7,-5 v10 z"/>
+<rect class="b-in" x="162" y="40" width="128" height="150" rx="6"/>
+<text class="c-ink" font-weight="700" x="226.0" y="64" text-anchor="middle">2. Engineering</text>
+<text class="c-ink" font-size="12" x="226.0" y="92" text-anchor="middle">Axial capacity</text>
+<text class="c-ink" font-size="12" x="226.0" y="112" text-anchor="middle">Lateral response</text>
+<text class="c-ink" font-size="12" x="226.0" y="132" text-anchor="middle">Installation</text>
+<text class="c-ink" font-size="12" x="226.0" y="152" text-anchor="middle">Fatigue, scour</text>
+<line class="c-flow" x1="292" x2="306" y1="115.0" y2="115.0"/>
+<path class="c-arrow" d="M310,115.0 l-7,-5 v10 z"/>
+<rect class="b-in" x="312" y="40" width="128" height="150" rx="6"/>
+<text class="c-ink" font-weight="700" x="376.0" y="64" text-anchor="middle">3. Databases</text>
+<text class="c-ink" font-size="12" x="376.0" y="92" text-anchor="middle">Inputs and outputs</text>
+<text class="c-ink" font-size="12" x="376.0" y="112" text-anchor="middle">per subcategory</text>
+<line class="c-flow" x1="442" x2="456" y1="115.0" y2="115.0"/>
+<path class="c-arrow" d="M460,115.0 l-7,-5 v10 z"/>
+<rect class="b-in" x="462" y="40" width="128" height="150" rx="6"/>
+<text class="c-ink" font-weight="700" x="526.0" y="64" text-anchor="middle">4. Environment</text>
+<text class="c-ink" font-size="12" x="526.0" y="92" text-anchor="middle">Site loads against</text>
+<text class="c-ink" font-size="12" x="526.0" y="112" text-anchor="middle">capacity: utilisation</text>
+<line class="c-flow" x1="592" x2="606" y1="115.0" y2="115.0"/>
+<path class="c-arrow" d="M610,115.0 l-7,-5 v10 z"/>
+<rect class="b-in" x="612" y="40" width="128" height="150" rx="6"/>
+<text class="c-ink" font-weight="700" x="676.0" y="64" text-anchor="middle">5. Products</text>
+<text class="c-ink" font-size="12" x="676.0" y="92" text-anchor="middle">Articles</text>
+<text class="c-ink" font-size="12" x="676.0" y="112" text-anchor="middle">MCP tools</text>
+<rect class="b-out" x="162" y="220" width="128" height="40" rx="6"/>
+<text class="c-ink" font-size="12" x="226.0" y="236" text-anchor="middle">Benchmarks: openpile,</text>
+<text class="c-ink" font-size="12" x="226.0" y="252" text-anchor="middle">groundhog, OrcaFlex</text>
+<line class="c-flow" stroke-dasharray="4 4" x1="226.0" x2="226.0" y1="220" y2="194"/>
+<text class="c-mut" font-size="12" x="380" y="22" text-anchor="middle">This article covers the soil part of blocks 1 and 2</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. The foundations stream: data, engineering, databases, environment against capacity, products</p>
+The road map for the offshore wind foundations series. Each block holds public data, open code, or a benchmark against a third-party tool.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. What is installed out there</h2>
+<p>The dataset holds one row per commissioned farm, from project pages, operator and contractor releases, consent documents, published papers and the Wikipedia lists of offshore wind farms. Each value carries its source; a blank means the value was not found, not that it is zero <a href="#ref-12">[12]</a>.</p>
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 420" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Commissioned offshore wind farms by foundation type, count and share of capacity</title>
+<desc id="f2-d">Horizontal bar chart, 150 farms. Monopile: 97 farms, 73.0% of capacity; Jacket: 20 farms, 15.0% of capacity; Gravity base: 13 farms, 2.8% of capacity; Mixed types: 6 farms, 3.6% of capacity; Floating spar: 5 farms, 0.3% of capacity; Tripod: 2 farms, 1.4% of capacity; Floating semi-submersible: 2 farms, 0.2% of capacity; Suction bucket jacket: 2 farms, 2.7% of capacity; Floating barge: 1 farms, 0.0% of capacity; Floating tension leg: 1 farms, 0.1% of capacity; Tripile: 1 farms, 0.9% of capacity.</desc>
+<rect class="c-bg" width="760" height="420"/>
+<line class="c-grid" x1="210.0" x2="210.0" y1="40" y2="372"/>
+<text class="c-mut" x="210.0" y="390" text-anchor="middle">0</text>
+<line class="c-grid" x1="295.0" x2="295.0" y1="40" y2="372"/>
+<text class="c-mut" x="295.0" y="390" text-anchor="middle">20</text>
+<line class="c-grid" x1="380.0" x2="380.0" y1="40" y2="372"/>
+<text class="c-mut" x="380.0" y="390" text-anchor="middle">40</text>
+<line class="c-grid" x1="465.0" x2="465.0" y1="40" y2="372"/>
+<text class="c-mut" x="465.0" y="390" text-anchor="middle">60</text>
+<line class="c-grid" x1="550.0" x2="550.0" y1="40" y2="372"/>
+<text class="c-mut" x="550.0" y="390" text-anchor="middle">80</text>
+<line class="c-grid" x1="635.0" x2="635.0" y1="40" y2="372"/>
+<text class="c-mut" x="635.0" y="390" text-anchor="middle">100</text>
+<line class="c-grid" x1="720.0" x2="720.0" y1="40" y2="372"/>
+<text class="c-mut" x="720.0" y="390" text-anchor="middle">120</text>
+<rect class="g-tur" x="210" y="12" width="14" height="10"/><text class="c-ink" x="230" y="22">Farms</text>
+<rect class="g-bos" x="300" y="12" width="14" height="10"/><text class="c-ink" x="320" y="22">Share of capacity (%)</text>
+<text class="c-ink" x="200" y="61" text-anchor="end">Monopile</text>
+<g class="pt"><title>Monopile: 97 farms</title><rect class="g-tur" x="210" y="46" width="412.2" height="11"/></g>
+<g class="pt"><title>Monopile: 73.0% of capacity</title><rect class="g-bos" x="210" y="58" width="310.3" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="628.2" y="64">97; 73.0%</text>
+<text class="c-ink" x="200" y="91" text-anchor="end">Jacket</text>
+<g class="pt"><title>Jacket: 20 farms</title><rect class="g-tur" x="210" y="76" width="85.0" height="11"/></g>
+<g class="pt"><title>Jacket: 15.0% of capacity</title><rect class="g-bos" x="210" y="88" width="63.7" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="301.0" y="94">20; 15.0%</text>
+<text class="c-ink" x="200" y="121" text-anchor="end">Gravity base</text>
+<g class="pt"><title>Gravity base: 13 farms</title><rect class="g-tur" x="210" y="106" width="55.2" height="11"/></g>
+<g class="pt"><title>Gravity base: 2.8% of capacity</title><rect class="g-bos" x="210" y="118" width="11.9" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="271.2" y="124">13; 2.8%</text>
+<text class="c-ink" x="200" y="151" text-anchor="end">Mixed types</text>
+<g class="pt"><title>Mixed types: 6 farms</title><rect class="g-tur" x="210" y="136" width="25.5" height="11"/></g>
+<g class="pt"><title>Mixed types: 3.6% of capacity</title><rect class="g-bos" x="210" y="148" width="15.5" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="241.5" y="154">6; 3.6%</text>
+<text class="c-ink" x="200" y="181" text-anchor="end">Floating spar</text>
+<g class="pt"><title>Floating spar: 5 farms</title><rect class="g-tur" x="210" y="166" width="21.2" height="11"/></g>
+<g class="pt"><title>Floating spar: 0.3% of capacity</title><rect class="g-bos" x="210" y="178" width="1.4" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="237.2" y="184">5; 0.3%</text>
+<text class="c-ink" x="200" y="211" text-anchor="end">Tripod</text>
+<g class="pt"><title>Tripod: 2 farms</title><rect class="g-tur" x="210" y="196" width="8.5" height="11"/></g>
+<g class="pt"><title>Tripod: 1.4% of capacity</title><rect class="g-bos" x="210" y="208" width="5.9" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="224.5" y="214">2; 1.4%</text>
+<text class="c-ink" x="200" y="241" text-anchor="end">Floating semi-submersible</text>
+<g class="pt"><title>Floating semi-submersible: 2 farms</title><rect class="g-tur" x="210" y="226" width="8.5" height="11"/></g>
+<g class="pt"><title>Floating semi-submersible: 0.2% of capacity</title><rect class="g-bos" x="210" y="238" width="0.7" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="224.5" y="244">2; 0.2%</text>
+<text class="c-ink" x="200" y="271" text-anchor="end">Suction bucket jacket</text>
+<g class="pt"><title>Suction bucket jacket: 2 farms</title><rect class="g-tur" x="210" y="256" width="8.5" height="11"/></g>
+<g class="pt"><title>Suction bucket jacket: 2.7% of capacity</title><rect class="g-bos" x="210" y="268" width="11.4" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="227.4" y="274">2; 2.7%</text>
+<text class="c-ink" x="200" y="301" text-anchor="end">Floating barge</text>
+<g class="pt"><title>Floating barge: 1 farms</title><rect class="g-tur" x="210" y="286" width="4.2" height="11"/></g>
+<g class="pt"><title>Floating barge: 0.0% of capacity</title><rect class="g-bos" x="210" y="298" width="0.5" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="220.2" y="304">1; 0.0%</text>
+<text class="c-ink" x="200" y="331" text-anchor="end">Floating tension leg</text>
+<g class="pt"><title>Floating tension leg: 1 farms</title><rect class="g-tur" x="210" y="316" width="4.2" height="11"/></g>
+<g class="pt"><title>Floating tension leg: 0.1% of capacity</title><rect class="g-bos" x="210" y="328" width="0.5" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="220.2" y="334">1; 0.1%</text>
+<text class="c-ink" x="200" y="361" text-anchor="end">Tripile</text>
+<g class="pt"><title>Tripile: 1 farms</title><rect class="g-tur" x="210" y="346" width="4.2" height="11"/></g>
+<g class="pt"><title>Tripile: 0.9% of capacity</title><rect class="g-bos" x="210" y="358" width="3.9" height="11"/></g>
+<text class="c-mut" font-size="11.5" x="220.2" y="364">1; 0.9%</text>
+<text class="c-ink" x="465" y="412" text-anchor="middle">Farms (count) or share of capacity (%)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Commissioned offshore wind farms by foundation type, count and share of capacity</p>
+Count of farms and share of listed capacity (43,512 MW) by foundation type. "Mixed types" are farms with more than one type, for example monopiles and jackets. Dataset as of 16 December 2026 <a href="#ref-12">[12]</a>.</figcaption>
+</figure>
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 400" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Monopile diameter against commissioning year, 52 farms with a published diameter</title>
+<desc id="f3-d">Scatter chart. Bockstigen 1998: 2.65 m; Blyth Offshore 2000: 3 m; North Hoyle 2003: 4 m; Scroby Sands 2004: 4.5 m; Barrow 2006: 4.75 m; Burbo Bank 2007: 4.7 m; Princess Amalia 2008: 4 m; Robin Rigg 2010: 4.3 m; Gunfleet Sands 1 and 2 2010: 5 m; Thanet 2010: 5 m; Sheringham Shoal 2012: 5.2 m; Walney 2 2012: 6.5 m; London Array 2013: 5.7 m; West of Duddon Sands 2014: 6 m; Riffgat 2014: 6.5 m; Luchterduinen 2015: 5 m; Amrumbank West 2015: 6 m; Gwynt y Mor 2015: 6 m; Kentish Flats Extension 2015: 6 m; Westermost Rough 2015: 6.25 m; Westermeerwind 2016: 5 m; Sandbank 2017: 6.8 m; Gemini (Buitengaats and ZeeEnergie) 2017: 7 m; Dudgeon 2017: 7.4 m; Veja Mate 2017: 7.8 m; Galloper 2018: 7.5 m; Rentel 2018: 8 m; Walney Extension 2018: 8.4 m; Horns Rev 3 2019: 6.5 m; Arkona 2019: 7.75 m; Merkur 2019: 7.8 m; Hohe See 2019: 8 m; Formosa 1 2019: 8.4 m; Coastal Virginia Offshore Wind pilot 2020: 7.8 m; Northwester 2 2020: 8 m; Hornsea One 2020: 8.1 m; Borssele I and II 2020: 8.3 m; Kriegers Flak 2021: 6 m; Borssele III and IV 2021: 7.4 m; Noshiro Port 2022: 6 m; Triton Knoll 2022: 6.9 m; Saint-Nazaire 2022: 7 m; Hornsea Two 2022: 9.5 m; Akita Port 2023: 6 m; Hollandse Kust Noord 2023: 8.2 m; Hollandse Kust Zuid I to IV 2024: 8 m; Baltic Eagle 2025: 9 m; Moray West 2025: 10 m; Yunlin 2025: 10 m; Yeu-Noirmoutier 2026: 7 m; Vineyard Wind 1 2026: 9.6 m; Revolution Wind 2026: 11.9 m.</desc>
+<rect class="c-bg" width="760" height="400"/>
+<line class="c-grid" x1="70" x2="730" y1="350.0" y2="350.0"/>
+<text class="c-mut" x="62" y="354.0" text-anchor="end">0</text>
+<line class="c-grid" x1="70" x2="730" y1="300.8" y2="300.8"/>
+<text class="c-mut" x="62" y="304.8" text-anchor="end">2</text>
+<line class="c-grid" x1="70" x2="730" y1="251.5" y2="251.5"/>
+<text class="c-mut" x="62" y="255.5" text-anchor="end">4</text>
+<line class="c-grid" x1="70" x2="730" y1="202.3" y2="202.3"/>
+<text class="c-mut" x="62" y="206.3" text-anchor="end">6</text>
+<line class="c-grid" x1="70" x2="730" y1="153.1" y2="153.1"/>
+<text class="c-mut" x="62" y="157.1" text-anchor="end">8</text>
+<line class="c-grid" x1="70" x2="730" y1="103.8" y2="103.8"/>
+<text class="c-mut" x="62" y="107.8" text-anchor="end">10</text>
+<line class="c-grid" x1="70" x2="730" y1="54.6" y2="54.6"/>
+<text class="c-mut" x="62" y="58.6" text-anchor="end">12</text>
+<text class="c-mut" x="70.0" y="368" text-anchor="middle">1990</text>
+<text class="c-mut" x="159.2" y="368" text-anchor="middle">1995</text>
+<text class="c-mut" x="248.4" y="368" text-anchor="middle">2000</text>
+<text class="c-mut" x="337.6" y="368" text-anchor="middle">2005</text>
+<text class="c-mut" x="426.8" y="368" text-anchor="middle">2010</text>
+<text class="c-mut" x="515.9" y="368" text-anchor="middle">2015</text>
+<text class="c-mut" x="605.1" y="368" text-anchor="middle">2020</text>
+<text class="c-mut" x="694.3" y="368" text-anchor="middle">2025</text>
+<g class="pt"><title>Bockstigen, 1998: 2.65 m</title><circle class="m-4" cx="212.7" cy="284.8" r="5"/></g>
+<g class="pt"><title>Blyth Offshore, 2000: 3 m</title><circle class="m-4" cx="248.4" cy="276.2" r="5"/></g>
+<g class="pt"><title>North Hoyle, 2003: 4 m</title><circle class="m-4" cx="301.9" cy="251.5" r="5"/></g>
+<g class="pt"><title>Scroby Sands, 2004: 4.5 m</title><circle class="m-4" cx="319.7" cy="239.2" r="5"/></g>
+<g class="pt"><title>Barrow, 2006: 4.75 m</title><circle class="m-4" cx="355.4" cy="233.1" r="5"/></g>
+<g class="pt"><title>Burbo Bank, 2007: 4.7 m</title><circle class="m-4" cx="373.2" cy="234.3" r="5"/></g>
+<g class="pt"><title>Princess Amalia, 2008: 4 m</title><circle class="m-4" cx="391.1" cy="251.5" r="5"/></g>
+<g class="pt"><title>Robin Rigg, 2010: 4.3 m</title><circle class="m-4" cx="426.8" cy="244.2" r="5"/></g>
+<g class="pt"><title>Gunfleet Sands 1 and 2, 2010: 5 m</title><circle class="m-4" cx="426.8" cy="226.9" r="5"/></g>
+<g class="pt"><title>Thanet, 2010: 5 m</title><circle class="m-4" cx="426.8" cy="226.9" r="5"/></g>
+<g class="pt"><title>Sheringham Shoal, 2012: 5.2 m</title><circle class="m-4" cx="462.4" cy="222.0" r="5"/></g>
+<g class="pt"><title>Walney 2, 2012: 6.5 m</title><circle class="m-4" cx="462.4" cy="190.0" r="5"/></g>
+<g class="pt"><title>London Array, 2013: 5.7 m</title><circle class="m-4" cx="480.3" cy="209.7" r="5"/></g>
+<g class="pt"><title>West of Duddon Sands, 2014: 6 m</title><circle class="m-4" cx="498.1" cy="202.3" r="5"/></g>
+<g class="pt"><title>Riffgat, 2014: 6.5 m</title><circle class="m-4" cx="498.1" cy="190.0" r="5"/></g>
+<g class="pt"><title>Luchterduinen, 2015: 5 m</title><circle class="m-4" cx="515.9" cy="226.9" r="5"/></g>
+<g class="pt"><title>Amrumbank West, 2015: 6 m</title><circle class="m-4" cx="515.9" cy="202.3" r="5"/></g>
+<g class="pt"><title>Gwynt y Mor, 2015: 6 m</title><circle class="m-4" cx="515.9" cy="202.3" r="5"/></g>
+<g class="pt"><title>Kentish Flats Extension, 2015: 6 m</title><circle class="m-4" cx="515.9" cy="202.3" r="5"/></g>
+<g class="pt"><title>Westermost Rough, 2015: 6.25 m</title><circle class="m-4" cx="515.9" cy="196.2" r="5"/></g>
+<g class="pt"><title>Westermeerwind, 2016: 5 m</title><circle class="m-4" cx="533.8" cy="226.9" r="5"/></g>
+<g class="pt"><title>Sandbank, 2017: 6.8 m</title><circle class="m-4" cx="551.6" cy="182.6" r="5"/></g>
+<g class="pt"><title>Gemini (Buitengaats and ZeeEnergie), 2017: 7 m</title><circle class="m-4" cx="551.6" cy="177.7" r="5"/></g>
+<g class="pt"><title>Dudgeon, 2017: 7.4 m</title><circle class="m-4" cx="551.6" cy="167.8" r="5"/></g>
+<g class="pt"><title>Veja Mate, 2017: 7.8 m</title><circle class="m-4" cx="551.6" cy="158.0" r="5"/></g>
+<g class="pt"><title>Galloper, 2018: 7.5 m</title><circle class="m-4" cx="569.5" cy="165.4" r="5"/></g>
+<g class="pt"><title>Rentel, 2018: 8 m</title><circle class="m-4" cx="569.5" cy="153.1" r="5"/></g>
+<g class="pt"><title>Walney Extension, 2018: 8.4 m</title><circle class="m-4" cx="569.5" cy="143.2" r="5"/></g>
+<g class="pt"><title>Horns Rev 3, 2019: 6.5 m</title><circle class="m-4" cx="587.3" cy="190.0" r="5"/></g>
+<g class="pt"><title>Arkona, 2019: 7.75 m</title><circle class="m-4" cx="587.3" cy="159.2" r="5"/></g>
+<g class="pt"><title>Merkur, 2019: 7.8 m</title><circle class="m-4" cx="587.3" cy="158.0" r="5"/></g>
+<g class="pt"><title>Hohe See, 2019: 8 m</title><circle class="m-4" cx="587.3" cy="153.1" r="5"/></g>
+<g class="pt"><title>Formosa 1, 2019: 8.4 m</title><circle class="m-4" cx="587.3" cy="143.2" r="5"/></g>
+<g class="pt"><title>Coastal Virginia Offshore Wind pilot, 2020: 7.8 m</title><circle class="m-4" cx="605.1" cy="158.0" r="5"/></g>
+<g class="pt"><title>Northwester 2, 2020: 8 m</title><circle class="m-4" cx="605.1" cy="153.1" r="5"/></g>
+<g class="pt"><title>Hornsea One, 2020: 8.1 m</title><circle class="m-4" cx="605.1" cy="150.6" r="5"/></g>
+<g class="pt"><title>Borssele I and II, 2020: 8.3 m</title><circle class="m-4" cx="605.1" cy="145.7" r="5"/></g>
+<g class="pt"><title>Kriegers Flak, 2021: 6 m</title><circle class="m-4" cx="623.0" cy="202.3" r="5"/></g>
+<g class="pt"><title>Borssele III and IV, 2021: 7.4 m</title><circle class="m-4" cx="623.0" cy="167.8" r="5"/></g>
+<g class="pt"><title>Noshiro Port, 2022: 6 m</title><circle class="m-4" cx="640.8" cy="202.3" r="5"/></g>
+<g class="pt"><title>Triton Knoll, 2022: 6.9 m</title><circle class="m-4" cx="640.8" cy="180.2" r="5"/></g>
+<g class="pt"><title>Saint-Nazaire, 2022: 7 m</title><circle class="m-4" cx="640.8" cy="177.7" r="5"/></g>
+<g class="pt"><title>Hornsea Two, 2022: 9.5 m</title><circle class="m-4" cx="640.8" cy="116.2" r="5"/></g>
+<g class="pt"><title>Akita Port, 2023: 6 m</title><circle class="m-4" cx="658.6" cy="202.3" r="5"/></g>
+<g class="pt"><title>Hollandse Kust Noord, 2023: 8.2 m</title><circle class="m-4" cx="658.6" cy="148.2" r="5"/></g>
+<g class="pt"><title>Hollandse Kust Zuid I to IV, 2024: 8 m</title><circle class="m-4" cx="676.5" cy="153.1" r="5"/></g>
+<g class="pt"><title>Baltic Eagle, 2025: 9 m</title><circle class="m-4" cx="694.3" cy="128.5" r="5"/></g>
+<g class="pt"><title>Moray West, 2025: 10 m</title><circle class="m-4" cx="694.3" cy="103.8" r="5"/></g>
+<g class="pt"><title>Yunlin, 2025: 10 m</title><circle class="m-4" cx="694.3" cy="103.8" r="5"/></g>
+<g class="pt"><title>Yeu-Noirmoutier, 2026: 7 m</title><circle class="m-4" cx="712.2" cy="177.7" r="5"/></g>
+<g class="pt"><title>Vineyard Wind 1, 2026: 9.6 m</title><circle class="m-4" cx="712.2" cy="113.7" r="5"/></g>
+<g class="pt"><title>Revolution Wind, 2026: 11.9 m</title><circle class="m-4" cx="712.2" cy="57.1" r="5"/></g>
+<text class="c-ink" x="400.0" y="390" text-anchor="middle">Commissioning year</text>
+<text class="c-ink" transform="translate(22,190.0) rotate(-90)" text-anchor="middle">Monopile diameter (m)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Monopile diameter against commissioning year, 52 farms with a published diameter</p>
+Largest published monopile outer diameter per farm. The 2026 point at 11.9 m is an approved design maximum, not an as-built size. Hover a point for the farm.</figcaption>
+</figure>
+<ul>
+<li><strong>Installation method</strong> is published for 70 of 150 farms: not published 80, driven 46, anchored floating 7, drilled 6, gravity placed 4, vibro then driven 2, suction 2, drive drill drive 2, vibro 1.</li>
+<li><strong>Coverage of pile data</strong> (farms with a value, of 150): pile diameter 62, pile length 52, installation method 70, soil summary 18, hammer energy 12, wall thickness 1. Pile wall thickness and driving records are almost never public, so the dataset leaves them blank.</li>
+</ul>
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. Farms with a published soil summary, from the dataset</caption>
+<thead><tr><th scope="col" class="t">Farm</th><th scope="col" class="t">Foundation</th><th scope="col" class="t">Soil, as published</th><th scope="col" class="t">Installation</th><th scope="col">Pile diameter (m)</th><th scope="col">Hammer energy (kJ)</th></tr></thead>
+<tbody>
+<tr><td class="t">Hywind Scotland</td><td class="t">Floating spar</td><td class="t">very soft to firm clay</td><td class="t">anchored floating</td><td></td><td></td></tr>
+<tr><td class="t">Tahkoluoto (Pori)</td><td class="t">Gravity base</td><td class="t">bedrock close to seabed</td><td class="t">gravity placed</td><td></td><td></td></tr>
+<tr><td class="t">Kitakyushu Hibikinada</td><td class="t">Jacket</td><td class="t">liquefiable soils, variable depth to bedrock</td><td class="t">not published</td><td></td><td></td></tr>
+<tr><td class="t">Moray East</td><td class="t">Jacket</td><td class="t">complex and varied seabed geology with hard and rocky layers</td><td class="t">drive drill drive</td><td></td><td></td></tr>
+<tr><td class="t">Saint-Brieuc</td><td class="t">Jacket</td><td class="t">hard rocky seabed</td><td class="t">drilled</td><td></td><td></td></tr>
+<tr><td class="t">EnBW Baltic 2</td><td class="t">Mixed types</td><td class="t">difficult ground delayed installation</td><td class="t">driven</td><td></td><td></td></tr>
+<tr><td class="t">Amrumbank West</td><td class="t">Monopile</td><td class="t">mainly sand at seabed surface</td><td class="t">driven</td><td>6</td><td></td></tr>
+<tr><td class="t">Blyth Offshore</td><td class="t">Monopile</td><td class="t">rock reef, bedrock</td><td class="t">drilled</td><td>3</td><td></td></tr>
+<tr><td class="t">Burbo Bank Extension</td><td class="t">Monopile</td><td class="t">sand over clay (to about 30 m) over weak mudstone</td><td class="t">driven</td><td></td><td>3500</td></tr>
+<tr><td class="t">Galloper</td><td class="t">Monopile</td><td class="t">1 to 2 m of sand over solid clay</td><td class="t">driven</td><td>7.5</td><td>4000</td></tr>
+<tr><td class="t">Hornsea One</td><td class="t">Monopile</td><td class="t">sands or gravels 2 to 3 m thick over gravelly or sandy clays and tills</td><td class="t">not published</td><td>8.1</td><td></td></tr>
+<tr><td class="t">Hornsea Two</td><td class="t">Monopile</td><td class="t">sand and gravel seabed with sandwaves over sand, till and clays</td><td class="t">not published</td><td>9.5</td><td></td></tr>
+<tr><td class="t">Lynn and Inner Dowsing</td><td class="t">Monopile</td><td class="t">chalk</td><td class="t">driven</td><td></td><td></td></tr>
+<tr><td class="t">SPIC Binhai North H2</td><td class="t">Monopile</td><td class="t">very soft river-deposited soils with high liquefaction risk</td><td class="t">not published</td><td></td><td></td></tr>
+<tr><td class="t">Saint-Nazaire</td><td class="t">Monopile</td><td class="t">rock</td><td class="t">drilled</td><td>7</td><td></td></tr>
+<tr><td class="t">Scroby Sands</td><td class="t">Monopile</td><td class="t">shifting sands of a sandbank</td><td class="t">driven</td><td>4.5</td><td></td></tr>
+<tr><td class="t">Sheringham Shoal</td><td class="t">Monopile</td><td class="t">gravelly sand over chalk</td><td class="t">not published</td><td>5.2</td><td></td></tr>
+<tr><td class="t">Yeu-Noirmoutier</td><td class="t">Monopile</td><td class="t">rock</td><td class="t">drilled</td><td>7</td><td></td></tr>
+</tbody>
+</table>
+<p class="tnote">Rock and hard layers go with drilled piles, jackets or gravity bases; sand and clay go with driven monopiles. Each value has its own source in the dataset <a href="#ref-12">[12]</a>.</p>
+</div>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. Site investigation: CPT, borings and laboratory tests</h2>
+<ul>
+<li><strong>Geophysical survey first.</strong> Seismic reflection and bathymetry map the layers, boulders and sand waves across the whole site, and guide where to test.</li>
+<li><strong>Cone penetration test (CPT).</strong> A cone pushed into the seabed records tip resistance q<sub>c</sub>, sleeve friction f<sub>s</sub> and pore pressure u<sub>2</sub> every few centimetres. It is the main tool for offshore wind because it is fast and continuous <a href="#ref-8">[8]</a>.</li>
+<li><strong>Borings and samples.</strong> Boreholes recover samples for classification and for laboratory tests: index tests, triaxial and direct simple shear for strength, oedometer for stiffness and consolidation, and cyclic tests for degradation under storm loading.</li>
+<li><strong>The CPT result is interpreted, not measured.</strong> Undrained shear strength comes from the net cone resistance divided by a cone factor N<sub>kt</sub>, typically 10 to 18. The factor has to be calibrated against laboratory tests on samples from the same site <a href="#ref-8">[8]</a>.</li>
+</ul>
+<pre>from digitalmodel.geotechnical.cpt import CPTData, correct_cpt, undrained_strength
+cpt = CPTData([5.0, 10.0, 15.0], [0.30, 0.55, 0.80], [0.005, 0.008, 0.011],
+              area_ratio=0.8, pressure_unit="MPa", u2=[0.18, 0.35, 0.52])
+rows = correct_cpt(cpt, total_stress_pa=[16.5e3 * z for z in (5, 10, 15)],
+                   equilibrium_pore_pressure_pa=[9.81e3 * z for z in (5, 10, 15)])
+[undrained_strength(r, nkt=15, undrained=True).value / 1e3 for r in rows]
+# 16.9, 30.3, 43.8 kPa</pre>
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Worked CPT interpretation for a soft clay, generic readings</caption>
+<thead><tr><th scope="col">Depth (m)</th><th scope="col">q<sub>c</sub> (MPa)</th><th scope="col">u<sub>2</sub> (MPa)</th><th scope="col">q<sub>t</sub> (MPa)</th><th scope="col">q<sub>n</sub> (MPa)</th><th scope="col">B<sub>q</sub></th><th scope="col">S<sub>u</sub> (kPa), N<sub>kt</sub> 15</th></tr></thead>
+<tbody>
+<tr><td>5</td><td>0.30</td><td>0.18</td><td>0.336</td><td>0.254</td><td>0.52</td><td>16.9</td></tr>
+<tr><td>10</td><td>0.55</td><td>0.35</td><td>0.620</td><td>0.455</td><td>0.55</td><td>30.3</td></tr>
+<tr><td>15</td><td>0.80</td><td>0.52</td><td>0.904</td><td>0.656</td><td>0.57</td><td>43.8</td></tr>
+</tbody>
+</table>
+<p class="tnote">Readings are illustrative. Area ratio 0.8; bulk unit weight 16.5 kN/m³; hydrostatic pore pressure. q<sub>t</sub> = q<sub>c</sub> + u<sub>2</sub>(1 &minus; a); q<sub>n</sub> = q<sub>t</sub> &minus; &sigma;<sub>v0</sub>; S<sub>u</sub> = q<sub>n</sub>/N<sub>kt</sub>. A B<sub>q</sub> above about 0.5 indicates an undrained, soft, normally consolidated clay.</p>
+</div>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Soil types and design parameters</h2>
+<div class="tbl-scroll">
+<table id="table-4">
+<caption>Table 4. Design parameters, where they come from and what uses them</caption>
+<thead><tr><th scope="col" class="t">Soil</th><th scope="col" class="t">Parameter</th><th scope="col" class="t">Main source</th><th scope="col" class="t">Used for</th></tr></thead>
+<tbody>
+<tr><td class="t">Clay</td><td class="t">Undrained shear strength S<sub>u</sub></td><td class="t">CPT with site N<sub>kt</sub>; triaxial and simple shear tests</td><td class="t">Shaft friction (alpha method), end bearing, p-y curves, suction anchor capacity</td></tr>
+<tr><td class="t">Clay</td><td class="t">Strain at half peak strength &epsilon;<sub>50</sub></td><td class="t">Triaxial tests</td><td class="t">Displacement scale of the p-y curve</td></tr>
+<tr><td class="t">Clay</td><td class="t">Small-strain shear modulus G<sub>0</sub></td><td class="t">Seismic CPT, bender elements</td><td class="t">Foundation stiffness, natural frequency, PISA models</td></tr>
+<tr><td class="t">Sand</td><td class="t">Relative density D<sub>r</sub> and friction angle &phi;&prime;</td><td class="t">CPT correlations; laboratory tests on reconstituted samples</td><td class="t">Beta method class, p-y curves, drivability</td></tr>
+<tr><td class="t">All</td><td class="t">Effective unit weight &gamma;&prime;</td><td class="t">Samples</td><td class="t">Effective stress with depth, which sets every capacity above</td></tr>
+<tr><td class="t">All</td><td class="t">Cyclic degradation</td><td class="t">Cyclic laboratory tests</td><td class="t">Storm loading, accumulated tilt</td></tr>
+<tr><td class="t">Rock, chalk</td><td class="t">Strength, fracturing</td><td class="t">Cores, point load tests</td><td class="t">Drilling, pile refusal, rock p-y curves</td></tr>
+</tbody>
+</table>
+<p class="tnote">General geotechnical practice, as set out in DNV-RP-C212 <a href="#ref-3">[3]</a> and ISO 19901-4 <a href="#ref-2">[2]</a>.</p>
+</div>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. Axial pile capacity</h2>
+<ul>
+<li><strong>The methods.</strong> API RP 2GEO <a href="#ref-1">[1]</a> and ISO 19901-4 <a href="#ref-2">[2]</a> give shaft friction plus end bearing. In clay the alpha method takes unit friction as &alpha;S<sub>u</sub>, with &alpha; = 0.5&psi;<sup>&minus;0.5</sup> for &psi; = S<sub>u</sub>/&sigma;&prime;<sub>v</sub> up to 1 and 0.5&psi;<sup>&minus;0.25</sup> above, and &alpha; not more than 1.0. In sand a beta table by relative density gives unit friction &beta;&sigma;&prime;<sub>v</sub> and end bearing N<sub>q</sub>&sigma;&prime;<sub>v</sub>, each with a limiting value. These forms, and the Table 1 values of &beta;, limiting friction, N<sub>q</sub> and limiting end bearing used in <a href="#table-3">Table 3</a>, are as coded in groundhog and <code>digitalmodel</code>; they were not checked against the standard text. CPT-based methods (ICP-05, UWA-05 and the Unified methods) are now preferred for driven piles in sand.</li>
+<li><strong>Where it matters.</strong> For a jacket, the pin piles carry the overturning moment as tension and compression, so axial capacity sizes them. For a monopile, axial capacity is large compared with the weight and lateral response governs (part 2 of this series).</li>
+<li><strong>The cross-check.</strong> The same pile was run through <code>digitalmodel</code> and through groundhog, an open library that codes the API RP 2GEO tables <a href="#ref-11">[11]</a>. Soil inputs are from a published comparison of LPILE and FB-MultiPier <a href="#ref-9">[9]</a>: soft clay S<sub>u</sub> = 400 psf (19.2 kPa), and sand with &phi; = 32 degrees; unit weight 110 pcf (17.3 kN/m³), embedment 56.7 ft (17.28 m), equivalent diameter 0.582 m.</li>
+</ul>
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. Axial compression capacity, digitalmodel against groundhog</caption>
+<thead><tr><th scope="col" class="t">Case</th><th scope="col" class="t">Method</th><th scope="col">Shaft (kN)</th><th scope="col">Base (kN)</th><th scope="col">Total (kN)</th><th scope="col">Against digitalmodel, same class</th></tr></thead>
+<tbody>
+<tr><td class="t">Clay</td><td class="t">digitalmodel, alpha capped at 1.0</td><td>556.2</td><td>45.9</td><td>602.0</td><td></td></tr>
+<tr><td class="t">Clay</td><td class="t">groundhog, alpha capped at 1.0</td><td>556.2</td><td>45.9</td><td>602.0</td><td>0.0%</td></tr>
+<tr><td class="t">Clay</td><td class="t">groundhog 0.15.0 as released (no cap)</td><td>799.3</td><td>45.9</td><td>845.2</td><td>+40%</td></tr>
+<tr><td class="t">Sand</td><td class="t">digitalmodel, API RP 2GEO medium dense</td><td>1,621.6</td><td>1,330.6</td><td>2,952.2</td><td></td></tr>
+<tr><td class="t">Sand</td><td class="t">groundhog, API RP 2GEO medium dense</td><td>1,621.6</td><td>1,330.6</td><td>2,952.2</td><td>0.0%</td></tr>
+<tr><td class="t">Sand</td><td class="t">digitalmodel, API RP 2GEO dense</td><td>1,973.8</td><td>2,661.2</td><td>4,635.1</td><td></td></tr>
+<tr><td class="t">Sand</td><td class="t">groundhog, API RP 2GEO dense</td><td>1,973.8</td><td>2,661.2</td><td>4,635.1</td><td>0.0%</td></tr>
+<tr><td class="t">Sand</td><td class="t">digitalmodel to 19 December 2026: K 0.8, &delta; = &phi; &minus; 5, N<sub>q</sub> 40, no limits</td><td>1,923.5</td><td>3,178.9</td><td>5,102.4</td><td>+73%</td></tr>
+</tbody>
+</table>
+<p class="tnote">Unfactored, plugged, compression. Midpoint integration in 200 slices. The source report publishes lateral results only, so this is a cross-check between codes on published soil inputs. Assigning &phi; = 32 degrees to the medium dense class is a judgement. The last row is the <code>digitalmodel</code> sand method before 19 December 2026, compared with the medium dense row; it is kept to show the size of that change.</p>
+</div>
+<ul>
+<li><strong>Finding 1.</strong> In clay the two codes agree exactly. groundhog 0.15.0 does not apply the &alpha; &le; 1.0 limit, and in this soft clay returns &alpha; up to about 2: 44% more shaft capacity and 40% more total capacity.</li>
+<li><strong>Finding 2.</strong> Until 19 December 2026 the <code>digitalmodel</code> sand method followed the older K tan&delta; form without limits. For a medium dense sand it gave 73% more total capacity than API RP 2GEO, and 2.4 times the end bearing. It now takes &beta;, the limiting friction, N<sub>q</sub> and the limiting end bearing from API RP 2GEO Table 1 by density class, and matches groundhog for both classes.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Lateral pile response</h2>
+<ul>
+<li><strong>p-y curves.</strong> The pile is a beam on nonlinear springs; each spring gives soil resistance p against lateral displacement y at one depth. Matlock (1970) set the soft clay curve: p/p<sub>u</sub> = 0.5(y/y<sub>50</sub>)<sup>1/3</sup>, with y<sub>50</sub> = 2.5&epsilon;<sub>50</sub>D <a href="#ref-5">[5]</a>. openpile codes the API RP 2GEO form of the same curve as straight lines between points <a href="#ref-10">[10]</a>; that this is the standard's own table is assumed, not checked against the standard text <a href="#ref-1">[1]</a>.</li>
+<li><strong>Published test case.</strong> An 18 in square concrete pile in soft clay, 10 kips applied 10 ft above the mudline <a href="#ref-9">[9]</a>. The report plots LPILE and FB-MultiPier results; the bending stiffness is not printed, so the check assumes the gross section with E = 4,415 ksi.</li>
+</ul>
+<div class="tbl-scroll">
+<table id="table-5">
+<caption>Table 5. Published soft clay case: digitalmodel against openpile and LPILE</caption>
+<thead><tr><th scope="col" class="t">Result</th><th scope="col">digitalmodel</th><th scope="col">openpile</th><th scope="col">LPILE and FB-MultiPier, read from plot</th></tr></thead>
+<tbody>
+<tr><td class="t">Head deflection (in)</td><td>1.99</td><td>2.03</td><td>2.0 to 2.1</td></tr>
+<tr><td class="t">Peak bending moment (kip-ft)</td><td>138.0</td><td>136.4</td><td>about 137</td></tr>
+<tr><td class="t">Depth of peak moment below the load (ft)</td><td>17.1</td><td>16.5</td><td>17 to 18</td></tr>
+</tbody>
+</table>
+<p class="tnote">digitalmodel: <code>soft_clay_py</code> and <code>solve_lateral_pile</code>, 241 nodes. openpile 1.0.3 Winkler model <a href="#ref-10">[10]</a>. Equivalent diameter 0.582 m, J = 0.5, &epsilon;<sub>50</sub> = 0.02.</p>
+</div>
+<ul>
+<li><strong>At monopile scale the curve form matters more than the code.</strong> <a href="#figure-4">Figure 4</a> runs an 8 m monopile, 80 mm wall, 40 m embedded in uniform clay with S<sub>u</sub> = 60 kPa, loaded 30 m above the mudline. With the same curve, <code>digitalmodel</code> and openpile agree within 3%. Between the continuous Matlock curve and the API table, mudline deflection differs by a factor of 3.3 at 0.5 MN and 1.15 at 5 MN.</li>
+<li><strong>Why.</strong> A large pile moves only a few hundredths of y<sub>50</sub> at working load, where the two forms of the curve differ most. Both forms were fitted to piles about 0.3 to 0.6 m across. The PISA project developed depth-variable springs, base springs and moment springs calibrated by field tests and finite element analysis for monopiles in sand and clay <a href="#ref-6">[6]</a>, <a href="#ref-7">[7]</a>. DNV-ST-0126 is assumed to expect the soil model to be validated for the pile size; the clause was not checked, as the full text needs a DNV sign-in <a href="#ref-4">[4]</a>.</li>
+</ul>
+<figure id="figure-4">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 400" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f4-t">Figure 4. One 8 m monopile, two forms of the same soft clay p-y curve</title>
+<desc id="f4-d">Line chart of lateral load against mudline deflection. 0.5 MN: Matlock 1.4 mm, API table 4.57 mm, openpile 4.52 mm; 1 MN: Matlock 2.92 mm, API table 9.13 mm, openpile 9.04 mm; 2 MN: Matlock 7.84 mm, API table 18.27 mm, openpile 18.07 mm; 3 MN: Matlock 16.52 mm, API table 28.89 mm, openpile 28.47 mm; 4 MN: Matlock 32.27 mm, API table 44.45 mm, openpile 43.58 mm; 5 MN: Matlock 57.63 mm, API table 66.39 mm, openpile 64.5 mm.</desc>
+<rect class="c-bg" width="760" height="400"/>
+<line class="c-grid" x1="70.0" x2="70.0" y1="40" y2="340"/>
+<text class="c-mut" x="70.0" y="358" text-anchor="middle">0</text>
+<line class="c-grid" x1="164.3" x2="164.3" y1="40" y2="340"/>
+<text class="c-mut" x="164.3" y="358" text-anchor="middle">10</text>
+<line class="c-grid" x1="258.6" x2="258.6" y1="40" y2="340"/>
+<text class="c-mut" x="258.6" y="358" text-anchor="middle">20</text>
+<line class="c-grid" x1="352.9" x2="352.9" y1="40" y2="340"/>
+<text class="c-mut" x="352.9" y="358" text-anchor="middle">30</text>
+<line class="c-grid" x1="447.1" x2="447.1" y1="40" y2="340"/>
+<text class="c-mut" x="447.1" y="358" text-anchor="middle">40</text>
+<line class="c-grid" x1="541.4" x2="541.4" y1="40" y2="340"/>
+<text class="c-mut" x="541.4" y="358" text-anchor="middle">50</text>
+<line class="c-grid" x1="635.7" x2="635.7" y1="40" y2="340"/>
+<text class="c-mut" x="635.7" y="358" text-anchor="middle">60</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="40" y2="340"/>
+<text class="c-mut" x="730.0" y="358" text-anchor="middle">70</text>
+<line class="c-grid" x1="70" x2="730" y1="340.0" y2="340.0"/>
+<text class="c-mut" x="62" y="344.0" text-anchor="end">0</text>
+<line class="c-grid" x1="70" x2="730" y1="285.5" y2="285.5"/>
+<text class="c-mut" x="62" y="289.5" text-anchor="end">1</text>
+<line class="c-grid" x1="70" x2="730" y1="230.9" y2="230.9"/>
+<text class="c-mut" x="62" y="234.9" text-anchor="end">2</text>
+<line class="c-grid" x1="70" x2="730" y1="176.4" y2="176.4"/>
+<text class="c-mut" x="62" y="180.4" text-anchor="end">3</text>
+<line class="c-grid" x1="70" x2="730" y1="121.8" y2="121.8"/>
+<text class="c-mut" x="62" y="125.8" text-anchor="end">4</text>
+<line class="c-grid" x1="70" x2="730" y1="67.3" y2="67.3"/>
+<text class="c-mut" x="62" y="71.3" text-anchor="end">5</text>
+<path class="ln1" d="M70.0,340.0 L83.2,312.7 L97.5,285.5 L143.9,230.9 L225.8,176.4 L374.3,121.8 L613.4,67.3"/>
+<g class="pt"><title>Matlock curve (digitalmodel), 0.5 MN: 1.4 mm</title><circle cx="83.2" cy="312.7" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>Matlock curve (digitalmodel), 1 MN: 2.92 mm</title><circle cx="97.5" cy="285.5" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>Matlock curve (digitalmodel), 2 MN: 7.84 mm</title><circle cx="143.9" cy="230.9" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>Matlock curve (digitalmodel), 3 MN: 16.52 mm</title><circle cx="225.8" cy="176.4" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>Matlock curve (digitalmodel), 4 MN: 32.27 mm</title><circle cx="374.3" cy="121.8" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>Matlock curve (digitalmodel), 5 MN: 57.63 mm</title><circle cx="613.4" cy="67.3" r="3.5" class="m-mut"/></g>
+<line class="ln1" x1="440" x2="470" y1="262" y2="262"/><text class="c-ink" x="478" y="266">Matlock curve (digitalmodel)</text>
+<path class="ln2" d="M70.0,340.0 L113.1,312.7 L156.1,285.5 L242.3,230.9 L342.4,176.4 L489.1,121.8 L696.0,67.3"/>
+<g class="pt"><title>API table (digitalmodel), 0.5 MN: 4.57 mm</title><circle cx="113.1" cy="312.7" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (digitalmodel), 1 MN: 9.13 mm</title><circle cx="156.1" cy="285.5" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (digitalmodel), 2 MN: 18.27 mm</title><circle cx="242.3" cy="230.9" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (digitalmodel), 3 MN: 28.89 mm</title><circle cx="342.4" cy="176.4" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (digitalmodel), 4 MN: 44.45 mm</title><circle cx="489.1" cy="121.8" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (digitalmodel), 5 MN: 66.39 mm</title><circle cx="696.0" cy="67.3" r="3.5" class="m-mut"/></g>
+<line class="ln2" x1="440" x2="470" y1="282" y2="282"/><text class="c-ink" x="478" y="286">API table (digitalmodel)</text>
+<path class="ln3" d="M70.0,340.0 L112.6,312.7 L155.2,285.5 L240.4,230.9 L338.4,176.4 L480.9,121.8 L678.1,67.3" stroke-dasharray="6 4"/>
+<g class="pt"><title>API table (openpile), 0.5 MN: 4.52 mm</title><circle cx="112.6" cy="312.7" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (openpile), 1 MN: 9.04 mm</title><circle cx="155.2" cy="285.5" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (openpile), 2 MN: 18.07 mm</title><circle cx="240.4" cy="230.9" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (openpile), 3 MN: 28.47 mm</title><circle cx="338.4" cy="176.4" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (openpile), 4 MN: 43.58 mm</title><circle cx="480.9" cy="121.8" r="3.5" class="m-mut"/></g>
+<g class="pt"><title>API table (openpile), 5 MN: 64.5 mm</title><circle cx="678.1" cy="67.3" r="3.5" class="m-mut"/></g>
+<line class="ln3" x1="440" x2="470" y1="302" y2="302" stroke-dasharray="6 4"/><text class="c-ink" x="478" y="306">API table (openpile)</text>
+<text class="c-ink" x="400.0" y="382" text-anchor="middle">Mudline deflection (mm)</text>
+<text class="c-ink" transform="translate(22,190.0) rotate(-90)" text-anchor="middle">Lateral load 30 m above mudline (MN)</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 4. One 8 m monopile, two forms of the same soft clay p-y curve</p>
+Illustrative case, not a design. Matlock and API table curves from <code>digitalmodel</code> <code>crosscheck.ours_lateral_head</code>; openpile uses its <code>API_clay</code> model, which is the table form.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. How the soil picks the foundation</h2>
+<div class="tbl-scroll">
+<table id="table-6">
+<caption>Table 6. Foundation types, the soil each suits and the governing geotechnical checks</caption>
+<thead><tr><th scope="col" class="t">Foundation</th><th scope="col" class="t">Suits</th><th scope="col" class="t">Struggles with</th><th scope="col" class="t">Governing geotechnical checks</th><th scope="col" class="t">Methods and their limits</th></tr></thead>
+<tbody>
+<tr><td class="t">Monopile, driven</td><td class="t">Sand, stiff clay, till</td><td class="t">Rock, boulders, very dense layers (refusal); very soft clay</td><td class="t">Lateral stiffness and tilt, natural frequency, drivability, scour</td><td class="t">p-y curves were fitted to slender piles; PISA or finite element analysis for large diameters</td></tr>
+<tr><td class="t">Monopile, drilled or drive-drill-drive</td><td class="t">Rock, chalk</td><td class="t">Cost and time</td><td class="t">Rock socket and grout capacity</td><td class="t">Rock p-y curves are site-specific</td></tr>
+<tr><td class="t">Jacket on pin piles</td><td class="t">Most soils, deeper water</td><td class="t">Rock (drilling)</td><td class="t">Axial tension and compression of piles</td><td class="t">API RP 2GEO or CPT methods; tension capacity under cyclic load</td></tr>
+<tr><td class="t">Suction bucket</td><td class="t">Soft to firm clay, medium dense sand</td><td class="t">Boulders, layered soils that block penetration, very dense sand</td><td class="t">Installation by suction, uplift and combined capacity</td><td class="t">DNV-RP-E303 for clay; sand installation needs seepage analysis</td></tr>
+<tr><td class="t">Gravity base</td><td class="t">Rock or dense soil near the surface</td><td class="t">Soft soils</td><td class="t">Bearing, sliding, settlement</td><td class="t">Bearing capacity formulas; scour at the edge</td></tr>
+<tr><td class="t">Anchors for floating units</td><td class="t">Drag anchors in sand and clay; suction anchors in clay</td><td class="t">Rock, thin sediment over rock</td><td class="t">Holding capacity against line tension and angle</td><td class="t">Uplift and horizontal capacity differ; see the worked case below</td></tr>
+</tbody>
+</table>
+<p class="tnote">General practice, with the dataset rows in <a href="#table-1">Table 1</a> as public examples of rock leading to drilled piles or jackets.</p>
+</div>
+<p>Worked case: a floating unit on a catenary chain in 100 m of water, horizontal tension 1,500 kN, submerged chain weight 150 kg/m, 900 m of chain. The <a href="/mcp/">Deckhand</a> MCP tool <code>mooring_catenary</code> returns:</p>
+<pre>fairlead tension 1,647 kN at 24.4 degrees above horizontal
+touchdown tension 1,500 kN, 437.5 m of chain on the seabed
+Screening result. Verify with a qualified engineer before use.</pre>
+<ul>
+<li><strong>The anchor sees a horizontal pull.</strong> With chain on the seabed, the load at the anchor is horizontal, at most 1,500 kN before seabed friction on the grounded chain. A suction anchor here is checked for horizontal and inclined capacity.</li>
+<li><strong>The open code covers uplift only.</strong> <code>suction_anchor_capacity</code> gives vertical uplift in uniform clay as the lower of plug uplift and wall pull-out: 6,245 kN for a 5 m by 10 m caisson in S<sub>u</sub> = 30 kPa (wall pull-out governs). That is the right check for a taut or tension leg mooring, not for this catenary.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s8">
+<h2 id="s8">8. Limits of each method</h2>
+<ul>
+<li><strong>CPT correlations</strong> need site calibration: N<sub>kt</sub> for clay, and relative density for sand. Without laboratory tests on samples from the site, strengths carry a wide band.</li>
+<li><strong>API RP 2GEO axial methods</strong> were calibrated on piles of oil and gas size. For large open-ended piles the plugging, the limits in sand and long-term set-up need care; CPT-based methods reduce the scatter in sand.</li>
+<li><strong>Matlock and API p-y curves</strong> came from piles about 0.3 to 0.6 m across. At monopile scale their small-displacement stiffness is not calibrated (<a href="#figure-4">Figure 4</a>). PISA-type models are calibrated to specific soils (Dunkirk sand, Cowden till) and need site-specific checks elsewhere.</li>
+<li><strong>Static backbones are not cyclic response.</strong> Accumulated tilt and stiffness change under millions of cycles need cyclic tests and models.</li>
+<li><strong>Suction anchors:</strong> the open function covers sealed, undrained uplift in uniform clay. Horizontal and inclined capacity, layered soil and installation in sand are not covered.</li>
+<li><strong>The dataset</strong> holds what operators and contractors publish. Soil is summarised for 18 of 150 farms. Some values come from search summaries of pages that block automated access; each row cites its source to be checked before use.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s9">
+<h2 id="s9">9. Data, code and tools used</h2>
+<ul>
+<li><a href="https://github.com/vamseeachanta/worldenergydata/blob/main/data/modules/wind/offshore_foundations/offshore_wind_farm_foundations.csv"><code>worldenergydata: offshore_wind_farm_foundations.csv</code></a> with <code>sources.csv</code>, schema, loader <code>wind/offshore_foundations.py</code> and tests <a href="#ref-12">[12]</a>.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/main/src/digitalmodel/geotechnical/crosscheck.py"><code>digitalmodel: geotechnical/crosscheck.py</code></a>: runs the same case through <code>digitalmodel</code>, openpile and groundhog; its tests hold the clay and current sand results in Table 3 and the <code>digitalmodel</code> results in Table 5. The pre-fix sand row is from the code before 19 December 2026.</li>
+<li><a href="https://github.com/vamseeachanta/digitalmodel/blob/main/docs/domains/offshore-wind/foundations-roadmap.md"><code>digitalmodel: docs/domains/offshore-wind/</code></a>: road map, inventory of geotechnical functions with the standard each follows, open-source survey, and an OrcaFlex benchmark plan for a monopile on nonlinear soil springs.</li>
+<li><strong>MCP findings.</strong> Of the <a href="/mcp/">Deckhand</a> MCP tools, <code>mooring_catenary</code> covered the anchor demand in <a href="#s7">Section 7</a>. As of 25 December 2026, seven Deckhand tools cover geotechnical screens: <code>pile_axial_capacity_clay</code> (API RP 2GEO alpha method), <code>pile_axial_load_displacement</code> (API RP 2GEO t-z and Q-z springs, clay and sand layers), <code>lateral_pile_response</code> (Matlock soft clay and API sand p-y curves), <code>mudmat_bearing_capacity</code>, <code>mudmat_vhm_capacity</code>, <code>spudcan_punch_through</code> and <code>pipe_embedment</code> (DNV-RP-F114). The <a href="/mcp/">Deckhand catalogue</a> holds the current list. Anchor capacity (suction caissons, drag embedment and plate anchors) is not yet covered. Ultimate axial capacity in sand is not a tool of its own: <code>pile_axial_load_displacement</code> takes the peak friction and end bearing from the caller. The catenary tool reports the horizontal load at touchdown but not the load at the anchor after seabed friction.</li>
+</ul>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1">American Petroleum Institute, <em>API RP 2GEO, Geotechnical and Foundation Design Considerations</em>, first edition, 2011.</li>
+<li id="ref-2">International Organization for Standardization, <em>ISO 19901-4, Petroleum and natural gas industries: Specific requirements for offshore structures, Part 4: Geotechnical and foundation design considerations</em>.</li>
+<li id="ref-3">DNV, <em>DNV-RP-C212, Offshore soil mechanics and geotechnical engineering</em>.</li>
+<li id="ref-4">DNV, <em>DNV-ST-0126, Support structures for wind turbines</em>.</li>
+<li id="ref-5">H. Matlock, "Correlations for design of laterally loaded piles in soft clay", Offshore Technology Conference, OTC 1204, 1970.</li>
+<li id="ref-6">B. W. Byrne, G. T. Houlsby, H. J. Burd et al., "PISA design model for monopiles for offshore wind turbines: application to a stiff glacial clay till", <em>G&eacute;otechnique</em> 70(11), 2020, pages 1030 to 1047. <a href="https://doi.org/10.1680/jgeot.18.P.255">https://doi.org/10.1680/jgeot.18.P.255</a>.</li>
+<li id="ref-7">H. J. Burd, D. M. G. Taborda, L. Zdravkovi&cacute; et al., "PISA design model for monopiles for offshore wind turbines: application to a marine sand", <em>G&eacute;otechnique</em> 70(11), 2020, pages 1048 to 1066. <a href="https://doi.org/10.1680/jgeot.18.P.277">https://doi.org/10.1680/jgeot.18.P.277</a>.</li>
+<li id="ref-8">P. K. Robertson and K. L. Cabal, <a href="https://www.cpt-robertson.com/wp-content/uploads/2024/09/cpt-guide-7th-2024.pdf"><em>Guide to Cone Penetration Testing</em></a>, seventh edition, P.K. Robertson Consulting, 2022.</li>
+<li id="ref-9">Bridge Software Institute, University of Florida, <em>FB-MultiPier p-y Modeling Comparison: FB-MultiPier vs LPILE</em>, Examples 2-2 and 2-3, Figure 2.3. <a href="https://bsi.ce.ufl.edu/support/validation_files/p-y%20Modeling%20Comparison%20FBMP%20vs%20LPile.pdf">bsi.ce.ufl.edu validation file</a>. Accessed 16 December 2026.</li>
+<li id="ref-10">openpile 1.0.3, GPL-3.0. <a href="https://github.com/TchilDill/openpile">https://github.com/TchilDill/openpile</a>. Accessed 16 December 2026.</li>
+<li id="ref-11">groundhog 0.15.0, GPL-3.0. <a href="https://github.com/snakesonabrain/groundhog">https://github.com/snakesonabrain/groundhog</a>. Accessed 16 December 2026.</li>
+<li id="ref-12">worldenergydata, offshore wind farm foundations dataset, 150 farms, sources per value including Wikipedia lists of offshore wind farms (CC BY-SA 4.0). <a href="https://github.com/vamseeachanta/worldenergydata/blob/main/data/modules/wind/offshore_foundations/README.md">Dataset README</a>. Accessed 16 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

@@ -325,6 +325,12 @@ test('a failing ratio that rounds to one shows the extra digit throughout the re
   expect(short.querySelector('.lead').textContent).toContain('falls short of the required minimum of 50.002 % (ratio 0.99996)');
 });
 
+test('the genset report labels the 400 / 0.8 + 600 kVA arithmetic sum', () => {
+  const main = report('generator_sizing_screen');
+  const rows = [...main.querySelectorAll('tr')].map(row => [...row.cells].map(cell => cell.textContent));
+  expect(rows).toContainEqual(['Arithmetic sum of step and motor kVA', 'Sstep', '1100', 'kVA']);
+});
+
 test('the containment check gives the limit, edition, dimensions and substituted values', () => {
   const main = report('pipe_pressure_containment_dnv');
   expect(main.querySelector('.lead').textContent).toBe(

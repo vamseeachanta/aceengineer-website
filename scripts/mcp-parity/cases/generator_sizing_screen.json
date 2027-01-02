@@ -1,0 +1,353 @@
+{
+ "tool": "generator_sizing_screen",
+ "ported_from": [
+  "digitalmodel.power.generator_sizing.generator_sizing_screen"
+ ],
+ "outputs": {
+  "peak_load_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_site_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_site_kva": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "derating_factor_altitude": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "derating_factor_temperature": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "derating_factor_combined": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_rated_kw": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "required_rated_kva": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "step_kva": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "voltage_dip_pct": {
+   "rel": 1e-09,
+   "abs": 1e-09,
+   "basis": "closed-form arithmetic in both engines; differences come from operation order only"
+  },
+  "units_running": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and the scheme name must be equal"
+  },
+  "units_total": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and the scheme name must be equal"
+  },
+  "redundancy": {
+   "rel": 0,
+   "abs": 0,
+   "basis": "counts and the scheme name must be equal"
+  }
+ },
+ "not_compared": "warnings, assumptions, method and references (text the tool writes; the golden fixture checks that the engine warnings reach the caller).",
+ "cases": [
+  {
+   "label": "Synthetic 1800 kW site at 1500 m and 40 C, 1000 kW units, n+1 (the tool example)",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n+1",
+    "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.4
+   }
+  },
+  {
+   "label": "Synthetic, 2n redundancy",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "2n",
+    "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.4
+   }
+  },
+  {
+   "label": "Synthetic, n+2 at 3000 m and 50 C, Xd'' 0.25 pu",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 3000,
+    "ambient_temp_c": 50,
+    "redundancy": "n+2",
+    "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.25,
+    "motor_pf": 0.4
+   }
+  },
+  {
+   "label": "Synthetic, site at both thresholds, 3000 kW peak on a whole number of units",
+   "arguments": {
+    "load_profile_kw": [
+     3000
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.4
+   }
+  },
+  {
+   "label": "Synthetic, zero step: zero dip",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 0,
+    "motor_starting_kva": 0,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n+1",
+    "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   }
+  },
+  {
+   "label": "Synthetic, no manufacturer data: rated kW, units and dip not established",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n+1",
+    "motor_pf": 0.4
+   }
+  },
+  {
+   "label": "Synthetic, unit rating without derating rates: units not established",
+   "arguments": {
+    "load_profile_kw": [
+     900,
+     1800,
+     1200
+    ],
+    "step_load_kw": 400,
+    "motor_starting_kva": 600,
+    "power_factor": 0.8,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n",
+    "unit_rating_kw": 1000,
+    "unit_rating_kva": 1250,
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.4
+   }
+  },
+  {
+   "label": "Synthetic, 0.95 power factor, 8000 kW profile on 2500 kW units",
+   "arguments": {
+    "load_profile_kw": [
+     5200,
+     8000,
+     6100,
+     7400
+    ],
+    "step_load_kw": 1500,
+    "motor_starting_kva": 0,
+    "power_factor": 0.95,
+    "altitude_m": 1500,
+    "ambient_temp_c": 40,
+    "redundancy": "n+1",
+    "unit_rating_kw": 2500,
+    "unit_rating_kva": 2631.5789473684213,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   }
+  },
+  {
+   "label": "Synthetic: 760 kW at 0.7 power factor on 800 kW / 1000 kVA units with kVA multiplier 0.95",
+   "arguments": {
+    "load_profile_kw": [
+     760
+    ],
+    "step_load_kw": 0,
+    "motor_starting_kva": 600,
+    "power_factor": 0.7,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 800,
+    "unit_rating_kva": 1000,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.3,
+    "kva_factor": 0.95
+   }
+  },
+  {
+   "label": "Synthetic: 650 kW at 0.7 power factor, motor start at PF 0.3 on the 1000 kVA nameplate",
+   "arguments": {
+    "load_profile_kw": [
+     650
+    ],
+    "step_load_kw": 0,
+    "motor_starting_kva": 600,
+    "power_factor": 0.7,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 800,
+    "unit_rating_kva": 1000,
+    "altitude_derate_pct_per_100m": 1,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.5,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15,
+    "motor_pf": 0.3,
+    "kva_factor": 0.95
+   }
+  },
+  {
+   "label": "Synthetic: 686 kW at 0.7 power factor on 800 kW / 1000 kVA units, kVA multiplier 0.95 (STAMFORD AGN 113)",
+   "arguments": {
+    "load_profile_kw": [
+     686
+    ],
+    "step_load_kw": 0,
+    "motor_starting_kva": 0,
+    "power_factor": 0.7,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 800,
+    "unit_rating_kva": 1000,
+    "altitude_derate_pct_per_100m": 0.6,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.6,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15,
+    "kva_factor": 0.95
+   }
+  },
+  {
+   "label": "Synthetic: resistive 500 kW step at unity power factor on one 800 kW / 1000 kVA unit",
+   "arguments": {
+    "load_profile_kw": [
+     0,
+     500
+    ],
+    "step_load_kw": 500,
+    "motor_starting_kva": 0,
+    "power_factor": 1,
+    "altitude_m": 1000,
+    "ambient_temp_c": 25,
+    "redundancy": "n+1",
+    "unit_rating_kw": 800,
+    "unit_rating_kva": 1000,
+    "altitude_derate_pct_per_100m": 0.6,
+    "derate_above_altitude_m": 1000,
+    "temp_derate_pct_per_c": 0.6,
+    "derate_above_temp_c": 25,
+    "xd_subtransient_pu": 0.15
+   }
+  }
+ ],
+ "known_drift": {
+  "issue": "aceengineer-website#655 (digitalmodel engine issue to be filed)",
+  "outputs": [
+   "units_running",
+   "units_total",
+   "voltage_dip_pct"
+  ],
+  "basis": "The pinned engine counts on full nameplate kVA and adds step and motor kVA arithmetically for the dip. The adapter drops kva_factor and motor_pf. At 686 kW and PF 0.7 the tool uses 950 kVA per unit, so 980 kVA requires 2 running and 3 installed versus the engine's 1 and 2. The four simultaneous steps use 1063.929 kVA combined versus the engine's 1100 kVA, giving 4.0820 % at Xd'' 0.15 and 6.6231 % at 0.25 on 3750 kVA. Single-load dips agree. The tool-specific Jest test checks all three outputs in every case."
+ }
+}

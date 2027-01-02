@@ -4068,6 +4068,151 @@
       ]
     },
     {
+      "name": "generator_sizing_screen",
+      "title": "Genset sizing (derating, unit count, step voltage dip)",
+      "domain": "power",
+      "purpose": "Genset count with n+1/n+2/2n redundancy and step voltage dip, from peak load and the maker derating rates.",
+      "inputs": [
+        {
+          "name": "load_profile_kw",
+          "type": "array",
+          "unit": "kW",
+          "required": true,
+          "description": "Site load values; the peak is sized [kW]"
+        },
+        {
+          "name": "step_load_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": true,
+          "description": "Largest block load step [kW]"
+        },
+        {
+          "name": "motor_starting_kva",
+          "type": "number",
+          "unit": "kVA",
+          "required": true,
+          "description": "Motor starting demand in the step [kVA]"
+        },
+        {
+          "name": "power_factor",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "Load power factor [-]"
+        },
+        {
+          "name": "altitude_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "Site altitude [m]"
+        },
+        {
+          "name": "ambient_temp_c",
+          "type": "number",
+          "unit": "C",
+          "required": true,
+          "description": "Site ambient temperature [C]"
+        },
+        {
+          "name": "redundancy",
+          "type": "enum",
+          "unit": null,
+          "required": false,
+          "values": [
+            "n",
+            "n+1",
+            "n+2",
+            "2n"
+          ],
+          "description": "Units added to the running count, default n+1"
+        },
+        {
+          "name": "unit_rating_kw",
+          "type": "number",
+          "unit": "kW",
+          "required": false,
+          "description": "Manufacturer unit rating [kW]"
+        },
+        {
+          "name": "unit_rating_kva",
+          "type": "number",
+          "unit": "kVA",
+          "required": false,
+          "description": "Manufacturer unit rating, nameplate [kVA]"
+        },
+        {
+          "name": "altitude_derate_pct_per_100m",
+          "type": "number",
+          "unit": "%/100 m",
+          "required": false,
+          "description": "Manufacturer altitude rate [%/100 m]"
+        },
+        {
+          "name": "derate_above_altitude_m",
+          "type": "number",
+          "unit": "m",
+          "required": false,
+          "description": "Altitude above which it applies [m]"
+        },
+        {
+          "name": "temp_derate_pct_per_c",
+          "type": "number",
+          "unit": "%/C",
+          "required": false,
+          "description": "Manufacturer temperature rate [%/C]"
+        },
+        {
+          "name": "derate_above_temp_c",
+          "type": "number",
+          "unit": "C",
+          "required": false,
+          "description": "Temperature above which it applies [C]"
+        },
+        {
+          "name": "xd_subtransient_pu",
+          "type": "number",
+          "unit": "pu",
+          "required": false,
+          "description": "Unit Xd'' on its own kVA base [pu]"
+        },
+        {
+          "name": "kva_factor",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Maker kVA multiplier at the load power factor [-]"
+        },
+        {
+          "name": "motor_pf",
+          "type": "number",
+          "unit": "-",
+          "required": false,
+          "description": "Motor starting power factor [-]"
+        }
+      ],
+      "method_references": [
+        "ISO 8528-1: genset ratings at the ISO 3046-1 standard reference conditions; site derating from the manufacturer (assumed: clause text not checked; factors not held here; edition not checked)",
+        "IEEE 3002.7: motor-starting studies, impedance method (assumed: clause text not checked; edition not checked)"
+      ],
+      "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.power.generator_sizing.generator_sizing_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example (1800 kW peak at PF 0.8, 1500 m and 40 C, 1000 kW / 1250 kVA units derated 1 %/100 m above 1000 m and 0.5 %/C above 25 C, Xd'' 0.15 pu, 400 kW step with 600 kVA motor starting at PF 0.4, n+1), worked by hand: altitude 1 - 0.01 x 500 / 100 = 0.95; temperature 1 - 0.005 x 15 = 0.925; combined 0.87875; 1800 / 0.87875 = 2048.364 kW and 2048.364 / 0.8 = 2560.455 kVA on 3 running units of 1000 kW / 1250 kVA (k = 1 at the rated PF), 4 with n+1. The step 400 + j300 and motor start 240 + j549.909 give a magnitude of 1063.929 kVA. On 3750 kVA, x = 0.15 times 1063.929 / 3750 = 0.0425572, giving 4.0820 %. A 500 kW step at unity PF on 1000 kVA gives 100 times 0.075 / 1.075 = 6.976744 %. At PF 0.7 with k = 0.95 (STAMFORD AGN 113, issue D, page 4), 686 / 0.7 = 980 kVA on 950 kVA requires 2 running. These are synthetic examples."
+      },
+      "known_limits": [
+        "Site derating is linear above the manufacturer's thresholds; no ISO 8528-1 or ISO 3046-1 factor is held, so without the rates the rated kW, count and dip are not established.",
+        "The dip assumes an unloaded start and a purely inductive load of the combined magnitude. It omits regulator action and speed changes. The maximum transient dip is not verified.",
+        "Below the rated power factor the count needs the maker kVA multiplier; with motor starting kVA the dip needs the motor starting power factor. The engine transient frequency dip is not checked."
+      ]
+    },
+    {
       "name": "hole_stress_concentration",
       "title": "Stress concentration at a circular or elliptical hole",
       "domain": "structural",

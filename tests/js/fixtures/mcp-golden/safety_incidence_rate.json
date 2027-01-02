@@ -20,7 +20,7 @@
     },
     "warnings": [],
     "references": [
-     "BLS, How to compute your firm's incidence rate for safety management, 2025-03-10 revision, \"How to compute incidence rates\", https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
+     "BLS, How To Compute Your Firm's Incidence Rate for Safety Management, Last Modified Date March 10, 2025, formula and the ABC Company example, https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
      "Cal/OSHA, Brief Guide to Recordkeeping Requirements, p. 5, \"Calculating Injury and Illness Incidence Rates\", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf"
     ]
    }
@@ -61,7 +61,7 @@
      "100,000 h is less than the 200,000 h base: one case moves the rate by 2, so the rate of a small group is a noisy measure."
     ],
     "references": [
-     "BLS, How to compute your firm's incidence rate for safety management, 2025-03-10 revision, \"How to compute incidence rates\", https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
+     "BLS, How To Compute Your Firm's Incidence Rate for Safety Management, Last Modified Date March 10, 2025, formula and the ABC Company example, https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
      "Cal/OSHA, Brief Guide to Recordkeeping Requirements, p. 5, \"Calculating Injury and Illness Incidence Rates\", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf"
     ]
    }

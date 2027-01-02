@@ -1583,8 +1583,15 @@
         "assethold.modules.asset_value.projection.project",
         "assethold.modules.asset_value.projection.summarise"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Closed forms written by hand in the tool test, worked again in this batch on the tool example (invented inputs): CAPE 30 against a long-run mean of 17 gives a price gap of (30/17 - 1) = 76.471 %; base real return 1.015 x 1.015 x (30/17)^(-1/10) - 1 = -2.666 %/yr; with CAPE 25 in the policy scenario -0.875 %/yr. Bonds: the Fisher real yield 1.045/1.025 - 1 = 1.951 %/yr. The engine is assethold asset_value (anchors and projection), checked for parity against assethold main, which is the ported code, not an independent check. No published worked example is pinned."
+      },
+      "known_limits": [
+        "Full reversion of the price to its anchor within the horizon is an assumption; if the gap persists, the equity return is higher than stated when the price is above the anchor, and lower when below.",
+        "Every market input and scenario is the caller's; the result is only as current as those inputs.",
+        "General education on valuation arithmetic, not a forecast or advice on any holding."
+      ]
     },
     {
       "name": "arc_flash_incident_energy_lee",
@@ -2371,8 +2378,15 @@
       "digitalmodel_source": [
         "digitalmodel.specialized.manufacturing.dfm_check.cad_feature_feasibility_check"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Each rule is compared by hand with the limit the tool cites, written into its test without reading the tool or the digitalmodel port: sheet-metal hole diameter >= t, edge distance >= 3.175 mm above 0.9144 mm stock, flange >= 4 t (error), tab width >= max(2 t, 3.2 mm); ABS wall 0.045 to 0.140 in; draft >= 3 deg light and 5 deg heavy texture; ribs 0.4 to 0.6 of the wall; machining hole depth <= 6 diameters and pocket depth <= 51 mm. The tool example, worked again in this batch: 1.5 mm sheet, 1.0 mm hole below 1.5 mm (warning), 5 mm flange below 6 mm (error), 4 mm tab at or above 3.2 mm (pass). The Protolabs pages were not reopened in this batch."
+      },
+      "known_limits": [
+        "One fabricator's published guidelines: another shop may accept a feature flagged here or refuse one passed here.",
+        "Features are entered by the user; no CAD geometry is read, so a feature left out is not checked.",
+        "The draft-by-depth table, hole-to-bend distance and corner radii are not checked."
+      ]
     },
     {
       "name": "campaign_weather_downtime",
@@ -4365,8 +4379,16 @@
       "digitalmodel_source": [
         "digitalmodel.geotechnical.lateral_pile_cases.run_lateral_pile_case"
       ],
-      "checked_against": null,
-      "known_limits": null
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The Matlock and Reese closed form for a long free-head pile on a soil modulus rising linearly with depth, worked again in this batch: 1 m pile, EI 1.0e6 kN m2, 30 m of API sand with k 10,000 kN/m3, 10 kN at the mudline; T = (EI / k)^(1/5) = 2.5119 m, y0 = 2.435 H T^3 / EI = 3.8592e-4 m against 3.8602e-4 m from the tool (+0.02 %; test band 0.5 %). The soft-clay golden case (the tool example: 0.0055215 m, 276.28 kN m at 5.25 m) is digitalmodel geotechnical.lateral_pile_cases.run_lateral_pile_case at a815437f, the ported engine, not an independent check. No pile load test or published worked example is pinned."
+      },
+      "known_limits": [
+        "Static backbone springs only: cyclic degradation is not applied, so under repeated loading the head displacement is under-predicted.",
+        "The reported peak moment leaves out the applied head moment at the mudline (engine rule); when that moment governs, the result is low and a warning gives the mudline value.",
+        "The closed-form check holds only on the initial slope of the sand spring; the Matlock soft-clay branch and large displacements rest on the engine alone.",
+        "API RP 2A-WSD edition and API RP 2GEO compliance are not established; the PISA monopile springs are not in this tool."
+      ]
     },
     {
       "name": "lazy_wave_riser_shape",
@@ -7118,7 +7140,7 @@
         }
       ],
       "method_references": [
-        "BLS, How to compute your firm's incidence rate for safety management, 2025-03-10 revision, \"How to compute incidence rates\", https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
+        "BLS, How To Compute Your Firm's Incidence Rate for Safety Management, Last Modified Date March 10, 2025, formula and the ABC Company example, https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
         "Cal/OSHA, Brief Guide to Recordkeeping Requirements, p. 5, \"Calculating Injury and Illness Incidence Rates\", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf"
       ],
       "edition_basis": null,
@@ -7129,8 +7151,8 @@
         "worldenergydata.hse.peer_quartiles.peer_quartiles"
       ],
       "checked_against": {
-        "check_kind": "hand calculation only",
-        "comparator": "Closed form of the BLS formula: 3 x 200,000 / 412,000 = 1.4563, 3 x 200,000 / 1,200,000 = 0.5 and 0 x 200,000 / 100,000 = 0, the golden cases of the issue checked against the worldenergydata engine; quartiles of the rates 0 to 9 at ranks 2.25, 4.5 and 6.75 (worldenergydata hand case). Parity with worldenergydata hse.incidence_rate and hse.peer_quartiles."
+        "check_kind": "published example",
+        "comparator": "BLS worked example (ABC Company, page last modified March 10, 2025, read 1 Jan 2027): (7 x 200,000) / 400,000 = 3.5 for all cases and (3 x 200,000) / 400,000 = 1.5 for the cases with days away, restriction or transfer; the tool gives 3.5 and 1.5 exactly (mcp-tool-safety-incidence-rate.test.js). Closed form of the BLS formula: 3 x 200,000 / 412,000 = 1.4563, 3 x 200,000 / 1,200,000 = 0.5 and 0 x 200,000 / 100,000 = 0, the golden cases of the issue checked against the worldenergydata engine; quartiles of the rates 0 to 9 at ranks 2.25, 4.5 and 6.75 (worldenergydata hand case). Parity with worldenergydata hse.incidence_rate and hse.peer_quartiles."
       },
       "known_limits": [
         "The user classifies the cases; the tool cannot check that they are recordable or that the hours match.",
@@ -7796,6 +7818,54 @@
         "Two layers only, sand over clay, with 0.16 <= H/D <= 1.0 as calibrated by Hu et al. (2015).",
         "Mobilisation to the peak and the peak-to-interface line are straight lines, not the post-peak solution; static equilibrium only, no dynamic punch-through run.",
         "No safety factor; SNAME T&RB 5-5A and ISO 19905-1 clauses are not established."
+      ]
+    },
+    {
+      "name": "spudcan_punch_through_risk_zone",
+      "title": "Spudcan punch-through risk zone (Fs and Rp)",
+      "domain": "geotechnical",
+      "purpose": "Spudcan punch-through Fs, Rp and risk zone 1 to 4 from Qmax, Qmin and preload. Jack-up conference 2025, Paper 13, Table 1.",
+      "inputs": [
+        {
+          "name": "q_max_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Peak Qmax, strong layer [kN]"
+        },
+        {
+          "name": "q_min_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Minimum Qmin, weak layer [kN]"
+        },
+        {
+          "name": "preload_kn",
+          "type": "number",
+          "unit": "kN",
+          "required": true,
+          "description": "Maximum preload VLo [kN]"
+        }
+      ],
+      "method_references": [
+        "Jack-up conference 2025, Paper 13, Table 1 (zones) and Table 2 (29 case histories)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.geotechnical.spudcan_punch_through_risk.punch_through_risk_zone"
+      ],
+      "checked_against": {
+        "check_kind": "published example",
+        "comparator": "Jack-up conference 2025, Paper 13, Table 2, cases 1, 5, 6 and 24. In case 1, Fs = 27/35.5 and Rp = 21/35.5 round to 0.76 and 0.59. Table 1 gives zone 1 (High)."
+      },
+      "known_limits": [
+        "The accuracy of the supplied Qmax and Qmin governs the zone (paper, Cautions).",
+        "Geohazards, footprints, boulders, consolidation during a preload halt and dynamic loads are not considered (paper, Cautions).",
+        "A High zone is not the sole basis to reject a jack-up (paper, Cautions).",
+        "The paper reports that the full ISO committee had not accepted the proposed zones."
       ]
     },
     {

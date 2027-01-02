@@ -1,0 +1,39 @@
+{
+  "guidance": [
+    "never added together",
+    "Operated"
+  ],
+  "fields": {
+    "$": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "region",
+        "year"
+      ]
+    },
+    "$.region": {
+      "type": "string",
+      "enum": [
+        "US Gulf",
+        "Norway"
+      ]
+    },
+    "$.year": {
+      "type": "integer",
+      "minimum": 1900,
+      "maximum": 2100
+    },
+    "$.operator": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "$.top_n": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 25,
+      "unit": "dimensionless"
+    }
+  }
+}

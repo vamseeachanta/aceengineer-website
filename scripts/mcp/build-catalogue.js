@@ -39,7 +39,7 @@ const PUBLIC_DOMAINS = [
   'asset_integrity', 'bsee', 'cathodic_protection', 'cost', 'current_loads', 'deckhand', 'drilling_riser',
   'economics', 'fatigue', 'field_development', 'geotechnical', 'hse', 'hydrodynamics', 'hydrostatics', 'infrastructure',
   'lifting_lug',
-  'marine_operations', 'marine_ops', 'materials', 'metocean', 'modules', 'naval_architecture', 'power', 'process_piping',
+  'marine_operations', 'marine_ops', 'materials', 'metocean', 'modules', 'naval_architecture', 'offshore_value_chain', 'power', 'process_piping',
   'production_engineering', 'riser', 'specialized', 'structural', 'subsea', 'thermal', 'tug', 'viv_screening',
   'weather_window', 'well', 'wind_energy', 'wind_propulsion',
 ];

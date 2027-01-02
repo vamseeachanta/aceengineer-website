@@ -4,6 +4,7 @@
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
+  "offshore_operator_production": "worldenergydata has no rank or share function; the adapter ranks the operator rows of worldenergydata.offshore_value_chain.production.load_operated and divides by the region total row. months_covered, source addresses, locators, notes, warnings and the source block are copied from the table and the sidecar.",
   "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles.",
   "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings."
  },
@@ -2824,6 +2825,100 @@
       "grade": "R3S",
       "diameter_mm": 222,
       "link_type": "stud-link"
+     }
+    }
+   ]
+  },
+  "offshore_operator_production": {
+   "ported_from": [
+    "worldenergydata.offshore_value_chain.production.load_operated"
+   ],
+   "outputs": {
+    "operators[].operator": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "operators[].rank": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "n_operators_listed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "boe_rule": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "operators[].liquids_kbd": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "operators[].gas_mmcfd": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "operators[].gas_kboed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "operators[].total_kboed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "operators[].share_of_region_pct": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "region_total.total_kboed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "all_other_operators.total_kboed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    }
+   },
+   "cases": [
+    {
+     "label": "US Gulf 2025, top 2 (tool example)",
+     "arguments": {
+      "region": "US Gulf",
+      "year": 2025,
+      "top_n": 2
+     }
+    },
+    {
+     "label": "US Gulf 2019, every listed operator",
+     "arguments": {
+      "region": "US Gulf",
+      "year": 2019
+     }
+    },
+    {
+     "label": "Norway 2025, every listed operator",
+     "arguments": {
+      "region": "Norway",
+      "year": 2025
+     }
+    },
+    {
+     "label": "US Gulf 2024, one operator by name, case ignored",
+     "arguments": {
+      "region": "US Gulf",
+      "year": 2024,
+      "operator": "shell offshore inc."
      }
     }
    ]

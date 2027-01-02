@@ -5531,6 +5531,68 @@
       ]
     },
     {
+      "name": "offshore_operator_production",
+      "title": "Offshore output, rank and share of operators (US Gulf and Norway)",
+      "domain": "offshore_value_chain",
+      "purpose": "Liquids, gas and total output by operator in the US Gulf or Norway for one year from 2019 to 2025, with rank and share of the calculated region total. Operated volumes precede equity division. Norway uses net saleable production and the last operator of the year.",
+      "inputs": [
+        {
+          "name": "region",
+          "type": "string",
+          "unit": null,
+          "required": true,
+          "values": [
+            "US Gulf",
+            "Norway"
+          ],
+          "description": "US Gulf (BSEE, federal OCS waters) or Norway (Sodir). One region per call. The boe rules differ, so regions are never added together"
+        },
+        {
+          "name": "year",
+          "type": "integer",
+          "unit": null,
+          "required": true,
+          "description": "Calendar year"
+        },
+        {
+          "name": "operator",
+          "type": "string",
+          "unit": null,
+          "required": false,
+          "description": "Operator name as the regulator lists it (case is ignored). Omit for every listed operator"
+        },
+        {
+          "name": "top_n",
+          "type": "integer",
+          "unit": "dimensionless",
+          "required": false,
+          "description": "Return only the first N operators by rank [dimensionless]"
+        }
+      ],
+      "method_references": [
+        "Bureau of Safety and Environmental Enforcement (BSEE): https://www.data.bsee.gov/Production/Files/Annual%20Production%202005%20-%20Present.pdf (Annual Summary of Production for Entire Region, row 2025; retrieved 2026-12-18)",
+        "Operator rows: https://www.data.bsee.gov/Production/Files/Rank%20File%20Oil%202025.pdf (retrieved 2026-12-18)",
+        "Table: worldenergydata data/modules/offshore_value_chain/curated/offshore_production_by_operator.csv, loaded by worldenergydata.offshore_value_chain.production.load_operated"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "worldenergydata.offshore_value_chain.production.load_operated"
+      ],
+      "checked_against": {
+        "check_kind": "independent code",
+        "comparator": "scripts/mcp/build_offshore_operator_production.py ranks the worldenergydata CSV independently. Using 6 Mcf per boe with BSEE 2025 volumes gives Shell Offshore Inc. 611.826 kboe/d, 26.7% of 2292.318 kboe/d."
+      },
+      "known_limits": [
+        "Full production by operator before equity division, without grouping by parent company.",
+        "US Gulf totals use the worldenergydata assumption of 6 Mcf per boe for BSEE oil and gas volumes.",
+        "Norway assigns full-year net saleable production to the 31 December operator or the last operator that year if none is listed.",
+        "Norwegian operator data come from Sodir FactPages and regional totals from Norsk Petroleum. Retain the dated NLOD attribution and source links.",
+        "The boe rules differ by region, so regions are never added together."
+      ]
+    },
+    {
       "name": "ovality_collapse",
       "title": "Collapse pressure with ovality (cubic interaction root)",
       "domain": "subsea",

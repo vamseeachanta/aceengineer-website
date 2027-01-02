@@ -22,6 +22,7 @@ import functools
 import gzip
 import json
 import sys
+from numbers import Integral
 from pathlib import Path
 from unittest.mock import patch
 
@@ -262,6 +263,58 @@ def metocean_weibull_hs(a):
     }
 
 
+def offshore_operator_production(a):
+    """A dict with a released region and a year (2019–2025), optionally a listed
+    operator (1–120 characters) and top_n (1–25). Integers may be Python or NumPy scalars.
+    """
+    from build_offshore_operator_production import TERMS, VOLUMES
+    from reusable.tool_test_builder import check, fields, number, text
+
+    # The engine also contains Brazil. Apply the snapshot builder's release list
+    # before loading it so a stale #921 case cannot publish a Peregrino ranking.
+    fields(a, "region year", "operator top_n")
+    check(isinstance(a["region"], str) and a["region"] in TERMS, "region must be released")
+    for field, lo, hi in (("year", 2019, 2025), ("top_n", 1, 25)):
+        value = a.get(field, lo)
+        # np.timedelta64 implements Integral too. Only signed/unsigned integers qualify.
+        check(isinstance(value, Integral) and not isinstance(value, bool)
+              and getattr(getattr(value, "dtype", None), "kind", "i") in ("i", "u") and lo <= value <= hi,
+              f"{field} must be an integer from {lo} to {hi}")
+    if "operator" in a:
+        name = a["operator"]
+        check(isinstance(name, str) and name.strip() and len(name) <= 120, "invalid operator")
+
+    # worldenergydata has no rank or share function (issue #921): rank the operator rows that
+    # worldenergydata.offshore_value_chain.production.load_operated returns and divide by the region total row.
+    from worldenergydata.offshore_value_chain import production
+
+    t = production.load_operated()
+    for column in ("REGION", "YEAR", "ROW_TYPE", "OPERATOR", "BOE_RULE", *VOLUMES):
+        check(column in t.columns, f"missing {column}")
+    sel = t[(t["REGION"] == a["region"]) & (t["YEAR"] == a["year"])]
+    for column in VOLUMES:
+        check(sel[column].dtype.kind in "iuf" and sel[column].notna().all()
+              and all(number(v) >= 0 for v in sel[column].tolist()), f"invalid {column}")
+    totals = sel[sel["ROW_TYPE"] == "region_total"]
+    check(len(totals) == 1 and totals.iloc[0].TOTAL_KBOED > 0, "year needs one positive region total")
+    total = totals.iloc[0]
+    other = sel[sel["ROW_TYPE"] == "other"]
+    ops = sel[sel["ROW_TYPE"] == "operator"].sort_values(["TOTAL_KBOED", "OPERATOR"], ascending=[False, True])
+    rows = [{"operator": text(r.OPERATOR), "rank": i, "liquids_kbd": float(r.LIQUIDS_KBD), "gas_mmcfd": float(r.GAS_MMCFD),
+             "gas_kboed": float(r.GAS_KBOED), "total_kboed": float(r.TOTAL_KBOED),
+             "share_of_region_pct": round(1000 * float(r.TOTAL_KBOED) / float(total.TOTAL_KBOED)) / 10}
+            for i, r in enumerate(ops.itertuples(), start=1)]
+    n = len(rows)
+    if "operator" in a:
+        rows = [r for r in rows if r["operator"].lower() == a["operator"].strip().lower()]
+    check(rows, "operator is not listed")
+    if "top_n" in a:
+        rows = rows[: a["top_n"]]
+    return {"operators": rows, "n_operators_listed": n, "boe_rule": total.BOE_RULE,
+            "region_total": {"total_kboed": float(total.TOTAL_KBOED)},
+            "all_other_operators": {"total_kboed": float(other.iloc[0].TOTAL_KBOED)} if len(other) else None}
+
+
 def safety_incidence_rate(a):
     from worldenergydata.hse.incidence_rate import incidence_rate
     from worldenergydata.hse.peer_quartiles import peer_quartiles
@@ -308,6 +361,7 @@ def mooring_chain_mbl(a):
 
 
 ADAPTERS = {
+    "offshore_operator_production": offshore_operator_production,
     "mooring_chain_mbl": mooring_chain_mbl,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,

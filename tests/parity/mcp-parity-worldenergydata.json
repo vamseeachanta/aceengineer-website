@@ -13,7 +13,8 @@
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
   "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles.",
-  "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings."
+  "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings.",
+  "development_type_compare": "warnings are written by the Node tool from the compared break-even values."
  },
  "known_drift": {},
  "tools": {
@@ -13253,6 +13254,1111 @@
       "quantity_checks[0].reason": "development_type not given; register rows are matched on it",
       "quantity_checks[0].range": null,
       "quantity_checks[0].position": null
+     }
+    }
+   ]
+  },
+  "development_type_compare": {
+   "ported_from": [
+    "worldenergydata.economics.development_case_compare.compare_cases"
+   ],
+   "outputs": {
+    "cases[].npv_usd_million": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].break_even_price_usd_per_bbl": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].break_even_recovery_factor": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].break_even_uptime": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].difference_by_line.revenue_delta_usd_million": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].difference_by_line.host_delta_usd_million": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].difference_by_line.subsea_delta_usd_million": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].difference_by_line.wells_delta_usd_million": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].difference_by_line.opex_delta_usd_million": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].difference_by_line.interventions_delta_usd_million": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].difference_by_line.abandonment_delta_usd_million": {
+     "rel": 1e-09,
+     "abs": 1e-09,
+     "basis": "Same tax, line split and mid-year discounting formulas in floating-point arithmetic, in the engine order of operations."
+    },
+    "cases[].label": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string, boolean or null"
+    }
+   },
+   "cases": [
+    {
+     "label": "tool example: invented cases A and B, 21 % tax, 85 % expensed",
+     "arguments": {
+      "cases": [
+       {
+        "label": "A",
+        "production_mmbbl": [
+         0,
+         2,
+         1.5,
+         1,
+         0.5
+        ],
+        "uptime": 1,
+        "host_capex_usd_million": [
+         100,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         20,
+         18,
+         16,
+         14
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       },
+       {
+        "label": "B",
+        "production_mmbbl": [
+         0,
+         2.2,
+         1.65,
+         1.1,
+         0.55
+        ],
+        "uptime": 1,
+        "host_capex_usd_million": [
+         140,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         18,
+         16,
+         14,
+         12
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       }
+      ],
+      "price_usd_per_bbl": 70,
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "cases[0].label": "A",
+      "cases[0].npv_usd_million": 58.81478818793926,
+      "cases[0].break_even_price_usd_per_bbl": 51.18789938406483,
+      "cases[0].difference_by_line.revenue_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.host_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.opex_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[0].break_even_recovery_factor": 1.0,
+      "cases[0].break_even_uptime": 1.0,
+      "cases[1].label": "B",
+      "cases[1].npv_usd_million": 55.14625878855543,
+      "cases[1].break_even_price_usd_per_bbl": 53.96480945624365,
+      "cases[1].difference_by_line.revenue_delta_usd_million": 21.885036962157898,
+      "cases[1].difference_by_line.host_delta_usd_million": -30.328876384879123,
+      "cases[1].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.opex_delta_usd_million": 4.775310023337404,
+      "cases[1].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[1].break_even_recovery_factor": 1.0152388443870544,
+      "cases[1].break_even_uptime": null
+     }
+    },
+    {
+     "label": "uptime 0.9 and two interventions of 3 in year 2",
+     "arguments": {
+      "cases": [
+       {
+        "label": "A",
+        "production_mmbbl": [
+         0,
+         2,
+         1.5,
+         1,
+         0.5
+        ],
+        "uptime": 1,
+        "host_capex_usd_million": [
+         100,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         20,
+         18,
+         16,
+         14
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       },
+       {
+        "label": "C",
+        "production_mmbbl": [
+         0,
+         2,
+         1.5,
+         1,
+         0.5
+        ],
+        "uptime": 0.9,
+        "host_capex_usd_million": [
+         100,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         20,
+         18,
+         16,
+         14
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         2,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 3,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       }
+      ],
+      "price_usd_per_bbl": 70,
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "cases[0].label": "A",
+      "cases[0].npv_usd_million": 58.81478818793926,
+      "cases[0].break_even_price_usd_per_bbl": 51.18789938406483,
+      "cases[0].difference_by_line.revenue_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.host_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.opex_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[0].break_even_recovery_factor": 1.0,
+      "cases[0].break_even_uptime": 1.0,
+      "cases[1].label": "C",
+      "cases[1].npv_usd_million": 33.19469942989363,
+      "cases[1].break_even_price_usd_per_bbl": 58.20285311775949,
+      "cases[1].difference_by_line.revenue_delta_usd_million": -21.885036962157926,
+      "cases[1].difference_by_line.host_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.opex_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.interventions_delta_usd_million": -3.7350517958876917,
+      "cases[1].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[1].break_even_recovery_factor": 1.1300741019352176,
+      "cases[1].break_even_uptime": null
+     }
+    },
+    {
+     "label": "four cases: dry-tree host, new host, tieback, phased wells; 35 % tax, 60 % expensed over 3 years, 8 %",
+     "arguments": {
+      "cases": [
+       {
+        "label": "dry tree",
+        "production_mmbbl": [
+         0,
+         3,
+         2.5,
+         2,
+         1.5,
+         1
+        ],
+        "uptime": 0.95,
+        "host_capex_usd_million": [
+         180,
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         40,
+         10,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         30,
+         28,
+         26,
+         24,
+         22
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         25
+        ]
+       },
+       {
+        "label": "new host",
+        "production_mmbbl": [
+         0,
+         3,
+         2.5,
+         2,
+         1.5,
+         1
+        ],
+        "uptime": 0.92,
+        "host_capex_usd_million": [
+         150,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         60,
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         50,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         32,
+         30,
+         28,
+         26,
+         24
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         1,
+         1,
+         1,
+         1
+        ],
+        "intervention_cost_usd_million": 4,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         30
+        ]
+       },
+       {
+        "label": "tieback",
+        "production_mmbbl": [
+         0,
+         2.5,
+         2.2,
+         1.8,
+         1.3,
+         0.9
+        ],
+        "uptime": 0.9,
+        "host_capex_usd_million": [
+         10,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         90,
+         10,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         50,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         18,
+         17,
+         16,
+         15,
+         14
+        ],
+        "interventions_per_year": [
+         0,
+         1,
+         1,
+         1,
+         1,
+         1
+        ],
+        "intervention_cost_usd_million": 5,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         15
+        ]
+       },
+       {
+        "label": "phased wells",
+        "production_mmbbl": [
+         0,
+         2,
+         3,
+         2.5,
+         1.5,
+         1
+        ],
+        "uptime": 0.94,
+        "host_capex_usd_million": [
+         150,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         40,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         25,
+         25,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         28,
+         30,
+         28,
+         26,
+         24
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         28
+        ]
+       }
+      ],
+      "price_usd_per_bbl": 65,
+      "tax_rate_percent": 35,
+      "expensed_fraction": 0.6,
+      "amortisation_years": 3,
+      "discount_rate_percent": 8
+     },
+     "expected": {
+      "cases[0].label": "dry tree",
+      "cases[0].npv_usd_million": 86.52748821131405,
+      "cases[0].break_even_price_usd_per_bbl": 47.43799682317448,
+      "cases[0].difference_by_line.revenue_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.host_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.opex_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[0].break_even_recovery_factor": 1.0,
+      "cases[0].break_even_uptime": 0.95,
+      "cases[1].label": "new host",
+      "cases[1].npv_usd_million": 42.09223934679727,
+      "cases[1].break_even_price_usd_per_bbl": 56.1781887041503,
+      "cases[1].difference_by_line.revenue_delta_usd_million": -10.113257181499023,
+      "cases[1].difference_by_line.host_delta_usd_million": 30.818734573221505,
+      "cases[1].difference_by_line.subsea_delta_usd_million": -49.874593355137044,
+      "cases[1].difference_by_line.wells_delta_usd_million": -0.47051503165223707,
+      "cases[1].difference_by_line.opex_delta_usd_million": -4.994583131856828,
+      "cases[1].difference_by_line.interventions_delta_usd_million": -7.672637405854053,
+      "cases[1].difference_by_line.abandonment_delta_usd_million": -2.128397331739107,
+      "cases[1].break_even_recovery_factor": 1.143274859963253,
+      "cases[1].break_even_uptime": null,
+      "cases[2].label": "tieback",
+      "cases[2].npv_usd_million": 102.99644058676373,
+      "cases[2].break_even_price_usd_per_bbl": 39.58026050383055,
+      "cases[2].difference_by_line.revenue_delta_usd_million": -56.88425160460332,
+      "cases[2].difference_by_line.host_delta_usd_million": 119.74607555549414,
+      "cases[2].difference_by_line.subsea_delta_usd_million": -63.04901424139967,
+      "cases[2].difference_by_line.wells_delta_usd_million": -0.47051503165223707,
+      "cases[2].difference_by_line.opex_delta_usd_million": 25.356320863774627,
+      "cases[2].difference_by_line.interventions_delta_usd_million": -12.486457829642077,
+      "cases[2].difference_by_line.abandonment_delta_usd_million": 4.25679466347821,
+      "cases[2].break_even_recovery_factor": 0.9374681184987024,
+      "cases[2].break_even_uptime": 0.8437213066488322,
+      "cases[3].label": "phased wells",
+      "cases[3].npv_usd_million": 81.48341909638498,
+      "cases[3].break_even_price_usd_per_bbl": 48.081089255954524,
+      "cases[3].difference_by_line.revenue_delta_usd_million": -7.205671853367505,
+      "cases[3].difference_by_line.host_delta_usd_million": 30.818734573221505,
+      "cases[3].difference_by_line.subsea_delta_usd_million": -25.40781170922076,
+      "cases[3].difference_by_line.wells_delta_usd_million": 0.7057725474783609,
+      "cases[3].difference_by_line.opex_delta_usd_million": -2.678054273997219,
+      "cases[3].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[3].difference_by_line.abandonment_delta_usd_million": -1.277038399043466,
+      "cases[3].break_even_recovery_factor": 1.0161127929864402,
+      "cases[3].break_even_uptime": 0.9551460254072537
+     }
+    },
+    {
+     "label": "zero tax and zero discount: lines are plain sums",
+     "arguments": {
+      "cases": [
+       {
+        "label": "A",
+        "production_mmbbl": [
+         0,
+         2,
+         1.5,
+         1,
+         0.5
+        ],
+        "uptime": 1,
+        "host_capex_usd_million": [
+         100,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         20,
+         18,
+         16,
+         14
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       },
+       {
+        "label": "B",
+        "production_mmbbl": [
+         0,
+         2.2,
+         1.65,
+         1.1,
+         0.55
+        ],
+        "uptime": 1,
+        "host_capex_usd_million": [
+         140,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         18,
+         16,
+         14,
+         12
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       }
+      ],
+      "price_usd_per_bbl": 70,
+      "tax_rate_percent": 0,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 0
+     },
+     "expected": {
+      "cases[0].label": "A",
+      "cases[0].npv_usd_million": 122.0,
+      "cases[0].break_even_price_usd_per_bbl": 45.6,
+      "cases[0].difference_by_line.revenue_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.host_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.opex_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[0].break_even_recovery_factor": 1.0,
+      "cases[0].break_even_uptime": 1.0,
+      "cases[1].label": "B",
+      "cases[1].npv_usd_million": 125.0,
+      "cases[1].break_even_price_usd_per_bbl": 47.27272727272727,
+      "cases[1].difference_by_line.revenue_delta_usd_million": 35.0,
+      "cases[1].difference_by_line.host_delta_usd_million": -40.0,
+      "cases[1].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.opex_delta_usd_million": 8.0,
+      "cases[1].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[1].break_even_recovery_factor": 0.9922077922077922,
+      "cases[1].break_even_uptime": 0.9922077922077922
+     }
+    },
+    {
+     "label": "a quoted price of zero: no revenue, break-even price still given",
+     "arguments": {
+      "cases": [
+       {
+        "label": "A",
+        "production_mmbbl": [
+         0,
+         2,
+         1.5,
+         1,
+         0.5
+        ],
+        "uptime": 1,
+        "host_capex_usd_million": [
+         100,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         20,
+         18,
+         16,
+         14
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       },
+       {
+        "label": "B",
+        "production_mmbbl": [
+         0,
+         2.2,
+         1.65,
+         1.1,
+         0.55
+        ],
+        "uptime": 1,
+        "host_capex_usd_million": [
+         140,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         18,
+         16,
+         14,
+         12
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       }
+      ],
+      "price_usd_per_bbl": 0,
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "cases[0].label": "A",
+      "cases[0].npv_usd_million": -160.03558143363995,
+      "cases[0].break_even_price_usd_per_bbl": 51.18789938406483,
+      "cases[0].difference_by_line.revenue_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.host_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.opex_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[0].break_even_recovery_factor": null,
+      "cases[0].break_even_uptime": null,
+      "cases[1].label": "B",
+      "cases[1].npv_usd_million": -185.58914779518167,
+      "cases[1].break_even_price_usd_per_bbl": 53.96480945624365,
+      "cases[1].difference_by_line.revenue_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.host_delta_usd_million": -30.328876384879123,
+      "cases[1].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.opex_delta_usd_million": 4.775310023337404,
+      "cases[1].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[1].break_even_recovery_factor": null,
+      "cases[1].break_even_uptime": null
+     }
+    },
+    {
+     "label": "a costlier second case that no uptime up to 1 can match",
+     "arguments": {
+      "cases": [
+       {
+        "label": "A",
+        "production_mmbbl": [
+         0,
+         2,
+         1.5,
+         1,
+         0.5
+        ],
+        "uptime": 1,
+        "host_capex_usd_million": [
+         100,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         20,
+         18,
+         16,
+         14
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       },
+       {
+        "label": "D",
+        "production_mmbbl": [
+         0,
+         2,
+         1.5,
+         1,
+         0.5
+        ],
+        "uptime": 1,
+        "host_capex_usd_million": [
+         300,
+         0,
+         0,
+         0,
+         0
+        ],
+        "subsea_capex_usd_million": [
+         30,
+         0,
+         0,
+         0,
+         0
+        ],
+        "wells_capex_usd_million": [
+         20,
+         0,
+         0,
+         0,
+         0
+        ],
+        "opex_usd_million": [
+         0,
+         20,
+         18,
+         16,
+         14
+        ],
+        "interventions_per_year": [
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "intervention_cost_usd_million": 0,
+        "abandonment_usd_million": [
+         0,
+         0,
+         0,
+         0,
+         10
+        ]
+       }
+      ],
+      "price_usd_per_bbl": 70,
+      "tax_rate_percent": 21,
+      "expensed_fraction": 0.85,
+      "amortisation_years": 5,
+      "discount_rate_percent": 10
+     },
+     "expected": {
+      "cases[0].label": "A",
+      "cases[0].npv_usd_million": 58.81478818793926,
+      "cases[0].break_even_price_usd_per_bbl": 51.18789938406483,
+      "cases[0].difference_by_line.revenue_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.host_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.opex_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[0].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[0].break_even_recovery_factor": 1.0,
+      "cases[0].break_even_uptime": 1.0,
+      "cases[1].label": "D",
+      "cases[1].npv_usd_million": -92.82959373645633,
+      "cases[1].break_even_price_usd_per_bbl": 99.69184640989161,
+      "cases[1].difference_by_line.revenue_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.host_delta_usd_million": -151.6443819243956,
+      "cases[1].difference_by_line.subsea_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.wells_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.opex_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.interventions_delta_usd_million": 0.0,
+      "cases[1].difference_by_line.abandonment_delta_usd_million": 0.0,
+      "cases[1].break_even_recovery_factor": 1.6929135289403827,
+      "cases[1].break_even_uptime": null
      }
     }
    ]

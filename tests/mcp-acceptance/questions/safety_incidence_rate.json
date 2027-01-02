@@ -1,0 +1,25 @@
+[
+  {
+    "id": "safety_incidence_rate-1",
+    "question": "A crew had 3 recordable cases in 412,000 hours worked. What is its incidence rate by the BLS method?",
+    "tools": [
+      "safety_incidence_rate"
+    ],
+    "recorded": [
+      {
+        "name": "safety_incidence_rate",
+        "arguments": {
+          "incident_count": 3,
+          "hours_worked": 412000
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "safety_incidence_rate.result.rate_per_200000_hours",
+        "value": 1.4563106796116505,
+        "tolerance": 0.0001
+      }
+    ]
+  }
+]

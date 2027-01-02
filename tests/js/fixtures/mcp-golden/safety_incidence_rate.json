@@ -1,0 +1,91 @@
+{
+ "tool": "safety_incidence_rate",
+ "review_basis": "Generated 2026-12-31 from the Node tool and checked against worldenergydata main 63fa67f56c27eb8a25309fd537566358d3c6a010 and again at fa60b28df4f9ef053859f940e45c22ea90ddd11d (both HSE functions unchanged between them): hse.incidence_rate.incidence_rate and hse.peer_quartiles.peer_quartiles give the same rate and quartiles exactly (tests/parity/mcp-parity-worldenergydata.json). Hand check: 3 x 200,000 / 412,000 = 1.4563; sorted rates 0 to 9 at ranks 2.25, 4.5 and 6.75 give 2.25, 4.5 and 6.75. Inputs are invented. The two refusals are schema checks.",
+ "cases": [
+  {
+   "label": "issue #913 golden case: 3 cases in 412,000 h",
+   "arguments": {
+    "incident_count": 3,
+    "hours_worked": 412000
+   },
+   "outcome": {
+    "result": {
+     "rate_per_200000_hours": 1.4563106796116505,
+     "formula": "3 x 200,000 / 412,000 = 1.4563",
+     "base_hours": 200000,
+     "incident_count": 3,
+     "hours_worked": 412000,
+     "peer_quartiles": null,
+     "peer_position": null
+    },
+    "warnings": [],
+    "references": [
+     "BLS, How To Compute Your Firm's Incidence Rate for Safety Management, Last Modified Date March 10, 2025, formula and the ABC Company example, https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
+     "Cal/OSHA, Brief Guide to Recordkeeping Requirements, p. 5, \"Calculating Injury and Illness Incidence Rates\", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf"
+    ]
+   }
+  },
+  {
+   "label": "peer rates 0 to 9 (worldenergydata hand case: 2.25, 4.5, 6.75)",
+   "arguments": {
+    "incident_count": 3,
+    "hours_worked": 100000,
+    "peer_rates": [
+     9,
+     8,
+     7,
+     6,
+     5,
+     4,
+     3,
+     2,
+     1,
+     0
+    ]
+   },
+   "outcome": {
+    "result": {
+     "rate_per_200000_hours": 6,
+     "formula": "3 x 200,000 / 100,000 = 6",
+     "base_hours": 200000,
+     "incident_count": 3,
+     "hours_worked": 100000,
+     "peer_quartiles": {
+      "q1": 2.25,
+      "median": 4.5,
+      "q3": 6.75
+     },
+     "peer_position": "between the median and q3"
+    },
+    "warnings": [
+     "100,000 h is less than the 200,000 h base: one case moves the rate by 2, so the rate of a small group is a noisy measure."
+    ],
+    "references": [
+     "BLS, How To Compute Your Firm's Incidence Rate for Safety Management, Last Modified Date March 10, 2025, formula and the ABC Company example, https://www.bls.gov/iif/overview/compute-nonfatal-incidence-rates.htm (US Government work, public domain)",
+     "Cal/OSHA, Brief Guide to Recordkeeping Requirements, p. 5, \"Calculating Injury and Illness Incidence Rates\", https://www.dir.ca.gov/dosh/dosh_publications/RecKeepOverview.pdf"
+    ]
+   }
+  },
+  {
+   "label": "refused: zero hours (never a zero rate)",
+   "arguments": {
+    "incident_count": 3,
+    "hours_worked": 0
+   },
+   "refused": "Input refused. hours_worked: must be greater than 0 h, received 0 h. Enter a value greater than 0 and at most 1000000000000 h."
+  },
+  {
+   "label": "refused: fewer than 10 peer rates",
+   "arguments": {
+    "incident_count": 3,
+    "hours_worked": 412000,
+    "peer_rates": [
+     1,
+     2,
+     3
+    ]
+   },
+   "refused": "Input refused. peer_rates: must have at least 10 items, received 3. Add items."
+  }
+ ]
+}

@@ -86,7 +86,7 @@ def main() -> None:
         code = "".join(args["field"].split()).upper()
         if error["candidate_count"] == 0:
             return (f"Input refused. No field {code} in the BOEM reserve history ({len(codes)} fields, as of December 31, 2024). "
-                    "Check the code: it is the area code and block of the discovery, such as MC807.")
+                    "Check the code: it is usually the area code and block of the discovery, such as MC807.")
         shown = error["candidates"]
         more = f" (the first {len(shown)})" if error["candidate_count"] > len(shown) else ""
         return (f"Input refused. {code} is not one field code; {error['candidate_count']} fields match: {', '.join(shown)}{more}. "

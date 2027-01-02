@@ -130,7 +130,7 @@ function compute(args, snapshot = loadSnapshot()) {
     const matches = codes.filter(c => c.startsWith(code));
     if (!matches.length) {
       throw new RefusedInput(`No field ${code} in the BOEM reserve history (${codes.length} fields, as of December 31, 2024). `
-        + 'Check the code: it is the area code and block of the discovery, such as MC807');
+        + 'Check the code: it is usually the area code and block of the discovery, such as MC807');
     }
     const shown = matches.slice(0, MAX_CANDIDATES);
     throw new RefusedInput(`${code} is not one field code; ${matches.length} fields match: ${shown.join(', ')}`

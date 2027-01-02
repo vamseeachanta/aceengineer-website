@@ -112,6 +112,13 @@ describe('bsee_field_reserves on the BOEM 2024 reserve history', () => {
     expect(r.content[0].text).toMatch(/No field QQ123 in the BOEM reserve history/);
   });
 
+  test('the naming rule is stated as usual only: TS001 is refused, Tiger Shoal is TS000', () => {
+    const r = call({ field: 'TS001' });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/it is usually the area code and block of the discovery, such as MC807/);
+    for (const code of ['TS000', 'LP000', 'CP000', 'BM002']) expect(result({ field: code }).field_code).toBe(code);
+  });
+
   test.each([[{ field: '807' }, /field/], [{ field: 'MC807', year: 2020 }, /year/], [{}, /field: field required/]])(
     '%j is refused by the schema', (args, message) => {
       const r = call(args);

@@ -2179,7 +2179,7 @@
    "arguments": {
     "field": "QQ123"
    },
-   "refused": "Input refused. No field QQ123 in the BOEM reserve history (1343 fields, as of December 31, 2024). Check the code: it is the area code and block of the discovery, such as MC807."
+   "refused": "Input refused. No field QQ123 in the BOEM reserve history (1343 fields, as of December 31, 2024). Check the code: it is usually the area code and block of the discovery, such as MC807."
   },
   {
    "label": "refused: digits only",

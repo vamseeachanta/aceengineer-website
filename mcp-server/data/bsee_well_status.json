@@ -1,0 +1,19 @@
+{
+ "schema": "bsee_well_status_snapshot.v1",
+ "builder": "scripts/mcp/build_bsee_well_status_snapshot.py",
+ "worldenergydata_commit": "a6f4ff07c57ea0da5d585f02ff4a0a2bb50b3739",
+ "csv_file": "bsee_well_status.csv.gz",
+ "csv_sha256": "490df6f26d46e3f97602f0477c3d623db0868b452d816200af7b73d14652f895",
+ "gz_sha256": "6c1b442cf4f4e8beff2f643e0d4d38acd5bc8e4266c6092e28aea74945185ce2",
+ "rows": 55601,
+ "source": {
+  "dataset": "BSEE Borehole raw data (5010.txt)",
+  "address": "https://www.data.bsee.gov/Well/Files/5010delimit.zip",
+  "member": "5010.txt",
+  "member_modified": "2026-12-27T07:59:04",
+  "retrieved": "2026-12-31",
+  "archive_sha256": "34bf09579100b4dc083eca1656543bf9fbd34da426ce78ae1879513e964eb83e",
+  "licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105. BSEE terms: Working database; errors may exist; not a legal document; not for navigational use. No explicit licence stated on download page.",
+  "terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer"
+ }
+}

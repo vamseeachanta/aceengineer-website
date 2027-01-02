@@ -347,6 +347,8 @@ describe('write_report', () => {
     'weather_window windows_truncated', 'decline_and_eur economic_limit_reached',
     'semisub_stability flooded[i].small_angle_differs_more_than_5pct', 'asset_class_value_anchor price_reverts_to_anchor',
     'arc_flash_incident_energy_lee in_ieee_1584_voltage_range', 'casing_kick_tolerance no_tolerance',
+    // A lookup outcome, not a design decision: a missing bore gives found = false, not_found and a warning.
+    'bsee_well_status found',
     'cooling_redundancy_screen subsystems[i].concurrently_maintainable',
     'cooling_redundancy_screen subsystems[i].comparison[i].concurrently_maintainable',
     'critical_power_capacity_screen fault_tolerant',

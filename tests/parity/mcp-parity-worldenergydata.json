@@ -12,6 +12,7 @@
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
+  "bsee_well_status": "The engine reads the CSV text of mcp-server/data/bsee_well_status.csv.gz with its own load_well_status_snapshot. warnings and the snapshot age are given only by the tool.",
   "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles.",
   "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings."
  },
@@ -9376,6 +9377,499 @@
       "interest_check.failures[1].total_pct": 33.33333,
       "interest_check.failures[1].reason": "source records one owner list in parts with different dates",
       "row_count": 18
+     }
+    }
+   ]
+  },
+  "bsee_well_status": {
+   "ported_from": [
+    "worldenergydata.bsee.borehole_status.mcp_tool"
+   ],
+   "outputs": {
+    "bores[].api12": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].bottom_area": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].bottom_block": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].bottom_lease": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].masked_in_source[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].measured_depth_ft": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].spud_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].status_code": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].status_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].status_meaning": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].surface_area": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].surface_block": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].surface_latitude": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same decimal text read as a double by Python float and JavaScript Number"
+    },
+    "bores[].surface_lease": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].surface_longitude": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same decimal text read as a double by Python float and JavaScript Number"
+    },
+    "bores[].total_depth_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].true_vertical_depth_ft": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].water_depth_ft": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].well_name": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "bores[].well_name_suffix": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "found": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "notes[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "query.api": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.address": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.archive_sha256": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.dataset": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.licence": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.member": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.member_modified": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.retrieved": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.terms_url": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "status_definitions_url": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "not_found": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "the tool example: API-12 608124005900, completed (issue #917 golden row)",
+     "arguments": {
+      "api": "608124005900"
+     },
+     "expected": {
+      "query.api": "608124005900",
+      "found": true,
+      "bores[0].api12": "608124005900",
+      "bores[0].well_name": "A012",
+      "bores[0].well_name_suffix": "ST00BP00",
+      "bores[0].status_code": "COM",
+      "bores[0].status_meaning": "Borehole completed",
+      "bores[0].status_date": "2026-05-15",
+      "bores[0].spud_date": "2013-02-24",
+      "bores[0].total_depth_date": "2026-02-07",
+      "bores[0].water_depth_ft": 5189,
+      "bores[0].measured_depth_ft": 23217,
+      "bores[0].true_vertical_depth_ft": 21452,
+      "bores[0].bottom_lease": "G16942",
+      "bores[0].surface_lease": "G16942",
+      "bores[0].surface_area": "WR",
+      "bores[0].surface_block": "0029",
+      "bores[0].bottom_area": "WR",
+      "bores[0].bottom_block": "0029",
+      "bores[0].surface_latitude": 26.932543,
+      "bores[0].surface_longitude": -90.520195,
+      "status_definitions_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields",
+      "notes[0]": "Surface latitude and longitude as published in the BSEE borehole file. The BSEE layout page does not state the datum; it is not converted.",
+      "notes[1]": "Depths as published, in feet. The BSEE layout states feet for true vertical depth only; measured and true vertical depth are from the rig kelly bushing; water depth is water level to mud line.",
+      "source.dataset": "BSEE Borehole raw data (5010.txt)",
+      "source.address": "https://www.data.bsee.gov/Well/Files/5010delimit.zip",
+      "source.member": "5010.txt",
+      "source.member_modified": "2026-12-27T07:59:04",
+      "source.retrieved": "2026-12-31",
+      "source.archive_sha256": "34bf09579100b4dc083eca1656543bf9fbd34da426ce78ae1879513e964eb83e",
+      "source.licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105. BSEE terms: Working database; errors may exist; not a legal document; not for navigational use. No explicit licence stated on download page.",
+      "source.terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer"
+     }
+    },
+    {
+     "label": "10-digit API 6081240020, every bore of the well",
+     "arguments": {
+      "api": "6081240020"
+     },
+     "expected": {
+      "query.api": "6081240020",
+      "found": true,
+      "bores[0].api12": "608124002000",
+      "bores[0].well_name": "002",
+      "bores[0].well_name_suffix": "ST00BP00",
+      "bores[0].status_code": "ST",
+      "bores[0].status_meaning": "Borehole side tracked",
+      "bores[0].status_date": "2006-01-01",
+      "bores[0].spud_date": "2005-08-09",
+      "bores[0].total_depth_date": "2005-12-02",
+      "bores[0].water_depth_ft": 5286,
+      "bores[0].measured_depth_ft": 25933,
+      "bores[0].true_vertical_depth_ft": 25127,
+      "bores[0].bottom_lease": "G16942",
+      "bores[0].surface_lease": "G16942",
+      "bores[0].surface_area": "WR",
+      "bores[0].surface_block": "0029",
+      "bores[0].bottom_area": "WR",
+      "bores[0].bottom_block": "0029",
+      "bores[0].surface_latitude": 26.926951,
+      "bores[0].surface_longitude": -90.5233,
+      "bores[1].api12": "608124002001",
+      "bores[1].well_name": "002",
+      "bores[1].well_name_suffix": "ST01BP00",
+      "bores[1].status_code": "ST",
+      "bores[1].status_meaning": "Borehole side tracked",
+      "bores[1].status_date": "2006-01-15",
+      "bores[1].spud_date": "2006-01-01",
+      "bores[1].total_depth_date": "2006-01-15",
+      "bores[1].water_depth_ft": 5286,
+      "bores[1].measured_depth_ft": 22196,
+      "bores[1].true_vertical_depth_ft": 21497,
+      "bores[1].bottom_lease": "G16942",
+      "bores[1].surface_lease": "G16942",
+      "bores[1].surface_area": "WR",
+      "bores[1].surface_block": "0029",
+      "bores[1].bottom_area": "WR",
+      "bores[1].bottom_block": "0029",
+      "bores[1].surface_latitude": 26.926951,
+      "bores[1].surface_longitude": -90.5233,
+      "bores[2].api12": "608124002002",
+      "bores[2].well_name": "002",
+      "bores[2].well_name_suffix": "ST01BP01",
+      "bores[2].status_code": "ST",
+      "bores[2].status_meaning": "Borehole side tracked",
+      "bores[2].status_date": "2006-03-23",
+      "bores[2].spud_date": "2006-01-15",
+      "bores[2].total_depth_date": "2006-01-17",
+      "bores[2].water_depth_ft": 5286,
+      "bores[2].measured_depth_ft": 22832,
+      "bores[2].true_vertical_depth_ft": 22137,
+      "bores[2].bottom_lease": "G16942",
+      "bores[2].surface_lease": "G16942",
+      "bores[2].surface_area": "WR",
+      "bores[2].surface_block": "0029",
+      "bores[2].bottom_area": "WR",
+      "bores[2].bottom_block": "0029",
+      "bores[2].surface_latitude": 26.926951,
+      "bores[2].surface_longitude": -90.5233,
+      "bores[3].api12": "608124002003",
+      "bores[3].well_name": "002",
+      "bores[3].well_name_suffix": "ST02BP00",
+      "bores[3].status_code": "ST",
+      "bores[3].status_meaning": "Borehole side tracked",
+      "bores[3].status_date": "2006-06-03",
+      "bores[3].spud_date": "2006-03-23",
+      "bores[3].total_depth_date": "2006-04-27",
+      "bores[3].water_depth_ft": 5286,
+      "bores[3].measured_depth_ft": 25750,
+      "bores[3].true_vertical_depth_ft": 24433,
+      "bores[3].bottom_lease": "G16942",
+      "bores[3].surface_lease": "G16942",
+      "bores[3].surface_area": "WR",
+      "bores[3].surface_block": "0029",
+      "bores[3].bottom_area": "WR",
+      "bores[3].bottom_block": "0029",
+      "bores[3].surface_latitude": 26.926951,
+      "bores[3].surface_longitude": -90.5233,
+      "bores[4].api12": "608124002004",
+      "bores[4].well_name": "002",
+      "bores[4].well_name_suffix": "ST03BP00",
+      "bores[4].status_code": "ST",
+      "bores[4].status_meaning": "Borehole side tracked",
+      "bores[4].status_date": "2008-11-25",
+      "bores[4].spud_date": "2006-06-03",
+      "bores[4].total_depth_date": "2006-06-10",
+      "bores[4].water_depth_ft": 5283,
+      "bores[4].measured_depth_ft": 23270,
+      "bores[4].true_vertical_depth_ft": 22500,
+      "bores[4].bottom_lease": "G16942",
+      "bores[4].surface_lease": "G16942",
+      "bores[4].surface_area": "WR",
+      "bores[4].surface_block": "0029",
+      "bores[4].bottom_area": "WR",
+      "bores[4].bottom_block": "0029",
+      "bores[4].surface_latitude": 26.926951,
+      "bores[4].surface_longitude": -90.5233,
+      "bores[5].api12": "608124002005",
+      "bores[5].well_name": "002",
+      "bores[5].well_name_suffix": "ST04BP00",
+      "bores[5].status_code": "PA",
+      "bores[5].status_meaning": "Permanently abandoned",
+      "bores[5].status_date": "2021-04-17",
+      "bores[5].spud_date": "2008-11-25",
+      "bores[5].total_depth_date": "2009-01-02",
+      "bores[5].water_depth_ft": 5283,
+      "bores[5].measured_depth_ft": 23677,
+      "bores[5].true_vertical_depth_ft": 22111,
+      "bores[5].bottom_lease": "G16942",
+      "bores[5].surface_lease": "G16942",
+      "bores[5].surface_area": "WR",
+      "bores[5].surface_block": "0029",
+      "bores[5].bottom_area": "WR",
+      "bores[5].bottom_block": "0029",
+      "bores[5].surface_latitude": 26.926951,
+      "bores[5].surface_longitude": -90.5233,
+      "status_definitions_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields",
+      "notes[0]": "Surface latitude and longitude as published in the BSEE borehole file. The BSEE layout page does not state the datum; it is not converted.",
+      "notes[1]": "Depths as published, in feet. The BSEE layout states feet for true vertical depth only; measured and true vertical depth are from the rig kelly bushing; water depth is water level to mud line.",
+      "source.dataset": "BSEE Borehole raw data (5010.txt)",
+      "source.address": "https://www.data.bsee.gov/Well/Files/5010delimit.zip",
+      "source.member": "5010.txt",
+      "source.member_modified": "2026-12-27T07:59:04",
+      "source.retrieved": "2026-12-31",
+      "source.archive_sha256": "34bf09579100b4dc083eca1656543bf9fbd34da426ce78ae1879513e964eb83e",
+      "source.licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105. BSEE terms: Working database; errors may exist; not a legal document; not for navigational use. No explicit licence stated on download page.",
+      "source.terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer"
+     }
+    },
+    {
+     "label": "leading-zero API-12 012032016500",
+     "arguments": {
+      "api": "012032016500"
+     },
+     "expected": {
+      "query.api": "012032016500",
+      "found": true,
+      "bores[0].api12": "012032016500",
+      "bores[0].well_name": "001",
+      "bores[0].well_name_suffix": "ST00BP00",
+      "bores[0].status_code": "COM",
+      "bores[0].status_meaning": "Borehole completed",
+      "bores[0].status_date": "1993-03-09",
+      "bores[0].spud_date": "1984-09-24",
+      "bores[0].total_depth_date": "1985-03-10",
+      "bores[0].water_depth_ft": 45,
+      "bores[0].measured_depth_ft": 21678,
+      "bores[0].true_vertical_depth_ft": 21675,
+      "bores[0].bottom_lease": "S00538",
+      "bores[0].surface_lease": "S00538",
+      "bores[0].surface_area": "MO",
+      "bores[0].surface_block": "0827",
+      "bores[0].bottom_area": "MO",
+      "bores[0].bottom_block": "0827",
+      "bores[0].surface_latitude": 30.18845,
+      "bores[0].surface_longitude": -87.95863,
+      "status_definitions_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields",
+      "notes[0]": "Surface latitude and longitude as published in the BSEE borehole file. The BSEE layout page does not state the datum; it is not converted.",
+      "notes[1]": "Depths as published, in feet. The BSEE layout states feet for true vertical depth only; measured and true vertical depth are from the rig kelly bushing; water depth is water level to mud line.",
+      "source.dataset": "BSEE Borehole raw data (5010.txt)",
+      "source.address": "https://www.data.bsee.gov/Well/Files/5010delimit.zip",
+      "source.member": "5010.txt",
+      "source.member_modified": "2026-12-27T07:59:04",
+      "source.retrieved": "2026-12-31",
+      "source.archive_sha256": "34bf09579100b4dc083eca1656543bf9fbd34da426ce78ae1879513e964eb83e",
+      "source.licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105. BSEE terms: Working database; errors may exist; not a legal document; not for navigational use. No explicit licence stated on download page.",
+      "source.terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer"
+     }
+    },
+    {
+     "label": "masked depths, API-12 177034089400",
+     "arguments": {
+      "api": "177034089400"
+     },
+     "expected": {
+      "query.api": "177034089400",
+      "found": true,
+      "bores[0].api12": "177034089400",
+      "bores[0].well_name": "C006",
+      "bores[0].well_name_suffix": "ST00BP00",
+      "bores[0].status_code": "CNL",
+      "bores[0].status_meaning": "Borehole cancelled after approval",
+      "bores[0].status_date": "2002-08-28",
+      "bores[0].spud_date": null,
+      "bores[0].total_depth_date": null,
+      "bores[0].water_depth_ft": 52,
+      "bores[0].measured_depth_ft": null,
+      "bores[0].true_vertical_depth_ft": null,
+      "bores[0].bottom_lease": "00184",
+      "bores[0].surface_lease": "G13576",
+      "bores[0].surface_area": "EC",
+      "bores[0].surface_block": "0071",
+      "bores[0].bottom_area": "EC",
+      "bores[0].bottom_block": "0072",
+      "bores[0].surface_latitude": 29.339698,
+      "bores[0].surface_longitude": -92.690207,
+      "bores[0].masked_in_source[0]": "BH Total MD",
+      "bores[0].masked_in_source[1]": "True Vertical Depth",
+      "status_definitions_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields",
+      "notes[0]": "Surface latitude and longitude as published in the BSEE borehole file. The BSEE layout page does not state the datum; it is not converted.",
+      "notes[1]": "Depths as published, in feet. The BSEE layout states feet for true vertical depth only; measured and true vertical depth are from the rig kelly bushing; water depth is water level to mud line.",
+      "source.dataset": "BSEE Borehole raw data (5010.txt)",
+      "source.address": "https://www.data.bsee.gov/Well/Files/5010delimit.zip",
+      "source.member": "5010.txt",
+      "source.member_modified": "2026-12-27T07:59:04",
+      "source.retrieved": "2026-12-31",
+      "source.archive_sha256": "34bf09579100b4dc083eca1656543bf9fbd34da426ce78ae1879513e964eb83e",
+      "source.licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105. BSEE terms: Working database; errors may exist; not a legal document; not for navigational use. No explicit licence stated on download page.",
+      "source.terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer"
+     }
+    },
+    {
+     "label": "addition block, API-12 427024000100: MUA0029 is area MU, block A0029",
+     "arguments": {
+      "api": "427024000100"
+     },
+     "expected": {
+      "query.api": "427024000100",
+      "found": true,
+      "bores[0].api12": "427024000100",
+      "bores[0].well_name": "002",
+      "bores[0].well_name_suffix": "ST00BP00",
+      "bores[0].status_code": "PA",
+      "bores[0].status_meaning": "Permanently abandoned",
+      "bores[0].status_date": "1975-02-25",
+      "bores[0].spud_date": "1974-12-06",
+      "bores[0].total_depth_date": "1975-02-19",
+      "bores[0].water_depth_ft": 240,
+      "bores[0].measured_depth_ft": 13000,
+      "bores[0].true_vertical_depth_ft": 13000,
+      "bores[0].bottom_lease": "DPST",
+      "bores[0].surface_lease": "DPST",
+      "bores[0].surface_area": "MU",
+      "bores[0].surface_block": "A0029",
+      "bores[0].bottom_area": "MU",
+      "bores[0].bottom_block": "A0029",
+      "bores[0].surface_latitude": 27.309911,
+      "bores[0].surface_longitude": -96.639902,
+      "status_definitions_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields",
+      "notes[0]": "Surface latitude and longitude as published in the BSEE borehole file. The BSEE layout page does not state the datum; it is not converted.",
+      "notes[1]": "Depths as published, in feet. The BSEE layout states feet for true vertical depth only; measured and true vertical depth are from the rig kelly bushing; water depth is water level to mud line.",
+      "source.dataset": "BSEE Borehole raw data (5010.txt)",
+      "source.address": "https://www.data.bsee.gov/Well/Files/5010delimit.zip",
+      "source.member": "5010.txt",
+      "source.member_modified": "2026-12-27T07:59:04",
+      "source.retrieved": "2026-12-31",
+      "source.archive_sha256": "34bf09579100b4dc083eca1656543bf9fbd34da426ce78ae1879513e964eb83e",
+      "source.licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105. BSEE terms: Working database; errors may exist; not a legal document; not for navigational use. No explicit licence stated on download page.",
+      "source.terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer"
+     }
+    },
+    {
+     "label": "unknown API-12 608124999999, found false",
+     "arguments": {
+      "api": "608124999999"
+     },
+     "expected": {
+      "query.api": "608124999999",
+      "found": false,
+      "status_definitions_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=boreholeFields",
+      "notes[0]": "Surface latitude and longitude as published in the BSEE borehole file. The BSEE layout page does not state the datum; it is not converted.",
+      "notes[1]": "Depths as published, in feet. The BSEE layout states feet for true vertical depth only; measured and true vertical depth are from the rig kelly bushing; water depth is water level to mud line.",
+      "source.dataset": "BSEE Borehole raw data (5010.txt)",
+      "source.address": "https://www.data.bsee.gov/Well/Files/5010delimit.zip",
+      "source.member": "5010.txt",
+      "source.member_modified": "2026-12-27T07:59:04",
+      "source.retrieved": "2026-12-31",
+      "source.archive_sha256": "34bf09579100b4dc083eca1656543bf9fbd34da426ce78ae1879513e964eb83e",
+      "source.licence": "US Government work (BSEE, US Department of the Interior); 17 U.S.C. 105. BSEE terms: Working database; errors may exist; not a legal document; not for navigational use. No explicit licence stated on download page.",
+      "source.terms_url": "https://www.data.bsee.gov/Main/HtmlPage.aspx?page=Disclaimer",
+      "not_found": "API 608124999999 not found in the BSEE borehole snapshot"
      }
     }
    ]

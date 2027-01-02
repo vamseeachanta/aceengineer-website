@@ -1,0 +1,45 @@
+'use strict';
+
+// Report entries for bsee_well_status (format in README.md).
+module.exports = {
+  labels: {
+    api: ['API well number', '—', '—'],
+    found: ['Bore found in the snapshot', '—', '—'],
+    not_found: ['Not-found note', '—', '—'],
+    bores: ['Bores', '—', '—'],
+    api12: ['API-12 bore number', '—', '—'],
+    well_name: ['Well name', '—', '—'],
+    well_name_suffix: ['Well name suffix (sidetrack and bypass)', '—', '—'],
+    status_code: ['BSEE status code', '—', '—'],
+    status_meaning: ['Status', '—', '—'],
+    status_date: ['Status date', '—', '—'],
+    spud_date: ['Spud date', '—', '—'],
+    total_depth_date: ['Total depth date', '—', '—'],
+    water_depth_ft: ['Water depth', 'WD', 'ft'],
+    measured_depth_ft: ['Measured depth from the kelly bushing', 'MD', 'ft'],
+    true_vertical_depth_ft: ['True vertical depth from the kelly bushing', 'TVD', 'ft'],
+    bottom_lease: ['Bottom lease', '—', '—'],
+    surface_lease: ['Surface lease', '—', '—'],
+    surface_area: ['Surface area', '—', '—'],
+    surface_block: ['Surface block', '—', '—'],
+    bottom_area: ['Bottom area', '—', '—'],
+    bottom_block: ['Bottom block', '—', '—'],
+    surface_latitude: ['Surface latitude (datum absent from file layout)', 'φ', 'deg'],
+    surface_longitude: ['Surface longitude (datum absent from file layout)', 'λ', 'deg'],
+    masked_in_source: ['Fields BSEE masks', '—', '—'],
+    status_definitions_url: ['Status code definitions', '—', '—'],
+    member: ['File in the archive', '—', '—'],
+    member_modified: ['File date in the archive', '—', '—'],
+    archive_sha256: ['Archive checksum', '—', '—'],
+    terms_url: ['BSEE terms', '—', '—'],
+  },
+  plot: () => ({
+    checked: i => `the BSEE borehole record of API ${i.api}`,
+    still: 'the current status with the operator or BSEE, and the coordinate datum before any position is used',
+    limit: { none: 'No limit is an input: the tool reports published values, it gives no verdict.' },
+    sweep: { none: 'No input is swept: the tool reads published values.' },
+  }),
+  primary: 'found',
+  answer: (i, r) => (r.found ? `API ${i.api}: ${r.bores.length} bore(s); first ${r.bores[0].api12}, ${r.bores[0].status_meaning}.`
+    : `API ${i.api} is not in the BSEE borehole snapshot.`),
+};

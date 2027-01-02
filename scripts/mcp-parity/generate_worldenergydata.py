@@ -262,6 +262,52 @@ def metocean_weibull_hs(a):
     }
 
 
+@functools.cache
+def well_status_rows():
+    """The bundled BSEE borehole rows, read and checked by the engine's own snapshot reader."""
+    import hashlib
+    import io
+
+    from worldenergydata.bsee.borehole_status import load_well_status_snapshot
+
+    about = json.loads((ROOT / "mcp-server" / "data" / "bsee_well_status.json").read_text(encoding="utf-8"))
+    raw = gzip.decompress((ROOT / "mcp-server" / "data" / about["csv_file"]).read_bytes())
+    if hashlib.sha256(raw).hexdigest() != about["csv_sha256"]:
+        raise SystemExit("mcp-server/data/bsee_well_status.csv.gz does not match its csv_sha256")
+    return load_well_status_snapshot(io.StringIO(raw.decode("utf-8"))), about["source"]
+
+
+def layout_area_block(bores, rows):
+    """Area and block cut at the 2-character area of the BSEE borehole layout.
+
+    The engine's _area_block splits the cell on spaces, so an addition block (MUA0029: area MU,
+    block A0029) comes back as area MUA0029 and no block. The layout
+    (https://www.data.bsee.gov/Main/HtmlPage.aspx?page=borehole) gives area 2 characters and block 6;
+    the tool follows the layout, and this stated departure is applied to the engine's values here.
+    """
+    by_api = {row["API Well Number"]: row for row in rows}
+    for bore in bores:
+        row = by_api[bore["api12"]]
+        for side in ("surface", "bottom"):
+            cell = row[f"{side.capitalize()} Area + Block"]
+            bore[f"{side}_area"] = cell[:2].strip() or None
+            bore[f"{side}_block"] = cell[2:].strip() or None
+    return bores
+
+
+def bsee_well_status(a):
+    from worldenergydata.bsee.borehole_status import mcp_tool
+
+    rows, source = well_status_rows()
+    r = mcp_tool(dict(a), rows=rows, source=source)
+    layout_area_block(r.get("bores", []), rows)
+    if "error" in r:
+        raise ValueError(r["error"]["message"])
+    # The tool names message not_found: the shared report label gives message another meaning.
+    out = {k: r[k] for k in ("query", "found", "bores", "status_definitions_url", "notes", "source") if k in r}
+    return out | ({"not_found": r["message"]} if "message" in r else {})
+
+
 def safety_incidence_rate(a):
     from worldenergydata.hse.incidence_rate import incidence_rate
     from worldenergydata.hse.peer_quartiles import peer_quartiles
@@ -312,6 +358,7 @@ ADAPTERS = {
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
     "bsee_lease_history": bsee_lease_history,
+    "bsee_well_status": bsee_well_status,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
     "after_tax_field_value": after_tax_field_value,

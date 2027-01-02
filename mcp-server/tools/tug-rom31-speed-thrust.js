@@ -4,6 +4,10 @@
 // Port of digitalmodel.tug.rom31_speed_thrust.ahead_thrust_at_speed (#8007, #8036, part of digitalmodel#7718), with
 // the same readings and order of arithmetic. Values and figure locators of ROM 3.1-99 only.
 
+const { pyRound } = require('../numeric');
+const { validate } = require('../validate');
+const { RefusedInput } = require('./common');
+
 const ROM = 'Puertos del Estado ROM 3.1-99 (Spanish edition): Figure 5.05, p. 154';
 
 // rom31_speed_thrust.LEGEND: the Figure 5.05 legend (Spanish) by curve key.
@@ -89,9 +93,14 @@ function interp(pts, x) {
   throw new Error('unreachable');
 }
 
+// A Figure 5.05 propeller key, finite speed fraction in [0, 1] and optional finite pull in (0, 500] t.
+// The schema allows the shared relative tolerance at inclusive bounds.
 function compute(a) {
-  // Rounded to 9 decimals, as in the engine, so that station fractions such as 0.55 land on their station.
-  const x = Number((Math.min(a.speed_fraction, 1) * 100.0).toFixed(9));
+  const problem = validate(inputSchema, a);
+  if (problem) throw new RefusedInput(problem);
+
+  // Clamp a tolerated overrun before rounding the percentage to nine places, ties to even.
+  const x = pyRound(Math.min(a.speed_fraction, 1) * 100, 9);
   const bp = a.bollard_pull_t === undefined ? null : a.bollard_pull_t;
   const curve = CURVES[a.propeller];
   const start = curve[0][1];
@@ -132,11 +141,13 @@ function compute(a) {
   }
   return {
     result,
-    method: 'ROM 3.1-99 Figure 5.05 (p. 154): ahead thrust in percent against tug speed in percent for a 2000 CV '
-      + 'tug, six propulsion systems, read from the scanned figure. From 0 to 55 % speed each curve is read '
-      + 'separately (±1.0 point) and interpolated linearly between 5 % stations; from 55 % to 90 % the lines '
-      + 'are not resolved and only the band of all lines is given; from 90 % to 100 % one common line runs to '
-      + 'zero thrust (±1.5 points). The fraction of the curve own zero-speed value scales an optional bollard pull.',
+    method: 'ROM 3.1-99 Figure 5.05 (p. 154) compares ahead thrust against speed for six propulsion systems on a '
+      + '2000 CV tug. From 0 to 55 % speed, the tool interpolates linearly between readings from the scanned '
+      + 'figure (±1.0 point). Stations are normally 5 percentage points apart. In the digitised data, '
+      + 'curve 6 (Voith-Schneider) has no station at 35 % speed, so the tool '
+      + 'interpolates across the 10-point gap from 30 % to 40 %. Between 55 % and 90 % only the band of all '
+      + 'six curves is resolved. From 90 % to 100 % one common line runs to zero thrust (±1.5 points). '
+      + 'The ratio of thrust to the curve’s zero-speed value scales the optional bollard pull.',
     references: [
       `${ROM} (ahead thrust against tug speed, 2000 CV tug)`,
       'ROM 3.1-99 5.4.4 (p. 159) refers to these curves for the pull at speeds other than zero',
@@ -186,7 +197,7 @@ module.exports = {
     known_limits: [
       'Read from a figure drawn for a 2000 CV tug; tugs of other power are not covered, and the scaling of the curve to them is not established.',
       'Digitised curve points carry a reading uncertainty of about 1 point of thrust; from 55 % to 90 % speed only the band of all lines is given, not one value.',
-      'The reference speed for 100 % is not stated in the figure: not established.',
+      'Figure 5.05 does not specify the reference speed for 100 %. Equating it with the tug’s full speed is an assumption.',
       'Ahead thrust only: push in push mode and thrust in other directions are not covered.',
     ],
   },
@@ -197,7 +208,7 @@ module.exports = {
       summary: 'Ahead thrust of a tug at a speed, as a percent of the figure 100 % mark and as a fraction of its own '
         + 'bollard pull, by ROM 3.1-99 Figure 5.05 for six propulsion systems.',
       basis: 'ROM 3.1-99 Figure 5.05, as ported by digitalmodel',
-      example: 'A fixed-pitch tug of 30 t bollard pull runs at a quarter of its full speed. What ahead thrust does ROM 3.1 give?',
+      example: 'A fixed-pitch tug with 30 t of bollard pull runs at 25% of Figure 5.05’s reference speed. What ahead thrust does ROM 3.1 give?',
     },
   },
 };

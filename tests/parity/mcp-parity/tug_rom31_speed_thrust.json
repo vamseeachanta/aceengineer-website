@@ -4,7 +4,7 @@
   "repository": "https://github.com/vamseeachanta/digitalmodel",
   "commit": "8617944ab534107e0aa7a3abf37030189f289039",
   "commit_is_origin_main": true,
-  "generated": "2026-12-26",
+  "generated": "2027-01-01",
   "python": "3.12.3"
  },
  "ported_from": [
@@ -226,6 +226,27 @@
     "thrust_percent": 19.2,
     "fraction_of_own_bollard_pull": 0.23357664233576642,
     "thrust_t": 4.671532846715328,
+    "uncertainty_percent": 1.5,
+    "band_percent_low": null,
+    "band_percent_high": null,
+    "status": "common"
+   }
+  },
+  {
+   "label": "Fixed pitch, 30 t, exact tie at 99.9814453125 % speed",
+   "arguments": {
+    "propeller": "fixed_pitch",
+    "speed_fraction": 0.999814453125,
+    "bollard_pull_t": 30
+   },
+   "expected": {
+    "propeller": "fixed_pitch",
+    "legend": "1. Hélices de paso fijo",
+    "speed_percent": 99.981445312,
+    "zero_speed_thrust_percent": 99.7,
+    "thrust_percent": 0.09128906495997491,
+    "fraction_of_own_bollard_pull": 0.0009156375622866088,
+    "thrust_t": 0.027469126868598266,
     "uncertainty_percent": 1.5,
     "band_percent_low": null,
     "band_percent_high": null,

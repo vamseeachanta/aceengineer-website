@@ -217,6 +217,40 @@
     },
     "cycles": 500
    }
+  },
+  {
+   "label": "Nearly fully reversed load, mean 1e-6 MPa: Gerber stays at Se / sa = 3 (digitalmodel test_fatigue_margin_gerber_stability_8062)",
+   "arguments": {
+    "stress_amplitude_mpa": 70,
+    "ultimate_strength_mpa": 690,
+    "endurance_limit_mpa": 210,
+    "yield_strength_mpa": 580,
+    "mean_stress_mpa": 1e-06
+   }
+  },
+  {
+   "label": "Nearly fully reversed load, mean 1e-4 MPa: Gerber stays at Se / sa = 3 (digitalmodel test_fatigue_margin_gerber_stability_8062)",
+   "arguments": {
+    "stress_amplitude_mpa": 70,
+    "ultimate_strength_mpa": 690,
+    "endurance_limit_mpa": 210,
+    "yield_strength_mpa": 580,
+    "mean_stress_mpa": 0.0001
+   }
+  },
+  {
+   "label": "The tool example with a round-off mean of 1e-14 MPa: Gerber stays at 0.9, not 0",
+   "arguments": {
+    "stress_amplitude_mpa": 200,
+    "mean_stress_mpa": 1e-14,
+    "ultimate_strength_mpa": 450,
+    "yield_strength_mpa": 300,
+    "endurance_limit_mpa": 225,
+    "surface_and_size_factors": {
+     "ka": 0.8
+    },
+    "cycles": 100000
+   }
   }
  ]
 }

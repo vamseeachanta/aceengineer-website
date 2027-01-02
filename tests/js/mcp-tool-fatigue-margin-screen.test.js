@@ -130,4 +130,82 @@ describe('fatigue_margin_screen', () => {
     expect(out.result.factor_of_safety.goodman).toBeCloseTo(SE / 200, 12);
     expect(out.warnings.join(' ')).toMatch(/compressive mean stress/);
   });
+  // After-merge read of #612: 0.5 (Sut/sm)^2 (sa/Se) (-1 + sqrt(1 + r^2)) cancels for a small positive mean, so Gerber
+  // came out 0 and governed. Comparator: the Gerber criterion itself, n sa / Se + (n sm / Sut)^2 = 1, solved by hand for
+  // the positive root (digitalmodel tests/fatigue/test_fatigue_margin_gerber_stability_8062.py, same case and means).
+  describe('Gerber factor at a small positive mean stress (digitalmodel #8062, #8101)', () => {
+    const DM = { stress_amplitude_mpa: 70, ultimate_strength_mpa: 690, endurance_limit_mpa: 210, yield_strength_mpa: 580 };
+    const ZERO_MEAN = 210 / 70; // Se / sa = 3
+
+    test.each([1e-14, 1e-9, 1e-6, 1e-5, 1e-4, 1e-3, 0.01, 0.1])('mean %p MPa keeps Gerber at Se / sa = 3', mean => {
+      const fos = ok({ ...DM, mean_stress_mpa: mean }).result.factor_of_safety;
+      expect(Math.abs(fos.gerber / ZERO_MEAN - 1)).toBeLessThan(1e-6);
+    });
+
+    test.each([1e-6, 1e-4, 0.01, 1, 60, 300])('mean %p MPa: Gerber satisfies its own criterion', mean => {
+      const n = ok({ ...DM, mean_stress_mpa: mean }).result.factor_of_safety.gerber;
+      expect(Math.abs((n * 70) / 210 + ((n * mean) / 690) ** 2 - 1)).toBeLessThan(1e-9);
+    });
+
+    test.each([1e-14, 1e-9, 1e-6, 1e-4, 1e-3, 0.01, 1, 60, 300])('mean %p MPa: Gerber is never below Goodman', mean => {
+      const fos = ok({ ...DM, mean_stress_mpa: mean }).result.factor_of_safety;
+      expect(fos.gerber).toBeGreaterThanOrEqual(fos.goodman - 1e-12);
+    });
+
+    test.each([1e-14, 1e-9, 1e-6, 1e-4])('the page example with mean %p MPa: Gerber near 0.9, never governing at 0', mean => {
+      const r = ok({ ...CASE, mean_stress_mpa: mean }).result;
+      expect(Math.abs(r.factor_of_safety.gerber / (SE / 200) - 1)).toBeLessThan(1e-6);
+      expect(r.factor_of_safety.gerber).toBeGreaterThanOrEqual(r.factor_of_safety.goodman - 1e-12);
+      expect(r.governing_factor_of_safety).toBeGreaterThan(0.78);
+    });
+
+    test('mean 60 MPa is unchanged (digitalmodel 2.819650, Goodman 2.379310)', () => {
+      const fos = ok({ ...DM, mean_stress_mpa: 60 }).result.factor_of_safety;
+      expect(Math.abs(fos.gerber - 2.81965)).toBeLessThan(5e-7);
+      expect(Math.abs(fos.goodman - 2.37931)).toBeLessThan(5e-7);
+    });
+
+    test('mean exactly 0: Gerber = Goodman = Se / sa exactly', () => {
+      const fos = ok({ ...DM, mean_stress_mpa: 0 }).result.factor_of_safety;
+      expect(fos.gerber).toBe(ZERO_MEAN);
+      expect(fos.goodman).toBe(ZERO_MEAN);
+    });
+  });
+  // Input domain: finite JSON numbers within the schema bounds, or text that is exactly a plain number (coerce.js).
+  // Booleans, other text, null, arrays and objects are refused for every field, through the server and in compute().
+  describe('input domain', () => {
+    const FIELDS = ['stress_amplitude_mpa', 'mean_stress_mpa', 'ultimate_strength_mpa', 'endurance_limit_mpa', 'kt',
+      'cycles', 'yield_strength_mpa', 'notch_sensitivity', 'fatigue_strength_fraction', 'surface_and_size_factors.ka'];
+    const put = (args, field, v) => (field.includes('.')
+      ? { ...args, surface_and_size_factors: { ...args.surface_and_size_factors, [field.split('.')[1]]: v } }
+      : { ...args, [field]: v });
+
+    test.each(FIELDS)('%s: wrong kinds are refused through the server', field => {
+      for (const bad of [true, false, 'x', 'NaN', 'Infinity', '1,000', '0x10', '50 MPa', '2026-12-31', '', null, [50], {}]) {
+        const reply = call('fatigue_margin_screen', put(CASE, field, bad));
+        expect(reply.isError).toBe(true);
+        expect(reply.structuredContent).toBeUndefined();
+      }
+    });
+
+    test.each(FIELDS)('%s: a direct compute() call refuses NaN, infinities, null, booleans, text, BigInt and dates', field => {
+      for (const bad of [NaN, Infinity, -Infinity, null, true, false, '50', 1n, new Date(0), [50], {}]) {
+        expect(() => tool.compute(put(CASE, field, bad))).toThrow(/Input refused/);
+      }
+    });
+
+    test('a direct compute() call refuses a missing required field, an unknown field and the cross-checks', () => {
+      const { mean_stress_mpa: _m, ...noMean } = CASE;
+      expect(() => tool.compute(noMean)).toThrow(/mean_stress_mpa: field required/);
+      expect(() => tool.compute({ ...CASE, gerber: 1 })).toThrow(/Input refused/);
+      expect(() => tool.compute({ ...CASE, yield_strength_mpa: 500 })).toThrow(/must not exceed ultimate/);
+      expect(() => tool.compute({ ...CASE, stress_amplitude_mpa: 400 })).toThrow(/nominal tensile peak/);
+      expect(() => tool.compute(null)).toThrow(/JSON object/);
+    });
+
+    test('plain-number text is read as the number through the server', () => {
+      const r = ok({ ...CASE, mean_stress_mpa: '1e-9' }).result;
+      expect(Math.abs(r.factor_of_safety.gerber / (SE / 200) - 1)).toBeLessThan(1e-6);
+    });
+  });
 });

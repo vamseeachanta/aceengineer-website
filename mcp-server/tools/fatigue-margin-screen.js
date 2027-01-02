@@ -1,8 +1,11 @@
 'use strict';
 
 // Fatigue margin screen of an unwelded part: Goodman, Gerber and Soderberg factors of safety, Basquin life and
-// margin at a cycle count. Port of digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen (#8070, part of
+// margin at a cycle count. Port of digitalmodel.fatigue.fatigue_margin.fatigue_margin_screen (digitalmodel#8070, part of
 // digitalmodel#8062). Material strengths are user inputs; no data are held.
+
+const { RefusedInput } = require('./common');
+const { validate } = require('../validate');
 
 const MARIN_KEYS = ['ka', 'kb', 'kc', 'kd', 'ke', 'kf'];
 const MARIN_NAMES = { ka: 'Surface', kb: 'Size', kc: 'Load', kd: 'Temperature', ke: 'Reliability', kf: 'Miscellaneous' };
@@ -75,7 +78,14 @@ function crossCheck(a) {
   return null;
 }
 
+// Accepted domain: a JSON object that passes validate(inputSchema) and crossCheck, the checks the server runs first:
+// finite JSON numbers within each field's bounds (mean stress -5000 to 5000 MPa, strengths in (0, 5000] MPa, Marin
+// factors in (0, 1], Kt 1 to 20, q 0 to 1, f in (0, 1], cycles in (0, 1e12]), Sy <= Sut, Se < f Sut, Kf sm < Sut and
+// sm + sa < Sut. They are repeated here so a direct call refuses booleans, text, null, NaN, infinities, BigInt,
+// dates, arrays, objects, out-of-range numbers and unknown fields the same way.
 function compute(a) {
+  const problem = validate(inputSchema, a) || crossCheck(a);
+  if (problem) throw new RefusedInput(problem);
   const { kt, cycles: nReq, q, f } = defaults(a);
   const saNom = a.stress_amplitude_mpa;
   const smNom = a.mean_stress_mpa;
@@ -104,7 +114,9 @@ function compute(a) {
   } else {
     nGood = 1.0 / (sa / se + sm / sut);
     const r = (2.0 * sm * se) / (sut * sa);
-    nGerb = 0.5 * (sut / sm) ** 2 * (sa / se) * (-1.0 + Math.sqrt(1.0 + r * r));
+    // Rationalised positive root of n sa / Se + (n sm / Sut)^2 = 1, as in digitalmodel b89e84715b (#8101). The equal form
+    // 0.5 (Sut / sm)^2 (sa / Se) (-1 + sqrt(1 + r^2)) cancels for a small mean: 1 + r^2 rounds to 1 and n came out 0.
+    nGerb = 2.0 * (se / sa) / (1.0 + Math.sqrt(1.0 + r * r));
     nSod = sy !== null ? 1.0 / (sa / se + sm / sy) : null;
   }
 
@@ -180,7 +192,8 @@ function compute(a) {
     },
     method: 'Stress-life method of Shigley Ch. 6. Corrected endurance limit Se = (product of Marin factors) x Se\'. '
       + 'Both stresses are multiplied by Kf = 1 + q (Kt - 1). Modified Goodman 1 / n = sa / Se + sm / Sut; Soderberg '
-      + '1 / n = sa / Se + sm / Sy; Gerber n = (1/2) (Sut / sm)^2 (sa / Se) (-1 + sqrt(1 + (2 sm Se / (Sut sa))^2)); for a '
+      + '1 / n = sa / Se + sm / Sy; Gerber n = (1/2) (Sut / sm)^2 (sa / Se) (-1 + sqrt(1 + r^2)) with r = 2 sm Se / (Sut sa), '
+      + 'evaluated as n = 2 (Se / sa) / (1 + sqrt(1 + r^2)), which does not cancel for a small mean; for a '
       + 'compressive mean n = Se / sa (no benefit taken). The governing criterion is the lowest fatigue factor. '
       + 'Yield is checked separately on the Kf stresses and the absolute elastic peak with Kt. Basquin line '
       + 'Sf = a N^b through (1e3, f Sut) and (1e6, Se); life from the Goodman equivalent reversed stress '
@@ -189,7 +202,7 @@ function compute(a) {
     citations: [{
       code_id: "Shigley's Mechanical Engineering Design", publisher: 'McGraw-Hill (Budynas and Nisbett)', revision: '10th ed.',
       section: 'Ch. 6 (stress-life method; fluctuating-stress criteria)',
-      note: 'Chapter-level locators as ported by digitalmodel fatigue.fatigue_margin (#8070); equation numbers not checked against the text.',
+      note: 'Chapter-level locators as ported by digitalmodel fatigue.fatigue_margin (digitalmodel #8070); equation numbers not checked against the text.',
     }],
     assumptions: [
       'Unwelded parent material: the mean-stress criteria do not apply to as-welded details (use sn_fatigue_life with a weld class).',

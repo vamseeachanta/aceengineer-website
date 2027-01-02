@@ -15,8 +15,8 @@ NEWSLETTER = (CONTENT / "newsletter/issue-002-energy-street/index.html").read_te
 FINAL_COUNT = ceil(1892.052 / 3.183997)
 
 
-def test_section_three_uses_governing_jacket_count():
-    section = ARTICLE.split('<h2 id="s1">')[1].split("</ul>")[0]
+def test_sizing_method_uses_governing_jacket_count():
+    section = ARTICLE.split('<h3 id="sizing">')[1].split("</ul>")[0]
     assert f"84.1 m jacket, final current governs at {FINAL_COUNT} anodes" in section
 
 

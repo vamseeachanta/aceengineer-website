@@ -2049,6 +2049,146 @@
       ]
     },
     {
+      "name": "blowdown_fire_screen",
+      "title": "Fire heat-up and time to rupture of a vessel wall during blowdown",
+      "domain": "technical_safety",
+      "purpose": "Vessel wall heat-up in a fire and time to rupture during blowdown: lumped wall, hoop stress.",
+      "inputs": [
+        {
+          "name": "q_kw_m2",
+          "type": "number",
+          "unit": "kW/m2",
+          "required": true,
+          "description": "[kW/m2]"
+        },
+        {
+          "name": "wt_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "od_m",
+          "type": "number",
+          "unit": "m",
+          "required": true,
+          "description": "[m]"
+        },
+        {
+          "name": "rho_kg_m3",
+          "type": "number",
+          "unit": "kg/m3",
+          "required": true,
+          "description": "[kg/m3]"
+        },
+        {
+          "name": "cp_j_kg_k",
+          "type": "number",
+          "unit": "J/(kg K)",
+          "required": true,
+          "description": "[J/(kg K)]"
+        },
+        {
+          "name": "k_w_m_k",
+          "type": "number",
+          "unit": "W/(m K)",
+          "required": true,
+          "description": "[W/(m K)]"
+        },
+        {
+          "name": "alpha",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "eps",
+          "type": "number",
+          "unit": "-",
+          "required": true,
+          "description": "[-]"
+        },
+        {
+          "name": "h_w_m2_k",
+          "type": "number",
+          "unit": "W/(m2 K)",
+          "required": true,
+          "description": "[W/(m2 K)]"
+        },
+        {
+          "name": "wall_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        },
+        {
+          "name": "sink_c",
+          "type": "number",
+          "unit": "degC",
+          "required": true,
+          "description": "[degC]"
+        },
+        {
+          "name": "p0_mpa",
+          "type": "number",
+          "unit": "MPa",
+          "required": true,
+          "description": "[MPa]"
+        },
+        {
+          "name": "p_curve",
+          "type": "array",
+          "unit": "s, MPa",
+          "required": true,
+          "description": "[s, MPa]"
+        },
+        {
+          "name": "s_curve",
+          "type": "array",
+          "unit": "degC, MPa",
+          "required": true,
+          "description": "[degC, MPa]"
+        },
+        {
+          "name": "delay_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "[s]"
+        },
+        {
+          "name": "fire_s",
+          "type": "number",
+          "unit": "s",
+          "required": true,
+          "description": "[s]"
+        }
+      ],
+      "method_references": [
+        "Incropera, DeWitt, Bergman and Lavine, Fundamentals of Heat and Mass Transfer, 6th ed. (2007), Chapter 5, Transient Conduction (sections 5.2 and 5.3 assumed)",
+        "Young and Budynas, Roark's Formulas for Stress and Strain, 7th ed. (2002), Chapter 13, pressure vessels and pipes (Table 13.1 assumed)",
+        "digitalmodel technical_safety.blowdown_screen.screen_time_to_rupture"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.technical_safety.blowdown_screen.screen_time_to_rupture"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "Closed forms of the digitalmodel tests: with no losses the wall heats at alpha q / (rho c t) = 100,000 / 39,250 = 2.5478 K/s, so a 10 mm steel wall at 10 MPa (hoop stress 250 MPa) reaches the 320 degC strength of 250 MPa after 117.75 s; blowing down from 0 s to 2 MPa (50 MPa) moves rupture to 720 degC, 274.75 s. No published fire test or worked example is pinned."
+      },
+      "known_limits": [
+        "The incident flux is the user's: the edition-keyed flux choice and water-deluge credit of digitalmodel fire_heat_load are not ported.",
+        "The need for blowdown and its start delay are the user's: digitalmodel screen_blowdown_need is not ported.",
+        "One lumped wall section, dry inside; no heat to the contents, no creep, no longitudinal or local stress."
+      ]
+    },
+    {
       "name": "bollard_pull_required",
       "title": "Bollard pull required to hold a tow (DNV-RP-H103)",
       "domain": "tug",

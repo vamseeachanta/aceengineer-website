@@ -1,8 +1,6 @@
-"""The MCP sweep catches a wrong value and an input only digitalmodel refuses (#365).
+"""MCP sweep checks (#365). The blowdown adapter tests also run with digitalmodel installed."""
 
-The engine is replaced by a stub, so these tests need Node but not digitalmodel.
-"""
-
+import datetime as dt
 import json
 import math
 import subprocess
@@ -18,6 +16,39 @@ sys.path.insert(0, str(ROOT / "scripts" / "mcp-parity"))
 import sweep  # noqa: E402
 
 TOOLS = sweep.load_tools()
+
+
+def test_blowdown_adapter_preserves_numpy_integers_in_scalars_and_pairs():
+    pytest.importorskip("digitalmodel")
+    np = pytest.importorskip("numpy")
+    tool = "blowdown_fire_screen"
+    args = TOOLS[tool]["cases"][0]["arguments"]
+    adapter = sweep.Adapters()[tool]
+    converted = {key: np.int32(value) if isinstance(value, int) else value for key, value in args.items()}
+    for key in ("p_curve", "s_curve"):
+        converted[key] = np.array(args[key], dtype=np.int32)
+    assert adapter(converted) == adapter(args)
+
+
+def test_blowdown_adapter_rejects_non_real_or_missing_values_by_input():
+    pytest.importorskip("digitalmodel")
+    np = pytest.importorskip("numpy")
+    tool = "blowdown_fire_screen"
+    args = TOOLS[tool]["cases"][0]["arguments"]
+    adapter = sweep.Adapters()[tool]
+    for bad in (np.bool_(True), True, np.ma.masked, np.nan, None, np.inf, dt.timedelta(seconds=1),
+                np.timedelta64(1), dt.datetime(2026, 1, 1), np.datetime64("2026-01-01"),
+                1 + 2j, np.complex128(1 + 2j), "1 MPa"):
+        for key, value in args.items():
+            if key in ("p_curve", "s_curve"):
+                for j in (0, 1):
+                    curve = [row.copy() for row in value]
+                    curve[1][j] = bad
+                    with pytest.raises((TypeError, ValueError), match=rf"{key}\.1\.{j}"):
+                        adapter({**args, key: curve})
+            else:
+                with pytest.raises((TypeError, ValueError), match=key):
+                    adapter({**args, key: bad})
 
 
 @pytest.mark.parametrize("changes", [

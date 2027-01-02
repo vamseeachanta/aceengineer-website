@@ -1,0 +1,127 @@
+{
+ "guidance": [
+  "fire heat-up",
+  "rupture time",
+  "blowdown"
+ ],
+ "fields": {
+  "$": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "q_kw_m2",
+    "wt_m",
+    "od_m",
+    "rho_kg_m3",
+    "cp_j_kg_k",
+    "k_w_m_k",
+    "alpha",
+    "eps",
+    "h_w_m2_k",
+    "wall_c",
+    "sink_c",
+    "p0_mpa",
+    "p_curve",
+    "s_curve",
+    "delay_s",
+    "fire_s"
+   ]
+  },
+  "$.q_kw_m2": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "kW/m2"
+  },
+  "$.wt_m": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "m"
+  },
+  "$.od_m": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "m"
+  },
+  "$.rho_kg_m3": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "kg/m3"
+  },
+  "$.cp_j_kg_k": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "J/(kg K)"
+  },
+  "$.k_w_m_k": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "W/(m K)"
+  },
+  "$.alpha": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1,
+   "unit": "-"
+  },
+  "$.eps": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1,
+   "unit": "-"
+  },
+  "$.h_w_m2_k": {
+   "type": "number",
+   "minimum": 0,
+   "unit": "W/(m2 K)"
+  },
+  "$.wall_c": {
+   "type": "number",
+   "exclusiveMinimum": -273.15,
+   "unit": "degC"
+  },
+  "$.sink_c": {
+   "type": "number",
+   "exclusiveMinimum": -273.15,
+   "unit": "degC"
+  },
+  "$.p0_mpa": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "MPa"
+  },
+  "$.p_curve": {
+   "type": "array",
+   "unit": "s, MPa"
+  },
+  "$.p_curve[]": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "$.p_curve[][]": {
+   "type": "number"
+  },
+  "$.s_curve": {
+   "type": "array",
+   "unit": "degC, MPa"
+  },
+  "$.s_curve[]": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "$.s_curve[][]": {
+   "type": "number"
+  },
+  "$.delay_s": {
+   "type": "number",
+   "minimum": 0,
+   "unit": "s"
+  },
+  "$.fire_s": {
+   "type": "number",
+   "minimum": 0,
+   "unit": "s"
+  }
+ }
+}

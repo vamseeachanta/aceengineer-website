@@ -40,8 +40,8 @@ const PUBLIC_DOMAINS = [
   'economics', 'fatigue', 'field_development', 'geotechnical', 'hse', 'hydrodynamics', 'hydrostatics', 'infrastructure',
   'lifting_lug',
   'marine_operations', 'marine_ops', 'materials', 'metocean', 'modules', 'naval_architecture', 'power', 'process_piping',
-  'production_engineering', 'riser', 'specialized', 'structural', 'subsea', 'thermal', 'tug', 'viv_screening',
-  'weather_window', 'well', 'wind_energy', 'wind_propulsion',
+  'production_engineering', 'riser', 'specialized', 'structural', 'subsea', 'technical_safety', 'thermal', 'tug',
+  'viv_screening', 'weather_window', 'well', 'wind_energy', 'wind_propulsion',
 ];
 
 // Public fields that replace the generated ones, keyed by tool name.

@@ -7,7 +7,7 @@
 // itself and calls no other server; the recomputation runs inside this one call.
 const { RefusedInput } = require('./common');
 const { sha256Of, resultDigest } = require('../digest');
-const { declaredUnit, WITHHELD_WARNING } = require('../unit-check');
+const { declaredUnit, listed, WITHHELD_WARNING } = require('../unit-check');
 
 const NAME = 'write_report';
 const NOTICE = 'Screening result. Verify with a qualified engineer before use.';
@@ -38,6 +38,8 @@ const DECISIONS = {
   // True when the preload reaches the governing peak resistance. False alone does not accept the installation.
   spudcan_clay_crust_punch_through: [{ field: 'punch_through_flag', pass: false }],
   spudcan_punch_through: [{ field: 'punch_through_flag', pass: false }],
+  // False when the Biot number is 0.1 or more: the lumped rupture time does not hold, so the step is unresolved.
+  blowdown_fire_screen: [{ field: 'lumped_model_valid', pass: true }],
 };
 
 // Loaded on call: the server loads this module through the catalog.
@@ -174,6 +176,15 @@ function answer(steps) {
       record('shortlist', result.shortlist, false, 'no compact W-shape in the searched catalogue carries the governing moment');
     } else if (envelope.tool === 'cad_feature_feasibility_check' && result.not_checked.length) {
       record('not_checked', result.not_checked.join(', '), false);
+    } else if (envelope.tool === 'blowdown_fire_screen') {
+      // The outcome itself: a rupture fails, and a run that left the strength curve leaves the rupture time unresolved.
+      if (result.status === 'rupture') {
+        record('status', result.status, false, `the hoop stress reaches the strength after ${g6(result.time_to_rupture_s)} s`);
+      } else if (result.status === 'strength_curve_exceeded') {
+        record('status', result.status, false, 'unresolved: the wall temperature left the strength curve, so the rupture time is not established');
+      } else {
+        record('status', result.status, true, `no rupture within ${g6(result.stop_time_s)} s`);
+      }
     } else if (envelope.tool === 'mudmat_vhm_capacity') {
       if (result.governing_check.startsWith('overturning')) record('governing_check', result.governing_check, false);
       if (result.bearing_utilisation === null) record('bearing_utilisation', null, false);
@@ -230,7 +241,8 @@ function blocks(args, steps, summary) {
   h2('Inputs');
   const inputRows = steps.flatMap(({ tool, envelope }, i) => Object.entries(envelope.inputs).map(([key, value]) => {
     const prop = (tool.inputSchema.properties || {})[key];
-    return [String(i + 1), key, shownValue(value), (prop && declaredUnit(prop.description)) || ''];
+    const unit = declaredUnit(prop?.description, prop?.items);
+    return [String(i + 1), key, shownValue(value), Array.isArray(unit) ? unit.join(', ') : unit || ''];
   }));
   if (inputRows.length) table(['Step', 'Input', 'Value', 'Unit'], inputRows);
   else p('No inputs.');
@@ -341,10 +353,12 @@ function comparison(args) {
     const props = (tool && tool.inputSchema.properties) || {};
     walk(given, 'results', path => {
       const key = path.startsWith('results.inputs.') ? path.split('.')[2] : null;
-      return (key && props[key] && declaredUnit(props[key].description)) || '';
+      const prop = key && props[key];
+      return declaredUnit(prop?.description, prop?.items) || '';
     });
   }
   const parts = [...seen].map(([path, { unit, values }]) => {
+    if (Array.isArray(unit)) return `${path} read as ${listed({ unit, values })}`;
     const shown = values.length <= 4 ? values.map(v => String(Number(v.toPrecision(7)))).join(', ')
       : `${Math.min(...values)} to ${Math.max(...values)}`;
     return `${path} read as ${shown}${unit ? ` ${unit}` : ''}`;

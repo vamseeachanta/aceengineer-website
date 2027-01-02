@@ -13933,6 +13933,173 @@
     }
    ]
   },
+  "mooring_chain_mbl": {
+   "ported_from": [
+    "worldenergydata.subsea.models.mooring.load_mooring_components"
+   ],
+   "outputs": {
+    "mbl_kn": {
+     "rel": 0,
+     "abs": 0.5,
+     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
+    },
+    "proof_load_kn": {
+     "rel": 0,
+     "abs": 0.5,
+     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
+    },
+    "mbl_formula": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "proof_formula": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "grade": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "link_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "the tool example, 120 mm R4 studless",
+     "arguments": {
+      "grade": "R4",
+      "diameter_mm": 120,
+      "link_type": "studless"
+     },
+     "expected": {
+      "mbl_kn": 13573.0,
+      "proof_load_kn": 9511.0,
+      "mbl_formula": "0.0274*d^2*(44-0.08*d)",
+      "proof_formula": "0.0192*d^2*(44-0.08*d)",
+      "grade": "R4",
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "120 mm R3 stud-link",
+     "arguments": {
+      "grade": "R3",
+      "diameter_mm": 120,
+      "link_type": "stud-link"
+     },
+     "expected": {
+      "mbl_kn": 11047.0,
+      "proof_load_kn": 7331.0,
+      "mbl_formula": "0.0223*d^2*(44-0.08*d)",
+      "proof_formula": "0.0148*d^2*(44-0.08*d)",
+      "grade": "R3",
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "120 mm R4S stud-link",
+     "arguments": {
+      "grade": "R4S",
+      "diameter_mm": 120,
+      "link_type": "stud-link"
+     },
+     "expected": {
+      "mbl_kn": 15059.0,
+      "proof_load_kn": 11889.0,
+      "mbl_formula": "0.0304*d^2*(44-0.08*d)",
+      "proof_formula": "0.0240*d^2*(44-0.08*d)",
+      "grade": "R4S",
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "120 mm R3S studless (proof constant differs by link type)",
+     "arguments": {
+      "grade": "R3S",
+      "diameter_mm": 120,
+      "link_type": "studless"
+     },
+     "expected": {
+      "mbl_kn": 12334.0,
+      "proof_load_kn": 8619.0,
+      "mbl_formula": "0.0249*d^2*(44-0.08*d)",
+      "proof_formula": "0.0174*d^2*(44-0.08*d)",
+      "grade": "R3S",
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "smallest size, 50 mm R5 studless",
+     "arguments": {
+      "grade": "R5",
+      "diameter_mm": 50,
+      "link_type": "studless"
+     },
+     "expected": {
+      "mbl_kn": 3200.0,
+      "proof_load_kn": 2230.0,
+      "mbl_formula": "0.0320*d^2*(44-0.08*d)",
+      "proof_formula": "0.0223*d^2*(44-0.08*d)",
+      "grade": "R5",
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "76 mm R4 stud-link",
+     "arguments": {
+      "grade": "R4",
+      "diameter_mm": 76,
+      "link_type": "stud-link"
+     },
+     "expected": {
+      "mbl_kn": 6001.0,
+      "proof_load_kn": 4731.0,
+      "mbl_formula": "0.0274*d^2*(44-0.08*d)",
+      "proof_formula": "0.0216*d^2*(44-0.08*d)",
+      "grade": "R4",
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "210 mm R4S studless",
+     "arguments": {
+      "grade": "R4S",
+      "diameter_mm": 210,
+      "link_type": "studless"
+     },
+     "expected": {
+      "mbl_kn": 36465.0,
+      "proof_load_kn": 25550.0,
+      "mbl_formula": "0.0304*d^2*(44-0.08*d)",
+      "proof_formula": "0.0213*d^2*(44-0.08*d)",
+      "grade": "R4S",
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "largest size, 222 mm R3S stud-link",
+     "arguments": {
+      "grade": "R3S",
+      "diameter_mm": 222,
+      "link_type": "stud-link"
+     },
+     "expected": {
+      "mbl_kn": 32201.0,
+      "proof_load_kn": 23278.0,
+      "mbl_formula": "0.0249*d^2*(44-0.08*d)",
+      "proof_formula": "0.0180*d^2*(44-0.08*d)",
+      "grade": "R3S",
+      "link_type": "stud-link"
+     }
+    }
+   ]
+  },
   "offshore_operator_production": {
    "ported_from": [
     "worldenergydata.offshore_value_chain.production.load_operated"
@@ -14292,173 +14459,6 @@
       "boe_rule": "6 thousand cubic feet = 1 boe",
       "region_total.total_kboed": 2104.547,
       "all_other_operators.total_kboed": 101.741
-     }
-    }
-   ]
-  },
-  "mooring_chain_mbl": {
-   "ported_from": [
-    "worldenergydata.subsea.models.mooring.load_mooring_components"
-   ],
-   "outputs": {
-    "mbl_kn": {
-     "rel": 0,
-     "abs": 0.5,
-     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
-    },
-    "proof_load_kn": {
-     "rel": 0,
-     "abs": 0.5,
-     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
-    },
-    "mbl_formula": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "proof_formula": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "grade": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "link_type": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    }
-   },
-   "cases": [
-    {
-     "label": "the tool example, 120 mm R4 studless",
-     "arguments": {
-      "grade": "R4",
-      "diameter_mm": 120,
-      "link_type": "studless"
-     },
-     "expected": {
-      "mbl_kn": 13573.0,
-      "proof_load_kn": 9511.0,
-      "mbl_formula": "0.0274*d^2*(44-0.08*d)",
-      "proof_formula": "0.0192*d^2*(44-0.08*d)",
-      "grade": "R4",
-      "link_type": "studless"
-     }
-    },
-    {
-     "label": "120 mm R3 stud-link",
-     "arguments": {
-      "grade": "R3",
-      "diameter_mm": 120,
-      "link_type": "stud-link"
-     },
-     "expected": {
-      "mbl_kn": 11047.0,
-      "proof_load_kn": 7331.0,
-      "mbl_formula": "0.0223*d^2*(44-0.08*d)",
-      "proof_formula": "0.0148*d^2*(44-0.08*d)",
-      "grade": "R3",
-      "link_type": "stud-link"
-     }
-    },
-    {
-     "label": "120 mm R4S stud-link",
-     "arguments": {
-      "grade": "R4S",
-      "diameter_mm": 120,
-      "link_type": "stud-link"
-     },
-     "expected": {
-      "mbl_kn": 15059.0,
-      "proof_load_kn": 11889.0,
-      "mbl_formula": "0.0304*d^2*(44-0.08*d)",
-      "proof_formula": "0.0240*d^2*(44-0.08*d)",
-      "grade": "R4S",
-      "link_type": "stud-link"
-     }
-    },
-    {
-     "label": "120 mm R3S studless (proof constant differs by link type)",
-     "arguments": {
-      "grade": "R3S",
-      "diameter_mm": 120,
-      "link_type": "studless"
-     },
-     "expected": {
-      "mbl_kn": 12334.0,
-      "proof_load_kn": 8619.0,
-      "mbl_formula": "0.0249*d^2*(44-0.08*d)",
-      "proof_formula": "0.0174*d^2*(44-0.08*d)",
-      "grade": "R3S",
-      "link_type": "studless"
-     }
-    },
-    {
-     "label": "smallest size, 50 mm R5 studless",
-     "arguments": {
-      "grade": "R5",
-      "diameter_mm": 50,
-      "link_type": "studless"
-     },
-     "expected": {
-      "mbl_kn": 3200.0,
-      "proof_load_kn": 2230.0,
-      "mbl_formula": "0.0320*d^2*(44-0.08*d)",
-      "proof_formula": "0.0223*d^2*(44-0.08*d)",
-      "grade": "R5",
-      "link_type": "studless"
-     }
-    },
-    {
-     "label": "76 mm R4 stud-link",
-     "arguments": {
-      "grade": "R4",
-      "diameter_mm": 76,
-      "link_type": "stud-link"
-     },
-     "expected": {
-      "mbl_kn": 6001.0,
-      "proof_load_kn": 4731.0,
-      "mbl_formula": "0.0274*d^2*(44-0.08*d)",
-      "proof_formula": "0.0216*d^2*(44-0.08*d)",
-      "grade": "R4",
-      "link_type": "stud-link"
-     }
-    },
-    {
-     "label": "210 mm R4S studless",
-     "arguments": {
-      "grade": "R4S",
-      "diameter_mm": 210,
-      "link_type": "studless"
-     },
-     "expected": {
-      "mbl_kn": 36465.0,
-      "proof_load_kn": 25550.0,
-      "mbl_formula": "0.0304*d^2*(44-0.08*d)",
-      "proof_formula": "0.0213*d^2*(44-0.08*d)",
-      "grade": "R4S",
-      "link_type": "studless"
-     }
-    },
-    {
-     "label": "largest size, 222 mm R3S stud-link",
-     "arguments": {
-      "grade": "R3S",
-      "diameter_mm": 222,
-      "link_type": "stud-link"
-     },
-     "expected": {
-      "mbl_kn": 32201.0,
-      "proof_load_kn": 23278.0,
-      "mbl_formula": "0.0249*d^2*(44-0.08*d)",
-      "proof_formula": "0.0180*d^2*(44-0.08*d)",
-      "grade": "R3S",
-      "link_type": "stud-link"
      }
     }
    ]

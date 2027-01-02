@@ -2726,100 +2726,6 @@
     }
    ]
   },
-  "offshore_operator_production": {
-   "ported_from": [
-    "worldenergydata.offshore_value_chain.production.load_operated"
-   ],
-   "outputs": {
-    "operators[].operator": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "operators[].rank": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "n_operators_listed": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "boe_rule": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: integer, string or boolean"
-    },
-    "operators[].liquids_kbd": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: values copied from the table; share rounded to one decimal in both"
-    },
-    "operators[].gas_mmcfd": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: values copied from the table; share rounded to one decimal in both"
-    },
-    "operators[].gas_kboed": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: values copied from the table; share rounded to one decimal in both"
-    },
-    "operators[].total_kboed": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: values copied from the table; share rounded to one decimal in both"
-    },
-    "operators[].share_of_region_pct": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: values copied from the table; share rounded to one decimal in both"
-    },
-    "region_total.total_kboed": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: values copied from the table; share rounded to one decimal in both"
-    },
-    "all_other_operators.total_kboed": {
-     "rel": 0,
-     "abs": 0,
-     "basis": "exact: values copied from the table; share rounded to one decimal in both"
-    }
-   },
-   "cases": [
-    {
-     "label": "US Gulf 2025, top 2 (tool example)",
-     "arguments": {
-      "region": "US Gulf",
-      "year": 2025,
-      "top_n": 2
-     }
-    },
-    {
-     "label": "US Gulf 2019, every listed operator",
-     "arguments": {
-      "region": "US Gulf",
-      "year": 2019
-     }
-    },
-    {
-     "label": "Norway 2025, every listed operator",
-     "arguments": {
-      "region": "Norway",
-      "year": 2025
-     }
-    },
-    {
-     "label": "US Gulf 2024, one operator by name, case ignored",
-     "arguments": {
-      "region": "US Gulf",
-      "year": 2024,
-      "operator": "shell offshore inc."
-     }
-    }
-   ]
-  },
   "mooring_chain_mbl": {
    "ported_from": [
     "worldenergydata.subsea.models.mooring.load_mooring_components"
@@ -2919,6 +2825,100 @@
       "grade": "R3S",
       "diameter_mm": 222,
       "link_type": "stud-link"
+     }
+    }
+   ]
+  },
+  "offshore_operator_production": {
+   "ported_from": [
+    "worldenergydata.offshore_value_chain.production.load_operated"
+   ],
+   "outputs": {
+    "operators[].operator": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "operators[].rank": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "n_operators_listed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "boe_rule": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "operators[].liquids_kbd": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "operators[].gas_mmcfd": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "operators[].gas_kboed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "operators[].total_kboed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "operators[].share_of_region_pct": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "region_total.total_kboed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    },
+    "all_other_operators.total_kboed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: values copied from the table; share rounded to one decimal in both"
+    }
+   },
+   "cases": [
+    {
+     "label": "US Gulf 2025, top 2 (tool example)",
+     "arguments": {
+      "region": "US Gulf",
+      "year": 2025,
+      "top_n": 2
+     }
+    },
+    {
+     "label": "US Gulf 2019, every listed operator",
+     "arguments": {
+      "region": "US Gulf",
+      "year": 2019
+     }
+    },
+    {
+     "label": "Norway 2025, every listed operator",
+     "arguments": {
+      "region": "Norway",
+      "year": 2025
+     }
+    },
+    {
+     "label": "US Gulf 2024, one operator by name, case ignored",
+     "arguments": {
+      "region": "US Gulf",
+      "year": 2024,
+      "operator": "shell offshore inc."
      }
     }
    ]

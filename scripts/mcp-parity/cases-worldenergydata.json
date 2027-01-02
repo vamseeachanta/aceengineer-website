@@ -4,7 +4,8 @@
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
-  "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles."
+  "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles.",
+  "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings."
  },
  "known_drift": {},
  "tools": {
@@ -2382,6 +2383,109 @@
        0.5,
        0.1
       ]
+     }
+    }
+   ]
+  },
+  "mooring_chain_mbl": {
+   "ported_from": [
+    "worldenergydata.subsea.models.mooring.load_mooring_components"
+   ],
+   "outputs": {
+    "mbl_kn": {
+     "rel": 0,
+     "abs": 0.5,
+     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
+    },
+    "proof_load_kn": {
+     "rel": 0,
+     "abs": 0.5,
+     "basis": "the table rows hold the class formula value rounded to the nearest kN; the tool does not round"
+    },
+    "mbl_formula": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "proof_formula": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "grade": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "link_type": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "the tool example, 120 mm R4 studless",
+     "arguments": {
+      "grade": "R4",
+      "diameter_mm": 120,
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "120 mm R3 stud-link",
+     "arguments": {
+      "grade": "R3",
+      "diameter_mm": 120,
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "120 mm R4S stud-link",
+     "arguments": {
+      "grade": "R4S",
+      "diameter_mm": 120,
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "120 mm R3S studless (proof constant differs by link type)",
+     "arguments": {
+      "grade": "R3S",
+      "diameter_mm": 120,
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "smallest size, 50 mm R5 studless",
+     "arguments": {
+      "grade": "R5",
+      "diameter_mm": 50,
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "76 mm R4 stud-link",
+     "arguments": {
+      "grade": "R4",
+      "diameter_mm": 76,
+      "link_type": "stud-link"
+     }
+    },
+    {
+     "label": "210 mm R4S studless",
+     "arguments": {
+      "grade": "R4S",
+      "diameter_mm": 210,
+      "link_type": "studless"
+     }
+    },
+    {
+     "label": "largest size, 222 mm R3S stud-link",
+     "arguments": {
+      "grade": "R3S",
+      "diameter_mm": 222,
+      "link_type": "stud-link"
      }
     }
    ]

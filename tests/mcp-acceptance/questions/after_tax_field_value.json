@@ -1,0 +1,71 @@
+[
+  {
+    "id": "after_tax_field_value-1",
+    "question": "An invented field spends USD 150 million in year 0, then produces 2, 1.5, 1 and 0.5 million barrels at 70 USD/bbl, with opex of 20, 18, 16 and 14 USD million and abandonment of 10 USD million in the last year. Income tax is 21 %, 85 % of capex is expensed at once and the rest amortised over 5 years. What are the after-tax NPV at 10 % a year and the rate of return?",
+    "tools": [
+      "after_tax_field_value"
+    ],
+    "recorded": [
+      {
+        "name": "after_tax_field_value",
+        "arguments": {
+          "production_mmbbl": [
+            0,
+            2,
+            1.5,
+            1,
+            0.5
+          ],
+          "price_usd_per_bbl": [
+            70,
+            70,
+            70,
+            70,
+            70
+          ],
+          "opex_usd_million": [
+            0,
+            20,
+            18,
+            16,
+            14
+          ],
+          "capex_usd_million": [
+            150,
+            0,
+            0,
+            0,
+            0
+          ],
+          "abandonment_usd_million": [
+            0,
+            0,
+            0,
+            0,
+            10
+          ],
+          "tax_rate_percent": 21,
+          "expensed_fraction": 0.85,
+          "amortisation_years": 5,
+          "discount_rate_percent": 10
+        }
+      }
+    ],
+    "warning": [
+      "negative tax|loss carry-forward",
+      "payback|break-even"
+    ],
+    "numbers": [
+      {
+        "source": "after_tax_field_value.result.npv_usd_million",
+        "value": 58.815,
+        "tolerance": 0.001
+      },
+      {
+        "source": "after_tax_field_value.result.irr_percent",
+        "value": 40.04,
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

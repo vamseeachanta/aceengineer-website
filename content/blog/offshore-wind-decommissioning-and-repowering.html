@@ -1,0 +1,689 @@
+---
+rootPath: "../"
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="What happens to an offshore wind farm after 25 to 30 years: the US and UK removal rules, public decommissioning costs per MW, the farms already removed or extended, and what each choice does to the cost of energy.">
+    <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
+
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Offshore wind decommissioning and repowering: remove, leave, extend or rebuild">
+    <meta property="og:description" content="What happens to an offshore wind farm after 25 to 30 years: the US and UK removal rules, public decommissioning costs per MW, the farms already removed or extended, and what each choice does to the cost of energy.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.aceengineer.com/blog/offshore-wind-decommissioning-and-repowering.html">
+    <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
+
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Offshore wind decommissioning and repowering: remove, leave, extend or rebuild">
+    <meta name="twitter:description" content="What happens to an offshore wind farm after 25 to 30 years: the US and UK removal rules, public decommissioning costs per MW, the farms already removed or extended, and what each choice does to the cost of energy.">
+
+    <title>Offshore wind decommissioning and repowering: remove, leave, extend or rebuild | AceEngineer</title>
+
+    <include src="partials/head-common.html"></include>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://www.aceengineer.com/blog/offshore-wind-decommissioning-and-repowering.html#article",
+    "headline": "Offshore wind decommissioning and repowering: remove, leave, extend or rebuild",
+    "description": "What happens to an offshore wind farm after 25 to 30 years: the US and UK removal rules, public decommissioning costs per MW, the farms already removed or extended, and what each choice does to the cost of energy.",
+    "author": {
+        "@type": "Person",
+        "name": "Vamsee Achanta",
+        "honorificSuffix": "P.E.",
+        "url": "https://www.aceengineer.com/about.html"
+    },
+    "publisher": {
+        "@id": "https://www.aceengineer.com/#organization"
+    },
+    "datePublished": "2026-12-16",
+    "dateModified": "2026-12-16",
+    "mainEntityOfPage": "https://www.aceengineer.com/blog/offshore-wind-decommissioning-and-repowering.html",
+    "articleSection": "Energy Street · Offshore wind",
+    "wordCount": "3309"
+}
+    </script>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://www.aceengineer.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://www.aceengineer.com/blog/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Offshore wind decommissioning and repowering: remove, leave, extend or rebuild",
+            "item": "https://www.aceengineer.com/blog/offshore-wind-decommissioning-and-repowering.html"
+        }
+    ]
+}
+    </script>
+
+<style id="ae-offshore-wind-decommissioning-and-repowering-reset">#ae-offshore-wind-decommissioning-and-repowering :where(*:not(svg, svg *)){all:revert}</style>
+<style>
+#ae-offshore-wind-decommissioning-and-repowering{--ink:#111418;--ink2:#4a5560;--muted:#5f6b75;--line:#d5dde5;--grid:#e3e8ed;--band:#f5f8fa;--bg:#ffffff;--navy:#173f56;--teal:#0e7e88;--note-bg:#f4f8fb;--link:#1d5fa8;--s1:#257de0;--s2:#f47230;--s3:#00b894;--box:#f4f8fb;--box-line:#9fb3c2;--track:#e3e8ed}
+@media (prefers-color-scheme: dark){#ae-offshore-wind-decommissioning-and-repowering:not([data-theme="light"]){--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}}
+#ae-offshore-wind-decommissioning-and-repowering[data-theme="dark"]{--ink:#ecebe6;--ink2:#c3c2bb;--muted:#a9a8a1;--line:#3a3a36;--grid:#33332f;--band:#1b1b19;--bg:#141413;--navy:#a9c4ea;--teal:#5ec4c9;--note-bg:#1b2a2b;--link:#8fbcf0;--s1:#338ced;--s2:#e76624;--s3:#00a888;--box:#1d2326;--box-line:#5a6b76;--track:#2c3236}
+#ae-offshore-wind-decommissioning-and-repowering *{box-sizing:border-box}
+#ae-offshore-wind-decommissioning-and-repowering{-webkit-text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Georgia,'Times New Roman',serif}
+#ae-offshore-wind-decommissioning-and-repowering a{color:var(--link);text-underline-offset:.13em}
+#ae-offshore-wind-decommissioning-and-repowering .page{max-width:820px;margin:0 auto;padding:24px 16px 60px}
+#ae-offshore-wind-decommissioning-and-repowering .label{font:600 13px system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);margin:0}
+#ae-offshore-wind-decommissioning-and-repowering .small{font:13px/1.5 system-ui,sans-serif;color:var(--muted);margin:4px 0}
+#ae-offshore-wind-decommissioning-and-repowering h1{font-size:30px;line-height:1.25;margin:6px 0 10px;color:var(--navy)}
+#ae-offshore-wind-decommissioning-and-repowering h2{font-size:22px;line-height:1.3;color:var(--navy);margin:36px 0 10px;border-top:1px solid var(--line);padding-top:16px}
+#ae-offshore-wind-decommissioning-and-repowering h3{font:600 16px/1.4 system-ui,sans-serif;margin:18px 0 6px;color:var(--ink)}
+#ae-offshore-wind-decommissioning-and-repowering ul,#ae-offshore-wind-decommissioning-and-repowering ol{padding-left:1.4em}
+#ae-offshore-wind-decommissioning-and-repowering li{margin:.3em 0}
+#ae-offshore-wind-decommissioning-and-repowering li ul{margin:.2em 0}
+#ae-offshore-wind-decommissioning-and-repowering .summary{border-left:4px solid var(--teal);background:var(--note-bg);padding:4px 18px 8px;margin:16px 0}
+#ae-offshore-wind-decommissioning-and-repowering .summary h2{border:0;margin-top:10px;padding-top:0}
+#ae-offshore-wind-decommissioning-and-repowering figure{margin:22px 0}
+#ae-offshore-wind-decommissioning-and-repowering .fig-scroll{overflow-x:auto}
+#ae-offshore-wind-decommissioning-and-repowering svg.chart{display:block;width:100%;min-width:560px;height:auto;border:1px solid var(--line)}
+#ae-offshore-wind-decommissioning-and-repowering figcaption{color:var(--ink2);margin-top:8px;font:14px/1.5 system-ui,sans-serif}
+#ae-offshore-wind-decommissioning-and-repowering .fig-title{margin:4px 0;color:var(--ink);font:700 15px/1.35 system-ui,sans-serif}
+#ae-offshore-wind-decommissioning-and-repowering .tbl-scroll{overflow-x:auto;margin:16px 0}
+#ae-offshore-wind-decommissioning-and-repowering table{border-collapse:collapse;width:100%;font:14px/1.4 system-ui,sans-serif;color:var(--ink)}
+#ae-offshore-wind-decommissioning-and-repowering caption{caption-side:top;text-align:left;font:700 15px/1.35 system-ui,sans-serif;margin:0 0 6px}
+#ae-offshore-wind-decommissioning-and-repowering th,#ae-offshore-wind-decommissioning-and-repowering td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:right;vertical-align:top}
+#ae-offshore-wind-decommissioning-and-repowering th:first-child,#ae-offshore-wind-decommissioning-and-repowering td:first-child{text-align:left}
+#ae-offshore-wind-decommissioning-and-repowering td.t,#ae-offshore-wind-decommissioning-and-repowering th.t{text-align:left}
+#ae-offshore-wind-decommissioning-and-repowering thead th{border-bottom:2px solid var(--navy);color:var(--navy);vertical-align:bottom}
+#ae-offshore-wind-decommissioning-and-repowering tr.grp th{background:var(--note-bg);color:var(--navy);text-align:left}
+#ae-offshore-wind-decommissioning-and-repowering .tnote{font:13px/1.5 system-ui,sans-serif;color:var(--ink2);margin:6px 0 0}
+#ae-offshore-wind-decommissioning-and-repowering .refs{font:14px/1.5 system-ui,sans-serif}
+#ae-offshore-wind-decommissioning-and-repowering .refs li{margin:.35em 0;overflow-wrap:anywhere}
+#ae-offshore-wind-decommissioning-and-repowering .follow{margin-top:28px}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-bg{fill:var(--bg)}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-band{fill:var(--band)}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-ink{fill:var(--ink)}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-mut{fill:var(--muted)}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-halo{stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-grid{stroke:var(--grid);stroke-width:1}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-base{stroke:var(--ink);stroke-width:2}
+#ae-offshore-wind-decommissioning-and-repowering svg .hit{fill:transparent}
+#ae-offshore-wind-decommissioning-and-repowering svg .m-us{fill:var(--s1);stroke:var(--bg);stroke-width:2}
+#ae-offshore-wind-decommissioning-and-repowering svg .m-au{fill:var(--s2);stroke:var(--bg);stroke-width:2}
+#ae-offshore-wind-decommissioning-and-repowering svg .m-ot{fill:var(--s3);stroke:var(--bg);stroke-width:2}
+#ae-offshore-wind-decommissioning-and-repowering svg .open{fill:var(--bg);stroke-width:2}
+#ae-offshore-wind-decommissioning-and-repowering svg .m-us.open{stroke:var(--s1)}
+#ae-offshore-wind-decommissioning-and-repowering svg .m-au.open{stroke:var(--s2)}
+#ae-offshore-wind-decommissioning-and-repowering svg .m-ot.open{stroke:var(--s3)}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-rng{stroke-width:5;stroke-linecap:round}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-grow{stroke-width:2;stroke-dasharray:4 3}
+#ae-offshore-wind-decommissioning-and-repowering svg .l-us{stroke:var(--s1)}
+#ae-offshore-wind-decommissioning-and-repowering svg .l-au{stroke:var(--s2)}
+#ae-offshore-wind-decommissioning-and-repowering svg .l-ot{stroke:var(--s3)}
+#ae-offshore-wind-decommissioning-and-repowering svg .pt:hover .hit{fill:var(--grid)}
+#ae-offshore-wind-decommissioning-and-repowering svg .t-lo{fill:var(--s1)}
+#ae-offshore-wind-decommissioning-and-repowering svg .t-hi{fill:var(--s2)}
+#ae-offshore-wind-decommissioning-and-repowering svg .pt:hover .t-lo,#ae-offshore-wind-decommissioning-and-repowering svg .pt:hover .t-hi{opacity:.85}
+#ae-offshore-wind-decommissioning-and-repowering svg .b-in{fill:var(--box);stroke:var(--box-line);stroke-width:1.2}
+#ae-offshore-wind-decommissioning-and-repowering svg .b-out{fill:var(--bg);stroke:var(--box-line);stroke-width:1.2;stroke-dasharray:5 4}
+#ae-offshore-wind-decommissioning-and-repowering svg .b-track{fill:var(--track)}
+#ae-offshore-wind-decommissioning-and-repowering svg .b-bar{fill:var(--teal)}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-flow{stroke:var(--ink2);stroke-width:2}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-arrow{fill:var(--ink2)}
+#ae-offshore-wind-decommissioning-and-repowering svg .g-tur{fill:var(--s1)}
+#ae-offshore-wind-decommissioning-and-repowering svg .g-bos{fill:var(--s2)}
+#ae-offshore-wind-decommissioning-and-repowering svg .g-soft{fill:var(--s3)}
+#ae-offshore-wind-decommissioning-and-repowering svg .sea{fill:var(--note-bg)}
+#ae-offshore-wind-decommissioning-and-repowering svg .land{fill:var(--band);stroke:var(--line)}
+#ae-offshore-wind-decommissioning-and-repowering svg .cab-a{stroke:var(--s1);stroke-width:2;fill:none}
+#ae-offshore-wind-decommissioning-and-repowering svg .cab-e{stroke:var(--s2);stroke-width:3;fill:none}
+#ae-offshore-wind-decommissioning-and-repowering svg .wtg{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#ae-offshore-wind-decommissioning-and-repowering svg .oss{fill:var(--s2);stroke:var(--ink);stroke-width:1.2}
+#ae-offshore-wind-decommissioning-and-repowering svg .tl{stroke:var(--ink2);stroke-width:2}
+#ae-offshore-wind-decommissioning-and-repowering svg .ev-c{fill:var(--s2)}
+#ae-offshore-wind-decommissioning-and-repowering svg .ev-p{fill:var(--s1)}
+#ae-offshore-wind-decommissioning-and-repowering svg .ev-f{fill:var(--s3)}
+#ae-offshore-wind-decommissioning-and-repowering svg .ln{fill:none;stroke-width:2.5;stroke-linejoin:round}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-ref{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:5 4}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-line{fill:none;stroke:var(--ink);stroke-width:1.5}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-soil{fill:var(--band);stroke:var(--line)}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-steel{fill:var(--box);stroke:var(--ink);stroke-width:1.5}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-buoy{fill:var(--s3);stroke:var(--ink);stroke-width:1}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-load{stroke:var(--s2);stroke-width:3}
+#ae-offshore-wind-decommissioning-and-repowering svg .c-loadhead{fill:var(--s2)}
+#ae-offshore-wind-decommissioning-and-repowering svg .zone{fill:var(--s2);opacity:.18}
+#ae-offshore-wind-decommissioning-and-repowering pre{overflow-x:auto;background:var(--note-bg);border:1px solid var(--line);padding:10px 12px;margin:12px 0;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+#ae-offshore-wind-decommissioning-and-repowering code{font:0.9em ui-monospace,Menlo,Consolas,monospace}
+@media print{
+#ae-offshore-wind-decommissioning-and-repowering figure,#ae-offshore-wind-decommissioning-and-repowering table{break-inside:avoid}
+#ae-offshore-wind-decommissioning-and-repowering h2{break-after:avoid}
+}
+</style>
+
+</head>
+<body class="theme-page">
+
+    <include src="partials/nav.html"></include>
+
+    <div id="ae-offshore-wind-decommissioning-and-repowering" class="ae-article-scope">
+<div class="page"><main id="main">
+
+<article id="article">
+
+<p class="label">Energy Street · Offshore wind · Part 11</p>
+<h1>Offshore wind decommissioning and repowering: remove, leave, extend or rebuild</h1>
+
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>At the end of its life a farm can be extended, repowered or removed. Removal is the default. In the floating farm model, five extra years reduce the cost of energy by USD 8.3 per MWh, compared with USD 1.04 per MWh for removal.</strong>
+<ul>
+<li>The usual US deadline is two years after lease or grant termination. The regulator can require earlier decommissioning if a facility has lost its operational use <a href="#ref-1">[1]</a>. UK guidance makes "full removal" the "default position" and wants the decommissioning fund built up during the subsidy period <a href="#ref-2">[2]</a>.</li>
+<li>Public estimates put decommissioning at GBP 426,000 per MW in the UK reference farm, USD 145,000 to 184,000 per MW in the US references, and EUR 110,600 to 172,500 per MW in a Dutch study (<a href="#figure-2">Figure 2</a>) <a href="#ref-3">[3]</a> to <a href="#ref-5">[5]</a>.</li>
+</ul></li>
+<li><strong>Discounting shrinks the bill.</strong> In the open floating cost model, USD 124 million of decommissioning at year 25 is worth USD 28.8 million today and adds USD 1.04 per MWh, 0.6% of the cost of energy.</li>
+<li><strong>Life is the bigger lever.</strong> The same model gives USD 184.0 per MWh at 25 years, 175.7 at 30 and 170.8 at 35 (<a href="#figure-3">Figure 3</a>). Danish regulators have extended two farms built in 2002 to 2037 and 2042 <a href="#ref-10">[10]</a>, <a href="#ref-11">[11]</a>.</li>
+<li><strong>Repowering pays when the grid and cables can be reused.</strong> Reusing the export cable alone takes the second-life cost from USD 184.0 to 172.8 per MWh in the model (<a href="#figure-4">Figure 4</a>). That saving holds only if the reused assets have the life left. Proving that remaining life is the engineering task.</li>
+</ul>
+</section>
+
+<nav aria-label="Contents"><p class="small"><a href="#s1">1. What happens at the end of life</a> · <a href="#s2">2. The rules</a> · <a href="#s3">3. What removal costs</a> · <a href="#s4">4. Farms already removed or extended</a> · <a href="#s5">5. What each choice does to the cost of energy</a> · <a href="#s6">6. Where the tools stop</a> · <a href="#s7">7. Limits of this article</a> · <a href="#references">References</a></p></nav>
+
+<section aria-labelledby="s1">
+<h2 id="s1">1. What happens at the end of life</h2>
+<p>An offshore wind farm is designed for a fixed life: 25 years in the US reference cases <a href="#ref-4">[4]</a> and 30 years in the UK reference farm <a href="#ref-3">[3]</a>. When it nears that age the owner has three choices (<a href="#figure-1">Figure 1</a>).</p>
+<ul>
+<li><strong>Extend life.</strong> Keep the turbines running past the design life.
+<ul>
+<li>This needs evidence that the structure has fatigue life left and that corrosion protection still works, assessed against a lifetime extension standard such as DNV-ST-0262 <a href="#ref-12">[12]</a>, and a new consent.</li>
+<li>Load histories and inspections help establish remaining fatigue life and anode capacity.</li>
+</ul></li>
+<li><strong>Repower.</strong> Install new turbines on the site, reusing what still has life: the grid connection, export cable, array cables, substation, and sometimes the foundations.
+<ul>
+<li>A review of the first decommissioned farms notes that cables may last 50 years and gravity foundations 100, against a turbine design life of 20 to 25 years <a href="#ref-6">[6]</a>.</li>
+</ul></li>
+<li><strong>Decommission.</strong> Remove the turbines, towers, foundations, cables and substations, or remove most and leave some in place where the regulator agrees.</li>
+<li><strong>How many.</strong> The same review counted decisions due between 2020 and 2030 for "over 1,800 offshore wind turbines" and between 2030 and 2040 for "almost 20,000" <a href="#ref-6">[6]</a>.</li>
+</ul>
+
+<figure id="figure-1">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 430" role="img" aria-labelledby="f1-t f1-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f1-t">Figure 1. End-of-life choices for an offshore wind farm and the rules that bound them</title>
+<desc id="f1-d">Flow diagram. At the end of the design life, 20 to 30 years, the owner assesses remaining structural life. Three paths follow. Extend life: keep the turbines and foundations running, as Danish regulators allowed for farms built in 2002, to 2037 and 2042. Repower: replace turbines and possibly foundations, reusing grid connection, cables or site; UK guidance considers this case by case. Decommission: full removal is the UK default; the usual US deadline is two years after lease or grant termination. BSEE can require earlier work if a facility loses its operational use. The usual removal depth is 15 feet below the mudline. Dutch estimates for partial removal with cables, scour protection or cut piles left in place are 110.6 thousand euro per MW against 172.5 for full removal.</desc>
+<rect class="c-bg" width="760" height="430"/>
+<rect class="b-in" x="230" y="10" width="300" height="70" rx="6"/><text class="c-ink" x="242.0" y="32.0" text-anchor="start" font-weight="700">End of design life, 20 to 30 years</text>
+<text class="c-mut" x="242.0" y="52.0" text-anchor="start">Assess remaining fatigue life,</text>
+<text class="c-mut" x="242.0" y="69.0" text-anchor="start">corrosion, cables and permits</text>
+<line class="c-flow" x1="300" y1="80" x2="120" y2="122"/><path class="c-arrow" d="M120 130 L114 120 L126 120 Z"/>
+<line class="c-flow" x1="380" y1="80" x2="380" y2="122"/><path class="c-arrow" d="M380 130 L374 120 L386 120 Z"/>
+<line class="c-flow" x1="460" y1="80" x2="640" y2="122"/><path class="c-arrow" d="M640 130 L634 120 L646 120 Z"/>
+<rect class="b-in" x="20" y="130" width="210" height="130" rx="6"/><text class="c-ink" x="32.0" y="152.0" text-anchor="start" font-weight="700">Extend life</text>
+<text class="c-mut" x="32.0" y="172.0" text-anchor="start">Same turbines, more years</text>
+<text class="c-mut" x="32.0" y="189.0" text-anchor="start">Needs a lifetime extension</text>
+<text class="c-mut" x="32.0" y="206.0" text-anchor="start">assessment and consent</text>
+<text class="c-mut" x="32.0" y="223.0" text-anchor="start">Examples: 2002 farms to</text>
+<text class="c-mut" x="32.0" y="240.0" text-anchor="start">2037 and 2042 [10], [11]</text>
+<rect class="b-in" x="275" y="130" width="210" height="130" rx="6"/><text class="c-ink" x="287.0" y="152.0" text-anchor="start" font-weight="700">Repower</text>
+<text class="c-mut" x="287.0" y="172.0" text-anchor="start">New turbines on the site</text>
+<text class="c-mut" x="287.0" y="189.0" text-anchor="start">Reuse grid, cables or</text>
+<text class="c-mut" x="287.0" y="206.0" text-anchor="start">foundations where they</text>
+<text class="c-mut" x="287.0" y="223.0" text-anchor="start">have life left</text>
+<text class="c-mut" x="287.0" y="240.0" text-anchor="start">UK: case by case [2]</text>
+<rect class="b-in" x="530" y="130" width="210" height="130" rx="6"/><text class="c-ink" x="542.0" y="152.0" text-anchor="start" font-weight="700">Decommission</text>
+<text class="c-mut" x="542.0" y="172.0" text-anchor="start">Remove turbines, towers,</text>
+<text class="c-mut" x="542.0" y="189.0" text-anchor="start">foundations, cables</text>
+<text class="c-mut" x="542.0" y="206.0" text-anchor="start">US default of 2 years after</text>
+<text class="c-mut" x="542.0" y="223.0" text-anchor="start">lease or grant end, earlier</text>
+<text class="c-mut" x="542.0" y="240.0" text-anchor="start">if BSEE requires it [1]</text>
+<line class="c-flow" x1="580" y1="260" x2="540" y2="292"/><path class="c-arrow" d="M540 300 L534 290 L546 290 Z"/>
+<line class="c-flow" x1="690" y1="260" x2="700" y2="292"/><path class="c-arrow" d="M700 300 L694 290 L706 290 Z"/>
+<rect class="b-in" x="400" y="300" width="180" height="110" rx="6"/><text class="c-ink" x="412.0" y="322.0" text-anchor="start" font-weight="700">Full removal</text>
+<text class="c-mut" x="412.0" y="342.0" text-anchor="start">UK default [2]</text>
+<text class="c-mut" x="412.0" y="359.0" text-anchor="start">172.5 k EUR/MW</text>
+<text class="c-mut" x="412.0" y="376.0" text-anchor="start">in one study [5]</text>
+<rect class="b-out" x="590" y="300" width="160" height="110" rx="6"/><text class="c-ink" x="602.0" y="322.0" text-anchor="start" font-weight="700">Partial removal</text>
+<text class="c-mut" x="602.0" y="342.0" text-anchor="start">Leave scour rock,</text>
+<text class="c-mut" x="602.0" y="359.0" text-anchor="start">cables, cut piles</text>
+<text class="c-mut" x="602.0" y="376.0" text-anchor="start">110.6 k EUR/MW [5]</text>
+<text class="c-mut" x="20.0" y="300.0" text-anchor="start">Then decommission at the</text>
+<text class="c-mut" x="20.0" y="317.0" text-anchor="start">new end of life. Financial</text>
+<text class="c-mut" x="20.0" y="334.0" text-anchor="start">security stays in place [2].</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 1. End-of-life choices for an offshore wind farm and the rules that bound them</p>
+Schematic. US rules from <a href="#ref-1">[1]</a>; UK guidance from <a href="#ref-2">[2]</a>; cost per MW from a Dutch study at current price levels <a href="#ref-5">[5]</a>; extension examples from <a href="#ref-10">[10]</a>, <a href="#ref-11">[11]</a>.</figcaption>
+</figure>
+</section>
+
+<section aria-labelledby="s2">
+<h2 id="s2">2. The rules: United States and United Kingdom</h2>
+<ul>
+<li><strong>United States.</strong> Decommissioning of offshore renewable facilities on the outer continental shelf is in 30 CFR Part 285, subpart I, administered by the Bureau of Safety and Environmental Enforcement (BSEE) <a href="#ref-1">[1]</a>.
+<ul>
+<li>Unless BOEM authorises facilities to remain in place (&sect;285.909), the lessee or grant holder must decommission the facilities, cables and pipelines and clear the seafloor within two years after the lease or grant ends. An earlier deadline applies if BSEE determines that a facility no longer serves an operational purpose (&sect;285.902(a)).</li>
+<li>The application must reach BSEE by the earliest applicable deadline under &sect;285.905(a) to (e).
+<ul>
+<li>Two years before the lease expires.</li>
+<li>90 days after commercial activities end on a commercial lease or approved activities end under a limited lease, right-of-way grant or right-of-use and easement grant.</li>
+<li>90 days after cancellation, relinquishment or other termination of the lease or grant.</li>
+<li>90 calendar days after BSEE determines that a facility has lost its operational use.</li>
+</ul></li>
+<li>Facilities are removed "to a depth of 15 feet below the mudline, unless otherwise authorized" (&sect;285.910).</li>
+<li>On request in the decommissioning application, BOEM may let facilities remain in place "for other activities". The former lessee or grantee then stays jointly and severally liable for decommissioning them unless another party assumes that duty with adequate financial assurance (&sect;285.909(a) and (b)). Conversion to an artificial reef, or toppling in place, is a separate case under &sect;285.909(c), which that liability rule excepts.</li>
+<li>Before installation under an approved site assessment plan or construction and operations plan, the Bureau of Ocean Energy Management (BOEM) requires a supplemental bond or another authorised form of financial assurance. BOEM sets the amount from expected decommissioning costs. For a construction and operations plan, BOEM may approve a schedule for incremental funding (30 CFR &sect;585.516(a)(2) and (3)) <a href="#ref-1">[1]</a>.</li>
+</ul></li>
+<li><strong>United Kingdom.</strong> Under the Energy Act 2004, the government may require a "costed decommissioning programme"; its guidance for England and Wales was last updated in March 2019 <a href="#ref-2">[2]</a>.
+<ul>
+<li>"Full removal will be the default position", with exceptions only on "compelling evidence" of unacceptable risk, technical infeasibility or extreme cost; cost alone is "not normally expected to be accepted" (Sections 3.3.3 and 7.2).</li>
+<li>Decommissioning must happen no later than the expiry of the marine licence. Repowering is considered "on a case by case basis" (Section 5.7).</li>
+<li>The decommissioning fund "must be able to be fully accrued by the end of the applicable subsidy period". Full security stays in place if decommissioning is deferred by life extension or repowering (Section 9.7).</li>
+</ul></li>
+</ul>
+
+<div class="tbl-scroll">
+<table id="table-1">
+<caption>Table 1. Decommissioning rules in the United States and the United Kingdom</caption>
+<thead><tr><th scope="col" class="t">Item</th><th scope="col" class="t">United States [1]</th><th scope="col" class="t">United Kingdom (England and Wales) [2]</th></tr></thead>
+<tbody>
+<tr><td class="t">Default</td><td class="t">Remove all facilities and clear the seafloor</td><td class="t">Full removal</td></tr>
+<tr><td class="t">Completion deadline</td><td class="t">Within two years of lease or grant termination, or earlier if BSEE finds a facility no longer useful for operations</td><td class="t">No later than marine licence expiry</td></tr>
+<tr><td class="t">Piles</td><td class="t">Removed to 15 feet (4.6 m) below the mudline unless authorised otherwise</td><td class="t">No cut depth stated in the guidance</td></tr>
+<tr><td class="t">Leave in place</td><td class="t">On request, if BOEM authorises: for other activities, the former lessee stays jointly and severally liable unless another party assumes the duty with financial assurance. Reef conversion or toppling in place is a separate case</td><td class="t">Exception only on compelling evidence; cost alone not normally accepted</td></tr>
+<tr><td class="t">Financial security</td><td class="t">Supplemental bond or other authorised assurance before installation. BOEM may approve incremental funding under a construction and operations plan</td><td class="t">Fund accrued mid-life: from year 10 at the latest, complete by year 15 for a 15-year Contract for Difference, by year 20 under the Renewables Obligation</td></tr>
+<tr><td class="t">Repowering</td><td class="t">Not addressed in subpart I</td><td class="t">Case by case; security kept in place</td></tr>
+</tbody>
+</table>
+<p class="tnote">Sections as cited in the text. The US text was read as current to 14 December 2026. Scotland has its own guidance, not covered here. Metric conversion of 15 feet is this article's.</p>
+</div>
+</section>
+
+<section aria-labelledby="s3">
+<h2 id="s3">3. What removal costs</h2>
+<p>The published costs below are estimates for reference farms (<a href="#figure-2">Figure 2</a>, <a href="#table-2">Table 2</a>).</p>
+<ul>
+<li><strong>Reference farms.</strong>
+<ul>
+<li>The UK reference farm (1,000 MW of 15 MW turbines, 50 m of water, 30-year life) carries GBP 426,000 per MW of decommissioning, in 2024 pounds <a href="#ref-3">[3]</a>. Its foundation removal alone is "around £131 million for a 1 GW" farm, with piles cut "typically 1 m below the top of the sea bed" <a href="#ref-7">[7]</a>.</li>
+<li>The US reference farms carry USD 145 per kW fixed-bottom and USD 184 per kW floating, in 2023 dollars, booked as a decommissioning bond <a href="#ref-4">[4]</a>. Against the fixed-bottom capital cost of USD 5,411 per kW, that is 2.7%.</li>
+</ul></li>
+<li><strong>A bottom-up study.</strong> A Dutch study at current price levels gives EUR 172.5 thousand per MW for full removal and EUR 110.6 thousand for partial removal, which cuts foundations 6 m below the seabed and leaves cables and scour protection <a href="#ref-5">[5]</a>.
+<ul>
+<li>Scour protection is "nearly 40%" of the full-removal cost <a href="#ref-5">[5]</a>.</li>
+<li>The baseline is a hypothetical 2 GW farm of 15 MW turbines. Scale helps: full removal is EUR 191.1 thousand per MW at 1 GW, and EUR 152 thousand at 2 GW with 21.5 MW turbines <a href="#ref-5">[5]</a>.</li>
+</ul></li>
+<li><strong>In the open tools.</strong>
+<ul>
+<li><code>floating_wind/economics.py</code> carries decommissioning (DECOMEX) as a cost per kW at the end of life. Its public base case, a 495 MW floating farm, uses USD 250 per kW, 3.2% of its USD 7,854 per kW capital cost.</li>
+<li><code>field_development/economics.py</code>, built for oil and gas fields, falls back to "7% of CAPEX" when no estimate is available. On the floating farm that would be USD 550 per kW, above every wind estimate found.</li>
+</ul></li>
+</ul>
+
+<figure id="figure-2">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 400" role="img" aria-labelledby="f2-t f2-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f2-t">Figure 2. Public decommissioning cost estimates per MW, each in its own currency and money year</title>
+<desc id="f2-d">Horizontal bars in thousands per MW, each in its source currency, no conversion. UK reference farm GBP 426 thousand (2024 GBP). US NREL fixed-bottom reference USD 145 thousand and floating USD 184 thousand (2023 USD). Dutch TNO study EUR 172.5 thousand for full removal and EUR 110.6 thousand for partial removal. The digitalmodel floating base case carries USD 250 thousand, and the field development model&#x27;s fallback of 7% of capital cost would give USD 550 thousand on the same floating farm.</desc>
+<rect class="c-bg" width="760" height="400"/>
+<line class="c-grid" x1="300.0" x2="300.0" y1="40" y2="340"/>
+<text class="c-mut" x="300.0" y="358" text-anchor="middle">0</text>
+<line class="c-grid" x1="363.3" x2="363.3" y1="40" y2="340"/>
+<text class="c-mut" x="363.3" y="358" text-anchor="middle">100</text>
+<line class="c-grid" x1="426.7" x2="426.7" y1="40" y2="340"/>
+<text class="c-mut" x="426.7" y="358" text-anchor="middle">200</text>
+<line class="c-grid" x1="490.0" x2="490.0" y1="40" y2="340"/>
+<text class="c-mut" x="490.0" y="358" text-anchor="middle">300</text>
+<line class="c-grid" x1="553.3" x2="553.3" y1="40" y2="340"/>
+<text class="c-mut" x="553.3" y="358" text-anchor="middle">400</text>
+<line class="c-grid" x1="616.7" x2="616.7" y1="40" y2="340"/>
+<text class="c-mut" x="616.7" y="358" text-anchor="middle">500</text>
+<line class="c-grid" x1="680.0" x2="680.0" y1="40" y2="340"/>
+<text class="c-mut" x="680.0" y="358" text-anchor="middle">600</text>
+<line class="c-base" x1="300" x2="680" y1="340" y2="340"/>
+<line class="c-base" x1="300" x2="300" y1="40" y2="340"/>
+<text class="c-ink" x="490.0" y="380" text-anchor="middle">Thousand per MW, in the currency shown</text>
+<g class="pt"><title>UK reference farm, 2024 GBP [3]: GBP 426.0 thousand per MW</title><rect class="hit" x="300.0" y="49.0" width="380.0" height="28.0"/><path class="t-hi" d="M300.0 52.0 H565.8 Q569.8 52.0 569.8 56.0 V70.0 Q569.8 74.0 565.8 74.0 H300.0 Z"/></g>
+<text class="c-ink" x="575.8" y="67.0" text-anchor="start">GBP 426k</text>
+<text class="c-ink" x="292.0" y="67.0" text-anchor="end">UK reference farm, 2024 GBP [3]</text>
+<g class="pt"><title>US fixed-bottom reference, 2023 USD [4]: USD 145.0 thousand per MW</title><rect class="hit" x="300.0" y="89.0" width="380.0" height="28.0"/><path class="t-lo" d="M300.0 92.0 H387.8 Q391.8 92.0 391.8 96.0 V110.0 Q391.8 114.0 387.8 114.0 H300.0 Z"/></g>
+<text class="c-ink" x="397.8" y="107.0" text-anchor="start">USD 145k</text>
+<text class="c-ink" x="292.0" y="107.0" text-anchor="end">US fixed-bottom reference, 2023 USD [4]</text>
+<g class="pt"><title>US floating reference, 2023 USD [4]: USD 184.0 thousand per MW</title><rect class="hit" x="300.0" y="129.0" width="380.0" height="28.0"/><path class="t-lo" d="M300.0 132.0 H412.5 Q416.5 132.0 416.5 136.0 V150.0 Q416.5 154.0 412.5 154.0 H300.0 Z"/></g>
+<text class="c-ink" x="422.5" y="147.0" text-anchor="start">USD 184k</text>
+<text class="c-ink" x="292.0" y="147.0" text-anchor="end">US floating reference, 2023 USD [4]</text>
+<g class="pt"><title>Dutch study, full removal, EUR [5]: EUR 172.5 thousand per MW</title><rect class="hit" x="300.0" y="169.0" width="380.0" height="28.0"/><path class="b-bar" d="M300.0 172.0 H405.2 Q409.2 172.0 409.2 176.0 V190.0 Q409.2 194.0 405.2 194.0 H300.0 Z"/></g>
+<text class="c-ink" x="415.2" y="187.0" text-anchor="start">EUR 172.5k</text>
+<text class="c-ink" x="292.0" y="187.0" text-anchor="end">Dutch study, full removal, EUR [5]</text>
+<g class="pt"><title>Dutch study, partial removal, EUR [5]: EUR 110.6 thousand per MW</title><rect class="hit" x="300.0" y="209.0" width="380.0" height="28.0"/><path class="b-bar" d="M300.0 212.0 H366.0 Q370.0 212.0 370.0 216.0 V230.0 Q370.0 234.0 366.0 234.0 H300.0 Z"/></g>
+<text class="c-ink" x="376.0" y="227.0" text-anchor="start">EUR 110.6k</text>
+<text class="c-ink" x="292.0" y="227.0" text-anchor="end">Dutch study, partial removal, EUR [5]</text>
+<g class="pt"><title>digitalmodel floating base case, USD: USD 250.0 thousand per MW</title><rect class="hit" x="300.0" y="249.0" width="380.0" height="28.0"/><path class="t-lo" d="M300.0 252.0 H454.3 Q458.3 252.0 458.3 256.0 V270.0 Q458.3 274.0 454.3 274.0 H300.0 Z"/></g>
+<text class="c-ink" x="464.3" y="267.0" text-anchor="start">USD 250k</text>
+<text class="c-ink" x="292.0" y="267.0" text-anchor="end">digitalmodel floating base case, USD</text>
+<g class="pt"><title>digitalmodel 7% of capex rule, USD: USD 549.8 thousand per MW</title><rect class="hit" x="300.0" y="289.0" width="380.0" height="28.0"/><path class="t-lo" d="M300.0 292.0 H644.2 Q648.2 292.0 648.2 296.0 V310.0 Q648.2 314.0 644.2 314.0 H300.0 Z"/></g>
+<text class="c-ink" x="654.2" y="307.0" text-anchor="start">USD 549.8k</text>
+<text class="c-ink" x="292.0" y="307.0" text-anchor="end">digitalmodel 7% of capex rule, USD</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 2. Public decommissioning cost estimates per MW, each in its own currency and money year</p>
+No currency or inflation conversion; compare by size, not exactly. Sources <a href="#ref-3">[3]</a> to <a href="#ref-5">[5]</a>; the last two bars are the <code>digitalmodel</code> base case and the field development fallback applied to its capital cost.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-2">
+<caption>Table 2. Decommissioning cost estimates and their basis</caption>
+<thead><tr><th scope="col" class="t">Source</th><th scope="col">Cost per MW</th><th scope="col" class="t">Basis</th></tr></thead>
+<tbody>
+<tr><td class="t">UK reference farm <a href="#ref-3">[3]</a></td><td>GBP 426,000</td><td class="t">2024 GBP; 1,000 MW, 15 MW turbines, 50 m water, 75 km from shore</td></tr>
+<tr><td class="t">US fixed-bottom reference <a href="#ref-4">[4]</a></td><td>USD 145,000</td><td class="t">2023 USD; 600 MW, 12 MW turbines, 34 m water; 2.7% of capital cost</td></tr>
+<tr><td class="t">US floating reference <a href="#ref-4">[4]</a></td><td>USD 184,000</td><td class="t">2023 USD; floating reference farm</td></tr>
+<tr><td class="t">Dutch study, full removal <a href="#ref-5">[5]</a></td><td>EUR 172,500</td><td class="t">Current price levels, November 2025; hypothetical 2 GW farm, 15 MW turbines</td></tr>
+<tr><td class="t">Dutch study, partial removal <a href="#ref-5">[5]</a></td><td>EUR 110,600</td><td class="t">Foundations cut 6 m below seabed; cables and scour protection left</td></tr>
+<tr><td class="t"><code>digitalmodel</code> floating base case</td><td>USD 250,000</td><td class="t">Public base case input, <code>floating_wind_economics.yml</code></td></tr>
+<tr><td class="t"><code>digitalmodel</code> field development fallback</td><td>USD 549,780</td><td class="t">7% of capital cost, applied to the floating base case</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="s4">
+<h2 id="s4">4. Farms already removed or extended</h2>
+<p>The five removals in the European review <a href="#ref-6">[6]</a> involved farms below 11 MW. Two Danish farms commissioned in 2002 received approval to operate for 35 and 40 years (<a href="#figure-5">Figure 5</a>, <a href="#table-3">Table 3</a>).</p>
+<ul>
+<li><strong>What removal looked like.</strong>
+<ul>
+<li>The UK 4 MW farm was removed from April to June 2019. Its 3.5 m monopiles were cut "0.5 m below the seafloor", lifted out and recycled, and 1.4 km of cable was removed <a href="#ref-8">[8]</a>.</li>
+<li>The Swedish 10 MW farm closed after 14 years because spare parts were hard to get; its concrete foundations were "leveled with the seabed" <a href="#ref-9">[9]</a>.</li>
+<li>The Danish 4.95 MW farm, the first offshore farm, was built in 1991 and dismantled in 2017 <a href="#ref-13">[13]</a>.</li>
+</ul></li>
+<li><strong>What extension looks like.</strong>
+<ul>
+<li>A 160 MW Danish farm of 80 turbines of 2 MW, commissioned in 2002, was granted 15 more years in December 2025, from July 2027 to July 2042, with "no changes in the Wind Farm set-up" <a href="#ref-10">[10]</a>.</li>
+<li>A 23 MW Danish farm, built in 2002, was extended by 10 years to 2037, the first such approval in Denmark <a href="#ref-11">[11]</a>.</li>
+</ul></li>
+<li><strong>Blades and steel.</strong> Steel foundations are recycled, as the UK monopiles were <a href="#ref-8">[8]</a>. Blades are the hard part. The European industry body counts four EU countries with landfill bans on blades and has committed the industry to "reuse, recycle or recover 100%" of them <a href="#ref-14">[14]</a>, <a href="#ref-15">[15]</a>.</li>
+</ul>
+
+<figure id="figure-5">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 380" role="img" aria-labelledby="f5-t f5-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f5-t">Figure 5. Operating life of five European farms removed and two granted life extensions</title>
+<desc id="f5-d">Gantt chart, years 1990 to 2045. Five early farms removed: Danish 4.95 MW farm operated 1991 to 2017; Dutch 2 MW farm 1994 to 2014, removed 2016; UK 4 MW farm 2000 to 2013, removed 2019; Swedish 10.5 MW farm 2000 to 2018; Swedish 10 MW farm 2001 to 2015. Two Danish farms built in 2002 granted extensions: 23 MW to 2037 and 160 MW to 2042.</desc>
+<rect class="c-bg" width="760" height="380"/>
+<line class="c-grid" x1="250.0" x2="250.0" y1="30" y2="320"/>
+<text class="c-mut" x="250.0" y="338" text-anchor="middle">1990</text>
+<line class="c-grid" x1="320.9" x2="320.9" y1="30" y2="320"/>
+<text class="c-mut" x="320.9" y="338" text-anchor="middle">2000</text>
+<line class="c-grid" x1="391.8" x2="391.8" y1="30" y2="320"/>
+<text class="c-mut" x="391.8" y="338" text-anchor="middle">2010</text>
+<line class="c-grid" x1="462.7" x2="462.7" y1="30" y2="320"/>
+<text class="c-mut" x="462.7" y="338" text-anchor="middle">2020</text>
+<line class="c-grid" x1="533.6" x2="533.6" y1="30" y2="320"/>
+<text class="c-mut" x="533.6" y="338" text-anchor="middle">2030</text>
+<line class="c-grid" x1="604.5" x2="604.5" y1="30" y2="320"/>
+<text class="c-mut" x="604.5" y="338" text-anchor="middle">2040</text>
+<line class="c-base" x1="250" x2="640" y1="320" y2="320"/>
+<line class="c-base" x1="250" x2="250" y1="30" y2="320"/>
+<text class="c-ink" x="445.0" y="360" text-anchor="middle">Year</text>
+<line class="c-ref" x1="512.1" x2="512.1" y1="30" y2="320"/><text class="c-mut" x="516.1" y="26.0" text-anchor="start">Dec 2026</text>
+<g class="pt"><title>Danish 4.95 MW, 11 x 0.45 MW: operating 1991 to 2017, removed 2017</title><rect class="hit" x="250.0" y="37" width="390.0" height="28"/><rect class="t-hi" x="257.1" y="40" width="184.4" height="22" rx="4"/></g><text class="c-ink" x="242.0" y="55.0" text-anchor="end">Danish 4.95 MW, 11 x 0.45 MW</text>
+<text class="c-mut c-halo" x="447.5" y="55.0" text-anchor="start">removed 2017</text>
+<g class="pt"><title>Dutch 2 MW, 4 x 0.5 MW: operating 1994 to 2014, removed 2016</title><rect class="hit" x="250.0" y="77" width="390.0" height="28"/><rect class="t-hi" x="278.4" y="80" width="141.8" height="22" rx="4"/></g><text class="c-ink" x="242.0" y="95.0" text-anchor="end">Dutch 2 MW, 4 x 0.5 MW</text>
+<text class="c-mut c-halo" x="426.2" y="95.0" text-anchor="start">removed 2016</text>
+<g class="pt"><title>UK 4 MW, 2 x 2 MW: operating 2000 to 2013, removed 2019</title><rect class="hit" x="250.0" y="117" width="390.0" height="28"/><rect class="t-hi" x="320.9" y="120" width="92.2" height="22" rx="4"/></g><text class="c-ink" x="242.0" y="135.0" text-anchor="end">UK 4 MW, 2 x 2 MW</text>
+<text class="c-mut c-halo" x="419.1" y="135.0" text-anchor="start">removed 2019</text>
+<g class="pt"><title>Swedish 10.5 MW, 7 x 1.5 MW: operating 2000 to 2018, removed 2018</title><rect class="hit" x="250.0" y="157" width="390.0" height="28"/><rect class="t-hi" x="320.9" y="160" width="127.6" height="22" rx="4"/></g><text class="c-ink" x="242.0" y="175.0" text-anchor="end">Swedish 10.5 MW, 7 x 1.5 MW</text>
+<text class="c-mut c-halo" x="454.5" y="175.0" text-anchor="start">removed 2018</text>
+<g class="pt"><title>Swedish 10 MW, 5 x 2 MW: operating 2001 to 2015, removed 2015</title><rect class="hit" x="250.0" y="197" width="390.0" height="28"/><rect class="t-hi" x="328.0" y="200" width="99.3" height="22" rx="4"/></g><text class="c-ink" x="242.0" y="215.0" text-anchor="end">Swedish 10 MW, 5 x 2 MW</text>
+<text class="c-mut c-halo" x="433.3" y="215.0" text-anchor="start">removed 2015</text>
+<g class="pt"><title>Danish 23 MW, 10 turbines: operating 2002 to 2037, extended to 2037</title><rect class="hit" x="250.0" y="237" width="390.0" height="28"/><rect class="t-lo" x="335.1" y="240" width="248.2" height="22" rx="4"/></g><text class="c-ink" x="242.0" y="255.0" text-anchor="end">Danish 23 MW</text>
+<text class="c-mut c-halo" x="589.3" y="255.0" text-anchor="start">extended to 2037</text>
+<g class="pt"><title>Danish 160 MW, 80 x 2 MW: operating 2002 to 2042, extended to 2042</title><rect class="hit" x="250.0" y="277" width="390.0" height="28"/><rect class="t-lo" x="335.1" y="280" width="283.6" height="22" rx="4"/></g><text class="c-ink" x="242.0" y="295.0" text-anchor="end">Danish 160 MW, 80 x 2 MW</text>
+<text class="c-mut c-halo" x="624.7" y="295.0" text-anchor="start">extended to 2042</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 5. Operating life of five European farms removed and two granted life extensions</p>
+Removed farms from a review table <a href="#ref-6">[6]</a>, with dates checked against <a href="#ref-8">[8]</a>, <a href="#ref-9">[9]</a> and <a href="#ref-13">[13]</a>; extensions from <a href="#ref-10">[10]</a> and <a href="#ref-11">[11]</a>. Bars run from commissioning to end of operation or to the extended end date.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-3">
+<caption>Table 3. Early offshore farms removed, and two extended</caption>
+<thead><tr><th scope="col" class="t">Farm</th><th scope="col">Capacity (MW)</th><th scope="col" class="t">Turbines</th><th scope="col" class="t">Operating</th><th scope="col" class="t">Outcome</th></tr></thead>
+<tbody>
+<tr><td class="t">Danish, first offshore farm</td><td>4.95</td><td class="t">11 x 0.45 MW</td><td class="t">1991 to 2017</td><td class="t">Removed 2017 <a href="#ref-6">[6]</a>, <a href="#ref-13">[13]</a></td></tr>
+<tr><td class="t">Dutch</td><td>2</td><td class="t">4 x 0.5 MW</td><td class="t">1994 to 2014</td><td class="t">Removed 2016 <a href="#ref-6">[6]</a></td></tr>
+<tr><td class="t">UK</td><td>4</td><td class="t">2 x 2 MW</td><td class="t">2000 to 2013</td><td class="t">Removed 2019; monopiles cut 0.5 m below seabed <a href="#ref-6">[6]</a>, <a href="#ref-8">[8]</a></td></tr>
+<tr><td class="t">Swedish</td><td>10.5</td><td class="t">7 x 1.5 MW</td><td class="t">2000 to 2018</td><td class="t">Removed 2018 <a href="#ref-6">[6]</a></td></tr>
+<tr><td class="t">Swedish</td><td>10</td><td class="t">5 x 2 MW</td><td class="t">2001 to 2015</td><td class="t">Removed 2015; concrete foundations levelled with the seabed <a href="#ref-6">[6]</a>, <a href="#ref-9">[9]</a></td></tr>
+<tr><td class="t">Danish</td><td>23</td><td class="t">10 turbines</td><td class="t">2002 to 2037</td><td class="t">Extended 10 years <a href="#ref-11">[11]</a></td></tr>
+<tr><td class="t">Danish</td><td>160</td><td class="t">80 x 2 MW</td><td class="t">2002 to 2042</td><td class="t">Extended 15 years from 2027 <a href="#ref-10">[10]</a></td></tr>
+</tbody>
+</table>
+<p class="tnote">The review table lists every removed farm as monopile-founded <a href="#ref-6">[6]</a>; the Swedish 10 MW farm's operator reports concrete foundations <a href="#ref-9">[9]</a>. Another study gives the Dutch farm as 4 x 2 MW <a href="#ref-5">[5]</a>.</p>
+</div>
+</section>
+
+<section aria-labelledby="s5">
+<h2 id="s5">5. What each choice does to the cost of energy</h2>
+<p>The open levelised cost engine, <code>floating_wind/economics.py</code>, discounts capital, operating and decommissioning cost over the design life. The base case is the public 495 MW floating farm: USD 7,854 per kW capital, USD 140 per kW in first-year operating costs rising by 3% annually, 50% capacity factor, 6% discount rate, 25 years.</p>
+<ul>
+<li><strong>The call.</strong>
+<pre><code>from digitalmodel.floating_wind.economics import base_case, compute_lcoe
+b = base_case()
+r = compute_lcoe(b)
+r.lcoe_usd_per_mwh            # 184.00
+r.decomex_discounted_usd      # 28.8 million (123.75 million at year 25)
+r.decomex_per_mwh             # 1.04
+compute_lcoe(b.model_copy(update={"decomex_per_kw": 1000.0})).lcoe_usd_per_mwh   # 187.12
+f30 = b.financial.model_copy(update={"design_life_years": 30})
+compute_lcoe(b.model_copy(update={"financial": f30})).lcoe_usd_per_mwh          # 175.68</code></pre></li>
+<li><strong>Decommissioning cost barely moves the price.</strong> Quadrupling it from USD 250 to 1,000 per kW adds USD 3.12 per MWh. The 7% rule adds USD 1.25. At a 6% discount rate a dollar spent in year 25 costs 0.23 today (<a href="#figure-3">Figure 3</a>, top).</li>
+<li><strong>Life moves it a lot.</strong> With the same capital cost, 30 years instead of 25 cuts USD 8.3 per MWh, and 35 years cuts 13.2 (<a href="#figure-3">Figure 3</a>, bottom). Operating costs rise by 3% each year throughout the extended life. The model excludes extension capital and any additional maintenance due to ageing, so these savings are an upper bound under those assumptions.</li>
+<li><strong>Repowering is a second project.</strong> Run as a new 25-year farm, a second life costs the same USD 184.0 per MWh unless something is reused (<a href="#figure-4">Figure 4</a>, <a href="#table-4">Table 4</a>).
+<ul>
+<li>Reusing the export cable (USD 628 per kW) saves USD 11.2 per MWh; adding the array cables, USD 18.2.</li>
+<li>Reusing the floaters as well would bring the cost to USD 109.0 per MWh, but only if a 25-year-old hull is fit for 25 more years, which is unproven.</li>
+</ul></li>
+<li><strong>Financial assurance.</strong> The model puts the year 25 removal bill at USD 124 million and its present value at USD 28.8 million. Neither figure determines how much cash the operator must set aside. The cost of providing security depends on the instrument and funding schedule <a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a>. The model excludes that cost.</li>
+</ul>
+
+<figure id="figure-3">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 520" role="img" aria-labelledby="f3-t f3-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f3-t">Figure 3. Levelised cost of the floating base case against decommissioning cost and against design life</title>
+<desc id="f3-d">Two stacked line charts from compute_lcoe on the public 495 MW floating base case. Top: levelised cost against decommissioning cost from 0 to 1,000 USD per kW: 183.0 to 187.1 USD per MWh, an increase of 4.2. Bottom: levelised cost against design life from 20 to 35 years with the same capital cost: 198.5 USD per MWh at 20 years, 184.0 at 25, 175.7 at 30 and 170.8 at 35.</desc>
+<rect class="c-bg" width="760" height="520"/>
+<line class="c-grid" x1="90.0" x2="90.0" y1="40" y2="230"/>
+<text class="c-mut" x="90.0" y="248" text-anchor="middle">0</text>
+<line class="c-grid" x1="250.0" x2="250.0" y1="40" y2="230"/>
+<text class="c-mut" x="250.0" y="248" text-anchor="middle">250</text>
+<line class="c-grid" x1="410.0" x2="410.0" y1="40" y2="230"/>
+<text class="c-mut" x="410.0" y="248" text-anchor="middle">500</text>
+<line class="c-grid" x1="570.0" x2="570.0" y1="40" y2="230"/>
+<text class="c-mut" x="570.0" y="248" text-anchor="middle">750</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="40" y2="230"/>
+<text class="c-mut" x="730.0" y="248" text-anchor="middle">1,000</text>
+<line class="c-grid" x1="90" x2="730" y1="230.0" y2="230.0"/>
+<text class="c-mut" x="82" y="234.0" text-anchor="end">160</text>
+<line class="c-grid" x1="90" x2="730" y1="182.5" y2="182.5"/>
+<text class="c-mut" x="82" y="186.5" text-anchor="end">170</text>
+<line class="c-grid" x1="90" x2="730" y1="135.0" y2="135.0"/>
+<text class="c-mut" x="82" y="139.0" text-anchor="end">180</text>
+<line class="c-grid" x1="90" x2="730" y1="87.5" y2="87.5"/>
+<text class="c-mut" x="82" y="91.5" text-anchor="end">190</text>
+<line class="c-grid" x1="90" x2="730" y1="40.0" y2="40.0"/>
+<text class="c-mut" x="82" y="44.0" text-anchor="end">200</text>
+<line class="c-base" x1="90" x2="730" y1="230" y2="230"/>
+<line class="c-base" x1="90" x2="90" y1="40" y2="230"/>
+<text class="c-ink" x="410.0" y="270" text-anchor="middle">Decommissioning cost (USD per kW), 25-year life</text>
+<text class="c-ink" transform="translate(34 135.0) rotate(-90)" text-anchor="middle">USD per MWh</text>
+<g class="pt"><title>Levelised cost 183.0 to 187.1 USD per MWh as decommissioning cost goes from 0 to 1,000 USD per kW</title><path class="ln l-us" d="M90.0 120.9 L170.0 118.5 L250.0 116.0 L330.0 113.5 L410.0 111.1 L490.0 108.6 L570.0 106.1 L650.0 103.7 L730.0 101.2"/></g>
+<g class="pt"><title>Base case: 250 USD per kW, 184.0 USD per MWh</title><circle class="hit" cx="250.0" cy="116.0" r="12"/><circle class="m-us" cx="250.0" cy="116.0" r="5"/></g>
+<text class="c-ink c-halo" x="258.0" y="106.0" text-anchor="start">base case 184.0</text>
+<g class="pt"><title>7% of capex rule: 550 USD per kW, 185.2 USD per MWh</title><circle class="hit" cx="441.9" cy="110.1" r="12"/><circle class="m-au" cx="441.9" cy="110.1" r="5"/></g>
+<text class="c-ink c-halo" x="449.9" y="130.1" text-anchor="start">7% rule 185.2</text>
+<line class="c-grid" x1="90.0" x2="90.0" y1="310" y2="470"/>
+<text class="c-mut" x="90.0" y="488" text-anchor="middle">20</text>
+<line class="c-grid" x1="303.3" x2="303.3" y1="310" y2="470"/>
+<text class="c-mut" x="303.3" y="488" text-anchor="middle">25</text>
+<line class="c-grid" x1="516.7" x2="516.7" y1="310" y2="470"/>
+<text class="c-mut" x="516.7" y="488" text-anchor="middle">30</text>
+<line class="c-grid" x1="730.0" x2="730.0" y1="310" y2="470"/>
+<text class="c-mut" x="730.0" y="488" text-anchor="middle">35</text>
+<line class="c-grid" x1="90" x2="730" y1="470.0" y2="470.0"/>
+<text class="c-mut" x="82" y="474.0" text-anchor="end">160</text>
+<line class="c-grid" x1="90" x2="730" y1="430.0" y2="430.0"/>
+<text class="c-mut" x="82" y="434.0" text-anchor="end">170</text>
+<line class="c-grid" x1="90" x2="730" y1="390.0" y2="390.0"/>
+<text class="c-mut" x="82" y="394.0" text-anchor="end">180</text>
+<line class="c-grid" x1="90" x2="730" y1="350.0" y2="350.0"/>
+<text class="c-mut" x="82" y="354.0" text-anchor="end">190</text>
+<line class="c-grid" x1="90" x2="730" y1="310.0" y2="310.0"/>
+<text class="c-mut" x="82" y="314.0" text-anchor="end">200</text>
+<line class="c-base" x1="90" x2="730" y1="470" y2="470"/>
+<line class="c-base" x1="90" x2="90" y1="310" y2="470"/>
+<text class="c-ink" x="410.0" y="510" text-anchor="middle">Design life (years), same capital cost</text>
+<text class="c-ink" transform="translate(34 390.0) rotate(-90)" text-anchor="middle">USD per MWh</text>
+<g class="pt"><title>Levelised cost 198.5 at 20 years to 170.8 USD per MWh at 35 years</title><path class="ln l-au" d="M90.0 316.1 L132.7 330.6 L175.3 343.4 L218.0 354.7 L260.7 364.9 L303.3 374.0 L346.0 382.2 L388.7 389.5 L431.3 396.0 L474.0 401.9 L516.7 407.3 L559.3 412.1 L602.0 416.4 L644.7 420.2 L687.3 423.7 L730.0 426.9"/></g>
+<g class="pt"><title>25 years: 184.0 USD per MWh</title><circle class="hit" cx="303.3" cy="374.0" r="12"/><circle class="m-au" cx="303.3" cy="374.0" r="5"/></g>
+<text class="c-ink c-halo" x="303.3" y="362.0" text-anchor="middle">184.0</text>
+<g class="pt"><title>30 years: 175.7 USD per MWh</title><circle class="hit" cx="516.7" cy="407.3" r="12"/><circle class="m-au" cx="516.7" cy="407.3" r="5"/></g>
+<text class="c-ink c-halo" x="516.7" y="395.3" text-anchor="middle">175.7</text>
+<g class="pt"><title>35 years: 170.8 USD per MWh</title><circle class="hit" cx="730.0" cy="426.9" r="12"/><circle class="m-au" cx="730.0" cy="426.9" r="5"/></g>
+<text class="c-ink c-halo" x="730.0" y="414.9" text-anchor="middle">170.8</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 3. Levelised cost of the floating base case against decommissioning cost and against design life</p>
+From <code>compute_lcoe</code> on the packaged public base case (495 MW, USD 7,854 per kW, 6% discount rate). Top: 25-year life, decommissioning cost varied; the orange point is the field development model's 7% fallback. Bottom: decommissioning at USD 250 per kW, operating costs rising by 3% each year and no capital spending for the extension.</figcaption>
+</figure>
+
+<figure id="figure-4">
+<div class="fig-scroll"><svg class="chart" viewBox="0 0 760 330" role="img" aria-labelledby="f4-t f4-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+<title id="f4-t">Figure 4. Levelised cost of a second-life floating farm when existing assets are reused</title>
+<desc id="f4-d">Horizontal bars from compute_lcoe with capital cost lines set to zero for reused assets, same 25-year life. New build: capital cost 7,854 USD per kW, 184.0 USD per MWh; Reuse export cable: capital cost 7,226 USD per kW, 172.8 USD per MWh; Also reuse array cables: capital cost 6,833 USD per kW, 165.8 USD per MWh; Also reuse moorings, half development: capital cost 5,930 USD per kW, 149.6 USD per MWh; Also reuse floaters: capital cost 3,652 USD per kW, 109.0 USD per MWh.</desc>
+<rect class="c-bg" width="760" height="330"/>
+<line class="c-grid" x1="300.0" x2="300.0" y1="30" y2="250"/>
+<text class="c-mut" x="300.0" y="268" text-anchor="middle">0</text>
+<line class="c-grid" x1="397.5" x2="397.5" y1="30" y2="250"/>
+<text class="c-mut" x="397.5" y="268" text-anchor="middle">50</text>
+<line class="c-grid" x1="495.0" x2="495.0" y1="30" y2="250"/>
+<text class="c-mut" x="495.0" y="268" text-anchor="middle">100</text>
+<line class="c-grid" x1="592.5" x2="592.5" y1="30" y2="250"/>
+<text class="c-mut" x="592.5" y="268" text-anchor="middle">150</text>
+<line class="c-grid" x1="690.0" x2="690.0" y1="30" y2="250"/>
+<text class="c-mut" x="690.0" y="268" text-anchor="middle">200</text>
+<line class="c-base" x1="300" x2="690" y1="250" y2="250"/>
+<line class="c-base" x1="300" x2="300" y1="30" y2="250"/>
+<text class="c-ink" x="495.0" y="290" text-anchor="middle">Levelised cost (USD per MWh)</text>
+<g class="pt"><title>New build: capital cost 7,854 USD per kW, 184.0 USD per MWh</title><rect class="hit" x="300.0" y="39.0" width="390.0" height="30.0"/><path class="t-hi" d="M300.0 42.0 H654.8 Q658.8 42.0 658.8 46.0 V62.0 Q658.8 66.0 654.8 66.0 H300.0 Z"/></g>
+<text class="c-ink" x="664.8" y="58.0" text-anchor="start">184.0</text>
+<text class="c-ink" x="292.0" y="58.0" text-anchor="end">New build</text>
+<g class="pt"><title>Reuse export cable: capital cost 7,226 USD per kW, 172.8 USD per MWh</title><rect class="hit" x="300.0" y="81.0" width="390.0" height="30.0"/><path class="t-lo" d="M300.0 84.0 H632.9 Q636.9 84.0 636.9 88.0 V104.0 Q636.9 108.0 632.9 108.0 H300.0 Z"/></g>
+<text class="c-ink" x="642.9" y="100.0" text-anchor="start">172.8</text>
+<text class="c-ink" x="292.0" y="100.0" text-anchor="end">Reuse export cable</text>
+<g class="pt"><title>Also reuse array cables: capital cost 6,833 USD per kW, 165.8 USD per MWh</title><rect class="hit" x="300.0" y="123.0" width="390.0" height="30.0"/><path class="t-lo" d="M300.0 126.0 H619.2 Q623.2 126.0 623.2 130.0 V146.0 Q623.2 150.0 619.2 150.0 H300.0 Z"/></g>
+<text class="c-ink" x="629.2" y="142.0" text-anchor="start">165.8</text>
+<text class="c-ink" x="292.0" y="142.0" text-anchor="end">Also reuse array cables</text>
+<g class="pt"><title>Also reuse moorings, half development: capital cost 5,930 USD per kW, 149.6 USD per MWh</title><rect class="hit" x="300.0" y="165.0" width="390.0" height="30.0"/><path class="t-lo" d="M300.0 168.0 H587.8 Q591.8 168.0 591.8 172.0 V188.0 Q591.8 192.0 587.8 192.0 H300.0 Z"/></g>
+<text class="c-ink" x="597.8" y="184.0" text-anchor="start">149.6</text>
+<text class="c-ink" x="292.0" y="184.0" text-anchor="end">Also reuse moorings, half development</text>
+<g class="pt"><title>Also reuse floaters: capital cost 3,652 USD per kW, 109.0 USD per MWh</title><rect class="hit" x="300.0" y="207.0" width="390.0" height="30.0"/><path class="t-lo" d="M300.0 210.0 H508.5 Q512.5 210.0 512.5 214.0 V230.0 Q512.5 234.0 508.5 234.0 H300.0 Z"/></g>
+<text class="c-ink" x="518.5" y="226.0" text-anchor="start">109.0</text>
+<text class="c-ink" x="292.0" y="226.0" text-anchor="end">Also reuse floaters</text>
+<text class="c-mut" x="90.0" y="318.0" text-anchor="start">Reused assets at zero cost, with a full second life: an upper bound on the saving.</text>
+</svg></div>
+<figcaption><p class="fig-title">Figure 4. Levelised cost of a second-life floating farm when existing assets are reused</p>
+From <code>compute_lcoe</code> with the reused capital lines set to zero; development halved where moorings are reused. Every other input as the base case, including a full 25-year second life. Illustrative upper bound on the saving, not a repowering estimate.</figcaption>
+</figure>
+
+<div class="tbl-scroll">
+<table id="table-4">
+<caption>Table 4. End-of-life levers in the floating base case</caption>
+<thead><tr><th scope="col" class="t">Case</th><th scope="col">Capital cost (USD per kW)</th><th scope="col">Design life (years)</th><th scope="col">Decommissioning (USD per kW)</th><th scope="col">Levelised cost (USD per MWh)</th></tr></thead>
+<tbody>
+<tr><td class="t">Base case</td><td>7,854</td><td>25</td><td>250</td><td>184.0</td></tr>
+<tr><td class="t">No decommissioning cost</td><td>7,854</td><td>25</td><td>0</td><td>183.0</td></tr>
+<tr><td class="t">7% of capital rule</td><td>7,854</td><td>25</td><td>550</td><td>185.2</td></tr>
+<tr><td class="t">Decommissioning USD 1,000 per kW</td><td>7,854</td><td>25</td><td>1,000</td><td>187.1</td></tr>
+<tr><td class="t">Life 30 years</td><td>7,854</td><td>30</td><td>250</td><td>175.7</td></tr>
+<tr><td class="t">Life 35 years</td><td>7,854</td><td>35</td><td>250</td><td>170.8</td></tr>
+<tr><td class="t">Second life: reuse export cable</td><td>7,226</td><td>25</td><td>250</td><td>172.8</td></tr>
+<tr><td class="t">Second life: also reuse array cables</td><td>6,833</td><td>25</td><td>250</td><td>165.8</td></tr>
+<tr><td class="t">Second life: also reuse moorings, half development</td><td>5,930</td><td>25</td><td>250</td><td>149.6</td></tr>
+<tr><td class="t">Second life: also reuse floaters</td><td>3,652</td><td>25</td><td>250</td><td>109.0</td></tr>
+</tbody>
+</table>
+<p class="tnote">All runs of <code>compute_lcoe</code>; 6% discount rate, 3% operating cost escalation, 50% capacity factor. Floating farm only; no fixed-bottom base case is packaged.</p>
+</div>
+</section>
+
+<section aria-labelledby="s6">
+<h2 id="s6">6. Where the tools stop</h2>
+<div class="tbl-scroll">
+<table id="table-5">
+<caption>Table 5. End-of-life questions and the open tool for each</caption>
+<thead><tr><th scope="col" class="t">Question</th><th scope="col" class="t">Open tool in <code>digitalmodel</code></th><th scope="col" class="t">Status</th></tr></thead>
+<tbody>
+<tr><td class="t">What decommissioning adds to the cost of energy</td><td class="t"><code>floating_wind/economics.py</code> (DECOMEX line)</td><td class="t">Covered; single cost at end of life</td></tr>
+<tr><td class="t">Decommissioning cost when no estimate exists</td><td class="t"><code>field_development/economics.py</code></td><td class="t">7% of capital rule for oil and gas; above every wind estimate found</td></tr>
+<tr><td class="t">Remaining fatigue life of the foundation</td><td class="t">Fatigue tools</td><td class="t">Need the load history and inspection data</td></tr>
+<tr><td class="t">Remaining anode life</td><td class="t">Cathodic protection tools</td><td class="t">Need measured potentials and anode mass</td></tr>
+<tr><td class="t">Life extension economics</td><td class="t"><code>compute_lcoe</code> with a longer life</td><td class="t">Operating costs rise 3% annually. Excludes extension capital and additional ageing costs</td></tr>
+<tr><td class="t">Repowering economics</td><td class="t"><code>compute_lcoe</code> with reused lines removed</td><td class="t">No residual life or two-phase cash flow</td></tr>
+<tr><td class="t">Removal cost bottom-up</td><td class="t">None</td><td class="t">Vessel days, cutting, scour rock and cable removal not modelled</td></tr>
+<tr><td class="t">Cost of carrying financial security</td><td class="t">None</td><td class="t">Not modelled</td></tr>
+</tbody>
+</table>
+<p class="tnote">Status from the module docstrings and this article's runs.</p>
+</div>
+<ul>
+<li><strong>Use of the tools.</strong> In this model, extending life has a larger effect on the cost of energy than changing the removal estimate. A decision also requires evidence of remaining life, vessel availability and regulatory consent.</li>
+</ul>
+</section>
+
+<section aria-labelledby="s7">
+<h2 id="s7">7. Limits of this article</h2>
+<ul>
+<li><strong>Different money.</strong> Costs are in GBP, USD and EUR of different years, with no conversion.</li>
+<li><strong>Floating base case only.</strong> The open cost engine is packaged for a floating farm; the fixed-bottom figures are quoted, not computed.</li>
+<li><strong>Scope of the examples.</strong> The five European removals in <a href="#table-3">Table 3</a> are a small sample. In Japan, the Carbon Trust lists the 12 MW Fukushima Forward phase 2 project as commissioned in 2015 and subsequently decommissioned <a href="#ref-16">[16]</a>. These examples cannot establish the removal cost of a 495 MW farm.</li>
+</ul>
+</section>
+
+<section aria-labelledby="references">
+<h2 id="references">References</h2>
+<p class="small">All web pages accessed 16 December 2026. Calculations use the open <code>digitalmodel</code> library, <code>src/digitalmodel/floating_wind/economics.py</code> with <code>src/digitalmodel/base_configs/modules/floating_wind_economics/floating_wind_economics.yml</code>, and <code>src/digitalmodel/field_development/economics.py</code>, as of 16 December 2026.</p>
+<ol class="refs">
+<li id="ref-1">Electronic Code of Federal Regulations, Title 30, Part 285, Subpart I "Decommissioning" (&sect;&sect;285.902, 285.905, 285.909, 285.910) and Part 585, <a href="https://www.ecfr.gov/current/title-30/section-585.516">&sect;585.516(a)(2) and (3), What are the financial assurance requirements for each stage of my commercial lease?</a>. <a href="https://www.ecfr.gov/current/title-30/chapter-II/subchapter-B/part-285/subpart-I">https://www.ecfr.gov/current/title-30/chapter-II/subchapter-B/part-285/subpart-I</a>. Accessed 16 December 2026.</li>
+<li id="ref-2">Department for Business, Energy and Industrial Strategy, <em>Decommissioning of offshore renewable energy installations under the Energy Act 2004: guidance notes for industry (England and Wales)</em>, updated 21 March 2019, Sections 3.3.3, 3.4, 5.7, 7.2 and 9.7. <a href="https://www.gov.uk/government/publications/decommissioning-offshore-renewable-energy-installations">https://www.gov.uk/government/publications/decommissioning-offshore-renewable-energy-installations</a>. Accessed 16 December 2026.</li>
+<li id="ref-3">BVG Associates for ORE Catapult, The Crown Estate, Crown Estate Scotland and others, <em>Guide to an offshore wind farm</em>, "Wind farm costs" (2024 GBP). <a href="https://guidetoanoffshorewindfarm.com/wind-farm-costs">https://guidetoanoffshorewindfarm.com/wind-farm-costs</a>. Accessed 16 December 2026.</li>
+<li id="ref-4">T. Stehly, P. Duffy and D. Mulas Hernando, <em>Cost of Wind Energy Review: 2024 Edition</em>, NREL/PR-5000-91775, National Renewable Energy Laboratory, November 2024, slides 37, 40, 65 and 68 (2023 USD). <a href="https://www.osti.gov/servlets/purl/2479271">https://www.osti.gov/servlets/purl/2479271</a>. Accessed 16 December 2026.</li>
+<li id="ref-5">S. Mancini, J. Bloothoofd and G. Donnelly, <em>Offshore Wind Farm Decommissioning Cost Estimates</em>, TNO 2025 R11554, TNO, 13 November 2025, summary and Section 5.1. <a href="https://publications.tno.nl/publication/34645671/IokAEuCy/TNO-2025-R11554.pdf">https://publications.tno.nl/publication/34645671/IokAEuCy/TNO-2025-R11554.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-6">E. Topham et al., review of the European decommissioning experience, <em>Journal of Physics: Conference Series</em> 1222 (2019) 012035, Table 1 and p. 2, hosted by PNNL Tethys. <a href="https://tethys.pnnl.gov/sites/default/files/publications/Topham_2019_J._Phys.__Conf._Ser._1222_012035.pdf">https://tethys.pnnl.gov/sites/default/files/publications/Topham_2019_J._Phys.__Conf._Ser._1222_012035.pdf</a>. Accessed 16 December 2026.</li>
+<li id="ref-7">BVG Associates, <em>Guide to an offshore wind farm</em>, "D.2 Foundation decommissioning". <a href="https://guidetoanoffshorewindfarm.com/guide/d-decommissioning/d-2-foundation-decommissioning/">https://guidetoanoffshorewindfarm.com/guide/d-decommissioning/d-2-foundation-decommissioning/</a>. Accessed 16 December 2026.</li>
+<li id="ref-8">Fugro, "Blyth offshore wind farm decommissioning", case study. <a href="https://www.fugro.com/expertise/case-studies/blyth-offshore-wind-farm-decommissioning-fugro-expertise">https://www.fugro.com/expertise/case-studies/blyth-offshore-wind-farm-decommissioning-fugro-expertise</a>. Accessed 16 December 2026.</li>
+<li id="ref-9">POWER, "Vattenfall completes world's first decommissioning of an offshore wind farm", 1 April 2016. <a href="https://www.powermag.com/vattenfall-completes-worlds-first-decommissioning-offshore-wind-farm">https://www.powermag.com/vattenfall-completes-worlds-first-decommissioning-offshore-wind-farm</a>. Accessed 16 December 2026.</li>
+<li id="ref-10">Danish Energy Agency, decision on life extension of Horns Rev 1, 11 December 2025 (in Danish), and the owners' application. <a href="https://ens.dk/media/7638/download">https://ens.dk/media/7638/download</a>; <a href="https://ens.dk/media/7639/download">https://ens.dk/media/7639/download</a>. Accessed 16 December 2026.</li>
+<li id="ref-11">Offshore, "First lifespan approval for older Danish offshore wind development", 3 June 2025. <a href="https://www.offshore-mag.com/renewable-energy/news/55294615/first-lifespan-approval-for-older-danish-offshore-wind-development">https://www.offshore-mag.com/renewable-energy/news/55294615/first-lifespan-approval-for-older-danish-offshore-wind-development</a>. Accessed 16 December 2026.</li>
+<li id="ref-12">DNV, DNV-ST-0262 "Lifetime extension of wind turbines", edition March 2016, amended November 2021, Section 1, scope and objectives. <a href="https://www.dnv.com/energy/standards-guidelines/dnv-st-0262-lifetime-extension-of-wind-turbines/">https://www.dnv.com/energy/standards-guidelines/dnv-st-0262-lifetime-extension-of-wind-turbines/</a>. Accessed 16 December 2026.</li>
+<li id="ref-13">Ørsted, "World's first offshore wind farm now dismantled", 6 September 2017. <a href="https://orsted.com/en/media/news/2017/09/worlds-first-offshore-wind-farm-now-dismantled">https://orsted.com/en/media/news/2017/09/worlds-first-offshore-wind-farm-now-dismantled</a>. Accessed 16 December 2026.</li>
+<li id="ref-14">WindEurope, news item calling for an EU landfill ban on wind turbine blades, 16 June 2021. <a href="https://windeurope.org/?p=29813">https://windeurope.org/?p=29813</a>. Accessed 16 December 2026.</li>
+<li id="ref-15">WindEurope, "Blade circularity", data product page, 13 November 2025. <a href="https://windeurope.org/data/products/blade-circularity/">https://windeurope.org/data/products/blade-circularity/</a>. Accessed 16 December 2026.</li>
+<li id="ref-16">Carbon Trust, <a href="https://www.carbontrust.com/sites/default/files/documents/resource/public/FLW_P4_Summaryreport.pdf#page=15"><em>Floating Wind Joint Industry Programme Phase IV Summary Report</em></a>, July 2022, Table 1, p. 15. Accessed 16 December 2026.</li>
+</ol>
+</section>
+
+<p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
+</article>
+</main></div>
+    </div>
+
+    <include src="partials/footer.html"></include>
+
+</body>
+</html>

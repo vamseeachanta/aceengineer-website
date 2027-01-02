@@ -6,7 +6,8 @@
  * (skirt side resistance), and the groundhog 0.15.0 value of test_mudmat_groundhog_benchmark_7319.py
  * (6 m x 10 m surface base, su = 5 + 1.5 z kPa, H = 0: 2133.19 kN; a second implementation, not a validation).
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { readFileSync } = require('node:fs');
+const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
 
 const CLAY5 = { width_b_m: 5, length_l_m: 5, embedment_depth_m: 0, submerged_unit_weight_kn_m3: 6, undrained_shear_strength_kpa: 20 };
 const LINEAR = { width_b_m: 6, length_l_m: 10, embedment_depth_m: 0, undrained_shear_strength_kpa: 5, su_gradient_kpa_per_m: 1.5 };
@@ -63,6 +64,18 @@ describe('mudmat_vhm_capacity', () => {
     rel(result.vertical_capacity_kn, 16 * (20 * (2 + Math.PI) * 1.2 * 1.2 + 16), 1e-12);
     expect(method.description).toMatch(/multiplicative.*sc dc ic.*additive/i);
     expect(tool.catalog.page.summary).toMatch(/multiplicative/i);
+  });
+
+  test.each(['guide', 'method', 'reference'])('the %s cites Brinch Hansen’s additive correction for undrained clay', part => {
+    const { method } = ok({ ...CLAY5, vertical_load_kn: 1000 });
+    const text = {
+      guide: readFileSync(`${ROOT}/docs/mcp/tools/mudmat_vhm_capacity.md`, 'utf8'),
+      method: method.description,
+      reference: method.references.find(ref => ref.includes('Brinch Hansen')),
+    }[part];
+    expect(text).toContain('DGI Bulletin 28, p. 6, Eq. (7)');
+    expect(text).toMatch(/additive corrections for undrained clay/i);
+    if (part !== 'method') expect(text).toContain('https://en.geo.dk/media/1431/geodgibulletinno28.pdf#page=6');
   });
 
   test('the shorter reduced side controls the gradient ratio after a moment reduces L to 3 m', () => {

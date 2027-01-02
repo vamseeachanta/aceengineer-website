@@ -10,6 +10,7 @@
     "deckhand": "Server helpers",
     "drilling_riser": "Risers",
     "economics": "Field development, cost and economics",
+    "hse": "Power, electronics and facilities",
     "fatigue": "Structures, materials and mechanical",
     "field_development": "Wells and production",
     "geotechnical": "Geotechnical",
@@ -35,7 +36,8 @@
     "viv_screening": "Risers",
     "weather_window": "Moorings and marine operations",
     "well": "Wells and production",
-    "wind_energy": "Field development, cost and economics"
+    "wind_energy": "Field development, cost and economics",
+    "wind_propulsion": "Vessels and stability"
   },
   "tool_groups": {
     "ballast_list_trim": "Vessels and stability",

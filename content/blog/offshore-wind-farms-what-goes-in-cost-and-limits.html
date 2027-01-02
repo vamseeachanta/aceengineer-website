@@ -6,22 +6,22 @@ rootPath: "../"
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A US reference offshore wind farm costs USD 5,411 per kW to build and USD 117 per MWh of power. One infographic shows how the numbers connect, and the five things that decide if a farm gets built.">
+    <meta name="description" content="A US reference offshore wind farm costs USD 5,411 per kW to build and USD 117 per MWh of power. Only a third is the turbine; a lease, a buyer, a subsidy, a grid connection and steady policy decide if a farm gets built.">
     <meta property="og:image" content="https://www.aceengineer.com/assets/img/logo.png">
 
     <!-- Open Graph meta tags -->
-    <meta property="og:title" content="What an offshore wind farm costs, and what decides if it gets built">
-    <meta property="og:description" content="A US reference offshore wind farm costs USD 5,411 per kW to build and USD 117 per MWh of power. One infographic shows how the numbers connect, and the five things that decide if a farm gets built.">
+    <meta property="og:title" content="Offshore wind farm cost and what limits it">
+    <meta property="og:description" content="A US reference offshore wind farm costs USD 5,411 per kW to build and USD 117 per MWh of power. Only a third is the turbine; a lease, a buyer, a subsidy, a grid connection and steady policy decide if a farm gets built.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://www.aceengineer.com/blog/offshore-wind-farms-what-goes-in-cost-and-limits.html">
     <meta property="og:site_name" content="Analytical &amp; Computational Engineering">
 
     <!-- Twitter Card meta tags -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="What an offshore wind farm costs, and what decides if it gets built">
-    <meta name="twitter:description" content="A US reference offshore wind farm costs USD 5,411 per kW to build and USD 117 per MWh of power. One infographic shows how the numbers connect, and the five things that decide if a farm gets built.">
+    <meta name="twitter:title" content="Offshore wind farm cost and what limits it">
+    <meta name="twitter:description" content="A US reference offshore wind farm costs USD 5,411 per kW to build and USD 117 per MWh of power. Only a third is the turbine; a lease, a buyer, a subsidy, a grid connection and steady policy decide if a farm gets built.">
 
-    <title>What an offshore wind farm costs, and what decides if it gets built | AceEngineer</title>
+    <title>Offshore wind farm cost and what limits it | AceEngineer</title>
 
     <include src="partials/head-common.html"></include>
 
@@ -30,8 +30,8 @@ rootPath: "../"
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     "@id": "https://www.aceengineer.com/blog/offshore-wind-farms-what-goes-in-cost-and-limits.html#article",
-    "headline": "What an offshore wind farm costs, and what decides if it gets built",
-    "description": "A US reference offshore wind farm costs USD 5,411 per kW to build and USD 117 per MWh of power. One infographic shows how the numbers connect, and the five things that decide if a farm gets built.",
+    "headline": "Offshore wind farm cost and what limits it",
+    "description": "A US reference offshore wind farm costs USD 5,411 per kW to build and USD 117 per MWh of power. Only a third is the turbine; a lease, a buyer, a subsidy, a grid connection and steady policy decide if a farm gets built.",
     "image": "https://www.aceengineer.com/assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1a.png",
     "author": {
         "@type": "Person",
@@ -43,7 +43,7 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-18",
-    "dateModified": "2026-12-18",
+    "dateModified": "2027-01-01",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/offshore-wind-farms-what-goes-in-cost-and-limits.html",
     "articleSection": "Energy Street · Offshore wind",
     "wordCount": "1533"
@@ -70,7 +70,7 @@ rootPath: "../"
         {
             "@type": "ListItem",
             "position": 3,
-            "name": "What an offshore wind farm costs, and what decides if it gets built",
+            "name": "Offshore wind farm cost and what limits it",
             "item": "https://www.aceengineer.com/blog/offshore-wind-farms-what-goes-in-cost-and-limits.html"
         }
     ]
@@ -88,276 +88,202 @@ rootPath: "../"
 
 <article id="article">
 <p class="label">Energy Street · Offshore wind · Part 1A</p>
-<h1>What an offshore wind farm costs, and what decides if it gets built</h1>
+<h1>Offshore wind farm cost and what limits it</h1>
 <p class="masthead-line"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
-<nav class="crumb" aria-label="Parts of Part 1"><p class="small">Part 1 in five short reads: <strong aria-current="page">1A</strong> · <a href="how-wind-got-here-from-west-texas-to-the-open-sea.html">1B</a> · <a href="what-goes-into-an-offshore-wind-farm-piece-by-piece.html">1C</a> · <a href="why-offshore-wind-projects-stalled-and-what-limits-them.html">1D</a> · <a href="building-an-offshore-wind-farm-model-from-the-bottom-up.html">1E</a></p></nav>
 
-<p class="answer"><strong>In one line:</strong> a fixed-bottom offshore wind farm costs about USD 5,400 per kW to build in the US, which makes power at about USD 117 per MWh, and only a third of the build cost is the turbine <a href="#ref-1">[1]</a>. It gets built only when it has a lease, a buyer, a subsidy, a grid connection and steady policy.</p>
+<section class="summary" aria-labelledby="summary">
+<h2 id="summary">Executive summary</h2>
+<p>A fixed-bottom offshore wind farm in the US costs about USD 5,400 per kW to build and makes power at about USD 117 per MWh, in 2023 USD <a href="#ref-1">[1]</a>. Only a third of the build cost is the turbine. Developers, lenders and public agencies can use these values as a first cost and power price before a design exists. A farm gets built only when it has a lease, a buyer, a subsidy, a grid connection and steady policy. The values come from a reference design, not a built farm, and leave out subsidies and the sale price. They do not decide any one project.</p>
+</section>
 
-<figure id="figure-1">
-<svg class="info" viewBox="0 0 480 686" role="img" aria-labelledby="i1a-t i1a-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-<title id="i1a-t">What an offshore wind farm costs</title>
-<desc id="i1a-d">A US reference farm costs USD 5,411 per kW to build: Turbine 1,770; Installation 830; Foundation 789; Cables, substation 721; Development, lease 290; Risk and finance 1,012. Paying that back at 6.76% a year is USD 366 per kW a year. Add USD 135 a year to run it. Divide by 4.29 MWh a year from each kW, a net capacity factor of 49%. The result is USD 117 per MWh. Five things decide if it gets built: a lease, a buyer, a subsidy, a wire and politics that hold still.</desc>
-<rect class="c-bg" width="480" height="686"/>
-<text class="c-ink" x="16" y="32" font-size="23" font-weight="700">What an offshore wind farm costs</text>
-<text class="c-mut" x="16" y="56" font-size="15.5">US reference farm, fixed foundations, 600 MW, 2023 USD</text>
-<text class="c-ink" x="16" y="94" font-size="21" font-weight="700">To build: USD 5,411 per kW</text>
-<text class="c-ink" x="16" y="126" font-size="17">Turbine</text>
-<rect class="b-navy" x="178" y="111" width="180.0" height="20" rx="2"/>
-<text class="c-ink" x="366" y="126" font-size="17">1,770  (33%)</text>
-<text class="c-ink" x="16" y="156" font-size="17">Installation</text>
-<rect class="b-navy" x="178" y="141" width="84.4" height="20" rx="2"/>
-<text class="c-ink" x="270.407" y="156" font-size="17">830  (15%)</text>
-<text class="c-ink" x="16" y="186" font-size="17">Foundation</text>
-<rect class="b-navy" x="178" y="171" width="80.2" height="20" rx="2"/>
-<text class="c-ink" x="266.237" y="186" font-size="17">789  (15%)</text>
-<text class="c-ink" x="16" y="216" font-size="17">Cables, substation</text>
-<rect class="b-navy" x="178" y="201" width="73.3" height="20" rx="2"/>
-<text class="c-ink" x="259.322" y="216" font-size="17">721  (13%)</text>
-<text class="c-ink" x="16" y="246" font-size="17">Development, lease</text>
-<rect class="b-navy" x="178" y="231" width="29.5" height="20" rx="2"/>
-<text class="c-ink" x="215.492" y="246" font-size="17">290  (5%)</text>
-<text class="c-ink" x="16" y="276" font-size="17">Risk and finance</text>
-<rect class="b-navy" x="178" y="261" width="102.9" height="20" rx="2"/>
-<text class="c-ink" x="288.915" y="276" font-size="17">1,012  (19%)</text>
-<line class="c-flow" x1="80" x2="80" y1="292" y2="314"/>
-<path class="c-arrow" d="M80,320 l-6,-9 h12 z"/>
-<rect class="b-in" x="16" y="324" width="144.0" height="82" rx="4"/>
-<text class="c-ink" x="26" y="346" font-size="16">Pay it back</text>
-<text class="c-ink" x="26" y="372" font-size="20" font-weight="700">USD 366</text>
-<text class="c-mut" x="26" y="395" font-size="15">a year per kW</text>
-<rect class="b-in" x="168" y="324" width="144.0" height="82" rx="4"/>
-<text class="c-ink" x="178" y="346" font-size="16">+ run it</text>
-<text class="c-ink" x="178" y="372" font-size="20" font-weight="700">USD 135</text>
-<text class="c-mut" x="178" y="395" font-size="15">a year per kW</text>
-<rect class="b-in" x="320" y="324" width="144.0" height="82" rx="4"/>
-<text class="c-ink" x="330" y="346" font-size="16">÷ power made</text>
-<text class="c-ink" x="330" y="372" font-size="20" font-weight="700">4.29 MWh</text>
-<text class="c-mut" x="330" y="395" font-size="15">a year per kW</text>
-<line class="c-flow" x1="240" x2="240" y1="410" y2="430"/>
-<path class="c-arrow" d="M240,436 l-6,-9 h12 z"/>
-<rect class="b-navy" x="16" y="440" width="448.0" height="50" rx="4"/>
-<text class="c-inv" x="240" y="473" font-size="23" font-weight="700" text-anchor="middle">Power costs USD 117 per MWh</text>
-<text class="c-ink" x="16" y="524" font-size="18" font-weight="700">Five things decide if it gets built</text>
-<rect class="b-in" x="16" y="536" width="220.0" height="38" rx="4"/>
-<text class="c-ink" x="26" y="561" font-size="17" font-weight="700">A lease</text>
-<text class="c-mut" x="118" y="561" font-size="15">a place to stand</text>
-<rect class="b-in" x="244" y="536" width="220.0" height="38" rx="4"/>
-<text class="c-ink" x="254" y="561" font-size="17" font-weight="700">A buyer</text>
-<text class="c-mut" x="346" y="561" font-size="15">at a fair price</text>
-<rect class="b-in" x="16" y="582" width="220.0" height="38" rx="4"/>
-<text class="c-ink" x="26" y="607" font-size="17" font-weight="700">A subsidy</text>
-<text class="c-mut" x="118" y="607" font-size="15">or tax credit</text>
-<rect class="b-in" x="244" y="582" width="220.0" height="38" rx="4"/>
-<text class="c-ink" x="254" y="607" font-size="17" font-weight="700">A wire</text>
-<text class="c-mut" x="346" y="607" font-size="15">to the grid</text>
-<rect class="b-in" x="16" y="628" width="448.0" height="38" rx="4"/>
-<text class="c-ink" x="26" y="653" font-size="17" font-weight="700">Politics that hold still</text>
-<text class="c-mut" x="226" y="653" font-size="15">a change can undo the rest</text>
-</svg>
-<figcaption><p class="fig-title">Figure 1. What a US reference farm costs, and how that becomes a price for power</p>
-Costs are NREL's fixed-bottom reference case in 2023 USD <a href="#ref-1">[1]</a>. "Foundation" includes scour protection. "Risk and finance" covers contingency, financing, insurance, commissioning and decommissioning. The sum in the middle row is this article's, at NREL's fixed charge rate of 6.76% a year. <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1a.png">Open the infographic as an image</a>.</figcaption>
-</figure>
+<div id="figure-1">
+<script type="application/json" data-article-part="schematic">
+{"title":"Figure 1. NREL's US reference farm: USD 5,411 per kW to build, power at USD 117 per MWh (2023 USD)","path":"M8 52H236 M8 112H236 M236 112L312 92V44H236 M40 112V28 M40 28L28 18 M40 28L52 18 M40 28V42 M100 112V28 M100 28L88 18 M100 28L112 18 M100 28V42 M124 48H152L148 56H128Z M166 112V62 M158 62H182V50H158Z M40 108H250L312 90","rows":[
+  {"x":64,"y":20,"text":"Turbine: USD 1,770 per kW, 33% of the build cost"},
+  {"x":70,"y":122,"text":"Foundation, scour protection included: USD 789 per kW, 15%"},
+  {"x":138,"y":34,"text":"Installation: USD 830 per kW, 15%"},
+  {"x":196,"y":48,"text":"Cables and offshore substation: USD 721 per kW, 13%"},
+  {"x":284,"y":24,"text":"Development and lease: USD 290 per kW, 5%"},
+  {"x":210,"y":124,"text":"Risk and finance (contingency, financing, insurance, commissioning, decommissioning): USD 1,012 per kW, 19%"}
+]}
+</script>
+<p class="small">A reference design, not a built farm: 50 turbines of 12 MW, 34 m of water, 50 km from shore <a href="#ref-1">[1]</a>. We found no built farm with a public cost by these elements. Not to scale. Table in <a href="#appendix-f">Appendix F</a>.</p>
+</div>
 
-<h2>Most of the money is not the turbine</h2>
-<p>The reference farm comes from the US National Renewable Energy Laboratory (NREL). It has 50 turbines of 12 MW in 34 m of water, 50 km of cable from shore. It costs USD 5,411 per kW <a href="#ref-1">[1]</a>.</p>
+<section aria-labelledby="here">
+<h2 id="here">What you can do here</h2>
 <ul>
-<li><strong>The turbine is a third.</strong> Foundations, cables, the offshore substation and installation take 43%.</li>
-<li><strong>Installing costs more than the foundation itself:</strong> USD 830 per kW against USD 789, scour protection included.</li>
-<li><strong>Risk and finance take 19%.</strong> These pay for contingency, interest and insurance.</li>
-</ul>
-<p>A separate UK study puts its own reference farm at GBP 3.47 million per MW, and the turbine share is again about a third <a href="#ref-2">[2]</a>.</p>
-
-<h2>From cost per kW to a price for power</h2>
-<p>NREL pays the farm back at 6.76% of its cost each year. That is USD 366 a year for each kW. Running the farm adds USD 135. Each kW makes about 4.29 MWh a year, because the farm averages 49% of its full output. Divide one by the other and power costs USD 117 per MWh <a href="#ref-1">[1]</a>.</p>
-<p>So power gets cheaper in only two ways: the farm costs less to build, finance and run, or it makes more power.</p>
-
-<h2>The price fell for years, then turned</h2>
-<p>The world average cost to build fell from USD 5,518 per kW in 2010 to USD 2,852 in 2024 <a href="#ref-3">[3]</a>. The path was not smooth. <a href="#figure-2">Figure 2</a> shows costs staying high until 2015, then falling by more than half in nine years.</p>
-<p>Then the trend broke. Materials, labour and components have risen 30% to 50% since 2021 <a href="#ref-14">[14]</a>. A UK auction in 2023 awarded no offshore wind at all <a href="#ref-6">[6]</a>. Eight US projects cancelled their power contracts <a href="#ref-4">[4]</a>. UK prices in the January 2026 auction were 9% to 11% above those of 2024, in the same money <a href="#ref-9">[9]</a>, <a href="#ref-10">[10]</a>. The chart does not show this turn yet. It counts each farm in the year it was finished, often years after its prices were set.</p>
-
-<figure id="figure-2">
-<svg class="info" viewBox="0 0 480 410" role="img" aria-labelledby="cost-t cost-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-<title id="cost-t">World average cost to build offshore wind</title>
-<desc id="cost-d">Line chart, 2024 US dollars per kW by year of commissioning: 2010 5,518; 2011 6,343; 2012 5,651; 2013 5,819; 2014 6,247; 2015 6,265; 2016 4,933; 2017 5,531; 2018 4,944; 2019 4,354; 2020 3,687; 2021 3,229; 2022 3,518; 2023 2,867; 2024 2,852. The cost fell 48% from 2010 to 2024.</desc>
-<rect class="c-bg" width="480" height="410"/>
-<text class="c-ink" x="16" y="30" font-size="21" font-weight="700">World average cost to build offshore wind</text>
-<text class="c-mut" x="16" y="54" font-size="15">USD per kW in 2024 money, by year of commissioning</text>
-<line class="c-base" x1="60" x2="452" y1="344.0" y2="344.0"/>
-<text class="c-mut" x="50" y="349" font-size="14" text-anchor="end">0</text>
-<line class="c-grid" x1="60" x2="452" y1="306.9" y2="306.9"/>
-<text class="c-mut" x="50" y="311.9" font-size="14" text-anchor="end">1,000</text>
-<line class="c-grid" x1="60" x2="452" y1="269.7" y2="269.7"/>
-<text class="c-mut" x="50" y="274.7" font-size="14" text-anchor="end">2,000</text>
-<line class="c-grid" x1="60" x2="452" y1="232.6" y2="232.6"/>
-<text class="c-mut" x="50" y="237.6" font-size="14" text-anchor="end">3,000</text>
-<line class="c-grid" x1="60" x2="452" y1="195.4" y2="195.4"/>
-<text class="c-mut" x="50" y="200.4" font-size="14" text-anchor="end">4,000</text>
-<line class="c-grid" x1="60" x2="452" y1="158.3" y2="158.3"/>
-<text class="c-mut" x="50" y="163.3" font-size="14" text-anchor="end">5,000</text>
-<line class="c-grid" x1="60" x2="452" y1="121.1" y2="121.1"/>
-<text class="c-mut" x="50" y="126.1" font-size="14" text-anchor="end">6,000</text>
-<line class="c-grid" x1="60" x2="452" y1="84.0" y2="84.0"/>
-<text class="c-mut" x="50" y="89" font-size="14" text-anchor="end">7,000</text>
-<text class="c-mut" x="60" y="366" font-size="14" text-anchor="middle">2010</text>
-<text class="c-mut" x="116" y="366" font-size="14" text-anchor="middle">2012</text>
-<text class="c-mut" x="172" y="366" font-size="14" text-anchor="middle">2014</text>
-<text class="c-mut" x="228" y="366" font-size="14" text-anchor="middle">2016</text>
-<text class="c-mut" x="284" y="366" font-size="14" text-anchor="middle">2018</text>
-<text class="c-mut" x="340" y="366" font-size="14" text-anchor="middle">2020</text>
-<text class="c-mut" x="396" y="366" font-size="14" text-anchor="middle">2022</text>
-<text class="c-mut" x="452" y="366" font-size="14" text-anchor="middle">2024</text>
-<polyline class="c-base" fill="none" points="60.0,139.0 88.0,108.4 116.0,134.1 144.0,127.9 172.0,112.0 200.0,111.3 228.0,160.8 256.0,138.6 284.0,160.4 312.0,182.3 340.0,207.1 368.0,224.1 396.0,213.3 424.0,237.5 452.0,238.1"/>
-<g class="pt"><title>2010: USD 5,518 per kW</title><circle class="b-navy" cx="60.0" cy="139.0" r="4.5"/></g>
-<g class="pt"><title>2011: USD 6,343 per kW</title><circle class="b-navy" cx="88.0" cy="108.4" r="4.5"/></g>
-<g class="pt"><title>2012: USD 5,651 per kW</title><circle class="b-navy" cx="116.0" cy="134.1" r="4.5"/></g>
-<g class="pt"><title>2013: USD 5,819 per kW</title><circle class="b-navy" cx="144.0" cy="127.9" r="4.5"/></g>
-<g class="pt"><title>2014: USD 6,247 per kW</title><circle class="b-navy" cx="172.0" cy="112.0" r="4.5"/></g>
-<g class="pt"><title>2015: USD 6,265 per kW</title><circle class="b-navy" cx="200.0" cy="111.3" r="4.5"/></g>
-<g class="pt"><title>2016: USD 4,933 per kW</title><circle class="b-navy" cx="228.0" cy="160.8" r="4.5"/></g>
-<g class="pt"><title>2017: USD 5,531 per kW</title><circle class="b-navy" cx="256.0" cy="138.6" r="4.5"/></g>
-<g class="pt"><title>2018: USD 4,944 per kW</title><circle class="b-navy" cx="284.0" cy="160.4" r="4.5"/></g>
-<g class="pt"><title>2019: USD 4,354 per kW</title><circle class="b-navy" cx="312.0" cy="182.3" r="4.5"/></g>
-<g class="pt"><title>2020: USD 3,687 per kW</title><circle class="b-navy" cx="340.0" cy="207.1" r="4.5"/></g>
-<g class="pt"><title>2021: USD 3,229 per kW</title><circle class="b-navy" cx="368.0" cy="224.1" r="4.5"/></g>
-<g class="pt"><title>2022: USD 3,518 per kW</title><circle class="b-navy" cx="396.0" cy="213.3" r="4.5"/></g>
-<g class="pt"><title>2023: USD 2,867 per kW</title><circle class="b-navy" cx="424.0" cy="237.5" r="4.5"/></g>
-<g class="pt"><title>2024: USD 2,852 per kW</title><circle class="b-navy" cx="452.0" cy="238.1" r="4.5"/></g>
-<text class="c-ink" x="60" y="163" font-size="15" font-weight="700">5,518</text>
-<text class="c-ink" x="88" y="96.4" font-size="15" font-weight="700" text-anchor="middle">6,343</text>
-<text class="c-ink" x="200" y="99.3" font-size="15" font-weight="700" text-anchor="middle">6,265</text>
-<text class="c-ink" x="228" y="184.8" font-size="15" font-weight="700" text-anchor="middle">4,933</text>
-<text class="c-ink" x="368" y="248.1" font-size="15" font-weight="700" text-anchor="middle">3,229</text>
-<text class="c-ink" x="396" y="201.3" font-size="15" font-weight="700" text-anchor="middle">3,518</text>
-<text class="c-ink" x="452" y="262.1" font-size="15" font-weight="700" text-anchor="middle">2,852</text>
-<text class="c-mut" x="16" y="394" font-size="15">Down 48% from 2010 to 2024. Source: IRENA.</text>
-</svg>
-<figcaption><p class="fig-title">Figure 2. World average cost to build offshore wind, 2010 to 2024</p>
-Average of farms commissioned in each year, weighted by size, in 2024 USD, from IRENA's Figure 4.7 <a href="#ref-3">[3]</a>. Low-cost farms in China pull it down. <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data/irena_offshore_installed_cost_2010_2024.csv">Data</a>, <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-cost-2010-2024.png">image</a>, code <a href="#ref-92">[92]</a>.</figcaption>
-</figure>
-
-<h2>Five things decide if a farm gets built</h2>
-<ul>
-<li><strong>A lease: a place to stand.</strong> US federal waters have been closed to new wind leases since 21 January 2025 <a href="#ref-59">[59]</a>.</li>
-<li><strong>A buyer at a price that works.</strong> When costs jumped, contracts signed at old prices no longer did.</li>
-<li><strong>A subsidy or tax credit.</strong> US wind loses its credits if building starts after 4 July 2026 and the farm enters service after 2027 <a href="#ref-58">[58]</a>.</li>
-<li><strong>A wire to the grid.</strong> More than 500 GW of wind was waiting for a grid connection assessment in nine European countries in 2024 <a href="#ref-19">[19]</a>.</li>
-<li><strong>Politics that hold still.</strong> The other four take years to collect, and a change of policy can undo any of them.</li>
-</ul>
-<p>On land, the US has about 166 GW of wind. At sea it has 1,687 MW <a href="#ref-37">[37]</a>.</p>
-
-<h2>Politics can undo the other four</h2>
-<p>The US shows how fast. In January 2025 a presidential memorandum halted new leases and permits <a href="#ref-59">[59]</a>. In July a budget law cut the tax credit short <a href="#ref-58">[58]</a>. In December five farms already being built were told to stop <a href="#ref-13">[13]</a>. Courts let all five restart by 2 February 2026 <a href="#ref-80">[80]</a>. The government has since agreed to end 12 other leases <a href="#ref-78">[78]</a>. States suing over the deals put the cost at more than USD 4 billion <a href="#ref-81">[81]</a>.</p>
-
-<figure id="figure-3">
-<svg class="info" viewBox="0 0 480 642" role="img" aria-labelledby="pol-t pol-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-<title id="pol-t">How policy moved offshore wind</title>
-<desc id="pol-d">Timeline, not to scale. Feb 2022, helps projects: US sells six leases for USD 4.37 bn. Aug 2022, helps projects: US tax credit: 30% of the cost. 2023-24, hurts projects: Eight US power contracts cancelled. Sep 2023, hurts projects: UK auction awards no offshore wind. Jan 2025, hurts projects: US halts new leases and permits. Jul 2025, hurts projects: US tax credit cut short. Dec 2025, hurts projects: US orders five farms to stop work. Jan 2026, helps projects: UK auction awards 8.2 GW. Feb 2026, helps projects: Courts let all five farms restart. Aug 2026, hurts projects: US has agreed to end 12 leases.</desc>
-<rect class="c-bg" width="480" height="642"/>
-<text class="c-ink" x="16" y="30" font-size="21" font-weight="700">How policy moved offshore wind</text>
-<text class="c-mut" x="16" y="54" font-size="15">The biggest events in the US and the UK</text>
-<path class="b-navy" d="M26,70 l10,18 h-20 z"/>
-<text class="c-ink" x="44" y="85" font-size="15">helped projects</text>
-<path class="b-hatch" d="M194,90 l10,-18 h-20 z"/>
-<text class="c-ink" x="212" y="85" font-size="15">held projects back</text>
-<line class="c-flow" x1="112" x2="112" y1="122" y2="590"/>
-<g class="pt"><title>Feb 2022: New York Bight lease sale: six leases and USD 4.37 billion in winning bids.</title>
-<text class="c-ink" x="16" y="127" font-size="15" font-weight="700">Feb 2022</text>
-<path class="b-navy" d="M112,112 l10,18 h-20 z"/>
-<text class="c-ink" x="134" y="125" font-size="17" font-weight="700">US sells six leases for USD 4.37 bn</text>
-<text class="c-mut" x="134" y="144" font-size="15">New York Bight, a US record</text>
-</g>
-<g class="pt"><title>Aug 2022: The Inflation Reduction Act extends an investment tax credit of up to 30% for offshore wind into the 2030s, if wage and apprenticeship rules are met. It also allows leasing in the waters withdrawn in 2020.</title>
-<text class="c-ink" x="16" y="179" font-size="15" font-weight="700">Aug 2022</text>
-<path class="b-navy" d="M112,164 l10,18 h-20 z"/>
-<text class="c-ink" x="134" y="177" font-size="17" font-weight="700">US tax credit: 30% of the cost</text>
-<text class="c-mut" x="134" y="196" font-size="15">Planned to last into the 2030s</text>
-</g>
-<g class="pt"><title>2023-24: Costs outrun fixed prices, and by early 2024 eight projects have cancelled their state power contracts. States reopen bidding, some with prices linked to inflation.</title>
-<text class="c-ink" x="16" y="231" font-size="15" font-weight="700">2023-24</text>
-<path class="b-hatch" d="M112,236 l10,-18 h-20 z"/>
-<text class="c-ink" x="134" y="229" font-size="17" font-weight="700">Eight US power contracts cancelled</text>
-<text class="c-mut" x="134" y="248" font-size="15">Costs outran the fixed prices</text>
-</g>
-<g class="pt"><title>Sep 2023: AR5 awards no offshore wind contracts.</title>
-<text class="c-ink" x="16" y="283" font-size="15" font-weight="700">Sep 2023</text>
-<path class="b-hatch" d="M112,288 l10,-18 h-20 z"/>
-<text class="c-ink" x="134" y="281" font-size="17" font-weight="700">UK auction awards no offshore wind</text>
-<text class="c-mut" x="134" y="300" font-size="15">Other technologies did win contracts</text>
-</g>
-<g class="pt"><title>Jan 2025: A presidential memorandum withdraws all federal waters from new wind leasing, from 21 January, and halts new approvals.</title>
-<text class="c-ink" x="16" y="335" font-size="15" font-weight="700">Jan 2025</text>
-<path class="b-hatch" d="M112,340 l10,-18 h-20 z"/>
-<text class="c-ink" x="134" y="333" font-size="17" font-weight="700">US halts new leases and permits</text>
-<text class="c-mut" x="134" y="352" font-size="15">By presidential memorandum</text>
-</g>
-<g class="pt"><title>Jul 2025: The budget law (Public Law 119-21) ends the credits for wind that starts building after 4 July 2026 and enters service after 2027.</title>
-<text class="c-ink" x="16" y="387" font-size="15" font-weight="700">Jul 2025</text>
-<path class="b-hatch" d="M112,392 l10,-18 h-20 z"/>
-<text class="c-ink" x="134" y="385" font-size="17" font-weight="700">US tax credit cut short</text>
-<text class="c-mut" x="134" y="404" font-size="15">Start by 4 July 2026 or finish by end 2027</text>
-</g>
-<g class="pt"><title>Dec 2025: The five large projects under construction are told to stop for 90 days, citing national security.</title>
-<text class="c-ink" x="16" y="439" font-size="15" font-weight="700">Dec 2025</text>
-<path class="b-hatch" d="M112,444 l10,-18 h-20 z"/>
-<text class="c-ink" x="134" y="437" font-size="17" font-weight="700">US orders five farms to stop work</text>
-<text class="c-mut" x="134" y="456" font-size="15">All five were being built</text>
-</g>
-<g class="pt"><title>Jan 2026: AR7 awards 8,245 MW of fixed-bottom wind, at GBP 91.20 per MWh in England and Wales and GBP 89.49 in Scotland, in 2024 prices.</title>
-<text class="c-ink" x="16" y="491" font-size="15" font-weight="700">Jan 2026</text>
-<path class="b-navy" d="M112,476 l10,18 h-20 z"/>
-<text class="c-ink" x="134" y="489" font-size="17" font-weight="700">UK auction awards 8.2 GW</text>
-<text class="c-mut" x="134" y="508" font-size="15">At a higher price than in 2024</text>
-</g>
-<g class="pt"><title>Feb 2026: The last of five rulings since 12 January lets all five paused projects resume work.</title>
-<text class="c-ink" x="16" y="543" font-size="15" font-weight="700">Feb 2026</text>
-<path class="b-navy" d="M112,528 l10,18 h-20 z"/>
-<text class="c-ink" x="134" y="541" font-size="17" font-weight="700">Courts let all five farms restart</text>
-<text class="c-mut" x="134" y="560" font-size="15">Six weeks after the order</text>
-</g>
-<g class="pt"><title>Aug 2026: Similar deals since April bring the total to 12 leases. States suing over the deals put the cost at more than USD 4 billion.</title>
-<text class="c-ink" x="16" y="595" font-size="15" font-weight="700">Aug 2026</text>
-<path class="b-hatch" d="M112,600 l10,-18 h-20 z"/>
-<text class="c-ink" x="134" y="593" font-size="17" font-weight="700">US has agreed to end 12 leases</text>
-<text class="c-mut" x="134" y="612" font-size="15">About USD 4 bn goes back to the holders</text>
-</g>
-</svg>
-<figcaption><p class="fig-title">Figure 3. Ten policy events that moved offshore wind, 2022 to 2026</p>
-Evenly spaced, not to scale. <a href="offshore-wind-farms-what-goes-in-cost-and-limits/history-land-deals-and-drivers.html#table-a3">Table A3</a> lists these and 23 more, each with its date and source. <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-policy-timeline.png">Open the timeline as an image</a>.</figcaption>
-</figure>
-
-<p>In Europe the risk sits in auction rules. Denmark offered sites without price support in 2024 and got no bids <a href="#ref-89">[89]</a>. It came back with a guaranteed price and awarded at least 1.8 GW in August 2026 <a href="#ref-87">[87]</a>, <a href="#ref-88">[88]</a>.</p>
-<p>None of this appears in a cost per kW. It appears as risk, and investors charge for risk.</p>
-
-<section class="end" aria-labelledby="next">
-<h2 id="next">Next in this series</h2>
-<ul>
-<li>Part 1B: <a href="how-wind-got-here-from-west-texas-to-the-open-sea.html">How wind got here: from West Texas to the open sea</a></li>
-<li>Part 1C: <a href="what-goes-into-an-offshore-wind-farm-piece-by-piece.html">What goes into an offshore wind farm, piece by piece</a></li>
-<li>Part 1D: <a href="why-offshore-wind-projects-stalled-and-what-limits-them.html">Why offshore wind projects stalled, and what still limits them</a></li>
-<li>Part 1E: <a href="building-an-offshore-wind-farm-model-from-the-bottom-up.html">Building an offshore wind farm model from the bottom up</a></li>
-</ul>
-<h3 id="appendices">Appendices: the detail behind the numbers</h3>
-<ul>
-<li>Appendix A: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/history-land-deals-and-drivers.html">How wind got here: policy, land deals, leases and drivers</a></li>
-<li>Appendix B: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/farm-elements-costs-and-constraints.html">Farm elements, cost tables and constraints</a></li>
-<li>Appendix C: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html">The bottom-up farm model: method, inputs and results</a></li>
-<li>Appendix D: <a href="offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html">Sources, limits and series map</a></li>
+<li><strong>Covered:</strong> a reference farm's build cost and power price, the world cost trend since 2010, and the policy that stops farms.</li>
+<li><strong>You may bring:</strong> a project's build cost, running cost, net energy and fixed charge rate, typed into an AI assistant connected to Deckhand.</li>
+<li><strong>You get back:</strong> the power price in USD per MWh, split into capital and running parts (<a href="#appendix-h">Appendix H</a>).</li>
 </ul>
 </section>
+
+<h2 id="turbine">The turbine is a third of the build cost</h2>
+<p>The reference farm comes from the US National Renewable Energy Laboratory (NREL). It costs USD 5,411 per kW <a href="#ref-1">[1]</a>. Foundations, cables, the offshore substation and installation take 43%, and risk and finance 19% (<a href="#figure-1">Figure 1</a>). Installing costs more than the foundation itself: USD 830 per kW against USD 789. A UK study puts its reference farm at GBP 3.47 million per MW, with the turbine again about a third <a href="#ref-2">[2]</a>.</p>
+
+<h2 id="price">Build cost becomes a power price of USD 117 per MWh</h2>
+<p>NREL pays the farm back at 6.76% of its cost each year: USD 366 per kW. Running it adds USD 135. Each kW makes about 4.29 MWh a year, a net capacity factor of 49%. So power costs USD 117 per MWh <a href="#ref-1">[1]</a> (<a href="#appendix-e">Appendix E</a>). Power gets cheaper only by cutting cost or making more power.</p>
+
+<h2 id="trend">The build cost fell by half, then costs turned</h2>
+<div id="figure-2">
+<script type="application/json" data-article-part="history">
+{"title":"Figure 2. World average cost to build offshore wind, by year of commissioning","unit":"USD/kW (2024)",
+ "values":{"2010":5518,"2011":6343,"2012":5651,"2013":5819,"2014":6247,"2015":6265,"2016":4933,"2017":5531,"2018":4944,"2019":4354,"2020":3687,"2021":3229,"2022":3518,"2023":2867,"2024":2852}}
+</script>
+<p class="small">Size-weighted average of the farms finished each year, 2024 USD, IRENA Figure 4.7 <a href="#ref-3">[3]</a>. <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data/irena_offshore_installed_cost_2010_2024.csv">Data</a>, code <a href="#ref-92">[92]</a>.</p>
+</div>
+<p>The world average fell from USD 5,518 per kW in 2010 to USD 2,852 in 2024, down 48% <a href="#ref-3">[3]</a>. Since 2021, materials, labour and components have risen 30% to 50% <a href="#ref-14">[14]</a>. <a href="#figure-2">Figure 2</a> does not show this turn yet, because it counts each farm in the year it was finished.</p>
+
+<h2 id="five">Five things decide if a farm gets built</h2>
+<ul>
+<li><strong>A lease.</strong> US federal waters have been closed to new wind leases since 21 January 2025 <a href="#ref-59">[59]</a>.</li>
+<li><strong>A buyer.</strong> Eight US projects cancelled contracts signed before costs jumped <a href="#ref-4">[4]</a>.</li>
+<li><strong>A subsidy.</strong> US credits end for wind that starts building after 4 July 2026 and enters service after 2027 <a href="#ref-58">[58]</a>.</li>
+<li><strong>A grid connection.</strong> Over 500 GW of wind awaited a grid assessment in nine European countries in 2024 <a href="#ref-19">[19]</a>.</li>
+<li><strong>Steady policy.</strong> A change of policy can undo the other four.</li>
+</ul>
+
+<h2 id="policy">Policy can undo the other four</h2>
+<div id="figure-3">
+<script type="application/json" data-article-part="timeline">
+{"title":"Figure 3. Ten policy events that moved offshore wind, 2022 to 2026","rows":[
+  {"date":"Feb 2022","text":"Helped: the US sells six New York Bight leases for USD 4.37 billion, a US record."},
+  {"date":"Aug 2022","text":"Helped: a US tax credit of up to 30% of the cost, planned to last into the 2030s."},
+  {"date":"2023-24","text":"Held back: eight US power contracts cancelled, as costs outran the fixed prices."},
+  {"date":"Sep 2023","text":"Held back: the UK auction awards no offshore wind."},
+  {"date":"Jan 2025","text":"Held back: the US halts new wind leases and permits by presidential memorandum."},
+  {"date":"Jul 2025","text":"Held back: the US tax credit is cut short: start by 4 July 2026 or finish by the end of 2027."},
+  {"date":"Dec 2025","text":"Held back: the US orders five farms under construction to stop work."},
+  {"date":"Jan 2026","text":"Helped: the UK auction awards 8.2 GW, at a higher price than in 2024."},
+  {"date":"Feb 2026","text":"Helped: courts let all five farms restart, six weeks after the order."},
+  {"date":"Aug 2026","text":"Held back: the US has agreed to end 12 leases; about USD 4 billion goes back to the holders."}
+]}
+</script>
+<p class="small">Not to scale. Detail and sources in <a href="#appendix-g">Appendix G</a>; 23 more events in <a href="offshore-wind-farms-what-goes-in-cost-and-limits/history-land-deals-and-drivers.html#table-a3">Table A3</a>.</p>
+</div>
+<p>In the US, five farms under construction were told to stop in December 2025 <a href="#ref-13">[13]</a>, and courts let all five restart by 2 February 2026 <a href="#ref-80">[80]</a>. None of this appears in a cost per kW. It appears as risk, and investors charge for it. Europe's auction risk is in <a href="#appendix-g">Appendix G</a>.</p>
+
+<h2 id="trust">Why you can trust it</h2>
+<ul>
+<li>Deckhand's <code>wind_lcoe</code> returns USD 116.73 per MWh from NREL's inputs, against NREL's USD 117: the largest difference, under USD 0.3, is rounding (<a href="#appendix-h">Appendix H</a>).</li>
+<li>The six elements add to USD 5,412 per kW, against NREL's total of USD 5,411.</li>
+<li>The yearly costs are read from IRENA's Figure 4.7, with public code and tests <a href="#ref-92">[92]</a>.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The US, UK and world costs use different price years, currencies and scopes, so no chart compares them.</li>
+<li>The US and UK farms are reference designs, not built projects. The world average includes low-cost farms in China.</li>
+<li>The power price is a cost, not a strike price.</li>
+</ul>
 
 <section class="end" aria-labelledby="improve">
 <h2 id="improve">Continual improvement</h2>
 <ul>
-<li>Not settled: the US, UK and world average costs in this part use different price years, currencies and scopes, so their totals cannot be compared. The US and UK farms are reference designs, not built projects.</li>
-<li>Next: put the three figures in one table with one currency, one price year and one scope, and replace Figure 2 with IRENA's 2025 edition, which restates every year in 2025 USD.</li>
-<li>Better when: all three costs stand on one basis. Today they stand on three.</li>
-<li>To correct a figure or send the cost of a built farm by line item, write to <a href="mailto:support@aceengineer.com">support@aceengineer.com</a> with the source.</li>
+<li>Put the US, UK and world costs on one basis and show them as range bars with the median marked.</li>
+<li>Restate <a href="#figure-2">Figure 2</a> from IRENA's 2025 edition, in 2025 USD.</li>
+<li>Add a built farm with a public cost by element, and a power price tool on this page.</li>
+<li>Send corrections or a built farm's costs, with the source, to <a href="mailto:support@aceengineer.com">support@aceengineer.com</a>.</li>
 </ul>
 </section>
 
+<section class="end" aria-labelledby="series">
+<script type="application/json" data-article-part="series">
+{"title":"Offshore wind, Part 1: the series","rows":[
+  {"label":"1A · Offshore wind farm cost and what limits it","current":true},
+  {"label":"1B · How wind got here: from West Texas to the open sea","href":"/blog/how-wind-got-here-from-west-texas-to-the-open-sea.html"},
+  {"label":"1C · What goes into an offshore wind farm, piece by piece","href":"/blog/what-goes-into-an-offshore-wind-farm-piece-by-piece.html"},
+  {"label":"1D · Why offshore wind projects stalled, and what still limits them","href":"/blog/why-offshore-wind-projects-stalled-and-what-limits-them.html"},
+  {"label":"1E · Building an offshore wind farm model from the bottom up","href":"/blog/building-an-offshore-wind-farm-model-from-the-bottom-up.html"}
+]}
+</script>
+<p class="small"><strong>Detail pages:</strong> <a href="offshore-wind-farms-what-goes-in-cost-and-limits/history-land-deals-and-drivers.html">Appendix A: history, leases and drivers</a> · <a href="offshore-wind-farms-what-goes-in-cost-and-limits/farm-elements-costs-and-constraints.html">Appendix B: cost tables</a> · <a href="offshore-wind-farms-what-goes-in-cost-and-limits/bottom-up-model-method-and-results.html">Appendix C: bottom-up model</a> · <a href="offshore-wind-farms-what-goes-in-cost-and-limits/sources-limits-and-series-map.html">Appendix D: sources and limits</a></p>
+</section>
+
 <p class="tagline">Make engineering enjoyable again</p>
-<p class="signoff">Revised draft for owner review, 18 Dec 2026</p>
+<p class="signoff">Published 18 Dec 2026. Revised 1 Jan 2027 to the article standard; no number changed.</p>
+
+<section class="end" aria-labelledby="appendices">
+<h2 id="appendices">Appendices E to H</h2>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"E","title":"Method: from build cost to power price"}
+</script>
+<p>NREL's fixed charge rate method <a href="#ref-1">[1]</a>:</p>
+<p><code>LCOE = (FCR × CapEx + OpEx) ÷ AEP</code></p>
+<ul>
+<li>FCR, the fixed charge rate: 6.76% a year. It carries the cost of capital, taxes, depreciation and project life.</li>
+<li>CapEx, the build cost: USD 5,411 per kW.</li>
+<li>OpEx, the running cost: USD 135 per kW a year.</li>
+<li>AEP, the net energy: 4.29 MWh per kW a year.</li>
+</ul>
+<p><code>(0.0676 × 5,411 + 135) ÷ 4.29 = (366 + 135) ÷ 4.29 = USD 117 per MWh</code></p>
+<p>Net capacity factor = 4,290 MWh per MW ÷ 8,760 h = 49%. The sum in the middle step is this article's, at NREL's fixed charge rate.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"F","title":"Build cost by element"}
+</script>
+<div class="tbl-scroll">
+<table id="table-f1">
+<caption>Table F1. NREL US fixed-bottom reference farm, 600 MW, 2023 USD <a href="#ref-1">[1]</a></caption>
+<thead><tr><th>Element</th><th>USD per kW</th><th>Share</th></tr></thead>
+<tbody>
+<tr><td>Turbine</td><td>1,770</td><td>33%</td></tr>
+<tr><td>Installation</td><td>830</td><td>15%</td></tr>
+<tr><td>Foundation, scour protection included</td><td>789</td><td>15%</td></tr>
+<tr><td>Cables and offshore substation</td><td>721</td><td>13%</td></tr>
+<tr><td>Development and lease</td><td>290</td><td>5%</td></tr>
+<tr><td>Risk and finance</td><td>1,012</td><td>19%</td></tr>
+<tr><th>Total</th><th>5,411</th><th>100%</th></tr>
+</tbody>
+</table>
+</div>
+<p class="tnote">"Risk and finance" covers contingency, financing, insurance, commissioning and decommissioning. The elements add to 5,412 because of rounding in the source. Pay-back at 6.76% a year is USD 366 per kW a year; running costs USD 135 per kW a year (<a href="#appendix-e">Appendix E</a>). The earlier one-page infographic is kept as <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1a.png">an image</a>. <a href="offshore-wind-farms-what-goes-in-cost-and-limits/farm-elements-costs-and-constraints.html">Appendix B</a> has the full cost tables.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"G","title":"Policy events and market detail"}
+</script>
+<div class="tbl-scroll">
+<table id="table-g1">
+<caption>Table G1. The ten events of <a href="#figure-3">Figure 3</a></caption>
+<thead><tr><th>Date</th><th class="t">Event</th><th class="t">Source</th></tr></thead>
+<tbody>
+<tr><td>Feb 2022</td><td class="t">New York Bight lease sale: six leases and USD 4.37 billion in winning bids.</td><td class="t"><a href="offshore-wind-farms-what-goes-in-cost-and-limits/history-land-deals-and-drivers.html#table-a3">Table A3</a></td></tr>
+<tr><td>Aug 2022</td><td class="t">The Inflation Reduction Act extends an investment tax credit of up to 30% for offshore wind into the 2030s, if wage and apprenticeship rules are met. It also allows leasing in the waters withdrawn in 2020.</td><td class="t"><a href="offshore-wind-farms-what-goes-in-cost-and-limits/history-land-deals-and-drivers.html#table-a3">Table A3</a></td></tr>
+<tr><td>2023-24</td><td class="t">Costs outrun fixed prices, and by early 2024 eight projects have cancelled their state power contracts. States reopen bidding, some with prices linked to inflation.</td><td class="t"><a href="#ref-4">[4]</a></td></tr>
+<tr><td>Sep 2023</td><td class="t">Allocation Round 5 awards no offshore wind contracts. Other technologies did win contracts.</td><td class="t"><a href="#ref-6">[6]</a></td></tr>
+<tr><td>Jan 2025</td><td class="t">A presidential memorandum withdraws all federal waters from new wind leasing, from 21 January, and halts new approvals.</td><td class="t"><a href="#ref-59">[59]</a></td></tr>
+<tr><td>Jul 2025</td><td class="t">The budget law (Public Law 119-21) ends the credits for wind that starts building after 4 July 2026 and enters service after 2027.</td><td class="t"><a href="#ref-58">[58]</a></td></tr>
+<tr><td>Dec 2025</td><td class="t">The five large projects under construction are told to stop for 90 days, citing national security.</td><td class="t"><a href="#ref-13">[13]</a></td></tr>
+<tr><td>Jan 2026</td><td class="t">Allocation Round 7 awards 8,245 MW of fixed-bottom wind, at GBP 91.20 per MWh in England and Wales and GBP 89.49 in Scotland, in 2024 prices.</td><td class="t"><a href="#ref-10">[10]</a></td></tr>
+<tr><td>Feb 2026</td><td class="t">The last of five rulings since 12 January lets all five paused projects resume work.</td><td class="t"><a href="#ref-80">[80]</a></td></tr>
+<tr><td>Aug 2026</td><td class="t">Similar deals since April bring the total to 12 leases. States suing over the deals put the cost at more than USD 4 billion.</td><td class="t"><a href="#ref-78">[78]</a>, <a href="#ref-81">[81]</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>The US shows how fast policy moved. In January 2025 a presidential memorandum halted new leases and permits <a href="#ref-59">[59]</a>. In July a budget law cut the tax credit short <a href="#ref-58">[58]</a>. In December five farms being built were told to stop <a href="#ref-13">[13]</a>. Courts let all five restart by 2 February 2026 <a href="#ref-80">[80]</a>. The government has since agreed to end 12 other leases <a href="#ref-78">[78]</a>. States suing over the deals put the cost at more than USD 4 billion <a href="#ref-81">[81]</a>.</p>
+<p>In Europe the risk sits in auction rules. Denmark offered sites without price support in 2024 and got no bids <a href="#ref-89">[89]</a>. It came back with a guaranteed price and awarded at least 1.8 GW in August 2026 <a href="#ref-87">[87]</a>, <a href="#ref-88">[88]</a>.</p>
+<p>UK prices in the January 2026 auction were 9% to 11% above those of 2024, in the same money <a href="#ref-9">[9]</a>, <a href="#ref-10">[10]</a>.</p>
+<p>On land, the US has about 166 GW of wind. At sea it has 1,687 MW <a href="#ref-37">[37]</a>.</p>
+<p class="tnote">The earlier timeline is kept as <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-policy-timeline.png">an image</a>, and the earlier cost chart as <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-cost-2010-2024.png">an image</a>.</p>
+</details>
+
+<details class="ap-appendix">
+<script type="application/json" data-article-part="appendix">
+{"letter":"H","title":"Reproduce it with Deckhand"}
+</script>
+<p><strong>Prompt:</strong> "Use Deckhand wind_lcoe for an offshore wind farm with a build cost of USD 5,411 per kW, running cost of USD 135 per kW a year, net energy of 4,290 MWh per MW a year and a fixed charge rate of 6.76%."</p>
+<p><strong>Returned</strong> (called 1 January 2027, server aceengineer 1.0.0, commit a90b6ed): power price USD 116.73 per MWh, of which capital USD 85.26 and running USD 31.47; net capacity factor 48.97%. No warnings. The tool states that the result leaves out subsidies, curtailment, profit and the sale price, so it is not a strike price.</p>
+<p>Screening result. Verify with a qualified engineer before use.</p>
+<p>Connect Deckhand: <a href="/mcp/">aceengineer.com/mcp</a>.</p>
+</details>
+</section>
 
 <section class="end" aria-labelledby="references">
 <h2 id="references">Sources</h2>
@@ -385,6 +311,7 @@ Evenly spaced, not to scale. <a href="offshore-wind-farms-what-goes-in-cost-and-
 <li value="92" id="ref-92">worldenergydata, <code>wind.offshore_charts</code>: cost series, policy event file, chart code and tests. <a href="https://github.com/vamseeachanta/worldenergydata/tree/6af745ea/src/worldenergydata/wind">https://github.com/vamseeachanta/worldenergydata/tree/6af745ea/src/worldenergydata/wind</a> (commit 6af745e). Accessed 18 December 2026.</li>
 </ol>
 </section>
+
 
 <p class="follow">For more engineering articles, follow <a href="https://www.linkedin.com/newsletters/7531065859318972417/">The Deckhand Chronicles on LinkedIn</a>.</p>
 </article>

@@ -69,7 +69,7 @@ function compute(args) {
     ],
     citations: [{
       code_id: 'omae2009-79259', publisher: 'ASME (OMAE 2009 conference paper)', revision: null, section: 'Eqs (1), (3), (4), p. 4',
-      note: 'A conference paper, not a standard; a, b and Kmax are caller inputs because the paper gives typical values, not defaults.',
+      note: 'A conference paper, not a standard; a, b and Kmax are caller inputs because the paper gives typical values; this tool assumes none.',
     }, {
       code_id: 'digitalmodel', publisher: 'digitalmodel', revision: DIGITALMODEL_REVISION,
       section: 'geotechnical.seabed_nonlinear_soil.initial_penetration_curve',
@@ -80,7 +80,7 @@ function compute(args) {
       'Initial (virgin) penetration only: uplift, suction decay, repenetration and the soil extra buoyancy are excluded.',
     ],
     validity_range: [
-      'The paper gives typical, not default, values: (a, b) from (5, 0.2) to (6.5, 0.3) and Kmax 150 to 250 for soft clay (pp. 4-5).',
+      'The paper gives typical values; this tool assumes none: (a, b) from (5, 0.2) to (6.5, 0.3) and Kmax 150 to 250 for soft clay (pp. 4-5).',
       `The clause locator of a design code for these values is ${NOT_ESTABLISHED}.`,
       'The result is a screen and approves no design. No pass or fail is given.',
     ],

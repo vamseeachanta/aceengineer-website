@@ -52,7 +52,13 @@ function arpsCumulative(qi, decline, b, days, limit) {
   if (qi === 0) return 0;
   let x = logDecline(days, decline, b);
   if (x === 0) return qi * days;
-  if (limit) x = Math.min(x, Math.log(qi / limit));
+  if (limit) {
+    const atLimit = Math.log(qi / limit);
+    // At exponential shut-in the final rate is known. Reconstructing it via
+    // log and expm1 can push the volume just above an exact recoverable limit.
+    if (b === 0 && x >= atLimit) return (qi - limit) / decline;
+    x = Math.min(x, atLimit);
+  }
   const integral = b === 1 ? x : -Math.expm1(-(1 - b) * x) / (1 - b);
   return qi * (integral / decline);
 }
@@ -116,11 +122,10 @@ function compute(args) {
       + 'without end. The total covers the years given only.');
   } else if (eur > recoverable) {
     warnings.push(`The profile goes on producing after year ${args.years}: its EUR of ${plain(eur)} bbl exceeds recoverable_bbl `
-      + `(${plain(recoverable)} bbl). Only the years given are within that volume.`);
+      + `(${plain(recoverable)} bbl). Production over the requested years stays within that volume.`);
   }
-  // Rate after one year of decline over the rate at its start: exp(-Di) for b = 0, (1 + b Di)^(-1/b) otherwise.
-  const di = args.nominal_decline_di_per_year;
-  const effective = 1 - (args.b_exponent === 0 ? Math.exp(-di) : (1 + args.b_exponent * di) ** (-1 / args.b_exponent));
+  const firstYear = logDecline(DAYS_PER_YEAR, p.decline, p.b);
+  const effective = p.limit && firstYear >= Math.log(p.peak / p.limit) ? 1 : -Math.expm1(-firstYear);
   return {
     result: {
       yearly,
@@ -132,10 +137,14 @@ function compute(args) {
       remaining_after_last_year_bbl: eur === null ? null : eur - totalOil,
       cash_flow_value_arguments: cashArguments,
     },
-    method: 'Rate q(t) = Q t / R during the build-up R, Q on the plateau P, then Arps q = Q / (1 + b Di s)^(1/b) '
-      + '(Q exp(-Di s) for b = 0) until the economic limit. Each year\'s volume is the integral of q over that year: '
-      + 'Q t^2 / (2R) on the build-up, Q P on the plateau, Q (1 - (q/Q)^(1-b)) / ((1 - b) Di) on the decline (Q ln(Q/q) / Di for b = 1). '
-      + 'EUR is the same integral to the economic limit, or to the end for a finite tail.',
+    method: 'Time is in days and Di is the annual nominal decline divided by 365.25 (per day). '
+      + 'Rate q(t) = Q t / R during the build-up R, Q on the plateau P, then Arps q = Q / (1 + b Di s)^(1/b) '
+      + '(Q exp(-Di s) for b = 0) at s days into decline, until shut-in. '
+      + 'Cumulative production N(t) sums the segment integrals through day t. The build-up contributes Q t^2 / (2R) '
+      + 'up to t = R and the plateau contributes Q times elapsed plateau days (Q P for the full plateau). '
+      + 'The decline contributes Q (1 - (q/Q)^(1-b)) / ((1 - b) Di) or Q ln(Q/q) / Di for b = 1, '
+      + 'using the rate at the economic limit after shut-in. For Di = 0 the tail contributes Q s. '
+      + 'Annual volume is N(t2) - N(t1) between year boundaries. EUR integrates to the economic limit or indefinitely.',
     references: [
       'Arps, J.J., Analysis of Decline Curves, Trans. AIME 160, 1945',
       'OpenStax Calculus Volume 1 (2016), sections 5.2 and 6.8 (definite integral; exponential decay)',

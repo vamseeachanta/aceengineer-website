@@ -1,0 +1,17 @@
+0 verbose cli /usr/bin/node /usr/bin/npm
+1 info using npm@11.16.0
+2 info using node@v24.18.0
+3 silly config load:file:/usr/lib/node_modules/npm/npmrc
+4 silly config load:file:/work/.npmrc
+5 silly config load:file:/usr/etc/npmrc
+6 verbose title npm run test:visual
+7 verbose argv "run" "test:visual"
+8 verbose logfile logs-max:10 dir:/work/.npm/_logs/2027-01-02T10_14_39_053Z-
+9 verbose logfile /work/.npm/_logs/2027-01-02T10_14_39_053Z-debug-0.log
+10 silly logfile done cleaning log files
+11 verbose cwd /work
+12 verbose os Linux 7.0.0-30-generic
+13 verbose node v24.18.0
+14 verbose npm  v11.16.0
+15 verbose exit 0
+16 info ok

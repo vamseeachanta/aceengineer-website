@@ -1,0 +1,141 @@
+{
+ "guidance": [
+  "landed cost",
+  "des margin",
+  "fixed-fee payback"
+ ],
+ "fields": {
+  "$": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "capacity_mtpa",
+    "utilisation",
+    "mmbtu_per_t",
+    "capex_usd",
+    "fuel_share",
+    "om_usd_per_mmbtu",
+    "contracted_share",
+    "term_years",
+    "discount_rate",
+    "hh_usd_per_mmbtu",
+    "hh_slope",
+    "fee_usd_per_mmbtu",
+    "cargo_m3",
+    "fill",
+    "density_kg_m3",
+    "charter_usd_per_d",
+    "boil_off_per_d",
+    "one_way_days",
+    "des_price_usd_per_mmbtu"
+   ]
+  },
+  "$.capacity_mtpa": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "mtpa"
+  },
+  "$.utilisation": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 1.2,
+   "unit": "dimensionless"
+  },
+  "$.mmbtu_per_t": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "MMBtu/t"
+  },
+  "$.capex_usd": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "USD"
+  },
+  "$.fuel_share": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "exclusiveMaximum": 1,
+   "unit": "dimensionless"
+  },
+  "$.om_usd_per_mmbtu": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "USD/MMBtu"
+  },
+  "$.contracted_share": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 1,
+   "unit": "dimensionless"
+  },
+  "$.term_years": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 60,
+   "unit": "years"
+  },
+  "$.discount_rate": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "exclusiveMaximum": 1,
+   "unit": "dimensionless"
+  },
+  "$.hh_usd_per_mmbtu": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "USD/MMBtu"
+  },
+  "$.hh_slope": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "dimensionless"
+  },
+  "$.fee_usd_per_mmbtu": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "USD/MMBtu"
+  },
+  "$.cargo_m3": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "m3"
+  },
+  "$.fill": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 1,
+   "unit": "dimensionless"
+  },
+  "$.density_kg_m3": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "kg/m3"
+  },
+  "$.charter_usd_per_d": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "USD/d"
+  },
+  "$.boil_off_per_d": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "exclusiveMaximum": 1,
+   "unit": "1/d"
+  },
+  "$.one_way_days": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "d"
+  },
+  "$.port_canal_usd": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "USD"
+  },
+  "$.des_price_usd_per_mmbtu": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "unit": "USD/MMBtu"
+  }
+ }
+}

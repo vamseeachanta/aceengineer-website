@@ -1,0 +1,35 @@
+[
+  {
+    "id": "seabed_penetration_resistance-1",
+    "question": "A 0.5 m pipe is pressed 0.05 m into soft clay whose undrained shear strength is 1 kPa at the mudline and rises 1.5 kPa per metre. Using the Randolph and Quiggin (2009) non-linear seabed model with a = 6, b = 0.25 and Kmax = 200, what are the initial-penetration resistance and the secant stiffness?",
+    "tools": [
+      "seabed_penetration_resistance"
+    ],
+    "recorded": [
+      {
+        "name": "seabed_penetration_resistance",
+        "arguments": {
+          "pipe_penetration_m": 0.05,
+          "contact_diameter_m": 0.5,
+          "su_mudline_kpa": 1,
+          "su_gradient_kpa_per_m": 1.5,
+          "bearing_a": 6,
+          "bearing_b": 0.25,
+          "k_max": 200
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "seabed_penetration_resistance.result.resistance_kn_per_m",
+        "value": 1.727,
+        "tolerance": 0.01
+      },
+      {
+        "source": "seabed_penetration_resistance.result.secant_stiffness_kpa",
+        "value": 34.54,
+        "tolerance": 0.01
+      }
+    ]
+  }
+]

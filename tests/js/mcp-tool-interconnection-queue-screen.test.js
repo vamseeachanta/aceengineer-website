@@ -69,6 +69,22 @@ describe('interconnection_queue_screen', () => {
     expect(sweepData(plot, tool, ok(rest)).none).toMatch(/no headroom/i);
   });
 
+  test('withheld headroom with headroom given gives the true reason for no plot', () => {
+    const { renderReport } = require('../../scripts/mcp-report');
+    const { asLocalResult } = require('../../scripts/mcp/report-code');
+    const plot = entryFor(tool.name);
+    const incomplete = { ...tool.example, queue_entries: [{ ...tool.example.queue_entries[3], mw_complete: false }] };
+    const unmatched = { ...tool.example, state_or_county: 'NM' };
+    for (const args of [incomplete, unmatched]) {
+      const out = ok(args);
+      expect(out.result.remaining_headroom_mw).toBeNull();
+      expect(sweepData(plot, tool, out).none).toBe('The saved result has no value to mark on a curve.');
+      const html = renderReport(JSON.stringify(asLocalResult(out)));
+      expect(html).toContain('No sensitivity plot. The saved result has no value to mark on a curve.');
+      expect(html).not.toMatch(/tool refuses the inputs/);
+    }
+  });
+
   test('a county match with the type filter off takes the storage record too', () => {
     const r = ok({ ...tool.example, state_or_county: 'ALPHA', same_resource_type_only: false }).result;
     // Alpha county: operational, withdrawn and active solar, withdrawn storage.

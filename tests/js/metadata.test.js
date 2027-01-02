@@ -384,6 +384,27 @@ test('noindex exclusions carry no JSON-LD or Open Graph', () => {
 test('source metadata meets the required coverage floors', () => {
   const { getHtmlFiles } = require('../../build');
   const sources = getHtmlFiles(path.join(__dirname, '../../content'));
+  // Includes the newsletter archive and both automation pages; retired sources still count.
+
+  // Require all three tags on each wind and cost page. Keep the coverage
+  // floor on the remaining pages independent of these new articles.
+  const windAndCostPages = [
+    'corrosion-and-cathodic-protection-of-wind-foundations.html',
+    'what-floating-wind-costs-levelised-cost-walk-through.html',
+    'what-fixed-offshore-wind-costs-levelised-cost-walk-through.html',
+    'megaproject-cost-trends.html',
+    'megaproject-cost-trends/series-road-map.html',
+  ];
+  for (const page of windAndCostPages) {
+    const file = path.join(__dirname, '../../content/blog', page);
+    expect(sources).toContain(file);
+    const doc = new JSDOM(fs.readFileSync(file, 'utf8')).window.document;
+    expect(doc.querySelector('script[type="application/ld+json"]')).not.toBeNull();
+    expect(doc.querySelector('meta[property="og:title"]')?.content).toBeTruthy();
+    expect(doc.querySelector('meta[property="og:image"]')?.content).toBeTruthy();
+    sources.splice(sources.indexOf(file), 1);
+  }
+
   // A floor, not an exact count: every new article changed the exact number, so two
   // article branches could not merge one after the other. It still catches a page search
   // that finds too few pages. Main had 190 pages on 20 December 2026.

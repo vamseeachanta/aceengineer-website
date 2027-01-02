@@ -43,7 +43,7 @@ function compute(args) {
   const invalid = validate(inputSchema, args);
   if (invalid) throw new RefusedInput(invalid.replace(/^Input refused\. /, ''));
   if (!Object.hasOwn(GRADES, args.grade)) {
-    const r6 = args.grade === 'R6' ? ' R6 is not in the curated table this tool is checked against, so it is left out.' : '';
+    const r6 = args.grade === 'R6' ? ' R6 is not a grade of IACS UR W22 Rev.6: Table 5 gives R3 to R5, and the curated table holds no R6 row.' : '';
     throw new RefusedInput(`grade ${JSON.stringify(args.grade)} is not covered: give one of ${Object.keys(GRADES).join(', ')}.${r6}`);
   }
   if (!LINK_TYPES.includes(args.link_type)) {
@@ -117,7 +117,7 @@ module.exports = {
     },
     known_limits: [
       'Class minimums of new chain, not a maker\'s rating; wear, corrosion and fatigue reduce the strength in service.',
-      'R6 is not covered: the curated table holds no R6 row.',
+      'R6 is not covered: IACS UR W22 Rev.6 Table 5 gives R3 to R5 only, and the curated table holds no R6 row.',
       'No mass per metre and no stiffness.',
     ],
   },

@@ -248,6 +248,23 @@ def after_tax_field_value(a):
     }
 
 
+def development_type_compare(a):
+    from worldenergydata.economics.development_case_compare import DevelopmentCase, compare_cases
+
+    # Renames only: percent to fraction, label to name, each line to <line>_delta_usd_million.
+    out = compare_cases(
+        [DevelopmentCase(name=c["label"], **{k: v for k, v in c.items() if k != "label"}) for c in a["cases"]], a["price_usd_per_bbl"], a["discount_rate_percent"] / 100.0,
+        a["tax_rate_percent"] / 100.0, a["expensed_fraction"], a["amortisation_years"],
+    )
+    return {"cases": [
+        {"label": r.name, "npv_usd_million": r.npv_usd_million,
+         "break_even_price_usd_per_bbl": r.break_even_price_usd_per_bbl,
+         "difference_by_line": {f"{k}_delta_usd_million": v for k, v in r.difference_by_line_usd_million.items()},
+         "break_even_recovery_factor": r.break_even_recovery_factor, "break_even_uptime": r.break_even_uptime}
+        for r in out.cases
+    ]}
+
+
 def metocean_weibull_hs(a):
     from worldenergydata.metocean.ndbc_analysis import mcp_tool
 
@@ -315,6 +332,7 @@ ADAPTERS = {
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,
     "after_tax_field_value": after_tax_field_value,
+    "development_type_compare": development_type_compare,
     "safety_incidence_rate": safety_incidence_rate,
 }
 

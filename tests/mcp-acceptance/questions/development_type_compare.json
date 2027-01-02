@@ -1,0 +1,147 @@
+[
+  {
+    "id": "development_type_compare-1",
+    "question": "Two invented development cases of one field. Case A spends 100 on the host, 30 on subsea and 20 on wells in year 0 (USD million), then produces 2, 1.5, 1 and 0.5 million barrels with opex of 20, 18, 16 and 14 and abandonment of 10 in the last year. Case B has a host of 140, 10 % more production and opex 2 lower every year. At a flat 70 USD/bbl, 21 % income tax, 85 % of capex expensed at once and the rest over 5 years, what is the after-tax NPV of each case at 10 % a year, and which lines make the difference?",
+    "tools": [
+      "development_type_compare"
+    ],
+    "recorded": [
+      {
+        "name": "development_type_compare",
+        "arguments": {
+          "cases": [
+            {
+              "label": "A",
+              "production_mmbbl": [
+                0,
+                2,
+                1.5,
+                1,
+                0.5
+              ],
+              "uptime": 1,
+              "host_capex_usd_million": [
+                100,
+                0,
+                0,
+                0,
+                0
+              ],
+              "subsea_capex_usd_million": [
+                30,
+                0,
+                0,
+                0,
+                0
+              ],
+              "wells_capex_usd_million": [
+                20,
+                0,
+                0,
+                0,
+                0
+              ],
+              "opex_usd_million": [
+                0,
+                20,
+                18,
+                16,
+                14
+              ],
+              "interventions_per_year": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "intervention_cost_usd_million": 0,
+              "abandonment_usd_million": [
+                0,
+                0,
+                0,
+                0,
+                10
+              ]
+            },
+            {
+              "label": "B",
+              "production_mmbbl": [
+                0,
+                2.2,
+                1.65,
+                1.1,
+                0.55
+              ],
+              "uptime": 1,
+              "host_capex_usd_million": [
+                140,
+                0,
+                0,
+                0,
+                0
+              ],
+              "subsea_capex_usd_million": [
+                30,
+                0,
+                0,
+                0,
+                0
+              ],
+              "wells_capex_usd_million": [
+                20,
+                0,
+                0,
+                0,
+                0
+              ],
+              "opex_usd_million": [
+                0,
+                18,
+                16,
+                14,
+                12
+              ],
+              "interventions_per_year": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ],
+              "intervention_cost_usd_million": 0,
+              "abandonment_usd_million": [
+                0,
+                0,
+                0,
+                0,
+                10
+              ]
+            }
+          ],
+          "price_usd_per_bbl": 70,
+          "tax_rate_percent": 21,
+          "expensed_fraction": 0.85,
+          "amortisation_years": 5,
+          "discount_rate_percent": 10
+        }
+      }
+    ],
+    "warning": [
+      "negative tax|loss carry-forward",
+      "ranked|recommended"
+    ],
+    "numbers": [
+      {
+        "source": "development_type_compare.result.cases.0.npv_usd_million",
+        "value": 58.815,
+        "tolerance": 0.001
+      },
+      {
+        "source": "development_type_compare.result.cases.1.npv_usd_million",
+        "value": 55.146,
+        "tolerance": 0.001
+      }
+    ]
+  }
+]

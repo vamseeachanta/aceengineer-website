@@ -6,7 +6,7 @@ The benchmark uses the hand-written requests in `tests/js/fixtures/find-tool-req
 
 The benchmark returned 27/30 (hit@1 90.0 %) and 29/30 (hit@3 96.7 %).
 
-Only the request "Is my pipeline stable on the seabed in waves and current? Required weight" missed its expected tool, `stability_weight`, in the first three. The three matches were `bollard_pull_required`, `seabed_pressure` and `submerged_pipe_weight`, in that order.
+Only the request "Is my pipeline stable on the seabed in waves and current? Required weight" missed its expected tool, `stability_weight`, in the first three. The three matches were `bollard_pull_required`, `submerged_pipe_weight` and `seabed_pressure`, in that order.
 
 Prompt:
 
@@ -30,7 +30,7 @@ Result:
       "rank": 1,
       "tool": "pipe_burst",
       "title": "Pipe burst pressure (API RP 1111)",
-      "score": 27.35,
+      "score": 27.607,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -74,7 +74,7 @@ Result:
       "rank": 2,
       "tool": "pipeline_wall_check",
       "title": "Pipeline wall check (burst, collapse, propagating buckle, specific gravity)",
-      "score": 25.105,
+      "score": 25.301,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -143,7 +143,7 @@ Result:
       "rank": 3,
       "tool": "pipe_pressure_containment_dnv",
       "title": "Pipe pressure containment (DNV-OS-F101)",
-      "score": 22.994,
+      "score": 23.224,
       "inputs": [
         {
           "input": "outside_diameter_m",
@@ -199,7 +199,7 @@ Result:
       "reason": "Matched burst (purpose), pressure (name), pipeline as pipe (name)."
     }
   ],
-  "catalogue_tools": 115,
+  "catalogue_tools": 118,
   "server_version": "1.0.0"
 }
 ```

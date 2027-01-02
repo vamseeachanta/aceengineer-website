@@ -392,6 +392,7 @@ module.exports = {
   name: NAME,
   listTitle: 'Write report',
   title: 'One-page calculation report from earlier Deckhand results',
+  listDescription: 'Markdown and HTML with a blank review block. Each result is recomputed. An edited result is refused. Stores nothing.',
   description: 'Markdown and print-ready HTML report from earlier Deckhand results, with a blank '
     + 'review block. Each result is recomputed; an edited result is refused. Stores nothing.',
   inputSchema,

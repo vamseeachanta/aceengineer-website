@@ -81,3 +81,15 @@ test('the published hit rates and worked example match the release catalogue', (
   expect(Math.abs(sample.catalogue_tools / live.catalogue_tools - 1)).toBeLessThan(0.1);
   sample.matches.forEach((m, i) => expect(Math.abs(m.score / live.matches[i].score - 1)).toBeLessThan(0.05));
 });
+
+test('the published hit@3 misses name the live matches in their live order', () => {
+  // Review round 3 of PR #882: a merge of main reordered a near tie and left this sentence wrong with every other check green.
+  const page = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../docs/mcp/tools/find_tool.md'), 'utf8');
+  const { call } = server();
+  const find = job => call('find_tool', { job }).structuredContent.result.matches.map(m => m.tool);
+  const code = names => names.map(n => `\`${n}\``).join(', ').replace(/, ([^,]*)$/, ' and $1');
+  const misses = requests.filter(([job, expected]) => !find(job).includes(expected));
+  const sentences = [...page.matchAll(/the request "([^"]+)" missed its expected tool, `(\w+)`, in the first three\. The three matches were ([^.]+), in that order\./g)];
+  expect(sentences.map(s => [s[1], s[2]])).toEqual(misses);
+  sentences.forEach(s => expect(s[3]).toBe(code(find(s[1]))));
+});

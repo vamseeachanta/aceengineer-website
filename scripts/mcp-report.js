@@ -69,9 +69,11 @@ function reportView(envelope, tool) {
   // unit warning. Apply today's unit checks to the saved inputs, as a fresh call would; inputs that today's schema
   // refuses leave no pass standing. Failing verdicts and every number stay as saved.
   const problem = validate(tool.inputSchema, envelope.inputs);
-  if (tool.workflowVerdicts) {
+  if (tool.resultSchema) {
     const invalid = problem || tool.crossCheck(envelope.inputs) || validate(tool.resultSchema, result);
     if (invalid) throw new Error(invalid);
+  }
+  if (tool.workflowVerdicts) {
     if (new Set(result.checks.map(row => row.check)).size !== tool.stepCount) {
       throw new Error('Input refused. The saved workflow must contain each check once.');
     }
@@ -169,10 +171,12 @@ const lengths = new Set(['outside_diameter_m', 'wall_thickness_m', 'corrosion_al
   'coating_thickness_m', 'coated_diameter_m', 't1_m', 'outside_diameter_in', 'wall_thickness_in', 'pipe_diameter_in']);
 const counts = new Set(['anodes', 'windows', 'records', 'holdings', 'wells', 'trees', 'manifolds', 'risers']);
 
-function fields(data, failed = false, group = '', tool = '') {
+// Flatten a saved input or result object. Its parent can change the meaning of a field.
+function fields(data, failed = false, parent = '', tool = '') {
+  const group = parent === 'limits' ? 'Limit curve · ' : '';
   return Object.entries(data).flatMap(([key, value]) => {
     if (!Object.hasOwn(labels, key)) throw new Error(`Missing report label for ${key}.`);
-    const [name, symbol, unit] = labels[tool + '.' + key] || labels[key];
+    const [name, symbol, unit] = labels[parent + '.' + key] || labels[tool + '.' + key] || labels[key];
     if (key === 'calculation') return [[name, symbol, catalog.get(value).title, unit]];
     if (key === 'quotes' && value) {
       return Object.entries(value).map(([item, quote]) => {
@@ -181,7 +185,7 @@ function fields(data, failed = false, group = '', tool = '') {
       });
     }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
-      return fields(value, failed, key === 'limits' ? 'Limit curve · ' : '', tool);
+      return fields(value, failed, key, tool);
     }
     if (Array.isArray(value) && value.length > 8 && value.every(Number.isFinite)) {
       const range = [Math.min(...value), Math.max(...value)].map(v => number(v, true)).join(' to ');
@@ -243,6 +247,18 @@ function calculation({ tool, inputs: { code_values, ...inputs }, result, pass })
       values.length, `<p>${escape(ordinary_range_basis)}.</p>`);
     const notes = [...new Set(values.map(v => v.our_value_note).filter(Boolean))];
     if (notes.length) detail += list(notes);
+  } else if (tool === 'host_concept_screen') {
+    // One column per concept, first-ranked first: every score the ranking rests on, then why each gated one is out.
+    const { concepts, ...summary } = result;
+    totals = summary;
+    const keys = ['rank', 'gated', 'composite', 'weighted_axis_score', 'suitability', 'depth_score', 'reservoir_score',
+      'distance_score', 'fluid_score', 'schedule_weeks', 'rig_days', 'intervention_index', 'schedule_score',
+      'rig_days_score', 'intervention_score'];
+    const items = concepts.map(({ suitability_axes, normalised, ...c }) =>
+      ({ ...c, rank: String(c.rank), ...suitability_axes, ...normalised }));
+    const reasons = concepts.filter(c => c.gated).map(c => `${valueText(c.host)}: ${c.reason || 'gated, no reason saved'}`);
+    detail = section(labels.concepts[0], comparison(keys, items, concepts.map(c => valueText(c.host)))
+      + (reasons.length ? `<p>Gated out (composite 0):</p>${list(reasons)}` : ''));
   } else if (tool === 'sn_fatigue_life') {
     const { stress_histogram, ...settings } = inputs;
     const { bins, fatigue_life_basis, allowable_damage, ...summary } = result;
@@ -332,7 +348,7 @@ function reviewRecord(review) {
     lines.push(table(review.change.map(({ field, from, to }) => {
       const [, ...path] = field.split('.');
       const key = path.at(-1);
-      const [name, symbol = '—', unit = '—'] = labels[key] || [prose(field)];
+      const [name, symbol = '—', unit = '—'] = labels[path.join('.')] || labels[key] || [prose(field)];
       return [name, symbol, `${valueText(from)} → ${valueText(to)}`, unit];
     })));
   }

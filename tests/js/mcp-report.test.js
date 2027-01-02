@@ -216,6 +216,133 @@ function report(name, overrides = {}) {
   return document.querySelector('main');
 }
 
+test('host screen inputs show workover frequency per well per decade', () => {
+  const main = report('host_concept_screen', { workover_frequency_per_well_decade: 2 });
+  const inputs = main.querySelector('.pair table');
+  const rows = [...inputs.tBodies[0].rows].map(row => [...row.cells].map(cell => cell.textContent));
+  expect(rows).toContainEqual(['Workovers per well per decade', 'fwo', '2.000', '1/well/decade']);
+});
+
+test.each([
+  ['default', {}, '0.1500'],
+  ['zero', { weights: { rig_days: 0 } }, '0'],
+])('host screen separates the %s rig-day weight from development days', (_, overrides, weight) => {
+  const main = report('host_concept_screen', overrides);
+  const [inputs, results] = [...main.querySelectorAll('.pair table')].map(table =>
+    [...table.tBodies[0].rows].map(row => [...row.cells].map(cell => cell.textContent)));
+  const expected = ['Rig-day weight', 'wrig', weight, '1'];
+  expect(results).toContainEqual(expected);
+  if (overrides.weights) expect(inputs).toContainEqual(expected);
+  expect([...inputs, ...results].some(([name]) => name === 'Development rig-days')).toBe(false);
+
+  const table = main.querySelector('.appendix table.comparison');
+  const heads = [...table.tHead.rows[0].cells].map(cell => cell.textContent);
+  expect(heads.slice(2, -1)).toHaveLength(6);
+  const rows = [...table.tBodies[0].rows].map(row => [...row.cells].map(cell => cell.textContent));
+  expect(rows).toContainEqual(['Development rig-days', 'Drig', ...rows.find(r => r[0] === 'Development rig-days').slice(2, -1), 'days']);
+  expect(rows.find(r => r[0] === 'Development rig-days')[heads.indexOf('TLP')]).toBe('760.0'); // 8 wells × 95 days × 1.00
+});
+
+// Hand arithmetic for the example (1500 m, 300 MMbbl oil, 8 wells, 80 km), from concept_selection.py and
+// concept_params.yml: TLP schedule 260 × 1.00 + 8 × 9 = 332 weeks, suitability 40 + 30 + 16 + 9 = 95,
+// W = 0.25 × 30.77 + 0.15 × 88.24 + 0.25 × 100 over 0.65 = 70.66, C = 0.85 × 70.6592 + 0.15 × 95 = 74.31.
+// Dry tree unit: 371 weeks, S = 94.8, W = 64.50, C = 69.04. Lead 74.31 − 69.04 = 5.27.
+test('host screen report prints every concept score in the visible appendix', () => {
+  const main = report('host_concept_screen');
+  for (const el of main.querySelectorAll('style, svg, script')) el.remove();
+  const table = main.querySelector('.appendix table.comparison');
+  const heads = [...table.tHead.rows[0].cells].map(cell => cell.textContent);
+  expect(heads.slice(2, 4)).toEqual(['TLP', 'Dry Tree Unit']);
+  const rows = Object.fromEntries([...table.tBodies[0].rows].map(row => {
+    const cells = [...row.cells].map(cell => cell.textContent);
+    return [cells[0], cells.slice(1)];
+  }));
+  const tlp = name => rows[name][heads.indexOf('TLP') - 1];
+  const dtu = name => rows[name][heads.indexOf('Dry Tree Unit') - 1];
+  expect(tlp('Rank')).toBe('1');
+  expect(dtu('Rank')).toBe('2');
+  expect(tlp('Composite score')).toBe('74.31');
+  expect(dtu('Composite score')).toBe('69.04');
+  expect(tlp('Weighted axis score')).toBe('70.66');
+  expect(dtu('Weighted axis score')).toBe('64.50');
+  expect(tlp('Suitability score')).toBe('95.00');
+  expect(dtu('Suitability score')).toBe('94.80');
+  expect(tlp('Concept to first oil')).toBe('332.0');
+  expect(dtu('Concept to first oil')).toBe('371.0');
+  expect(tlp('Intervention index')).toBe('12.00');
+  expect(tlp('Schedule score')).toBe('30.77');
+  expect(tlp('Rig-day score')).toBe('88.24');
+  expect(rows['Concept to first oil'].at(-1)).toBe('weeks');
+  expect(rows['Composite score'].at(-1)).toBe('1');
+  for (const name of ['Depth score', 'Recoverable volume score', 'Distance score', 'Fluid score', 'Intervention score']) {
+    expect(rows[name]).toHaveLength(heads.length - 1);
+  }
+  const text = main.querySelector('.appendix').textContent;
+  expect(text).toContain('5.270');
+});
+
+test('host screen report gives the reason for each gated concept', () => {
+  const main = report('host_concept_screen', { distance_to_infra_km: undefined, water_depth_m: 2700 });
+  const text = main.querySelector('.appendix').textContent;
+  expect(text).toContain('Subsea Tieback: gated: no receiving infrastructure was given');
+  expect(text).toContain('TLP: gated: 2,700 m is outside its depth limits of 300 to 1,800 m');
+});
+
+test.each([
+  ['a non-finite input weight', e => { e.inputs.weights = { rig_days: NaN }; }],
+  ['a boolean result weight', e => { e.result.weights_used.rig_days = false; }],
+  ['a missing rig-days column', e => { for (const c of e.result.concepts) delete c.rig_days; }],
+  ['text in the rig-days column', e => { e.result.concepts.at(-1).rig_days = '760 days'; }],
+])('host screen refuses a saved report with %s', (_, alter) => {
+  const tool = TOOLS.find(t => t.name === 'host_concept_screen');
+  const e = reply(tool.name, tool.example).result.structuredContent;
+  alter(e);
+  e.review = provisionalReview(e);
+  expect(() => render(e)).toThrow(/Input refused.*rig_days/);
+});
+
+test.each([
+  ['no composite column', e => { for (const c of e.result.concepts) delete c.composite; }, 'composite'],
+  ['a NaN weighted axis score', e => { e.result.concepts[0].weighted_axis_score = NaN; }, 'weighted_axis_score'],
+  ['a boolean suitability', e => { e.result.concepts[1].suitability = true; }, 'suitability'],
+  ['no axis scores', e => { delete e.result.concepts[0].suitability_axes; }, 'suitability_axes'],
+  ['a missing fluid score', e => { delete e.result.concepts[2].suitability_axes.fluid_score; }, 'fluid_score'],
+  ['a null schedule', e => { e.result.concepts[0].schedule_weeks = null; }, 'schedule_weeks'],
+  ['a date for the intervention index', e => { e.result.concepts[0].intervention_index = '2026-12-30'; }, 'intervention_index'],
+  ['no normalised scores', e => { delete e.result.concepts[0].normalised; }, 'normalised'],
+  ['a score above 100', e => { e.result.concepts[0].normalised.rig_days_score = 100.5; }, 'rig_days_score'],
+  ['a fractional rank', e => { e.result.concepts[0].rank = 1.5; }, 'rank'],
+  ['no gate reason', e => { delete e.result.concepts[0].reason; }, 'reason'],
+  ['no first-ranked concept field', e => { delete e.result.selected_host; }, 'selected_host'],
+  ['an unknown governing axis', e => { e.result.governing_axis = 'capex'; }, 'governing_axis'],
+  ['text for the lead', e => { e.result.lead_over_second = '5.27'; }, 'lead_over_second'],
+])('host screen refuses a saved report with %s', (_, alter, field) => {
+  const tool = TOOLS.find(t => t.name === 'host_concept_screen');
+  const e = reply(tool.name, tool.example).result.structuredContent;
+  alter(e);
+  e.review = provisionalReview(e);
+  expect(() => render(e)).toThrow(new RegExp(`Input refused.*${field}`));
+});
+
+test('host screen review changes distinguish rig-day weights from days', () => {
+  const tool = TOOLS.find(t => t.name === 'host_concept_screen');
+  const e = reply(tool.name, tool.example).result.structuredContent;
+  Object.assign(e.review, {
+    decision: 'changed', status: 'changed', reviewer: 'Reviewer A', date: '2026-12-01', reason: 'Revised plan',
+    change: [
+      { field: 'result.weights_used.rig_days', from: 0.15, to: 0 },
+      { field: 'result.concepts.0.rig_days', from: 760, to: 800 },
+    ],
+  });
+  e.review.record_digest = recordDigest(e);
+  const { document } = new JSDOM(render(e)).window;
+  const changes = [...document.querySelectorAll('.appendix tr')].filter(row => row.textContent.includes('→'));
+  expect(changes.map(row => [...row.cells].map(cell => cell.textContent))).toEqual([
+    ['Rig-day weight', 'wrig', '0.1500 → 0', '1'],
+    ['Development rig-days', 'Drig', '760.0 → 800.0', 'days'],
+  ]);
+});
+
 test('a disputed buried pipe verdict prints the dimensionless SG implied by submerged weight', () => {
   const main = report('buried_pipe_cover_screen', {
     pipe_submerged_weight_n_per_m: 1772.4, pipe_specific_gravity: 1.89, required_download_n_per_m: 8850,

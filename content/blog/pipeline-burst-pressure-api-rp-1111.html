@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2027-01-01",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/pipeline-burst-pressure-api-rp-1111.html",
     "articleSection": "The Deckhand Chronicles · Pipeline engineering",
-    "wordCount": "7728"
+    "wordCount": "7814"
 }
     </script>
 
@@ -232,7 +232,7 @@ rootPath: "../"
 
 <section class="summary" aria-labelledby="summary">
 <h2 id="summary">Executive summary</h2>
-<p>A single NPS 12 X65 pipe at 30 MPa in 1,500 m of water needs <strong>14.622 to 15.417 mm of wall</strong> for pressure, but <strong>23.009 mm under API RP 1111</strong> to stop a running buckle when empty. Pipeline engineers need a buckle control plan before comparing wall costs. With separate arrestors, the 15.875 mm wall is the lightest listed wall meeting pressure and collapse. At 25.400 mm, the first listed wall above 23.009 mm, DNV propagation is out of range. This example assumes zero corrosion loss. It cannot establish a final rating or size arrestors.</p>
+<p>A single NPS 12 X65 pipe at 30 MPa in 1,500 m of water needs <strong>14.622 to 15.417 mm of wall</strong> for pressure (original example strengths), but <strong>23.009 mm under API RP 1111</strong> to stop a running buckle when empty. Pipeline engineers need a buckle control plan before comparing wall costs. With separate arrestors, the 15.875 mm wall is the lightest listed wall meeting pressure and collapse. At 25.400 mm, the first listed wall above 23.009 mm, DNV propagation is out of range. This example assumes zero corrosion loss. It cannot establish a final rating or size arrestors.</p>
 </section>
 <script type="application/json" data-article-part="schematic">
 {
@@ -242,11 +242,11 @@ rootPath: "../"
     {"x":80,"y":19,"text":"FA separates water from the well stream in about 90 m of water."},
     {"x":112,"y":93,"text":"Gas · 18 in X42 · 14.3 mm wall · 93.1 bar design pressure."},
     {"x":138,"y":124,"text":"Condensate · 8 in X65 · 9.5 mm wall · 128.0 bar design pressure."},
-    {"x":266,"y":14,"text":"Both lines feed the Mossel Bay gas-to-liquids refinery on shore."}
+    {"x":266,"y":14,"text":"Both lines were built to carry gas and condensate to the Mossel Bay refinery. PetroSA reported production suspended from 2020."}
   ]
 }
 </script>
-<p class="note">PetroSA gives nominal installed walls <a href="#ref17">[17]</a>. The <a href="#project">four-code comparison</a> uses the platform depth. Not to scale.</p>
+<p class="note">PetroSA lists the pipe diameter and wall thickness of each line and reports production suspended from 2020 <a href="#ref17">[17]</a>. The <a href="#project">four-code comparison</a> uses the platform depth. Not to scale.</p>
 
 <section aria-labelledby="can-do">
 <h2 id="can-do">What you can do here</h2>
@@ -496,7 +496,7 @@ rootPath: "../"
 </table>
 </div>
 <p id="lp-req-notes" class="note">DNV-ST-F101 buckle propagation: outside the range of its equation (15 &lt; D/t2 &lt; 45).</p>
-<details id="lp-walls-box"><summary>Generic catalogue · pressure, collapse and propagation only</summary><p id="lp-catalogue">For 323.85 mm, X65 (worked), 30 MPa and 1500 m: Governing check not established: DNV-ST-F101 buckle propagation has no result. Of the others, buckle propagation under API RP 1111 needs the most wall, 23.009 mm. No listed wall can be recommended: 25.400 mm passes every check with a result, but a check there is outside its range.</p>
+<details id="lp-walls-box"><summary>Generic catalogue · pressure, collapse and propagation only</summary><p id="lp-catalogue">For 323.85 mm, X65 (worked), 30 MPa and 1500 m: Governing check not established: DNV-ST-F101 buckle propagation has no result. Of the others, buckle propagation under API RP 1111 needs the most wall, 23.009 mm. No listed wall can be recommended: 25.400 mm passes the pressure, collapse and propagation checks that have a result, but a check there is outside its range.</p>
 
 <div class="tbl-wrap" tabindex="0" role="region" aria-label="Table 2, listed walls for this size">
 <table id="table2">
@@ -515,7 +515,7 @@ rootPath: "../"
 {"letter":"B","title":"Mossel Bay inputs and checks"}
 </script>
 <div id="fa-basis">
-<p>PetroSA places FA about 90 km south of Mossel Bay in roughly 90 m of water <a href="#ref17">[17]</a>. Its nominal sizes, API 5L grades, walls and design pressures describe the existing lines. The table does not give the measured remaining wall, pressure datum, route depth profile, corrosion allowance, mill tolerance, buckle control or governing code.</p>
+<p>PetroSA places FA about 90 km south of Mossel Bay in roughly 90 m of water <a href="#ref17">[17]</a>. Its table gives the sizes, API 5L grades, walls and design pressures of the two lines. PetroSA suspended production in 2020 for lack of feedstock, and the refinery is offline under preservation maintenance. The table does not give the measured remaining wall, pressure datum, route depth profile, corrosion allowance, mill tolerance, buckle control or governing code.</p>
 <p>For comparison, treat the inch sizes as nominal pipe sizes and the quoted bar values as differential pressure against zero gauge pressure. Divide bar by 10 to obtain MPa. Use the catalogue strengths and diameters [<a href="#ref6">6</a>, <a href="#ref7">7</a>]. Assume the same factors as the <a href="#s7-1">worked example</a>. Apply seawater pressure only to the empty line. At 90 m that pressure is 0.905 MPa.</p>
 <div class="tbl-wrap" tabindex="0" role="region" aria-label="Mossel Bay comparison inputs">
 <table><caption>Screening inputs from the catalogue and the platform record</caption>
@@ -579,7 +579,7 @@ rootPath: "../"
 <p>Each record keeps the original size code, including ranges. Neither bulk file gives segment steel grade or wall. The two filed specifications [<a href="#ref13">13</a>, <a href="#ref14">14</a>] show different walls along each export route. They are design values, not measured wall at the plotted depth. For component data see <a href="#jumpers">jumpers</a>. The <a href="#lp-map">plot</a> uses 0.3048 m/ft and 0.006894757293 MPa/psi. See segment 16124, submittal 16442837, for the pressure unit. The point is independent of the calculated field. The extraction script <code>scripts/articles/line_pipe_records.py</code> lists the reviewed pairs and source archive checksums.</p>
 <p><b>Why the rating matters.</b> The application for oil export segment 19658 records a pipeline design pressure of 3,705 psi. Surface piping limited the permitted MAOP to 3,630 psi <a href="#ref13">[13, PDF page 37]</a>. That lower figure sets the height of its point on the <a href="#lp-map">chart</a>. Confirm the rating of every connected component.</p>
 <h3 id="jumpers-heading">Jumper data</h3>
-<p id="jumpers">The public digitalmodel <a href="https://github.com/vamseeachanta/digitalmodel/tree/main/data/rigid_jumpers">rigid jumpers</a> describe four centreline shapes with user-supplied dimensions. The <a href="https://github.com/vamseeachanta/digitalmodel/tree/main/data/flexible_jumpers">flexible jumpers</a> give model diameters and contents pressure for five Orcina examples <a href="#ref18">[18]</a>. Neither collection pairs steel wall, size and design pressure. The model diameters alone cannot establish the thickness of any steel layer.</p>
+<p id="jumpers">The public digitalmodel <a href="https://github.com/vamseeachanta/digitalmodel/tree/main/data/rigid_jumpers">rigid jumpers</a> describe four centreline shapes with user-supplied dimensions. The <a href="https://github.com/vamseeachanta/digitalmodel/tree/main/data/flexible_jumpers">flexible jumpers</a> give model diameters for five lines of one Orcina example <a href="#ref18">[18]</a>. Its contents pressure is zero, so it gives no design pressure. Neither collection pairs steel wall, size and design pressure. The model diameters alone cannot establish the thickness of any steel layer.</p>
 </details>
 
 <details class="ap-appendix" id="d-catalogue">
@@ -965,7 +965,7 @@ ASME-B31.8   propagation           u(12.700 mm) = 4.163  t_req = 23.009 mm</code
 <li><b>The page and the live tools agree with the table.</b> The base lookup matches Python at all 265 test points. The new weight and lay screens use separate section calculations with assumed criteria. At listed sizes the live Deckhand tools return the table's walls of 1 mm and more to 0.00001 mm.</li>
 <li><b>Limits.</b> Clauses marked <span class="assumed">(assumed)</span> are not checked against the paywalled edition text; the DNV ones were checked against DNV-OS-F101 (2013) <a href="#ref2">[2]</a>. See <a href="#limits">Limits</a> in the main text.</li>
 </ul>
-<p>The exact calculation originally took 6 calls. It can make up to 31 calls. The recorded service limit was 300 per minute. Deckhand covers API RP 1111 burst, collapse and propagation, DNV-ST-F101 pressure and collapse, and both ASME pressure checks. The page adds the selected loss reserve. Weight, lay loads and coupled behaviour remain separate.</p>
+<p>For the worked pipe the exact calculation takes 6 calls, because each check starts from its table wall. It can make up to 31 calls. The recorded service limit was 300 per minute. Deckhand covers API RP 1111 burst, collapse and propagation, DNV-ST-F101 pressure and collapse, and both ASME pressure checks. The page adds the selected loss reserve. Weight, lay loads and coupled behaviour remain separate.</p>
 </details>
 
 </section>
@@ -989,7 +989,7 @@ ASME-B31.8   propagation           u(12.700 mm) = 4.163  t_req = 23.009 mm</code
 <li id="ref14">BSEE, <a href="https://www.data.bsee.gov/PDFDocs/Scan/ROW/26/26048.pdf#page=19">gas export segment 19659</a>, Table 11.</li>
 <li id="ref15">BSEE, <a href="https://www.data.bsee.gov/PDFDocs/Scan/PIPEMAPS/19/19738.pdf">east flowline as-built plan</a>, sheet 1, segments 18295 and 18296.</li>
 <li id="ref16">BSEE, <a href="https://www.data.bsee.gov/PDFDocs/Scan/PIPEMAPS/19/19737.pdf">west flowline as-built plan</a>, sheet 1, segments 18735 and 18736.</li>
-<li id="ref17">PetroSA, <a href="https://www.etenders.gov.za/home/Download/?blobName=c31d1b0c-3611-40b9-9b9e-ea4e532377f0.pdf&amp;downloadedFileName=Request+for+Proposals_for+PetroSA++Mosselbay+Production+Reinstatement+Final+Rev+2.pdf#page=6">Mossel Bay production reinstatement, request for proposals</a>, RFP 0001/2023, page 6, §§3.2–3.3, pipelines table. South African National Treasury eTenders.</li>
+<li id="ref17">PetroSA, <a href="https://www.etenders.gov.za/home/Download/?blobName=c31d1b0c-3611-40b9-9b9e-ea4e532377f0.pdf&amp;downloadedFileName=Request+for+Proposals_for+PetroSA++Mosselbay+Production+Reinstatement+Final+Rev+2.pdf#page=6">Mossel Bay production reinstatement, request for proposals</a>, RFP 0001/2023, pages 1, 6 and 7: production suspended in 2020 (page 1), §§3.2–3.3 pipelines table (page 6), refinery offline (page 7). South African National Treasury eTenders.</li>
 <li id="ref18">digitalmodel, <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/data/rigid_jumpers/sources.yml">rigid jumper geometry sources</a> and <a href="https://github.com/vamseeachanta/digitalmodel/blob/main/data/flexible_jumpers/sources.yml">flexible jumper model sources</a>. The flexible examples come from Orcina’s <a href="https://www.orcina.com/resources/examples/">A03 Jumper to high tower</a>.</li>
 </ol>
 </section>

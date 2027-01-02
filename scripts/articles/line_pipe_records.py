@@ -74,5 +74,5 @@ def extract(permits, locations):
 
 
 if __name__ == "__main__":
-    output = Path(__file__).resolve().parents[2] / "assets/data/line-pipe-bsee.json"
+    output = Path(__file__).resolve().parents[2] / "assets/data/line-pipe-bsee-v1.json"
     output.write_text(json.dumps(extract(*map(Path, sys.argv[1:])), indent=2) + "\n")

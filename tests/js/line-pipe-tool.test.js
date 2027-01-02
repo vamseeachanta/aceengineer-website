@@ -98,7 +98,7 @@ test('a listed size answers with the lightest passing listed wall', async () => 
   await type('pressure', '15');
   expect(requested).toEqual(['../assets/data/line-pipe-table-v1/index.json', '../assets/data/line-pipe-table-v1/x65.json']);
   expect($('mark').textContent).toBe('Listed size');
-  expect($('catalogue').textContent).toMatch(/Governing check: buckle propagation under DNV-ST-F101, 14\.659 mm required\. Lightest listed wall that passes every check: 15\.875 mm \(no schedule name\)\./);
+  expect($('catalogue').textContent).toMatch(/Governing check: buckle propagation under DNV-ST-F101, 14\.659 mm required\. Lightest listed wall that passes the pressure, collapse and propagation checks: 15\.875 mm \(no schedule name\)\./);
   expect($('walls').querySelector('.lp-lightest th').textContent).toBe('15.875');
   expect($('exact').hidden).toBe(true);
   await choose('size', '4');
@@ -171,7 +171,7 @@ test('a failed download clears the answer, also after a successful lookup', asyn
   const { window, $, choose, type } = await page();
   await choose('grade', 'X80');
   await type('depth', '10');
-  expect($('catalogue').textContent).toMatch(/Lightest listed wall that passes every check: 14\.275 mm \(SCH 60\)/);
+  expect($('catalogue').textContent).toMatch(/Lightest listed wall that passes the pressure, collapse and propagation checks: 14\.275 mm \(SCH 60\)/);
   window.fetch = jest.fn(async () => ({ ok: false, status: 503, json: async () => null }));
   await choose('grade', 'B');
   expect($('load').textContent).toMatch(/could not be loaded \(HTTP 503\), so no answer is shown/);
@@ -399,7 +399,7 @@ test('at listed sizes the live tools return the table walls to 0.00001 mm', asyn
         expect([grade, nps, r.tool, i, Math.abs(r.wall_mm - answer.required_mm[i]) <= 1e-5]).toEqual([grade, nps, r.tool, i, true]);
       }
     }
-    expect(count()).toBeLessThanOrEqual(20);
+    expect(count()).toBe(6); // one call per check group from the table walls
   }
 });
 
@@ -777,4 +777,31 @@ test('the differences schematic quantifies the example and separates jumper evid
     expect(doc.querySelector('#jumpers a[href$="/data/' + type + '_jumpers"]')).not.toBeNull();
     expect(doc.querySelector('#ref18 a[href$="/data/' + type + '_jumpers/sources.yml"]')).not.toBeNull();
   }
+});
+
+test('source statements match the cited records: one Orcina example, zero contents pressure, refinery offline', () => {
+  const doc = new JSDOM(read(slug)).window.document;
+  const jumpers = doc.querySelector('#jumpers').textContent;
+  expect(jumpers).toContain('five lines of one Orcina example');
+  expect(jumpers).toMatch(/contents pressure is zero, so it gives no design pressure/);
+  expect(jumpers).not.toMatch(/five Orcina examples/);
+  const route = doc.querySelector('.summary + .ap-schematic');
+  expect(route.textContent).not.toMatch(/lines feed/);
+  expect(route.textContent).toMatch(/built to carry gas and condensate to the Mossel Bay refinery/);
+  expect(route.textContent).toMatch(/PetroSA reported production suspended from 2020\./);
+  const note = [...doc.querySelectorAll("p.note")].find(p => p.querySelector('a[href="#ref17"]'));
+  expect(note.textContent).toMatch(/wall thickness of each line and reports production suspended from 2020 \[17\]/);
+  expect(note.textContent).not.toMatch(/nominal installed/);
+  expect(doc.querySelector('#fa-basis').textContent).toMatch(/suspended production in 2020 for lack of feedstock, and the refinery is offline/);
+  expect(doc.querySelector('#ref17').textContent).toMatch(/pages 1, 6 and 7/);
+});
+
+test('the catalogue names the three checks it applies and the BSEE file is versioned', () => {
+  const src = fs.readFileSync(path.join(root, 'assets/js/line-pipe-tool-v1.js'), 'utf8');
+  expect(src).not.toMatch(/passes every check/);
+  expect(src).toContain("get('../assets/data/line-pipe-bsee-v1.json')");
+  expect(fs.existsSync(path.join(root, 'assets/data/line-pipe-bsee-v1.json'))).toBe(true);
+  const text = new JSDOM(read(slug)).window.document.querySelector('article').textContent;
+  expect(text).not.toMatch(/originally took/);
+  expect(text).toMatch(/14\.622 to 15\.417 mm of wall[^.]*original example strengths/);
 });

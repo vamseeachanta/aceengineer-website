@@ -140,15 +140,15 @@
       });
       if (answer.lightest !== null) {
         const w = answer.walls[answer.lightest];
-        lightest = 'Lightest listed wall that passes every check: ' + mm(w.mm) + ' mm (' + wallName(w) + ').';
+        lightest = 'Lightest listed wall that passes the pressure, collapse and propagation checks: ' + mm(w.mm) + ' mm (' + wallName(w) + ').';
       } else if (!walls.length) {
         lightest = 'The catalogue lists no walls for ' + nps(answer.nps) + ', so only the required walls are given.';
       } else {
         const open = answer.passing.indexOf(null);
         const firstOpen = open >= 0 && answer.passing.slice(0, open).every(p => p === false);
         lightest = firstOpen
-          ? 'No listed wall can be recommended: ' + mm(walls[open].mm) + ' mm passes every check with a result, but a check there is outside its range.'
-          : 'No listed wall passes every check. The thickest is ' + mm(walls[walls.length - 1].mm) + ' mm.';
+          ? 'No listed wall can be recommended: ' + mm(walls[open].mm) + ' mm passes the pressure, collapse and propagation checks that have a result, but a check there is outside its range.'
+          : 'No listed wall passes the pressure, collapse and propagation checks. The thickest is ' + mm(walls[walls.length - 1].mm) + ' mm.';
       }
     } else {
       lightest = 'Listed walls are checked at table sizes only. Choose ' + nps(answer.between[0]) + ' or ' + nps(answer.between[1]) + ' to see them.';
@@ -455,7 +455,7 @@
       status.textContent = '';
       if (use.value !== 'generic') {
         try {
-          if (!examples) examples = await get('../assets/data/line-pipe-bsee.json');
+          if (!examples) examples = await get('../assets/data/line-pipe-bsee-v1.json');
           if (!Array.isArray(examples[use.value])) throw new Error('Missing service records');
           records = examples[use.value];
         } catch {

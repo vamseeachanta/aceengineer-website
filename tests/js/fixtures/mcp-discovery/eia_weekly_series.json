@@ -1,0 +1,71 @@
+{
+  "guidance": [
+    "no forecast",
+    "gas storage"
+  ],
+  "fields": {
+    "$": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "feed",
+        "series",
+        "start_date",
+        "end_date"
+      ]
+    },
+    "$.feed": {
+      "type": "string",
+      "enum": [
+        "petroleum_weekly",
+        "gas_storage_weekly"
+      ]
+    },
+    "$.series": {
+      "type": "string",
+      "enum": [
+        "WCESTUS1",
+        "WCSSTUS1",
+        "W_EPC0_SAX_YCUOK_MBBL",
+        "WCESTP31",
+        "WGTSTUS1",
+        "WDISTUS1",
+        "WKJSTUS1",
+        "WRESTUS1",
+        "WPRSTUS1",
+        "WTTSTUS1",
+        "WCRFPUS2",
+        "WCRRIUS2",
+        "WGIRIUS2",
+        "WPULEUS3",
+        "WGFRPUS2",
+        "WDIRPUS2",
+        "WCRIMUS2",
+        "WCREXUS2",
+        "WTTNTUS2",
+        "WRPUPUS2",
+        "WGFUPUS2",
+        "WDIUPUS2",
+        "WKJUPUS2",
+        "NW2_EPG0_SWO_R48_BCF",
+        "NW2_EPG0_SWO_R31_BCF",
+        "NW2_EPG0_SWO_R32_BCF",
+        "NW2_EPG0_SWO_R33_BCF",
+        "NW2_EPG0_SSO_R33_BCF",
+        "NW2_EPG0_SNO_R33_BCF",
+        "NW2_EPG0_SWO_R34_BCF",
+        "NW2_EPG0_SWO_R35_BCF"
+      ]
+    },
+    "$.start_date": {
+      "type": "string",
+      "maxLength": 10,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "$.end_date": {
+      "type": "string",
+      "maxLength": 10,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    }
+  }
+}

@@ -11,6 +11,7 @@
  "not_compared": {
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
+  "eia_weekly_series": "snapshot_age_days and notes are computed only by the engine (system clock); the tool states the release and retrieval dates and warns at the last week on file instead. feed, series, the input dates, last_week_on_file, csv_sha256, licence and publisher are copied from the input or the snapshot sidecar.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
   "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles.",
   "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings.",
@@ -14359,6 +14360,353 @@
       "cases[1].difference_by_line.abandonment_delta_usd_million": 0.0,
       "cases[1].break_even_recovery_factor": 1.6929135289403827,
       "cases[1].break_even_uptime": null
+     }
+    }
+   ]
+  },
+  "eia_weekly_series": {
+   "ported_from": [
+    "worldenergydata.eia.weekly_series.mcp_tool"
+   ],
+   "outputs": {
+    "series_name": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "unit": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "covered.first_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "covered.last_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "n_weeks": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "weeks[].week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "weeks_without_value[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "inventory_definitions[].first_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "inventory_definitions[].last_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "inventory_definitions[].definition": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.address": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.release_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.retrieved_utc": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.file_sha256": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "weeks[].value": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same published value read from byte-identical CSV files"
+    }
+   },
+   "cases": [
+    {
+     "label": "US crude stocks excluding SPR, four weeks (issue #923 example)",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WCESTUS1",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-11"
+     },
+     "expected": {
+      "series_name": "U.S. Ending Stocks excluding SPR of Crude Oil, Weekly",
+      "unit": "Thousand Barrels",
+      "covered.first_week_ending": "1982-08-20",
+      "covered.last_week_ending": "2026-12-11",
+      "n_weeks": 4,
+      "weeks[0].week_ending": "2026-11-20",
+      "weeks[0].value": 418906,
+      "weeks[1].week_ending": "2026-11-27",
+      "weeks[1].value": 422194,
+      "weeks[2].week_ending": "2026-12-04",
+      "weeks[2].value": 424555,
+      "weeks[3].week_ending": "2026-12-11",
+      "weeks[3].value": 422481,
+      "inventory_definitions[0].first_week_ending": "2026-11-20",
+      "inventory_definitions[0].last_week_ending": "2026-12-11",
+      "inventory_definitions[0].definition": "U.S. Ending Stocks excluding SPR of Crude Oil, Weekly",
+      "source.address": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "source.release_date": "2026-12-16T20:04:45-05:00",
+      "source.retrieved_utc": "2026-12-19T12:46:49+00:00",
+      "source.file_sha256": "0a24daeb90b1952aa25ece6cd07b4ba9311865aa50a7086a15cb4ba71cb2bf73"
+     }
+    },
+    {
+     "label": "Lower 48 working gas, start between week endings",
+     "arguments": {
+      "feed": "gas_storage_weekly",
+      "series": "NW2_EPG0_SWO_R48_BCF",
+      "start_date": "2026-11-25",
+      "end_date": "2026-12-11"
+     },
+     "expected": {
+      "series_name": "Weekly Lower 48 States Natural Gas Working Underground Storage, Weekly",
+      "unit": "Billion Cubic Feet",
+      "covered.first_week_ending": "2010-01-01",
+      "covered.last_week_ending": "2026-12-11",
+      "n_weeks": 3,
+      "weeks[0].week_ending": "2026-11-27",
+      "weeks[0].value": 3834,
+      "weeks[1].week_ending": "2026-12-04",
+      "weeks[1].value": 3811,
+      "weeks[2].week_ending": "2026-12-11",
+      "weeks[2].value": 3756,
+      "inventory_definitions[0].first_week_ending": "2026-11-27",
+      "inventory_definitions[0].last_week_ending": "2026-12-11",
+      "inventory_definitions[0].definition": "Weekly Lower 48 States Natural Gas Working Underground Storage, Weekly",
+      "source.address": "https://www.eia.gov/opendata/bulk/NG.zip",
+      "source.release_date": "2026-12-17T16:11:49-05:00",
+      "source.retrieved_utc": "2026-12-19T12:46:50+00:00",
+      "source.file_sha256": "31a88a192cd83dbd75ad53982b3a783629738ccc678f2a226c6e1829cbe26bd7"
+     }
+    },
+    {
+     "label": "product supplied around the week 1991-05-03 with no value",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WRPUPUS2",
+      "start_date": "1991-04-26",
+      "end_date": "1991-05-10"
+     },
+     "expected": {
+      "series_name": "U.S. Product Supplied of Petroleum Products, Weekly",
+      "unit": "Thousand Barrels per Day",
+      "covered.first_week_ending": "1990-11-09",
+      "covered.last_week_ending": "2026-12-11",
+      "n_weeks": 2,
+      "weeks[0].week_ending": "1991-04-26",
+      "weeks[0].value": 16054,
+      "weeks[1].week_ending": "1991-05-10",
+      "weeks[1].value": 15995,
+      "weeks_without_value[0]": "1991-05-03",
+      "inventory_definitions[0].first_week_ending": "1991-04-26",
+      "inventory_definitions[0].last_week_ending": "1991-05-10",
+      "inventory_definitions[0].definition": "U.S. Product Supplied of Petroleum Products, Weekly",
+      "source.address": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "source.release_date": "2026-12-16T20:04:45-05:00",
+      "source.retrieved_utc": "2026-12-19T12:46:49+00:00",
+      "source.file_sha256": "0a24daeb90b1952aa25ece6cd07b4ba9311865aa50a7086a15cb4ba71cb2bf73"
+     }
+    },
+    {
+     "label": "refinery utilisation, decimals kept",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WPULEUS3",
+      "start_date": "2020-03-27",
+      "end_date": "2020-04-17"
+     },
+     "expected": {
+      "series_name": "U.S. Percent Utilization of Refinery Operable Capacity, Weekly",
+      "unit": "Percent",
+      "covered.first_week_ending": "1990-11-02",
+      "covered.last_week_ending": "2026-12-11",
+      "n_weeks": 4,
+      "weeks[0].week_ending": "2020-03-27",
+      "weeks[0].value": 82.3,
+      "weeks[1].week_ending": "2020-04-03",
+      "weeks[1].value": 75.6,
+      "weeks[2].week_ending": "2020-04-10",
+      "weeks[2].value": 69.1,
+      "weeks[3].week_ending": "2020-04-17",
+      "weeks[3].value": 67.6,
+      "inventory_definitions[0].first_week_ending": "2020-03-27",
+      "inventory_definitions[0].last_week_ending": "2020-04-17",
+      "inventory_definitions[0].definition": "U.S. Percent Utilization of Refinery Operable Capacity, Weekly",
+      "source.address": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "source.release_date": "2026-12-16T20:04:45-05:00",
+      "source.retrieved_utc": "2026-12-19T12:46:49+00:00",
+      "source.file_sha256": "0a24daeb90b1952aa25ece6cd07b4ba9311865aa50a7086a15cb4ba71cb2bf73"
+     }
+    },
+    {
+     "label": "propane stocks from their first week across the 1993 gaps, mid-week end",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WPRSTUS1",
+      "start_date": "1993-03-05",
+      "end_date": "1993-06-30"
+     },
+     "expected": {
+      "series_name": "U.S. Propane and Propylene Ending Stocks Excluding Propylene at Terminal, Weekly",
+      "unit": "Thousand Barrels",
+      "covered.first_week_ending": "1993-03-05",
+      "covered.last_week_ending": "2026-12-11",
+      "n_weeks": 9,
+      "weeks[0].week_ending": "1993-03-05",
+      "weeks[0].value": 22300,
+      "weeks[1].week_ending": "1993-03-12",
+      "weeks[1].value": 22500,
+      "weeks[2].week_ending": "1993-03-19",
+      "weeks[2].value": 21600,
+      "weeks[3].week_ending": "1993-03-26",
+      "weeks[3].value": 20400,
+      "weeks[4].week_ending": "1993-04-02",
+      "weeks[4].value": 20500,
+      "weeks[5].week_ending": "1993-04-09",
+      "weeks[5].value": 22200,
+      "weeks[6].week_ending": "1993-04-16",
+      "weeks[6].value": 23600,
+      "weeks[7].week_ending": "1993-04-23",
+      "weeks[7].value": 26100,
+      "weeks[8].week_ending": "1993-04-30",
+      "weeks[8].value": 28100,
+      "weeks_without_value[0]": "1993-05-07",
+      "weeks_without_value[1]": "1993-05-14",
+      "weeks_without_value[2]": "1993-05-21",
+      "weeks_without_value[3]": "1993-05-28",
+      "weeks_without_value[4]": "1993-06-04",
+      "weeks_without_value[5]": "1993-06-11",
+      "weeks_without_value[6]": "1993-06-18",
+      "weeks_without_value[7]": "1993-06-25",
+      "inventory_definitions[0].first_week_ending": "1993-03-05",
+      "inventory_definitions[0].last_week_ending": "1993-04-30",
+      "inventory_definitions[0].definition": "Propane and propylene stocks including propylene held at terminals (EIA did not remove terminal propylene before the week ending 2015-01-02; these weeks equal EIA series W_EPLLPZ_SAE_NUS_MBBL)",
+      "source.address": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "source.release_date": "2026-12-16T20:04:45-05:00",
+      "source.retrieved_utc": "2026-12-19T12:46:49+00:00",
+      "source.file_sha256": "0a24daeb90b1952aa25ece6cd07b4ba9311865aa50a7086a15cb4ba71cb2bf73"
+     }
+    },
+    {
+     "label": "propane stocks across EIA's 2015-01-02 change of definition (propylene at terminals removed from that week on)",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WPRSTUS1",
+      "start_date": "2014-12-26",
+      "end_date": "2015-01-02"
+     },
+     "expected": {
+      "series_name": "U.S. Propane and Propylene Ending Stocks Excluding Propylene at Terminal, Weekly",
+      "unit": "Thousand Barrels",
+      "covered.first_week_ending": "1993-03-05",
+      "covered.last_week_ending": "2026-12-11",
+      "n_weeks": 2,
+      "weeks[0].week_ending": "2014-12-26",
+      "weeks[0].value": 77244,
+      "weeks[1].week_ending": "2015-01-02",
+      "weeks[1].value": 72005,
+      "inventory_definitions[0].first_week_ending": "2014-12-26",
+      "inventory_definitions[0].last_week_ending": "2014-12-26",
+      "inventory_definitions[0].definition": "Propane and propylene stocks including propylene held at terminals (EIA did not remove terminal propylene before the week ending 2015-01-02; these weeks equal EIA series W_EPLLPZ_SAE_NUS_MBBL)",
+      "inventory_definitions[1].first_week_ending": "2015-01-02",
+      "inventory_definitions[1].last_week_ending": "2015-01-02",
+      "inventory_definitions[1].definition": "Propane and propylene stocks excluding propylene held at terminals (EIA removed terminal propylene back to the week ending 2015-01-02)",
+      "source.address": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "source.release_date": "2026-12-16T20:04:45-05:00",
+      "source.retrieved_utc": "2026-12-19T12:46:49+00:00",
+      "source.file_sha256": "0a24daeb90b1952aa25ece6cd07b4ba9311865aa50a7086a15cb4ba71cb2bf73"
+     }
+    },
+    {
+     "label": "US total stocks across the removal of terminal propylene from 2015-01-02",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WTTSTUS1",
+      "start_date": "2014-12-26",
+      "end_date": "2015-01-02"
+     },
+     "expected": {
+      "series_name": "U.S. Ending Stocks of Crude Oil and Petroleum Products, Weekly",
+      "unit": "Thousand Barrels",
+      "covered.first_week_ending": "1990-01-05",
+      "covered.last_week_ending": "2026-12-11",
+      "n_weeks": 2,
+      "weeks[0].week_ending": "2014-12-26",
+      "weeks[0].value": 1797611,
+      "weeks[1].week_ending": "2015-01-02",
+      "weeks[1].value": 1802762,
+      "inventory_definitions[0].first_week_ending": "2014-12-26",
+      "inventory_definitions[0].last_week_ending": "2014-12-26",
+      "inventory_definitions[0].definition": "U.S. crude oil and petroleum product stocks including propylene held at terminals (assumed from the start date of EIA's revision)",
+      "inventory_definitions[1].first_week_ending": "2015-01-02",
+      "inventory_definitions[1].last_week_ending": "2015-01-02",
+      "inventory_definitions[1].definition": "U.S. crude oil and petroleum product stocks excluding propylene held at terminals",
+      "source.address": "https://www.eia.gov/opendata/bulk/PET.zip",
+      "source.release_date": "2026-12-16T20:04:45-05:00",
+      "source.retrieved_utc": "2026-12-19T12:46:49+00:00",
+      "source.file_sha256": "0a24daeb90b1952aa25ece6cd07b4ba9311865aa50a7086a15cb4ba71cb2bf73"
+     }
+    },
+    {
+     "label": "Pacific region gas, first weeks of 2010",
+     "arguments": {
+      "feed": "gas_storage_weekly",
+      "series": "NW2_EPG0_SWO_R35_BCF",
+      "start_date": "2010-01-01",
+      "end_date": "2010-02-05"
+     },
+     "expected": {
+      "series_name": "Weekly Pacific Region Natural Gas Working Underground Storage, Weekly",
+      "unit": "Billion Cubic Feet",
+      "covered.first_week_ending": "2010-01-01",
+      "covered.last_week_ending": "2026-12-11",
+      "n_weeks": 6,
+      "weeks[0].week_ending": "2010-01-01",
+      "weeks[0].value": 268,
+      "weeks[1].week_ending": "2010-01-08",
+      "weeks[1].value": 257,
+      "weeks[2].week_ending": "2010-01-15",
+      "weeks[2].value": 246,
+      "weeks[3].week_ending": "2010-01-22",
+      "weeks[3].value": 235,
+      "weeks[4].week_ending": "2010-01-29",
+      "weeks[4].value": 221,
+      "weeks[5].week_ending": "2010-02-05",
+      "weeks[5].value": 211,
+      "inventory_definitions[0].first_week_ending": "2010-01-01",
+      "inventory_definitions[0].last_week_ending": "2010-02-05",
+      "inventory_definitions[0].definition": "Weekly Pacific Region Natural Gas Working Underground Storage, Weekly",
+      "source.address": "https://www.eia.gov/opendata/bulk/NG.zip",
+      "source.release_date": "2026-12-17T16:11:49-05:00",
+      "source.retrieved_utc": "2026-12-19T12:46:50+00:00",
+      "source.file_sha256": "31a88a192cd83dbd75ad53982b3a783629738ccc678f2a226c6e1829cbe26bd7"
      }
     }
    ]

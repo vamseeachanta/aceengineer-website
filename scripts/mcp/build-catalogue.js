@@ -46,6 +46,7 @@ const PUBLIC_DOMAINS = [
 
 // Public fields that replace the generated ones, keyed by tool name.
 const PUBLIC_FIELDS = {
+  eia_weekly_series: { domain: 'economics' },
   cash_flow_value: {
     domain: 'economics',
     digitalmodel_source: [

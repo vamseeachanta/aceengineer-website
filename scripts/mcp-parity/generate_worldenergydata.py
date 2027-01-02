@@ -279,6 +279,56 @@ def metocean_weibull_hs(a):
     }
 
 
+# The engine gives one name per series. Check period labels independently against EIA's notes at
+# https://www.eia.gov/dnav/pet/pet_sum_sndw_a_epllpz_sae_mbbl_w.htm and
+# https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm. Earlier propane values match the inclusive
+# history. For total stocks, the earlier basis is inferred from the date EIA revised back to.
+EIA_DEFINITION_CHANGES = {
+    "WPRSTUS1": (
+        "2015-01-02",
+        "Propane and propylene stocks including propylene held at terminals (EIA did not remove terminal "
+        "propylene before the week ending 2015-01-02; these weeks equal EIA series W_EPLLPZ_SAE_NUS_MBBL)",
+        "Propane and propylene stocks excluding propylene held at terminals (EIA removed terminal propylene "
+        "back to the week ending 2015-01-02)",
+    ),
+    "WTTSTUS1": (
+        "2015-01-02",
+        "U.S. crude oil and petroleum product stocks including propylene held at terminals "
+        "(assumed from the start date of EIA's revision)",
+        "U.S. crude oil and petroleum product stocks excluding propylene held at terminals",
+    ),
+}
+
+
+def eia_inventory_definitions(series, name, rows):
+    def span(part, definition):
+        return {"first_week_ending": part[0]["week_ending"], "last_week_ending": part[-1]["week_ending"],
+                "definition": definition}
+
+    if series not in EIA_DEFINITION_CHANGES:
+        return [span(rows, name)]
+    change, before, after = EIA_DEFINITION_CHANGES[series]
+    parts = [([r for r in rows if r["week_ending"] < change], before), ([r for r in rows if r["week_ending"] >= change], after)]
+    return [span(part, text) for part, text in parts if part]
+
+
+def eia_weekly_series(a):
+    from worldenergydata.eia.weekly_series import load_snapshot, mcp_tool
+
+    # Snapshot age is not compared: the tool reads no clock, so today is fixed here.
+    r = mcp_tool(dict(a), snapshot=load_snapshot(WORLDENERGYDATA / "data" / "modules" / "eia" / "weekly"), today=dt.date(2026, 12, 31))
+    return {
+        "series_name": r["name"],
+        "unit": r["unit"],
+        "covered": r["covered"],
+        "n_weeks": r["row_count"],
+        "weeks": r["rows"],
+        "weeks_without_value": r["weeks_without_value"],
+        "inventory_definitions": eia_inventory_definitions(a["series"], r["name"], r["rows"]),
+        "source": {k: r["source"][k] for k in ("address", "release_date", "retrieved_utc", "file_sha256")},
+    }
+
+
 def safety_incidence_rate(a):
     from worldenergydata.hse.incidence_rate import incidence_rate
     from worldenergydata.hse.peer_quartiles import peer_quartiles
@@ -325,6 +375,7 @@ def mooring_chain_mbl(a):
 
 
 ADAPTERS = {
+    "eia_weekly_series": eia_weekly_series,
     "mooring_chain_mbl": mooring_chain_mbl,
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,

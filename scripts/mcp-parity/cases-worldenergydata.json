@@ -3,6 +3,7 @@
  "not_compared": {
   "outputs computed only by the Node tool": "amount_money_year, notices, warnings and references. The series details in source are copied from the snapshot sidecar.",
   "cost_scope_crosscheck": "Uses the award scope and denominators in scripts/mcp/build_cost_crosscheck_snapshot.py. The Python four-place formatter runs at display only. Row citation details and notes are checked separately. The engine returns the index path per row and file digests; the tool states the path once and gives the addresses.",
+  "eia_weekly_series": "snapshot_age_days and notes are computed only by the engine (system clock); the tool states the release and retrieval dates and warns at the last week on file instead. feed, series, the input dates, last_week_on_file, csv_sha256, licence and publisher are copied from the input or the snapshot sidecar.",
   "metocean_weibull_hs": "log_likelihood is computed only by the tool; the engine's notes and source block are carried by the tool's method and references.",
   "safety_incidence_rate": "formula, base_hours, the echoed inputs and peer_position are written by the Node tool; peer_position compares the rate with the compared quartiles.",
   "mooring_chain_mbl": "The table holds no ratio, constants or clause text: proof_to_mbl_ratio, mbl_constant, proof_constant and clause are not compared; the constants are compared through the formula strings.",
@@ -3022,6 +3023,162 @@
       "expensed_fraction": 0.85,
       "amortisation_years": 5,
       "discount_rate_percent": 10
+     }
+    }
+   ]
+  },
+  "eia_weekly_series": {
+   "ported_from": [
+    "worldenergydata.eia.weekly_series.mcp_tool"
+   ],
+   "outputs": {
+    "series_name": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "unit": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "covered.first_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "covered.last_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "n_weeks": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "weeks[].week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "weeks_without_value[]": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "inventory_definitions[].first_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "inventory_definitions[].last_week_ending": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "inventory_definitions[].definition": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.address": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.release_date": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.retrieved_utc": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "source.file_sha256": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "weeks[].value": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: the same published value read from byte-identical CSV files"
+    }
+   },
+   "cases": [
+    {
+     "label": "US crude stocks excluding SPR, four weeks (issue #923 example)",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WCESTUS1",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-11"
+     }
+    },
+    {
+     "label": "Lower 48 working gas, start between week endings",
+     "arguments": {
+      "feed": "gas_storage_weekly",
+      "series": "NW2_EPG0_SWO_R48_BCF",
+      "start_date": "2026-11-25",
+      "end_date": "2026-12-11"
+     }
+    },
+    {
+     "label": "product supplied around the week 1991-05-03 with no value",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WRPUPUS2",
+      "start_date": "1991-04-26",
+      "end_date": "1991-05-10"
+     }
+    },
+    {
+     "label": "refinery utilisation, decimals kept",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WPULEUS3",
+      "start_date": "2020-03-27",
+      "end_date": "2020-04-17"
+     }
+    },
+    {
+     "label": "propane stocks from their first week across the 1993 gaps, mid-week end",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WPRSTUS1",
+      "start_date": "1993-03-05",
+      "end_date": "1993-06-30"
+     }
+    },
+    {
+     "label": "propane stocks across EIA's 2015-01-02 change of definition (propylene at terminals removed from that week on)",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WPRSTUS1",
+      "start_date": "2014-12-26",
+      "end_date": "2015-01-02"
+     }
+    },
+    {
+     "label": "US total stocks across the removal of terminal propylene from 2015-01-02",
+     "arguments": {
+      "feed": "petroleum_weekly",
+      "series": "WTTSTUS1",
+      "start_date": "2014-12-26",
+      "end_date": "2015-01-02"
+     }
+    },
+    {
+     "label": "Pacific region gas, first weeks of 2010",
+     "arguments": {
+      "feed": "gas_storage_weekly",
+      "series": "NW2_EPG0_SWO_R35_BCF",
+      "start_date": "2010-01-01",
+      "end_date": "2010-02-05"
      }
     }
    ]

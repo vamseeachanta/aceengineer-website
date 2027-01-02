@@ -85,3 +85,66 @@ test('the step runner records results and refusals in order', async () => {
   expect(run.steps[0].response.result).toEqual(good.outcome.result);
   expect(run.steps[1].refusal).toBe(bad.refused);
 });
+
+describe('followCatalogue (find_tool records)', () => {
+  const { followCatalogue } = require('../../scripts/mcp-live-check');
+  const find = job => TOOLS.find(t => t.name === 'find_tool').compute({ job }).result;
+  const burst = find('Burst pressure of a subsea pipeline');
+  const none = find('bake a sourdough loaf');
+  const withScore = (k, score) => ({ ...burst, matches: burst.matches.map((m, i) => (i === k ? { ...m, score } : m)) });
+  const diffsOf = actual => followCatalogue('find_tool', actual, burst)[2];
+
+  test('a run on the committed catalogue passes, and a tie keeps its order', () => {
+    expect(diffsOf(burst)).toEqual([]);
+    expect(followCatalogue('find_tool', none, none)[2]).toEqual([]);
+    expect(diffsOf(withScore(1, burst.matches[0].score))).toEqual([]);
+  });
+
+  test.each([
+    ['a missing matches list', (() => { const { matches, ...r } = none; return r; })(), 'matches: field required'],
+    ['a null matches list', { ...none, matches: null }, 'matches: must not be null'],
+  ])('a no-match reply with %s is refused', (_label, actual, text) => {
+    const diffs = followCatalogue('find_tool', actual, none)[2];
+    expect(diffs).toHaveLength(1);
+    expect(diffs[0]).toContain(text);
+  });
+
+  test.each([
+    ['NaN', NaN], ['Infinity', Infinity], ['null', null], ['true', true], ['a string', '26.182'],
+    ['a Date', new Date(0)], ['a BigInt', 26n], ['zero', 0], ['a negative score', -1],
+  ])('a score of %s is refused', (_label, score) => {
+    const diffs = diffsOf(withScore(0, score));
+    expect(diffs).toHaveLength(1);
+    expect(diffs[0]).toMatch(/^result: not a find_tool result\. Input refused\. matches\.0\.score: /);
+  });
+
+  test.each([
+    ['NaN', NaN], ['a fraction', 90.5], ['false', false], ['a string', '91'], ['missing', undefined],
+  ])('a tool count of %s is refused', (_label, count) => {
+    const actual = { ...burst, catalogue_tools: count };
+    if (count === undefined) delete actual.catalogue_tools;
+    const diffs = diffsOf(actual);
+    expect(diffs).toHaveLength(1);
+    expect(diffs[0]).toContain('catalogue_tools');
+  });
+
+  test.each([
+    ['null', null], ['undefined', undefined], ['true', true], ['an array', []], ['a string', '{}'], ['an empty object', {}],
+  ])('a result of %s is refused, on either side', (_label, value) => {
+    expect(diffsOf(value)[0]).toMatch(/^result: not a find_tool result/);
+    expect(followCatalogue('find_tool', burst, value)[2][0]).toMatch(/^expected: not a find_tool result/);
+  });
+
+  test('a rising score, an unknown key and a stale count are reported', () => {
+    expect(diffsOf(withScore(2, burst.matches[0].score + 1))).toEqual([expect.stringMatching(/are not descending$/)]);
+    expect(diffsOf({ ...burst, extra: 1 })[0]).toContain('unknown field');
+    const [actual, expected] = followCatalogue('find_tool', burst, { ...burst, catalogue_tools: 85 });
+    expect(compare(actual, expected, 'result', [])).toEqual([]);
+    expect(compare({ ...actual, catalogue_tools: 85 }, expected, 'result', [])).toEqual(['result.catalogue_tools: 85 differs from 91'.replace('91', String(burst.catalogue_tools))]);
+  });
+
+  test('another tool passes through unchanged', () => {
+    const r = { score: NaN };
+    expect(followCatalogue('pipe_burst', r, r)).toEqual([r, r, []]);
+  });
+});

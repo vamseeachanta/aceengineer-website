@@ -6,6 +6,7 @@
 //   node scripts/mcp/build-deckhand-status.js           read public GitHub state with `gh api` and write the snapshot
 //   node scripts/mcp/build-deckhand-status.js --check   check the committed snapshot against this release (no network);
 //                                                       add --strict at release time to require every tool in it
+//   node scripts/mcp/build-deckhand-status.js --summary compare with a previous snapshot on stdin
 //
 // Run it at release time, never per call. The snapshot holds only what the release tree cannot give:
 //   live      [tool, live_since, parity_total]  live_since: date the tool file first reached main
@@ -18,6 +19,8 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { isDeepStrictEqual } = require('node:util');
+const { encodeSnapshot, decodeSnapshot } = require('../../mcp-server/status-snapshot');
 
 const ROOT = path.join(__dirname, '..', '..');
 const OUT = path.join(ROOT, 'mcp-server', 'data', 'deckhand_status.json');
@@ -32,14 +35,19 @@ const GOAL_CHARS = 48;
 
 const snakeName = file => path.basename(file, '.js').replace(/-/g, '_');
 
-/** Parity cases per tool, from the committed parity fixtures. */
+/**
+ * Parity cases per tool, from every committed parity fixture set: the per-tool directory tests/parity/mcp-parity/
+ * (digitalmodel) and each tests/parity/mcp-parity-<package>.json (worldenergydata, assethold, ...).
+ */
 function parityTotals() {
-  const { loadToolDir } = require(path.join(ROOT, 'tests', 'parity', 'fixture'));
+  const dir = path.join(ROOT, 'tests', 'parity');
+  const { loadToolDir } = require(path.join(dir, 'fixture'));
+  const sets = [loadToolDir(path.join(dir, 'mcp-parity'))];
+  for (const file of fs.readdirSync(dir).filter(f => /^mcp-parity-[a-z0-9-]+\.json$/.test(f)).sort()) {
+    sets.push(JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')));
+  }
   const totals = {};
-  const digitalmodel = loadToolDir(path.join(ROOT, 'tests', 'parity', 'mcp-parity'));
-  for (const [tool, entry] of Object.entries(digitalmodel.tools)) totals[tool] = entry.cases.length;
-  const worldenergydata = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'parity', 'mcp-parity-worldenergydata.json'), 'utf8'));
-  for (const [tool, entry] of Object.entries(worldenergydata.tools)) totals[tool] = entry.cases.length;
+  for (const set of sets) for (const [tool, entry] of Object.entries(set.tools)) totals[tool] = entry.cases.length;
   return totals;
 }
 
@@ -47,12 +55,16 @@ function releaseTools() {
   return require(path.join(ROOT, 'mcp-server', 'catalog')).loadTools();
 }
 
+const serialize = stored => `${JSON.stringify(stored)}\n`;
+
 /**
  * Problems of a snapshot against this release; an empty list when it matches. A tool newer than the snapshot is a
  * problem only with `strict` (the release check), so that adding a tool stays a files-only change.
  */
-function checkSnapshot(snapshot, { strict = false } = {}) {
+function checkSnapshot(stored, { strict = false } = {}) {
   const problems = [];
+  const bytes = Buffer.isBuffer(stored) ? stored.length : Buffer.byteLength(serialize(stored));
+  const snapshot = decodeSnapshot(Buffer.isBuffer(stored) ? JSON.parse(stored) : stored);
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(snapshot.snapshot_utc || '')) problems.push('snapshot_utc: not a UTC minute');
   for (const stage of ['live', 'in_proof', 'in_build', 'promised']) {
     if (!Array.isArray(snapshot[stage])) problems.push(`${stage}: missing`);
@@ -68,7 +80,6 @@ function checkSnapshot(snapshot, { strict = false } = {}) {
     rows.delete(tool.name);
   }
   for (const name of rows.keys()) problems.push(`${name}: in the snapshot but not in the release`);
-  const bytes = Buffer.byteLength(JSON.stringify(snapshot));
   if (bytes >= MAX_BYTES) problems.push(`snapshot is ${bytes} bytes, limit ${MAX_BYTES}`);
   return problems;
 }
@@ -77,9 +88,9 @@ function checkSnapshot(snapshot, { strict = false } = {}) {
 // Build (needs `gh` with read access to public repositories)
 // ---------------------------------------------------------------------------
 
-const gh = route => JSON.parse(execFileSync('gh', ['api', route], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+const ghCli = route => JSON.parse(execFileSync('gh', ['api', route], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
-function pages(route) {
+function pages(gh, route) {
   const all = [];
   for (let page = 1; ; page += 1) {
     const batch = gh(`${route}${route.includes('?') ? '&' : '?'}per_page=100&page=${page}`);
@@ -92,8 +103,8 @@ function pages(route) {
  * Date the tool file first reached main, from the GitHub commit list of that path (a shallow local clone would
  * date every older file to its boundary commit). null for a tool not yet on main.
  */
-function liveSince(tool) {
-  const commits = pages(`repos/${OWNER}/${SITE}/commits?sha=main&path=${encodeURIComponent(tool.source)}`);
+function liveSince(gh, tool) {
+  const commits = pages(gh, `repos/${OWNER}/${SITE}/commits?sha=main&path=${encodeURIComponent(tool.source)}`);
   return commits.length ? commits[commits.length - 1].commit.committer.date.slice(0, 10) : null;
 }
 
@@ -103,16 +114,29 @@ const shortGoal = title => {
   return goal.length > GOAL_CHARS ? `${goal.slice(0, GOAL_CHARS - 1).trimEnd()}…` : goal;
 };
 
-function build() {
+/**
+ * Visibility of a repository. The CI job token reads only public repositories of other names, and GitHub answers
+ * 404 for a private one, so 404 means "not public" here; any other failure stops the build.
+ */
+function isPublic(gh, repo) {
+  try {
+    return gh(`repos/${OWNER}/${repo}`).visibility === 'public';
+  } catch (err) {
+    if (/HTTP 404/.test(String(err.stderr || ''))) return false;
+    throw err;
+  }
+}
+
+function build({ gh = ghCli, out = OUT, log = console.log } = {}) {
   const totals = parityTotals();
-  const live = releaseTools().map(tool => [tool.name, liveSince(tool), totals[tool.name] ?? null]);
+  const live = releaseTools().map(tool => [tool.name, liveSince(gh, tool), totals[tool.name] ?? null]);
   const released = new Set(live.map(([name]) => name));
-  const repos = REPOS.filter(repo => gh(`repos/${OWNER}/${repo}`).visibility === 'public');
+  const repos = REPOS.filter(repo => isPublic(gh, repo));
 
   const inProof = [];
   const referenced = new Set();
-  for (const pr of pages(`repos/${OWNER}/${SITE}/pulls?state=open`)) {
-    const added = pages(`repos/${OWNER}/${SITE}/pulls/${pr.number}/files`)
+  for (const pr of pages(gh, `repos/${OWNER}/${SITE}/pulls?state=open`)) {
+    const added = pages(gh, `repos/${OWNER}/${SITE}/pulls/${pr.number}/files`)
       .filter(f => f.status === 'added' && /^mcp-server\/tools\/[^/]+\.js$/.test(f.filename) && !f.filename.endsWith('common.js'))
       // A stale pull request can add a tool that reached main another way; that tool is live, not in proof.
       .filter(f => !released.has(snakeName(f.filename)));
@@ -121,7 +145,7 @@ function build() {
     for (const m of `${pr.title} ${pr.body || ''}`.matchAll(/#(\d+)\b/g)) referenced.add(`${SITE}#${m[1]}`);
   }
 
-  const issues = repos.flatMap(repo => pages(`repos/${OWNER}/${repo}/issues?state=open&labels=mcp-candidate`)
+  const issues = repos.flatMap(repo => pages(gh, `repos/${OWNER}/${repo}/issues?state=open&labels=mcp-candidate`)
     .filter(i => !i.pull_request).map(i => ({ repo, ...i })));
   const named = new Set();
   for (const i of issues) {
@@ -141,28 +165,43 @@ function build() {
     inBuild.push([ref, engine, opened, shortGoal(i.title)]);
   }
 
-  const snapshot = {
+  const stored = encodeSnapshot({
     snapshot_utc: new Date().toISOString().slice(0, 16) + 'Z',
     repos,
     live,
     in_proof: inProof,
     in_build: inBuild,
     promised,
-  };
-  const problems = checkSnapshot(snapshot, { strict: true });
+  });
+  const data = Buffer.from(serialize(stored));
+  const problems = checkSnapshot(data, { strict: true });
   if (problems.length) { throw new Error(problems.join('\n')); }
-  fs.writeFileSync(OUT, `${JSON.stringify(snapshot)}\n`);
-  console.log(`wrote ${path.relative(ROOT, OUT)}: ${Buffer.byteLength(JSON.stringify(snapshot))} bytes, `
+  fs.writeFileSync(out, data);
+  log(`wrote ${path.relative(ROOT, out)}: ${data.length} bytes, `
     + `${live.length} live, ${inProof.length} in proof, ${inBuild.length} in build, ${promised.length} promised`);
+}
+
+function summary(current, committed) {
+  const { snapshot_utc, ...stages } = decodeSnapshot(current);
+  const { snapshot_utc: previousTime, ...previous } = decodeSnapshot(committed);
+  const counts = `${stages.live.length} live, ${stages.in_proof.length} in proof, `
+    + `${stages.in_build.length} in build, ${stages.promised.length} promised`;
+  const comparison = isDeepStrictEqual(stages, previous)
+    ? 'The stages match the committed snapshot.'
+    : 'The stages differ from the committed snapshot. Review the artifact and regenerate the golden replies and tool example.';
+  return `Snapshot ${snapshot_utc} with ${counts} (${Buffer.byteLength(serialize(current))} bytes).\n\n${comparison}`;
 }
 
 if (require.main === module) {
   if (process.argv.includes('--check')) {
-    const problems = checkSnapshot(JSON.parse(fs.readFileSync(OUT, 'utf8')), { strict: process.argv.includes('--strict') });
+    const problems = checkSnapshot(fs.readFileSync(OUT), { strict: process.argv.includes('--strict') });
     for (const p of problems) console.error(p);
     process.exit(problems.length ? 1 : 0);
+  } else if (process.argv.includes('--summary')) {
+    console.log(summary(JSON.parse(fs.readFileSync(OUT, 'utf8')), JSON.parse(fs.readFileSync(0, 'utf8'))));
+  } else {
+    build();
   }
-  build();
 }
 
-module.exports = { checkSnapshot, OUT };
+module.exports = { build, checkSnapshot, parityTotals, summary, OUT };

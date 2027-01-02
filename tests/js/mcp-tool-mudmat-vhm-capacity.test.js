@@ -6,7 +6,8 @@
  * (skirt side resistance), and the groundhog 0.15.0 value of test_mudmat_groundhog_benchmark_7319.py
  * (6 m x 10 m surface base, su = 5 + 1.5 z kPa, H = 0: 2133.19 kN; a second implementation, not a validation).
  */
-const { server, TOOLS } = require('./mcp-tools/_helpers');
+const { readFileSync } = require('node:fs');
+const { server, TOOLS, ROOT } = require('./mcp-tools/_helpers');
 
 const CLAY5 = { width_b_m: 5, length_l_m: 5, embedment_depth_m: 0, submerged_unit_weight_kn_m3: 6, undrained_shear_strength_kpa: 20 };
 const LINEAR = { width_b_m: 6, length_l_m: 10, embedment_depth_m: 0, undrained_shear_strength_kpa: 5, su_gradient_kpa_per_m: 1.5 };
@@ -41,6 +42,69 @@ describe('mudmat_vhm_capacity', () => {
     expect(Math.abs(result.vertical_capacity_kn - 2133.19)).toBeLessThanOrEqual(0.01);
   });
 
+  test('at the gradient sliding limit of 84 kN, i_c = 0.5 and s_c = 0', () => {
+    const args = { ...LINEAR, width_b_m: 2.8, length_l_m: 6, su_gradient_kpa_per_m: 1, vertical_load_kn: 200,
+      horizontal_load_kn: 84, resistance_factors: { bearing: 1, sliding: 1, source: 'example' } };
+    const { result } = ok(args);
+    expect(result.vertical_capacity_kn).toBeCloseTo(245.271, 3);
+    expect(result.sliding_utilisation).toBeCloseTo(1, 12);
+    expect(result.factored_pass_fail).toBe('pass');
+    expect(ok({ ...args, horizontal_load_kn: 84.001 }).result.vertical_capacity_kn).toBe(0);
+  });
+
+  test('the shape fit includes κ B′ / su_base = 1.5 × 4.2 / 0.63 = 10', () => {
+    const args = { ...LINEAR, width_b_m: 4.2, length_l_m: 6, undrained_shear_strength_kpa: 0.63, vertical_load_kn: 70 };
+    expect(ok(args).result.vertical_capacity_kn).toBeCloseTo(178.495, 3);
+    expect(run({ ...args, width_b_m: 4.201 }).content[0].text).toMatch(/fit range .*s_c/);
+  });
+
+  test('uniform clay identifies the multiplicative correction used at D/B = 0.5', () => {
+    const { result, method } = ok({ ...CLAY5, width_b_m: 4, length_l_m: 4, embedment_depth_m: 2,
+      submerged_unit_weight_kn_m3: 8, vertical_load_kn: 1720 });
+    rel(result.vertical_capacity_kn, 16 * (20 * (2 + Math.PI) * 1.2 * 1.2 + 16), 1e-12);
+    expect(method.description).toMatch(/multiplicative.*sc dc ic.*additive/i);
+    expect(tool.catalog.page.summary).toMatch(/multiplicative/i);
+  });
+
+  test.each(['guide', 'method', 'reference'])('the %s cites Brinch Hansen’s additive correction for undrained clay', part => {
+    const { method } = ok({ ...CLAY5, vertical_load_kn: 1000 });
+    const text = {
+      guide: readFileSync(`${ROOT}/docs/mcp/tools/mudmat_vhm_capacity.md`, 'utf8'),
+      method: method.description,
+      reference: method.references.find(ref => ref.includes('Brinch Hansen')),
+    }[part];
+    expect(text).toContain('DGI Bulletin 28, p. 6, Eq. (7)');
+    expect(text).toMatch(/additive corrections for undrained clay/i);
+    if (part !== 'method') expect(text).toContain('https://en.geo.dk/media/1431/geodgibulletinno28.pdf#page=6');
+  });
+
+  test('the shorter reduced side controls the gradient ratio after a moment reduces L to 3 m', () => {
+    const { method, result } = ok({ ...LINEAR, width_b_m: 4, length_l_m: 5, undrained_shear_strength_kpa: 1,
+      su_gradient_kpa_per_m: 3, vertical_load_kn: 100, moment_other_axis_knm: 100 });
+    expect(result.vertical_capacity_kn).toBeCloseTo(129.047, 3);
+    expect(method.description).toContain("B' = min(");
+    expect(method.description).toContain("L' = max(");
+  });
+
+  test('skirts taking all 100 kN leave zero base load for inclination and gradient sliding', () => {
+    const { method, validity_range, result } = ok({ width_b_m: 4, length_l_m: 5, embedment_depth_m: 0.5,
+      undrained_shear_strength_kpa: 19, su_gradient_kpa_per_m: 2, vertical_load_kn: 1200, horizontal_load_kn: 100,
+      skirt_side_resistance: true });
+    expect(result.skirt_resistance_kn).toBe(195);
+    expect(result.vertical_capacity_kn).toBeCloseTo(2501.60, 2);
+    expect(method.description).toContain('Hbase = max(H - ΔH, 0)');
+    expect(method.description).toContain("Hbase / (A' su_base)");
+    expect(validity_range.join(' ')).toContain("Hbase within A' su_base");
+  });
+
+  test('1050 kPa triggers a unit check even though the sand capacity is 1432 kPa', () => {
+    const { warnings, result } = ok({ width_b_m: 6, length_l_m: 6, embedment_depth_m: 0, friction_angle_deg: 40,
+      submerged_unit_weight_kn_m3: 10, vertical_load_kn: 37800 });
+    expect(result.vertical_capacity_kn / 36).toBeCloseTo(1431.73, 2);
+    expect(warnings.join(' ')).toMatch(/1050 kPa.*ordinary range.*1000 kPa/);
+    expect(warnings.join(' ')).not.toContain('above what seabed soils carry');
+  });
+
   test('skirts add K_ru su A_h to sliding: 480 + 240 kN', () => {
     const base = { width_b_m: 4, length_l_m: 6, embedment_depth_m: 0.5, submerged_unit_weight_kn_m3: 6,
       undrained_shear_strength_kpa: 20, vertical_load_kn: 1500, horizontal_load_kn: 600 };
@@ -50,15 +114,45 @@ describe('mudmat_vhm_capacity', () => {
     rel(skirted.skirt_resistance_kn, 240, 1e-12);
   });
 
-  test('caller factors scale the utilisations and give a status with their source', () => {
+  test('at gradient ratio 10, bearing fails at 15 kN even though sliding passes', () => {
+    const { result, method } = ok({ ...LINEAR, width_b_m: 4.2, length_l_m: 6, undrained_shear_strength_kpa: 0.63,
+      vertical_load_kn: 70, horizontal_load_kn: 10, resistance_factors: { bearing: 2, sliding: 1.5, source: 'example' } });
+    // A' su = 15.876 kN. At zero embedment Kc = 0.5 + (0.5 + s_cv B'/L') sqrt(1 - Hbase / 15.876).
+    expect(result.vertical_capacity_kn).toBeCloseTo(146.1785692882, 9);
+    expect(result.bearing_utilisation_factored).toBeCloseTo(140 / 115.3598451084, 10);
+    expect(result.sliding_utilisation_factored).toBeCloseTo(15 / 15.876, 12);
+    expect(result.factored_pass_fail).toBe('fail');
+    expect(method.description).toContain('γ_b V / V_ult(V, γ_s H, M)');
+  });
+
+  test('on uniform clay the factored horizontal load reduces the inclination factor to 0.75', () => {
+    const { result } = ok({ ...CLAY5, width_b_m: 4, vertical_load_kn: 950, horizontal_load_kn: 200,
+      resistance_factors: { bearing: 2, sliding: 1.5, source: 'example' } });
+    // 300 / (4 × 5 × 20) = 0.75, so ic = (1 + sqrt(1 - 0.75)) / 2.
+    rel(result.bearing_utilisation_factored, 1900 / (400 * (2 + Math.PI) * 1.16 * 0.75), 1e-12);
+    expect(result.sliding_utilisation_factored).toBe(0.75);
+    expect(result.factored_pass_fail).toBe('fail');
+  });
+
+  test('only the factored load exceeds sliding resistance, so only factored bearing is null', () => {
+    const { result } = ok({ ...LINEAR, vertical_load_kn: 300, horizontal_load_kn: 201,
+      resistance_factors: { bearing: 1, sliding: 1.5, source: 'example' } });
+    expect(result.vertical_capacity_kn).toBeGreaterThan(0);
+    expect(result.bearing_utilisation_factored).toBeNull();
+    expect(result.sliding_utilisation_factored).toBeCloseTo(301.5 / 300, 12);
+    expect(result.factored_pass_fail).toBe('fail');
+  });
+
+  test('caller factors use the capacity at 180 kN and give a status with their source', () => {
     const factors = { bearing: 2, sliding: 1.5, source: 'caller example, not a code value' };
     const plain = ok({ ...LINEAR, vertical_load_kn: 800, horizontal_load_kn: 120 }).result;
     const { result } = ok({ ...LINEAR, vertical_load_kn: 800, horizontal_load_kn: 120, resistance_factors: factors });
     rel(plain.sliding_utilisation, 0.4, 1e-12);
     rel(result.sliding_utilisation_factored, 0.6, 1e-12);
-    rel(result.bearing_utilisation_factored, 2 * plain.bearing_utilisation, 1e-12);
+    rel(result.bearing_utilisation_factored, 1600 / 1738.864014161593, 1e-12);
+    expect(result.vertical_capacity_kn).toBe(plain.vertical_capacity_kn);
     expect(result.resistance_factor_source).toBe(factors.source);
-    expect(['pass', 'fail']).toContain(result.factored_pass_fail);
+    expect(result.factored_pass_fail).toBe('pass');
     expect(plain.factored_pass_fail).toBeUndefined();
   });
 
@@ -104,7 +198,7 @@ describe('mudmat_vhm_capacity', () => {
 
   test.each([
     ['both a clay strength and a friction angle', { ...LINEAR, friction_angle_deg: 30, vertical_load_kn: 100 }, /give exactly one of undrained_shear_strength_kpa/],
-    ['a gradient outside the F fit range', { ...LINEAR, undrained_shear_strength_kpa: 1, su_gradient_kpa_per_m: 30, vertical_load_kn: 100 },
+    ['a gradient outside the s_c fit range', { ...LINEAR, undrained_shear_strength_kpa: 1, su_gradient_kpa_per_m: 30, vertical_load_kn: 100 },
       /not established/],
     ['skirts on a surface base', { ...CLAY5, skirt_side_resistance: true, vertical_load_kn: 100 }, /skirt_side_resistance/],
     ['a factor below 1', { ...CLAY5, vertical_load_kn: 100, resistance_factors: { bearing: 0.9, sliding: 1, source: 'x' } }, /bearing/],
@@ -137,6 +231,19 @@ describe('mudmat_vhm_capacity refuses every value outside its input domain', () 
     expect(reply.isError).toBe(true);
     expect(reply.content[0].text).toContain(field.split('.').pop());
   });
+  test('direct calls validate numeric fields before defaults and factor arithmetic', () => {
+    for (const value of [...WRONG_TYPES, NaN, Infinity, new Date(0)]) {
+      for (const [field, schema] of Object.entries(tool.inputSchema.properties)) {
+        if (schema.type === 'number') expect(() => tool.compute({ ...tool.example, [field]: value })).toThrow(field);
+      }
+      for (const field of ['bearing', 'sliding']) {
+        expect(() => tool.compute({ ...tool.example, resistance_factors: { ...factors, [field]: value } })).toThrow(field);
+      }
+    }
+    expect(() => tool.compute({ ...tool.example, resistance_factors: { ...factors, source: null } })).toThrow('source');
+    expect(() => tool.compute({ ...tool.example, skirt_side_resistance: 1 })).toThrow('skirt_side_resistance');
+  });
+
   test('a NaN or a missing required field is refused', () => {
     expect(server().call(tool.name, { ...tool.example, vertical_load_kn: NaN }).isError).toBe(true);
     for (const field of tool.inputSchema.required) {

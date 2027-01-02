@@ -18,9 +18,9 @@
        "entered_last_30_days": 3
       },
       "in_proof": {
-       "now": 8,
-       "entered_last_7_days": 8,
-       "entered_last_30_days": 8
+       "now": 4,
+       "entered_last_7_days": 4,
+       "entered_last_30_days": 4
       },
       "in_build": {
        "now": 8,
@@ -117,26 +117,6 @@
       }
      ],
      "in_proof": [
-      {
-       "tool": "mudmat_vhm_capacity",
-       "pull_request": "aceengineer-website#555",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "asset_class_value_anchor",
-       "pull_request": "aceengineer-website#554",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "lateral_pile_response",
-       "pull_request": "aceengineer-website#553",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "ttr_static_screen",
-       "pull_request": "aceengineer-website#551",
-       "opened": "2026-12-25"
-      },
       {
        "tool": "riser_min_top_tension",
        "pull_request": "aceengineer-website#475",
@@ -272,14 +252,14 @@
      "domain": "well",
      "counts": {
       "live": {
-       "now": 3,
+       "now": 5,
        "entered_last_7_days": 1,
        "entered_last_30_days": 1
       },
       "in_proof": {
-       "now": 8,
-       "entered_last_7_days": 8,
-       "entered_last_30_days": 8
+       "now": 4,
+       "entered_last_7_days": 4,
+       "entered_last_30_days": 4
       },
       "in_build": {
        "now": 8,
@@ -306,10 +286,28 @@
        "live_since": "2026-12-19"
       },
       {
+       "tool": "cement_volumes",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Primary cementing volume balance for one hole and casing string, as implemented by digitalmodel well.drilling.cementing.PrimaryCementing; geometry only, no code clause",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
        "tool": "soft_string_torque_drag",
        "domain": "well",
        "engine_module": "digitalmodel.well",
        "method_reference": "Johancsik, C.A., Friesen, D.B. and Dawson, R. (1984), Torque and Drag in Directional Wells - Prediction and Measurement, JPT 36(6), SPE-11380-PA (soft-string element balance)",
+       "edition_basis": null,
+       "parity": null,
+       "live_since": null
+      },
+      {
+       "tool": "surface_pressure_masp",
+       "domain": "well",
+       "engine_module": "digitalmodel.well",
+       "method_reference": "Static MASP screens of a vertical well, as implemented by digitalmodel well.drilling.masp (issue 7826). digitalmodel names Bourgoyne et al., Applied Drilling Engineering, SPE Textbook vol. 2 (1986), ch. 4, API Std 53 (MASP definitions) and the IADC Drilling Manual, well-control chapter; their editions and clauses are not confirmed",
        "edition_basis": null,
        "parity": null,
        "live_since": null
@@ -325,26 +323,6 @@
       }
      ],
      "in_proof": [
-      {
-       "tool": "mudmat_vhm_capacity",
-       "pull_request": "aceengineer-website#555",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "asset_class_value_anchor",
-       "pull_request": "aceengineer-website#554",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "lateral_pile_response",
-       "pull_request": "aceengineer-website#553",
-       "opened": "2026-12-25"
-      },
-      {
-       "tool": "ttr_static_screen",
-       "pull_request": "aceengineer-website#551",
-       "opened": "2026-12-25"
-      },
       {
        "tool": "riser_min_top_tension",
        "pull_request": "aceengineer-website#475",
@@ -461,7 +439,7 @@
      ]
     },
     "warnings": [
-     "soft_string_torque_drag, well_path: newer than the snapshot, so live_since and parity are not established here."
+     "cement_volumes, soft_string_torque_drag, surface_pressure_masp, well_path: newer than the snapshot, so live_since and parity are not established here."
     ],
     "references": [
      "scripts/mcp/build-deckhand-status.js (snapshot builder)",

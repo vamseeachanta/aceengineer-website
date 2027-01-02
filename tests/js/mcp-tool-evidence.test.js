@@ -84,6 +84,15 @@ test('the second batch is off the pending list with the kind of its golden-case 
   }
 });
 
+test('propagating_buckle distinguishes pipe contents from maintained pressure', () => {
+  const { call } = server();
+  const { result } = call('tool_details', { tool: 'propagating_buckle' }).structuredContent;
+  const limits = result.entry.known_limits;
+  expect(limits).toEqual(catalogue.tools.find(e => e.name === 'propagating_buckle').known_limits);
+  expect(limits.join(' ')).toMatch(/zero internal gauge pressure.*full hydrostatic pressure/i);
+  expect(limits.join(' ')).toMatch(/maintaining positive internal gauge pressure reduces the net external pressure/i);
+});
+
 test('the third batch is off the pending list with the kind of its golden-case review basis', () => {
   const kinds = {
     berthing_energy: 'hand calculation only',

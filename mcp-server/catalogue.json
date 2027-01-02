@@ -4140,6 +4140,90 @@
       ]
     },
     {
+      "name": "interconnection_queue_screen",
+      "title": "Interconnection queue screen (study duration, withdrawals, headroom)",
+      "domain": "economics",
+      "purpose": "Queue-to-agreement days, withdrawal share, headroom flag of your queue records; no data held.",
+      "inputs": [
+        {
+          "name": "iso",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "state_or_county",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "mw_requested",
+          "type": "number",
+          "unit": "MW",
+          "required": true,
+          "description": "[MW]"
+        },
+        {
+          "name": "resource_type",
+          "type": "string",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "queue_entries",
+          "type": "array",
+          "unit": null,
+          "required": true
+        },
+        {
+          "name": "same_resource_type_only",
+          "type": "boolean",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "headroom_mw",
+          "type": "number",
+          "unit": "MW",
+          "required": false,
+          "description": "[MW]"
+        },
+        {
+          "name": "queue_basis",
+          "type": "string",
+          "unit": null,
+          "required": false
+        },
+        {
+          "name": "retrieval_date",
+          "type": "string",
+          "unit": null,
+          "required": false
+        }
+      ],
+      "method_references": [
+        "Selection, withdrawal share, queue-to-agreement duration and headroom as defined in digitalmodel economics.interconnection_queue_screen (this screen's definitions, not a published queue statistic's)",
+        "Queue records and headroom: caller supplied with their source and retrieval date (no ISO, RTO, FERC or LBNL data held)"
+      ],
+      "edition_basis": null,
+      "status": "live",
+      "version": "1.0.0",
+      "digitalmodel_source": [
+        "digitalmodel.economics.interconnection_queue_screen.interconnection_queue_screen"
+      ],
+      "checked_against": {
+        "check_kind": "hand calculation only",
+        "comparator": "The tool example (five invented ISO-A records in TX, solar, 500 MW headroom, 120 MW request), worked by hand: queue to agreement 366 days (2020 is a leap year) and 730 days, median (366 + 730) / 2 = 548 days; one of two exited solar entries withdrew, 0.5; active MW of every type 200 + 150 = 350 (the storage record is withdrawn), remaining headroom 500 - 350 = 150 MW, so 120 MW is within headroom. The parity cases use digitalmodel economics.interconnection_queue_screen at 46ec05b5. No published queue statistic is reproduced."
+      },
+      "known_limits": [
+        "Every record, its status mapping and the headroom are the caller's; no ISO, RTO, FERC or LBNL data is held.",
+        "Headroom subtracts the reported active MW of every type in the place; a hybrid whose second capacity is unknown (mw_complete false) leaves it not established.",
+        "County selection is by name: a missing county on an active request, or a name in two states, leaves headroom not established.",
+        "Study duration is agreement date less queue date; requests still pending have no agreement date and do not enter the median, so it can be biased either way: one agreement after 1,096 days with ten pending gives 1,096 days, and 365 days if those ten later agree after 365 days each."
+      ]
+    },
+    {
       "name": "jtube_pull_in",
       "title": "J-tube pull-in force and bending screen",
       "domain": "marine_ops",

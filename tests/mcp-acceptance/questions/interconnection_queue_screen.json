@@ -1,0 +1,90 @@
+[
+  {
+    "id": "interconnection_queue_screen-1",
+    "question": "A 120 MW solar request in ISO-A, Texas. The queue records are: an operational 100 MW solar project in Alpha county queued 2020-01-01 with an agreement on 2021-01-01; an active 200 MW solar project in Beta county queued 2021-03-01 with an agreement on 2023-03-01; a withdrawn 50 MW solar project in Alpha queued 2019-06-01; an active 150 MW solar project in Alpha queued 2024-01-01; and a withdrawn 80 MW storage project in Alpha queued 2022-01-01. The headroom from our own study is 500 MW. What is the median time from queue entry to agreement for nearby solar, what share of exited solar entries withdrew, and does the request fit the headroom?",
+    "tools": [
+      "interconnection_queue_screen"
+    ],
+    "recorded": [
+      {
+        "name": "interconnection_queue_screen",
+        "arguments": {
+          "iso": "ISO-A",
+          "state_or_county": "TX",
+          "mw_requested": 120,
+          "resource_type": "solar",
+          "queue_entries": [
+            {
+              "iso": "ISO-A",
+              "state": "TX",
+              "county": "Alpha",
+              "resource_type": "solar",
+              "mw": 100,
+              "status": "operational",
+              "queue_date": "2020-01-01",
+              "agreement_date": "2021-01-01"
+            },
+            {
+              "iso": "ISO-A",
+              "state": "TX",
+              "county": "Beta",
+              "resource_type": "solar",
+              "mw": 200,
+              "status": "active",
+              "queue_date": "2021-03-01",
+              "agreement_date": "2023-03-01"
+            },
+            {
+              "iso": "ISO-A",
+              "state": "TX",
+              "county": "Alpha",
+              "resource_type": "solar",
+              "mw": 50,
+              "status": "withdrawn",
+              "queue_date": "2019-06-01"
+            },
+            {
+              "iso": "ISO-A",
+              "state": "TX",
+              "county": "Alpha",
+              "resource_type": "solar",
+              "mw": 150,
+              "status": "active",
+              "queue_date": "2024-01-01"
+            },
+            {
+              "iso": "ISO-A",
+              "state": "TX",
+              "county": "Alpha",
+              "resource_type": "storage",
+              "mw": 80,
+              "status": "withdrawn",
+              "queue_date": "2022-01-01"
+            }
+          ],
+          "headroom_mw": 500
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "interconnection_queue_screen.result.median_study_duration_days",
+        "value": 548,
+        "tolerance": 1e-06
+      },
+      {
+        "source": "interconnection_queue_screen.result.withdrawal_share_of_exited",
+        "value": 0.5,
+        "tolerance": 1e-06
+      },
+      {
+        "source": "interconnection_queue_screen.result.remaining_headroom_mw",
+        "value": 150,
+        "tolerance": 1e-06
+      }
+    ],
+    "warning": [
+      "queue_basis"
+    ]
+  }
+]

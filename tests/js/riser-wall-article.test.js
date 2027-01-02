@@ -83,3 +83,34 @@ test('the page states that API RP 1111 and its 0.75 factor are for pipelines, no
   expect(text).not.toMatch(/the riser value named/);
   expect(text).not.toMatch(/(?<!pipeline )riser (burst design )?factor (of )?0\.75/);
 });
+
+// Second read s6: no link may lead to an article that is not in this repository, and the
+// combined-check sentence must name the quantity each ratio is a fraction of.
+test('every site link to a page leads to a page in content/', () => {
+  const hrefs = [...page.matchAll(/["'](\/[a-z0-9-]+\/[^"'#?\s]*\.html)/g)].map(m => m[1]);
+  expect(hrefs).toContain('/calculators/wall-thickness.html');
+  const missing = hrefs.filter(h => !fs.existsSync(path.join(root, 'content', h)));
+  expect(missing).toEqual([]);
+});
+
+test('the tension section states each ratio against its own base and the tubing as the first barrier', () => {
+  const r = call('pipe_combined_loading').result;
+  const f2 = v => v.toFixed(2);
+  const f3 = v => v.toFixed(3);
+  const limit = 0.80 * 0.75 * r.burst_pressure_mpa;  // pipe_burst design limit, 37.42 MPa
+  expect(text).toContain(`Pressure is ${f3(r.pressure_ratio)} of the burst pressure, ${f2(r.burst_pressure_mpa)} MPa, and tension ${f3(r.tension_ratio)} of the yield tension, ${Math.round(r.yield_tension_kn).toLocaleString('en-US')} kN.`);
+  expect(text).toContain(`Against its design limit of ${f2(limit)} MPa (0.80 × 0.75 × ${f2(r.burst_pressure_mpa)}), pressure is at ${f3(34.5 / limit)}.`);
+  expect(text).toContain(`Combined, the root sum of squares is ${f3(r.combined_load_ratio)} against a limit of ${f2(r.combined_load_limit)}, a utilisation of ${f3(r.utilisation)}.`);
+  expect(text).toContain('The tubing is the first barrier and needs its own check');
+  expect(text).not.toMatch(/of their limits|second barrier|without tension/);
+});
+
+test('the summary states the under-tolerance condition and the field and errors use one name', () => {
+  expect(text).toContain('at least 17.73 mm of wall on its 273.05 mm casing to pass three static checks, with no mill under-tolerance (19.70 mm with 10 %)');
+  expect((17.73 / 0.90).toFixed(2)).toBe('19.70');
+  expect(page).toContain('Project design pressure, net of outside pressure (MPa)<input id="rw-pressure"');
+  const E = require('../../assets/js/riser-wall-engine.js');
+  expect(E.validate({ ...E.DEFAULTS, pressure_mpa: -1 })).toEqual(['Project design pressure must be 0 to 1,000 MPa.']);
+  expect(E.validate({ ...E.DEFAULTS, tension_kn: -1 })).toEqual(['Effective tension must be 0 to 1,000,000 kN.']);
+  expect(E.validate({ ...E.DEFAULTS, pressure_mpa: NaN })).toEqual(['Project design pressure must be a number.']);
+});

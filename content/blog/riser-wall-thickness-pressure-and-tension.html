@@ -45,7 +45,7 @@ rootPath: "../"
     "dateModified": "2027-01-01",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/riser-wall-thickness-pressure-and-tension.html",
     "articleSection": "The Deckhand Chronicles · Risers",
-    "wordCount": "8260"
+    "wordCount": "8293"
 }
     </script>
 
@@ -212,7 +212,7 @@ rootPath: "../"
 <h1>Riser casing wall for burst, collapse and tension</h1>
 <section class="summary" aria-labelledby="summary">
 <h2 id="summary">Executive summary</h2>
-<p>A single-casing production riser in 1,400 m of water needs <strong>at least 17.73 mm of wall</strong> on its 273.05 mm casing to pass three static checks. <strong>19.05 mm is the candidate for detailed analysis.</strong> Burst at the top governs at 0.922 of the limit, with a 34.5 MPa project design pressure after an assumed tubing leak and 2,121.27 kN effective tension. Riser engineers can use it to choose a first wall before global analysis. API RP 1111 is a pipeline practice. This casing is outside its scope, so the screen uses a borrowed factor. It does not set the final wall: bending, fatigue and the project’s riser code do.</p>
+<p>A single-casing production riser in 1,400 m of water needs <strong>at least 17.73 mm of wall</strong> on its 273.05 mm casing to pass three static checks, with no mill under-tolerance (19.70 mm with 10 %). <strong>19.05 mm is the candidate for detailed analysis.</strong> Burst at the top governs at 0.922 of the limit, with a 34.5 MPa project design pressure after an assumed tubing leak and 2,121.27 kN effective tension. Riser engineers can use it to choose a first wall before global analysis. API RP 1111 is a pipeline practice. This casing is outside its scope, so the screen uses a borrowed factor. It does not set the final wall: bending, fatigue and the project’s riser code do.</p>
 </section>
 <script type="application/json" data-article-part="schematic">
 {
@@ -235,7 +235,7 @@ rootPath: "../"
 <ul>
 <li>Covered: one riser pipe against burst, empty collapse and pressure with tension, beside 46 public pipe records from 1994 to 2026.</li>
 <li>Bring: your project’s diameter, wall, grade, water depth, project design pressure and effective tension, typed into the form.</li>
-<li>Get back: the governing check, the lightest passing wall to 0.01 mm, and where the pipe sits among reported risers.</li>
+<li>Get back: each check’s index and where the pipe sits among reported risers; for single casing and SCR cases, also the governing check and the lightest passing wall to 0.01 mm.</li>
 </ul>
 
 <h2 id="tool">Riser wall screen</h2>
@@ -263,7 +263,7 @@ rootPath: "../"
 <label>Nominal wall (mm)<input id="rw-wall" type="number" inputmode="decimal" step="any" value="19.05"></label>
 <label class="grade">Grade<select id="rw-grade"></select></label>
 <label>Water depth (m)<input id="rw-depth" type="number" inputmode="decimal" step="any" value="1400"></label>
-<label>Project design pressure (MPa)<input id="rw-pressure" type="number" inputmode="decimal" step="any" value="34.5"></label>
+<label>Project design pressure, net of outside pressure (MPa)<input id="rw-pressure" type="number" inputmode="decimal" step="any" value="34.5"></label>
 <label>Effective tension (kN)<input id="rw-tension" type="number" inputmode="decimal" step="any" value="2121.27"></label>
 <div id="rw-own" class="wide" hidden>
 <label>SMYS (MPa)<input id="rw-smys" type="number" inputmode="decimal" step="any" value="448.16"></label>
@@ -340,9 +340,9 @@ rootPath: "../"
 <p class="tnote">Fixed: 1.0 mm allowance, <strong>no mill under-tolerance deducted</strong> (with 10 % the worked case needs 20.24 mm from the <a href="#table-5">candidate list</a>). Grade strengths are assumed whole-ksi figures, not checked against API 5L or 5CT.</p>
 </div>
 
-<h2 id="tension">Casing tension against a pipeline wall</h2>
-<p>The <a href="/blog/pipeline-burst-pressure-api-rp-1111.html" id="link-pipeline">Subsea pipeline wall thickness</a> article sizes a seabed pipe from its Project design pressure and water depth, for pressure, collapse and buckle propagation, without tension. A riser casing hangs from a tensioner. The top tension carries the submerged weight of casing, tubing and contents, 1,082.3 N/m here, times a tension factor of 1.4: 2,121.3 kN at the top and 606.1 kN at the wellhead <a href="#ref-2">[2]</a>.</p>
-<p>Pressure and tension therefore peak together at the top, where the sea adds no outside pressure. Burst and pressure with tension are checked there, empty collapse at the wellhead. In the combined check, pressure uses 0.553 and tension 0.327 of their limits. The tubing is a second barrier, checked on its own; here it is weight only.</p>
+<h2 id="tension">Casing tension at the top</h2>
+<p>A riser casing hangs from a tensioner. The top tension carries the submerged weight of casing, tubing and contents, 1,082.3 N/m here, times a tension factor of 1.4: 2,121.3 kN at the top and 606.1 kN at the wellhead <a href="#ref-2">[2]</a>.</p>
+<p>Pressure and tension therefore peak together at the top, where the sea adds no outside pressure. Burst and pressure with tension are checked there, empty collapse at the wellhead. Pressure is 0.553 of the burst pressure, 62.37 MPa, and tension 0.327 of the yield tension, 6,480 kN. Against its design limit of 37.42 MPa (0.80 × 0.75 × 62.37), pressure is at 0.922. Combined, the root sum of squares is 0.643 against a limit of 0.90, a utilisation of 0.714. The tubing is the first barrier and needs its own check; here it is weight only.</p>
 
 <h2 id="use">Reported riser walls</h2>
 <!-- gen:range-walls -->
@@ -414,7 +414,6 @@ rootPath: "../"
 
 <script type="application/json" data-article-part="series">
 {"title":"Tubular wall thickness","rows":[
-  {"label":"Subsea pipeline wall thickness","href":"/blog/pipeline-burst-pressure-api-rp-1111.html"},
   {"label":"Riser casing wall for burst, collapse and tension","current":true},
   {"label":"Wall thickness calculator","href":"/calculators/wall-thickness.html"}
 ]}

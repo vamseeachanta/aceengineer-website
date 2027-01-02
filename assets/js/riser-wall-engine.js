@@ -49,7 +49,7 @@
     depth_m: 1400, pressure_mpa: 34.5, tension_kn: 2121.27 };
 
   var LABELS = { od_m: 'Outside diameter', wall_mm: 'Nominal wall', smys: 'SMYS', smts: 'SMTS',
-    depth_m: 'Water depth', pressure_mpa: 'Design pressure', tension_kn: 'Top tension' };
+    depth_m: 'Water depth', pressure_mpa: 'Project design pressure', tension_kn: 'Effective tension' };
 
   // Tool limits (validity_range of the three tools). Outside them no number is given.
   // Accepted: an object whose seven inputs are finite numbers (typeof 'number'); booleans, null, text,
@@ -69,8 +69,8 @@
     if (x.smys < 1 || x.smys > 2000 || x.smts < 1 || x.smts > 2000) errors.push('Strengths must be 1 to 2,000 MPa.');
     if (x.smts < x.smys) errors.push('SMTS must be at least SMYS.');
     if (x.depth_m < 0 || x.depth_m > 4000) errors.push('Water depth must be 0 to 4,000 m.');
-    if (x.pressure_mpa < 0 || x.pressure_mpa > 1000) errors.push('Design pressure must be 0 to 1,000 MPa.');
-    if (x.tension_kn < 0 || x.tension_kn > 1000000) errors.push('Top tension must be 0 to 1,000,000 kN.');
+    if (x.pressure_mpa < 0 || x.pressure_mpa > 1000) errors.push('Project design pressure must be 0 to 1,000 MPa.');
+    if (x.tension_kn < 0 || x.tension_kn > 1000000) errors.push('Effective tension must be 0 to 1,000,000 kN.');
     return errors;
   }
 

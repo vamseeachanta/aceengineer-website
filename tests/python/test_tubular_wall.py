@@ -312,7 +312,7 @@ def test_schematic_carries_the_hoover_record_and_the_worked_case():
         assert worked in text
 
 
-def test_the_pipeline_article_is_linked_with_the_shared_pressure_label():
-    assert 'Project design pressure (MPa)<input id="rw-pressure"' in TEXT
-    assert TEXT.count("/blog/pipeline-burst-pressure-api-rp-1111.html") == 2  # text link and series map
-    assert "Subsea pipeline wall thickness</a> article sizes a seabed pipe from its Project design pressure" in TEXT
+def test_the_unpublished_pipeline_article_is_not_linked_and_the_pressure_label_is_net():
+    # The pipeline article is only on an unpublished draft; a link to it would 404 (second read s6).
+    assert 'Project design pressure, net of outside pressure (MPa)<input id="rw-pressure"' in TEXT
+    assert "/blog/pipeline-burst-pressure-api-rp-1111.html" not in TEXT

@@ -68,9 +68,17 @@ test('the published hit rates and worked example match the release catalogue', (
   const { call } = server();
   const find = job => call('find_tool', { job }).structuredContent.result;
   const ranks = requests.map(([job, expected]) => find(job).matches.find(m => m.tool === expected)?.rank);
+  // New tools can improve the rankings before the page is refreshed. Allow at most two unreported hits.
   for (const k of [3, 1]) {
     const hits = ranks.filter(rank => rank <= k).length;
-    expect(page).toContain(`${hits}/${requests.length} (hit@${k} ${(100 * hits / requests.length).toFixed(1)} %)`);
+    const pattern = new RegExp(String.raw`(?:^|\s)(\d+)/${requests.length} \(hit@${k} (\d+\.\d) %\)`, 'g');
+    const rates = [...page.matchAll(pattern)];
+    expect(rates).toHaveLength(1);
+    const [, count, percentage] = rates[0];
+    const published = Number(count);
+    expect(published).toBeLessThanOrEqual(hits);
+    expect(published).toBeGreaterThanOrEqual(hits - 2);
+    expect(percentage).toBe((100 * published / requests.length).toFixed(1));
   }
   const [args, sample] = [...page.matchAll(/^`{3}json\n([\s\S]*?)^`{3}$/gm)].map(m => JSON.parse(m[1]));
   // Each new catalogue tool moves every score by about 0.4 % (log(1 + N/df)). Two tool pull requests that were green alone

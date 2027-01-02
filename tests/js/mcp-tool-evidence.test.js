@@ -167,6 +167,37 @@ test('the sixth batch is off the pending list with the kind of its golden-case r
   }
 });
 
+test('mudmat evidence distinguishes both sides of the depth-factor crossover', () => {
+  const { call } = server();
+  const { entry } = call('tool_details', { tool: 'mudmat_bearing_capacity' }).structuredContent.result;
+  expect(entry.known_limits).toContainEqual(expect.stringMatching(
+    /overstate capacity for 1 < D\/B' < tan\(1\).*understate it for D\/B' > tan\(1\)/,
+  ));
+});
+
+test('stability evidence gives the zero default and the basis for positive resistance', () => {
+  const { call } = server();
+  const args = tools.find(t => t.name === 'stability_weight').example;
+  const weight = inputs => call('stability_weight', inputs).structuredContent.result.required_weight_n_per_m;
+  expect(weight(args)).toBe(625);
+  expect(weight({ ...args, passive_resistance_n_per_m: 0 })).toBe(625);
+  const { entry } = call('tool_details', { tool: 'stability_weight' }).structuredContent.result;
+  expect(entry.known_limits).toContainEqual(expect.stringMatching(
+    /Passive resistance R defaults to zero.*positive.*initial penetration or prior loading/i,
+  ));
+});
+
+test('stability evidence allows for uplift governing even with lateral displacement', () => {
+  const { call } = server();
+  const { result } = call('stability_weight', {
+    submerged_weight_n_per_m: 600, horizontal_peak_n_per_m: 10, lift_peak_n_per_m: 90,
+    mu_soil: 0.5, gamma_sc: 1.25, passive_resistance_n_per_m: 50, passive_resistance_basis: 'prior_loading',
+  }).structuredContent;
+  expect(result).toMatchObject({ required_lateral_weight_n_per_m: 37.5, required_weight_n_per_m: 112.5, governing_check: 'uplift' });
+  const { entry } = call('tool_details', { tool: 'stability_weight' }).structuredContent.result;
+  expect(entry.known_limits).toContainEqual(expect.stringMatching(/may need less weight.*uplift/i));
+});
+
 test('the seventh batch is off the pending list with the kind of its golden-case review basis', () => {
   const kinds = {
     mudmat_bearing_capacity: 'published example',

@@ -215,6 +215,25 @@ def cash_flow_value(a):
     }
 
 
+@functools.cache
+def field_reserves_history():
+    """The bundled BOEM reserve rows, read by the engine's own snapshot reader."""
+    from build_bsee_field_reserves_golden import ABOUT, load
+
+    about = json.loads(ABOUT.read_text(encoding="utf-8"))
+    return load(about, gzip.decompress((ABOUT.parent / about["csv_file"]).read_bytes()))
+
+
+def bsee_field_reserves(a):
+    from worldenergydata.bsee.fieldreserves_loader import mcp_tool
+
+    history, source = field_reserves_history()
+    r = mcp_tool(dict(a), history=history, source=source)
+    keys = ("field_code", "discovery_year", "field_class", "as_of_year", "original_oil_mmbbl", "original_gas_bcf",
+            "remaining_oil_mmbbl", "remaining_gas_bcf", "history")
+    return {k: r[k] for k in keys}
+
+
 def metocean_weibull_hs(a):
     from worldenergydata.metocean.ndbc_analysis import mcp_tool
 
@@ -242,6 +261,7 @@ def safety_incidence_rate(a):
 ADAPTERS = {
     "metocean_weibull_hs": metocean_weibull_hs,
     "cost_escalation_factor": cost_escalation_factor,
+    "bsee_field_reserves": bsee_field_reserves,
     "bsee_lease_history": bsee_lease_history,
     "cost_scope_crosscheck": cost_scope_crosscheck,
     "cash_flow_value": cash_flow_value,

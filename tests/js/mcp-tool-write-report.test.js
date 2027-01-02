@@ -341,6 +341,22 @@ describe('write_report', () => {
     expect(reply.content[0].text).toMatch(/results\.0: the result of generation_capacity_reliability does not match a recomputation/);
   });
 
+  // Shoe margin here: 0.052 x 15000 x (13 - 14) = -780 psi, so the shoe is broken down and the report must fail overall.
+  test('MASP reports both well states and their warnings, and a broken-down shoe fails the report', () => {
+    const masp = envelopeOf('surface_pressure_masp', { influx_height_ft: 0, shoe_fg_ppg: 13 });
+    const { markdown, html } = report({ results: [masp] }).structuredContent.result;
+    for (const field of ['mud_column_holds_well', 'shoe_broken_down']) {
+      expect(markdown).toContain(`| ${field} | true |`);
+      expect(html).toContain(`<td>${field}</td><td>true</td>`);
+    }
+    for (const text of [markdown, html]) {
+      expect(text).toContain('the well does not flow with this influx');
+      expect(text).toContain('the shoe breaks down statically');
+      expect(text).toContain('Overall: at least one check failed or remains unresolved.');
+      expect(text).not.toContain('no overall verdict is given');
+    }
+  });
+
   // Booleans in tool examples that are not pass/fail decisions: validity ranges, hazard and state flags, topology
   // properties, alternatives compared and catalogue fields. Every other Boolean must reach the answer.
   const NOT_DECISIONS = new Set([

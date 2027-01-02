@@ -418,6 +418,141 @@
     }
    ]
   },
+  "bsee_field_reserves": {
+   "ported_from": [
+    "worldenergydata.bsee.fieldreserves_loader.mcp_tool",
+    "worldenergydata.bsee.fieldreserves_loader.field_reserves"
+   ],
+   "outputs": {
+    "field_code": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "discovery_year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "field_class": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "as_of_year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "original_oil_mmbbl": {
+     "rel": 1e-15,
+     "abs": 0,
+     "basis": "one division of the same BOEM value by 1,000,000 in IEEE double precision"
+    },
+    "original_gas_bcf": {
+     "rel": 1e-15,
+     "abs": 0,
+     "basis": "one division of the same BOEM value by 1,000,000 in IEEE double precision"
+    },
+    "remaining_oil_mmbbl": {
+     "rel": 1e-15,
+     "abs": 0,
+     "basis": "one division of the same BOEM value by 1,000,000 in IEEE double precision"
+    },
+    "remaining_gas_bcf": {
+     "rel": 1e-15,
+     "abs": 0,
+     "basis": "one division of the same BOEM value by 1,000,000 in IEEE double precision"
+    },
+    "history[].year": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].field_class": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].original_oil_bbl": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].original_gas_mcf": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].original_boe_bbl": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].cumulative_oil_bbl": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].cumulative_gas_mcf": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].cumulative_boe_bbl": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].remaining_oil_bbl": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].remaining_gas_mcf": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    },
+    "history[].remaining_boe_bbl": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: BOEM values copied unchanged by both engines"
+    }
+   },
+   "cases": [
+    {
+     "label": "MC807, as of 2024 (the tool example)",
+     "arguments": {
+      "field": "MC807"
+     }
+    },
+    {
+     "label": "lower case with spaces",
+     "arguments": {
+      "field": " mc 807 "
+     }
+    },
+    {
+     "label": "GC640, a deepwater field",
+     "arguments": {
+      "field": "GC640"
+     }
+    },
+    {
+     "label": "EI330, a shelf field with a long history",
+     "arguments": {
+      "field": "EI330"
+     }
+    },
+    {
+     "label": "AC024, the first field code in the history",
+     "arguments": {
+      "field": "AC024"
+     }
+    }
+   ]
+  },
   "bsee_lease_history": {
    "ported_from": [
     "worldenergydata.bsee.boem_lease_history.mcp_tool",

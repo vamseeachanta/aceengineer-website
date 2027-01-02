@@ -1,0 +1,26 @@
+{
+ "schema": "bsee_field_reserves_snapshot.v1",
+ "builder": "scripts/mcp/build_bsee_field_reserves_snapshot.py",
+ "worldenergydata_commit": "a6f4ff07c57ea0da5d585f02ff4a0a2bb50b3739",
+ "csv_file": "bsee_field_reserves.csv.gz",
+ "csv_sha256": "f7b967549d6f95f6eca963ad62f06299e3736b9d0ba6f9de76ffb42b4480ecb9",
+ "gz_sha256": "a0627384c247d20a90930e9929fc85a42d8b2cae309bc66328911d7bf73b8002",
+ "rows": 43386,
+ "fields": 1343,
+ "years": [
+  1975,
+  2024
+ ],
+ "source": {
+  "publisher": "Bureau of Ocean Energy Management (BOEM)",
+  "dataset": "BOEM reserve history for fields, Gulf of America OCS Region, as of December 31, 2024",
+  "address": "https://www.data.boem.gov/FieldReserves/Files/2024%20Hist.zip",
+  "member": "2024 HIST/2024  Reserve History for Fields - GOA OCS Region, December 31, 2024.xlsx",
+  "sheet": "2024 OFFLDHIST",
+  "member_modified": "2026-05-19T11:04:54",
+  "archive_sha256": "8366f35a271b8a29b97bdfde55d08844cbde15a51319d6449c72b806f2f02d53",
+  "retrieved_utc": "2026-12-31T10:55:09Z",
+  "licence": "US Government work (BOEM, US Department of the Interior); 17 U.S.C. 105. BOEM terms: this data is not for navigational use.",
+  "terms_url": "https://www.data.boem.gov/Main/HtmlPage.aspx?page=Disclaimer"
+ }
+}

@@ -13,7 +13,8 @@ module.exports = {
     cur_cy: ['Current lateral force coefficient', 'Cy,c', '-'],
     cur_cn: ['Current yaw moment coefficient', 'Cn,c', '-'],
     fwd_m: ['Forward tug distance forward of midships', 'x_fwd', 'm'],
-    aft_m: ['Aft tug distance aft of midships', 'x_aft', 'm'],
+    // A positive distance; the equation uses the signed position x_aft = -d_aft (forward positive).
+    aft_m: ['Aft tug distance aft of midships', 'd_aft', 'm'],
     bollard_tf: ['Bollard pull per tug', 'BP', 'tf'],
     push_frac: ['Push fraction of bollard pull', 'k', '-'],
     n_fwd: ['Tugs at the forward position', 'n_fwd', '-'],
@@ -32,6 +33,7 @@ module.exports = {
     status_forward: ['Status forward'],
     status_aft: ['Status aft'],
     tugs_needed_total: ['Tugs needed in all'],
+    minimum_wind_speed_m_s: ['Minimum wind speed for the fleet (push at both positions)', 'V_min', 'm/s'],
     limiting_wind_speed_m_s: ['Limiting wind speed for the fleet', 'V_lim', 'm/s'],
   },
   plot: ({ q }) => ({
@@ -41,7 +43,18 @@ module.exports = {
     limit: { none: 'The push capacity per tug is an input; the tugs needed are counted against it.' },
     sweep: { input: 'wind_m_s', span: [0.5, 1.5], y: 'push_required_forward_tf' },
   }),
-  answer: (i, r, n) => `The forward position needs ${n(r.push_required_forward_tf)} tf of push and the aft position `
-    + `${n(r.push_required_aft_tf)} tf; at ${n(r.push_capacity_per_tug_tf)} tf of push per tug that is `
-    + `${r.tugs_needed_total ?? 'not established'} tugs in all.`,
+  // A negative share is a pull: give its magnitude and position, and no fleet size (the screen is push only).
+  answer: (i, r, n) => {
+    const fwd = r.push_required_forward_tf;
+    const aft = r.push_required_aft_tf;
+    if (fwd >= 0 && aft >= 0) {
+      return `The forward position needs ${n(fwd)} tf of push and the aft position ${n(aft)} tf; at `
+        + `${n(r.push_capacity_per_tug_tf)} tf of push per tug that is ${r.tugs_needed_total} tugs in all.`;
+    }
+    const part = (name, v) => `the ${name} position needs `
+      + (v < 0 ? `a pull of ${n(-v)} tf` : `${n(v)} tf of push`);
+    const text = `${part('forward', fwd)} and ${part('aft', aft)}`;
+    return `${text[0].toUpperCase()}${text.slice(1)}. Pulling tugs are outside this push-only screen, so the `
+      + 'fleet size cannot be established.';
+  },
 };

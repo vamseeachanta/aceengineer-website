@@ -9406,7 +9406,7 @@
       ],
       "method_references": [
         "digitalmodel tug.push_alongside.tug_push_alongside (first slice of digitalmodel issue 7718): drag-form loads and two-support statics",
-        "Assumed (edition not established): DNV-OS-C301 (April 2011) Ch. 2 Sec. 1 B101: air density 1.222 kg/m^3 (the default, as in required_bollard_pull)"
+        "DNV-OS-C301 (April 2011): air density 1.222 kg/m^3, the default, as in digitalmodel required_bollard_pull (clause Ch. 2 Sec. 1 B101 assumed, pending verification)"
       ],
       "edition_basis": "The edition was not established. Do not cite a clause from this result without checking it.",
       "status": "live",

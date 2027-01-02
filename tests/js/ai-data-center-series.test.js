@@ -20,10 +20,11 @@ const APPENDICES = [
 const source = file => fs.readFileSync(path.join(blog, file), 'utf8');
 const docs = new Map([...PARTS, ...APPENDICES].map(f => [f, new JSDOM(source(f)).window.document]));
 
-// Story text only: figures, tables, reference marks, masthead, road map, closing improvement section and sign-off do not count.
+// Story text only: figures, tables, reference marks, masthead, road map, closing improvement section, sign-off,
+// lettered appendix folds and the reference list do not count.
 function storyWords(doc) {
   const article = doc.querySelector('article').cloneNode(true);
-  article.querySelectorAll('header, .tagline, figure, table, #next, #deeper, section[aria-labelledby="improve"], .signoff, .follow, a[href*="#ref-"]')
+  article.querySelectorAll('header, .tagline, figure, table, #next, #deeper, section[aria-labelledby="improve"], .signoff, .follow, a[href*="#ref-"], #appendices, #references')
     .forEach(node => node.remove());
   return article.textContent.split(/\s+/).filter(word => /\w/.test(word)).length;
 }
@@ -34,12 +35,18 @@ test.each(PARTS.map((file, i) => [file, i + 1]))('%s keeps to the format', (file
   const count = storyWords(doc);
   expect(count).toBeGreaterThanOrEqual(min);
   expect(count).toBeLessThanOrEqual(max);
-  expect(doc.querySelectorAll('figure').length).toBeLessThanOrEqual(3);
-  expect(doc.querySelectorAll('table').length).toBeLessThanOrEqual(1);
+  // Long tables go to the lettered appendix folds; the limits apply to the main text.
+  const main = selector => [...doc.querySelectorAll(selector)].filter(node => !node.closest('#appendices'));
+  expect(main('figure').length).toBeLessThanOrEqual(3);
+  expect(main('table').length).toBeLessThanOrEqual(1);
   const opener = doc.querySelector('.tagline + p.answer + figure.infographic');
   expect(opener).not.toBeNull();
+  // The road map is the shared series map (docs/article-parts.md): its JSON rows carry the part links.
+  const series = JSON.parse(doc.querySelector('#next script[data-article-part="series"]').textContent);
+  expect(series.rows.filter(r => r.current).map(r => r.label)).toHaveLength(1);
+  const mapped = series.rows.filter(r => r.href).map(r => r.href.replace(/^\/blog\//, ''));
   for (const other of [...PARTS.filter(p => p !== file), ...APPENDICES]) {
-    expect({ other, linked: !!doc.querySelector(`#next a[href="${other}"], #deeper a[href="${other}"]`) })
+    expect({ other, linked: mapped.includes(other) || !!doc.querySelector(`#next a[href="${other}"], #deeper a[href="${other}"]`) })
       .toEqual({ other, linked: true });
   }
 });
@@ -60,7 +67,11 @@ test('every relative link and anchor in the series resolves', () => {
       if (/^(https?|mailto):/.test(href)) continue;
       const [target, anchor] = href.split('#');
       const to = docs.get(target || file);
-      expect({ file, href, ok: !!to && (!anchor || !!to.getElementById(anchor)) }).toEqual({ file, href, ok: true });
+      // The build gives each lettered appendix part its anchor (docs/article-parts.md).
+      const letters = to ? [...to.querySelectorAll('script[data-article-part="appendix"]')]
+        .map(s => `appendix-${JSON.parse(s.textContent).letter.toLowerCase()}`) : [];
+      const found = !anchor || !!to.getElementById(anchor) || letters.includes(anchor);
+      expect({ file, href, ok: !!to && found }).toEqual({ file, href, ok: true });
     }
   }
 });
@@ -69,8 +80,12 @@ test('the source list keeps all 119 references', () => {
   expect(docs.get(APPENDICES[0]).querySelectorAll('#references li[id^="ref-"]')).toHaveLength(119);
 });
 
+// Part 2 follows the article standard of 1 Jan 2027: its opening graphic is the shared range part, checked below.
+const SHARED_OPENER = ['ai-data-center-cost-per-gigawatt.html'];
+
 test('inline infographics match the generated files', () => {
   PARTS.forEach((file, i) => {
+    if (SHARED_OPENER.includes(file)) return;
     const inline = source(file).match(/<!-- infographic:start -->\n([\s\S]*?)<!-- infographic:end -->/);
     const svg = fs.readFileSync(path.join(root, `assets/articles/ai-data-centers/part-${i + 1}.svg`), 'utf8');
     expect(inline[1]).toBe(svg);
@@ -149,4 +164,23 @@ test('the LNG comparisons use the owner estimate and the same median as the LNG 
   expect(campus.inputs.lng_capex_mm).toBe(lng.inputs.plant.capex_usd.value / 1e6);
   expect(appendix.getElementById('table-a12').textContent)
     .toContain(`USD ${(campus.inputs.lng_capex_mm / 1000).toFixed(1)} billion`);
+});
+
+test('part 2 keeps its budget in the shared range bars, with the median the series economics use', () => {
+  const doc = docs.get('ai-data-center-cost-per-gigawatt.html');
+  const d = JSON.parse(fs.readFileSync(path.join(root, 'scripts/articles/ai_data_center_inputs.json'), 'utf8'));
+  const opener = JSON.parse(doc.querySelector('#figure-1 script[data-article-part="range"]').textContent);
+  const b = d.bottom_up_usd_bn;
+  expect(opener.rows.map(r => [r.label, r.low, r.median, r.high])).toEqual([
+    ['Facility', b.low.facility, b.central.facility, b.high.facility],
+    ['IT equipment', b.low.it, b.central.it, b.high.it],
+    ['Campus total', b.low.base, b.central.base, b.high.base],
+  ]);
+  expect(doc.querySelector('p.answer').textContent.split(/\s+/).filter(w => /\w/.test(w)).length).toBeLessThanOrEqual(120);
+  expect([...doc.querySelectorAll('details.ap-appendix script[data-article-part="appendix"]')]
+    .map(s => JSON.parse(s.textContent).letter)).toEqual(['A', 'B', 'C', 'D']);
+  for (const a of doc.querySelectorAll('#references a[href^="http"]')) {
+    const id = a.closest('li').id;
+    expect(docs.get(APPENDICES[0]).getElementById(id).innerHTML).toContain(a.getAttribute('href'));
+  }
 });

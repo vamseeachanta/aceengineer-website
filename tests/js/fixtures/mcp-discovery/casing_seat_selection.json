@@ -1,0 +1,15 @@
+{
+  "guidance": ["bottom-up","pore and fracture EMW","no default"],
+  "fields": {
+    "$": {"type":"object","additionalProperties":false,"required":["depths_ft","pore_ppg","fracture_ppg","td_ft","trip_margin_ppg","kick_margin_ppg"]},
+    "$.depths_ft": {"type":"array","minItems":2,"maxItems":50,"unit":"ft"},
+    "$.depths_ft[]": {"type":"number","minimum":0,"maximum":40000},
+    "$.pore_ppg": {"type":"array","minItems":2,"maxItems":50,"unit":"ppg"},
+    "$.pore_ppg[]": {"type":"number","exclusiveMinimum":0,"maximum":30},
+    "$.fracture_ppg": {"type":"array","minItems":2,"maxItems":50,"unit":"ppg"},
+    "$.fracture_ppg[]": {"type":"number","exclusiveMinimum":0,"maximum":30},
+    "$.td_ft": {"type":"number","exclusiveMinimum":0,"maximum":40000,"unit":"ft"},
+    "$.trip_margin_ppg": {"type":"number","minimum":0,"maximum":10,"unit":"ppg"},
+    "$.kick_margin_ppg": {"type":"number","minimum":0,"maximum":10,"unit":"ppg"}
+  }
+}

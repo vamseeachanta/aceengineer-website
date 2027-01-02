@@ -60,7 +60,7 @@ function fields(schema, { includeLabels = false } = {}) {
     if (includeLabels) rules.label = label;
     const unit = label.match(/\[([^\]]+)\]/);
     if (unit) rules.unit = unit[1];
-    const value = label.match(/\bdefault (\d+(?:\.\d+)?(?:e-?\d+)?|B|friction_angle_deg)\b/i)?.[1];
+    const value = label.match(/\bdefault (\d+(?:\.\d+)?(?:e-?\d+)?|B|friction_angle_deg|seismic)\b/i)?.[1];
     if (value) rules.statedDefault = Number.isFinite(Number(value)) ? Number(value) : value;
     if (label.includes('Omit for zero credit')) rules.statedDefault = 0;
     if (label.includes('from 1 (default)')) rules.statedDefault = 1;

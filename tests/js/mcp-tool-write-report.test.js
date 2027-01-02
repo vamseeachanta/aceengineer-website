@@ -364,6 +364,8 @@ describe('write_report', () => {
     // Recorded in the answer only when the shoe is broken down (tested below); the mud column flag is a well state.
     'surface_pressure_masp mud_column_holds_well', 'surface_pressure_masp shoe_broken_down',
     'tool_details entry.inputs[i].required', 'ttr_static_screen small_angle_exceeded',
+    // Whole base in compression; a bearing failure is in within_limits and failed_checks.
+    'equipment_pad_bearing_check bearing_full_contact',
     'tug_rom31_bollard_pull toolkit_inside_rom_range', 'weld_preheat in_method_range',
     // Whether the most-thrust row is also the worst-heel row: a property of the table, not a decision.
     'wind_assist_thrust_and_heel same_setting',
@@ -572,4 +574,47 @@ test('workflow report preserves minimum walls and respects strict equality', () 
     for (const row of result.result.checks) expect(markdown).toContain(String(row.required_wall_thickness_m));
     if (result.result.overall === 'FAIL') expect(markdown).not.toContain('demand within capacity');
   }
+});
+
+describe('the overall line withholds the pass for a failing or open verdict', () => {
+  const { call } = server();
+  const answerOf = (name, args) => {
+    const step = call(name, args).structuredContent;
+    const reply = call('write_report', { results: [step] });
+    expect(reply.isError).toBe(false);
+    return reply.structuredContent.result.markdown.split('## Answer')[1].split('## Inputs')[0];
+  };
+  const example = name => toolNamed(name).example;
+
+  test.each([
+    ['sn_fatigue_life', { thickness_mm: 5.994 }, 'pass_fail'],
+    ['weather_window', { hs_limit_m: 6.006 }, 'pass_fail'],
+    ['casing_kick_tolerance', { trip_margin_ppg: 0.0999 }, 'pass_fail'],
+  ])('a pass withheld by the unit check (%s) is open, not a pass', (name, change, field) => {
+    const answer = answerOf(name, { ...example(name), ...change });
+    expect(answer).toContain(`): ${field} = CHECK_UNITS.`);
+    expect(answer).not.toContain('demand within capacity');
+    expect(answer).toContain('Overall: at least one check failed or remains unresolved.');
+  });
+
+  test("riser_viv_screen 'escalate' is open, not a pass", () => {
+    const golden = require('./fixtures/mcp-golden/riser_viv_screen.json').cases[0].arguments;
+    const answer = answerOf('riser_viv_screen', golden);
+    expect(answer).toContain('): screening_pass_fail = escalate.');
+    expect(answer).not.toContain('demand within capacity');
+    expect(answer).toContain('Overall: at least one check failed or remains unresolved.');
+  });
+
+  test('a declared failing value still fails: text FAIL, and true where the pass is false', () => {
+    // pipe_burst declares pass: 'PASS' and no fail value: 100 MPa against its allowable gives utilisation 2.20 and FAIL.
+    const burst = answerOf('pipe_burst', {
+      ...example('pipe_burst'), net_internal_pressure_mpa: 100, burst_design_factor: 0.9, pressure_type: 'design_pressure',
+    });
+    expect(burst).toContain('Overall: 1 reported utilisation(s) exceed 1.0');
+    expect(burst).toContain('Step 1 (pipe_burst): pass_fail = FAIL.');
+    // propagating_buckle declares pass: false, so true is the failing value (3000 m is past the arrestor limit).
+    const buckle = answerOf('propagating_buckle', { ...example('propagating_buckle'), water_depth_m: 3000 });
+    expect(buckle).toContain('Overall: at least one check failed or remains unresolved.');
+    expect(buckle).toContain('): depth_exceeds_arrestor_limit = true.');
+  });
 });

@@ -8,7 +8,9 @@
 // limit       rows of result against limit, or { none: reason }.
 //   name, value(i, r), limitName, limit(i, r), unit; minimum: true when the
 //   value must reach the limit. A row with a missing value or limit is left out,
-//   and `absent` gives the reason when every row is left out.
+//   and `absent` gives the reason when every row is left out. Optional row
+//   verdict(r) ('PASS', 'FAIL' or null) and governs(r); optional failed(i, r)
+//   names every failed check for the failure notice when no charted row fails.
 // sweep       how the result changes with the governing input, or { none: reason }.
 //   input       the varied input; x name and unit come from report-labels.
 //   span        [low, high] multiples of the checked value, or range [low, high].

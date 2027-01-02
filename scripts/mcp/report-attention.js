@@ -158,7 +158,11 @@ function clip(text, size) {
 function resultMarks(e, limits, prose, { warningLength = 170, maxWarnings = 2 } = {}) {
   const items = [];
   const g = limits.governing;
-  if (e.pass === false) items.push({ mark: 'Fails', text: `${g ? `${g.name} does not meet the ${g.limitName}` : 'The check does not meet its limit'}.` });
+  if (e.pass === false) {
+    // Name a charted row only when it is the one that fails; otherwise the entry's own list, or no name.
+    const named = g?.status === 'fail' ? `${g.name} does not meet the ${g.limitName}` : limits.failed;
+    items.push({ mark: 'Fails', text: `${named || 'The check does not meet its limit'}.` });
+  }
   else if (e.pass === null) items.push({ mark: 'Withheld', text: 'The verdict is withheld until the input units are confirmed.' });
   else if (g && g.status !== 'fail' && g.use >= SMALL_MARGIN_RATIO && g.use <= 1) {
     items.push({ mark: 'Small margin', text: `${g.name} uses ${plain((g.use * 100).toPrecision(3))} % of the ${g.limitName}; this report marks ${SMALL_MARGIN_RATIO * 100} % or more.` });

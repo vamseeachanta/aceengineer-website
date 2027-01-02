@@ -116,10 +116,21 @@ function checked(given, i) {
   return { tool, envelope: fresh };
 }
 
-/** One to eight steps from checked(), each with the source tool and its freshly recomputed envelope. */
+/**
+ * The governing check and the highest utilisation, and every pass/fail verdict.
+ * Input domain: steps as returned by checked(), so each envelope is the tool's own recomputed result, never the
+ * caller's copy; every input of write_report has already passed validate.js against inputSchema.
+ * A step whose result states its own governing check by required wall (pipeline_wall_check: governing_check with
+ * governing_required_wall_thickness_m, the check that needs the thickest wall) governs the report by that definition
+ * only when it is the one such step and no other step reports a utilisation; the highest utilisation is then listed
+ * separately, because the two can name different checks. With two or more such steps, or one together with
+ * utilisations from other steps, no single governing check is named (governing null): each such step's own check and
+ * the highest utilisation are listed. With no such step, the governing check is the highest utilisation.
+ */
 function answer(steps) {
   const utilisations = [];
   const verdicts = [];
+  const stated = [];
   steps.forEach(({ tool, envelope }, i) => {
     const { result, inputs } = envelope;
     const flat = leaves(result);
@@ -178,13 +189,38 @@ function answer(steps) {
       if (result.governing_check.startsWith('overturning')) record('governing_check', result.governing_check, false);
       if (result.bearing_utilisation === null) record('bearing_utilisation', null, false);
     }
+    // Only a result that defines its governing check by the wall it needs (pipeline_wall_check). A single tool's own
+    // governing_check (stability_weight, mudmat_*) is not read here: it names the check by the tool's own rule, or
+    // states why none was found (mudmat_vhm_capacity: 'overturning: ...'); the report names its utilisations instead.
+    const own = envelope.result.governing_check;
+    if (typeof own === 'string' && Object.prototype.hasOwnProperty.call(envelope.result, 'governing_required_wall_thickness_m')) {
+      const wall = envelope.result.governing_required_wall_thickness_m;
+      stated.push({ step: i + 1, tool: envelope.tool, check: own, wall: typeof wall === 'number' ? wall : null });
+    }
   });
   const top = utilisations.reduce((best, u) => (best && best.value >= u.value ? best : u), null);
+  // A step's own governing check compares its own checks on its own inputs. It governs the report only when it is
+  // the one stating step and no other step reports a utilisation; otherwise no single governing check is named.
+  const others = stated.length === 1 ? utilisations.filter(u => u.step !== stated[0].step) : [];
+  const single = stated.length === 1 && !others.length;
   const lines = [];
-  if (top) {
-    lines.push(`Governing check: ${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
-      + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`);
+  const where = top && `${top.field} = ${g6(top.value)}${top.check ? ` (${top.check})` : ''} in step ${top.step} (${top.tool}), the highest of `
+    + `${utilisations.length} utilisation${utilisations.length === 1 ? '' : 's'} reported.`;
+  if (top && !stated.length) lines.push(`Governing check: ${where}`);
+  if (top && stated.length && !single) lines.push(`Highest utilisation: ${where}`);
+  for (const s of stated) {
+    // The required wall unrounded, as in the results table: a rounded minimum wall can fall below the passing wall.
+    const need = s.wall === null ? ' (not met at any wall within the tool limits)' : ` (governing_required_wall_thickness_m = ${String(s.wall)} m)`;
+    lines.push(single
+      ? `Governing check: ${s.check} in step ${s.step} (${s.tool}), the check that needs the thickest wall${need}, as that step defines it.`
+      : `Step ${s.step} (${s.tool}) governing check: ${s.check}, the check that needs the thickest wall${need}, as that step defines it.`);
   }
+  if (stated.length > 1) {
+    lines.push(`${stated.length} steps state their own governing check; each holds for its own inputs, so no single governing check is named across them.`);
+  } else if (others.length) {
+    lines.push(`Step ${stated[0].step} states its own governing check for its own inputs, and other steps report utilisations, so no single governing check is named across the steps.`);
+  }
+  if (top && single) lines.push(`Highest utilisation: ${where}`);
   // A strict workflow limit may fail at equality, or a unit check may withhold a verdict.
   const workflow = verdicts.some(v => v.field === 'overall');
   if (top && top.value > 1) {
@@ -201,10 +237,13 @@ function answer(steps) {
   if (!lines.length) {
     lines.push('No step reports a utilisation or a pass/fail verdict: the results are listed per step and no overall verdict is given.');
   }
-  return {
-    lines,
-    governing: top ? { step: top.step, tool: top.tool, field: top.field, utilisation: top.value } : null,
-  };
+  const highest = top ? { step: top.step, tool: top.tool, field: top.field, utilisation: top.value, check: top.check } : null;
+  let governing = top && !stated.length ? { step: top.step, tool: top.tool, field: top.field, utilisation: top.value } : null;
+  if (single) {
+    const [s] = stated;
+    governing = { step: s.step, tool: s.tool, field: 'governing_check', check: s.check, required_wall_thickness_m: s.wall };
+  }
+  return { lines, governing, highest_utilisation: highest };
 }
 
 // The report as blocks, written out once as Markdown and once as HTML.
@@ -365,19 +404,24 @@ function compute(args) {
       steps: steps.length,
       tools: steps.map(s => s.envelope.tool),
       governing: summary.governing,
+      highest_utilisation: summary.highest_utilisation,
       markdown: markdown(list),
       html: html(list, title),
     },
     method: 'The report checks each input_hash and any review digest, then reruns the tool and compares its result and warnings. '
-      + 'The governing check is the highest reported utilisation or unity_check. The answer lists source verdicts, including '
+      + 'Where a step states its own governing check by required wall (pipeline_wall_check: governing_check, the check that needs '
+      + 'the thickest wall), that is the governing check when it is the only such step and no other step reports a utilisation, '
+      + 'and the highest utilisation is then given on its own line; with several such steps, or one beside utilisations of other '
+      + 'steps, each step\'s own check is named and governing is null, because a step\'s check compares only its own checks on its '
+      + 'own inputs. Otherwise the governing check is the highest reported utilisation or unity_check. The answer lists source verdicts, including '
       + 'Boolean decisions and workflow verdicts. It also flags negative fatigue margins, yield factors below one, requested '
       + 'J-tube bending checks without a stress, empty support beam shortlists, non-positive intact semisub GM, '
       + 'unsolved flooded equilibria, mudmat overturning or missing bearing utilisation, unchecked CAD features and spudcan '
       + 'punch-through flags. Workflow steps retain their own assumptions and validity ranges.',
     references: ['The method references of each step, listed in the report'],
     assumptions: [
-      'The report shows the inputs, results, warnings, references, assumptions and validity range of each step as the tool returned them; numbers are shown to six significant figures.',
-      'A statement that demand is within capacity applies only to the reported utilisations. It is omitted for a workflow or when the answer lists a failed or unresolved check. Review each step for other limitations and warnings.',
+      'The report shows the inputs, results, warnings, references, assumptions and validity range of each step as the tool returned them; numbers are shown to six significant figures, except the required wall thicknesses of a pipeline_wall_check step (required_wall_thickness_m and governing_required_wall_thickness_m), which are shown unrounded so that the printed wall passes. Other wall thicknesses, such as those of pipe_wall_thickness, are rounded to six significant figures and may print slightly below the wall the tool computed.',
+      'A statement that demand is within capacity applies only to the reported utilisations. It is omitted for a workflow or when the answer lists a failed or unresolved check; a utilisation above 1.0 is always stated. Review each step for other limitations and warnings.',
       'Nothing is stored: the report exists only in this reply.',
     ],
     validity_range: [

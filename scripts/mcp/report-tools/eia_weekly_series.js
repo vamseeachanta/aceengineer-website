@@ -34,7 +34,7 @@ module.exports = {
     const what = defs.length === 1 && defs[0].definition === r.series_name
       ? r.series_name
       : `${r.series} (${defs.map(d => `${d.first_week_ending} to ${d.last_week_ending}: ${d.definition}`).join('; ')})`;
-    return `${what}: ${r.n_weeks} weeks from ${r.weeks[0].week_ending} (${n(r.weeks[0].value)}) to `
+    return `${what}: ${r.n_weeks} week${r.n_weeks === 1 ? '' : 's'} from ${r.weeks[0].week_ending} (${n(r.weeks[0].value)}) to `
       + `${r.weeks[r.weeks.length - 1].week_ending} (${n(r.weeks[r.weeks.length - 1].value)}), in ${r.unit}.`;
   },
 };

@@ -216,6 +216,12 @@ describe('eia_weekly_series', () => {
     expect(crudeText).toBe('U.S. Ending Stocks excluding SPR of Crude Oil, Weekly: 4 weeks from 2026-11-20 (418906) to 2026-12-11 (422481), in Thousand Barrels.');
   });
 
+  test('the report sentence says "1 week" for a single-week result', () => {
+    const { answer } = require('../../scripts/mcp/report-tools/eia_weekly_series');
+    const args = crude('2026-12-11', '2026-12-11');
+    expect(answer(args, result(args), String)).toBe('U.S. Ending Stocks excluding SPR of Crude Oil, Weekly: 1 week from 2026-12-11 (422481) to 2026-12-11 (422481), in Thousand Barrels.');
+  });
+
   test.each([
     ['an end after the weeks held', crude('2026-12-01', '2027-01-01'), /end_date: .*1982-08-20 to 2026-12-11/],
     ['a start before the weeks held', crude('1982-08-01', '1982-09-01'), /start_date: .*1982-08-20 to 2026-12-11/],

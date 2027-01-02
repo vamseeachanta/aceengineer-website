@@ -25,6 +25,20 @@ describe.each(['content', 'dist'])('article 01 page (%s)', prefix => {
     expect(squash(wrap.textContent)).toBe(approved.text);
   });
 
+  run('reports the minimum roll peak at equal tuning', () => {
+    const { doc } = editionFor(prefix);
+    const damping = doc.querySelector('#damping-optimum + p').textContent;
+    // Minimax of reduce_tld_two_peak.py _response over 0.75 <= g <= 1.30.
+    expect(squash(damping)).toContain('tuning ratio of 1.0 and no hull damping. A damping ratio of about 0.145 minimizes the peak roll response');
+  });
+
+  run('reports only the serial estimate for the 48 cases', () => {
+    const { doc } = editionFor(prefix);
+    const runtime = doc.querySelector('#run-time + p').textContent;
+    expect(squash(runtime)).toContain('247 to 336 min');
+    expect(runtime).not.toContain('34.7');
+  });
+
   run('chart and animation descriptions are the approved alt texts', () => {
     const { doc } = editionFor(prefix);
     const described = [...doc.querySelectorAll('.nl-wrap [role="img"][aria-label], .nl-wrap img[alt]')]

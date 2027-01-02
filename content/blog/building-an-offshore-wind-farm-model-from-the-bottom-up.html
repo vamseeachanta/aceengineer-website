@@ -43,7 +43,7 @@ rootPath: "../"
         "@id": "https://www.aceengineer.com/#organization"
     },
     "datePublished": "2026-12-18",
-    "dateModified": "2026-12-18",
+    "dateModified": "2026-12-20",
     "mainEntityOfPage": "https://www.aceengineer.com/blog/building-an-offshore-wind-farm-model-from-the-bottom-up.html",
     "articleSection": "Energy Street · Offshore wind",
     "wordCount": "1206"
@@ -87,7 +87,7 @@ rootPath: "../"
 <div class="page"><main id="main">
 
 <article id="article">
-<p class="label">Energy Street · Offshore wind · Part 1E</p>
+<p class="label">January 2027 draft · Energy Street · Offshore wind · Part 1E</p>
 <h1>Building an offshore wind farm model from the bottom up</h1>
 <p class="masthead-line"><em>The Deckhand Chronicles is the AceEngineer newsletter on AI in everyday engineering work.</em></p>
 <nav class="crumb" aria-label="Parts of Part 1"><p class="small">Part 1 in five short reads: <a href="offshore-wind-farms-what-goes-in-cost-and-limits.html">1A</a> · <a href="how-wind-got-here-from-west-texas-to-the-open-sea.html">1B</a> · <a href="what-goes-into-an-offshore-wind-farm-piece-by-piece.html">1C</a> · <a href="why-offshore-wind-projects-stalled-and-what-limits-them.html">1D</a> · <strong aria-current="page">1E</strong></p></nav>
@@ -97,10 +97,10 @@ rootPath: "../"
 <figure id="figure-1">
 <svg class="info" viewBox="0 0 480 640" role="img" aria-labelledby="i1e-t i1e-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <title id="i1e-t">A wind farm from the bottom up</title>
-<desc id="i1e-d">One hourly buoy record and one turbine table go in. Model result, then the NREL reference where one is published: Wind at hub height 9.34 m/s against 9.05 m/s; Gross capacity factor 53.8% against 58.0%; Lost to wakes 5.6%; Net capacity factor 46.4% against 49.0%; Steel in one monopile 2,036 t; Vessel days to install 519; Cost to build, per kW USD 4,447 against USD 5,411. Cost of power: USD 107 per MWh against 117. So far 29% of the cost is built from quantities.</desc>
+<desc id="i1e-d">Costs in 2023 USD include lease, financing and decommissioning. Model result, then the NREL reference where one is published: Wind at hub height 9.34 m/s against 9.05 m/s; Gross capacity factor 53.8% against 58.0%; Lost to wakes 5.6%; Net capacity factor 46.4% against 49.0%; Steel in one monopile 2,036 t; Vessel days to install 519; Full capital cost per kW USD 4,447 against USD 5,411. Cost of power: USD 107 per MWh against 117. So far 29% of the cost is built from quantities.</desc>
 <rect class="c-bg" width="480" height="640"/>
 <text class="c-ink" x="16" y="32" font-size="23" font-weight="700">A wind farm from the bottom up</text>
-<text class="c-mut" x="16" y="56" font-size="15.5">600 MW, 40 turbines of 15 MW, open-source model</text>
+<text class="c-mut" x="16" y="56" font-size="15.5">600 MW · 40 turbines of 15 MW · full costs in 2023 USD</text>
 <rect class="b-in" x="16" y="72" width="220.0" height="58" rx="4"/>
 <text class="c-ink" x="28" y="96" font-size="18" font-weight="700">In: one buoy</text>
 <text class="c-ink" x="28" y="119" font-size="16">hourly, all of 2023</text>
@@ -133,7 +133,7 @@ rootPath: "../"
 <text class="c-ink" x="330" y="438" font-size="17.5" font-weight="700" text-anchor="end">519</text>
 <text class="c-ink" x="464" y="438" font-size="16.5" text-anchor="end">–</text>
 <rect class="c-band" x="8" y="454" width="464.0" height="44" rx="0"/>
-<text class="c-ink" x="16" y="482" font-size="16.5">Cost to build, per kW</text>
+<text class="c-ink" x="16" y="482" font-size="16.5">Full capital cost per kW</text>
 <text class="c-ink" x="330" y="482" font-size="17.5" font-weight="700" text-anchor="end">USD 4,447</text>
 <text class="c-ink" x="464" y="482" font-size="16.5" text-anchor="end">USD 5,411</text>
 <line class="c-flow" x1="240" x2="240" y1="502" y2="520"/>
@@ -144,7 +144,7 @@ rootPath: "../"
 <text class="c-mut" x="16" y="618" font-size="15">* NREL reference farm, 12 MW turbines, other site</text>
 </svg>
 <figcaption><p class="fig-title">Figure 1. One buoy and one turbine in, a whole farm out</p>
-Model values are from the stored reference case of the open-source <code>wind_energy</code> package <a href="#ref-75">[75]</a>. Published values are NREL's fixed-bottom reference farm, which uses a 12 MW turbine and its own site <a href="#ref-1">[1]</a>. A dash means no comparable published value is quoted. <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1e.png">Open the infographic as an image</a>.</figcaption>
+The model comparison keeps the original 2023 cost basis. The <a href="offshore-wind-farms-what-goes-in-cost-and-limits/farm-elements-costs-and-constraints.html#cost-basis">January construction subtotal</a> excludes costs the project still incurs. Model values are from the stored reference case of the open-source <code>wind_energy</code> package <a href="#ref-75">[75]</a>. Published values are NREL's fixed-bottom reference farm, which uses a 12 MW turbine and its own site <a href="#ref-1">[1]</a>. A dash means no comparable published value is quoted. <a href="../assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/infographics/offshore-wind-part-1e.png">Open the infographic as an image</a>.</figcaption>
 </figure>
 
 <h2>Start from physics, not from a total</h2>
@@ -342,7 +342,7 @@ Measured: mean of rows 2 to 7, wind from 270 ± 2.5 degrees at 8 ± 0.5 m/s, pow
 <p>The model then installs the farm on the buoy's own 2023 sea states. Each lift waits for a calm enough window. The three vessels spend 519 days on the job, 146 of them waiting on weather <a href="#ref-75">[75]</a>.</p>
 
 <h2>From quantities to cost</h2>
-<p>The total is USD 4,447 per kW against NREL's 5,411 <a href="#ref-1">[1]</a>. <a href="#figure-3">Figure 3</a> shows where they differ. Cables and the substation land close. Foundations and installation fall short, because the model prices only fabricated steel and vessel days so far.</p>
+<p>Both cases retain the lease, financing and decommissioning in 2023 dollars. The model gives USD 4,447 per kW against NREL’s full 5,411 <a href="#ref-1">[1]</a>. <a href="#figure-3">Figure 3</a> shows where they differ. Cables and the substation land close. Foundations and installation fall short, because the model prices only fabricated steel and vessel days so far.</p>
 
 <figure id="figure-3">
 <div class="fig-scroll"><svg class="chart" viewBox="0 0 760 600" role="img" aria-labelledby="f11-t f11-d" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
@@ -465,7 +465,7 @@ NREL groups from its fixed-bottom reference: foundation is substructure plus sco
 </section>
 
 <p class="tagline">Make engineering enjoyable again</p>
-<p class="signoff">Revised draft for owner review, 18 Dec 2026</p>
+<p class="signoff">January 2027 draft for review · prepared 20 December 2026</p>
 
 <section class="end" aria-labelledby="references">
 <h2 id="references">Sources</h2>

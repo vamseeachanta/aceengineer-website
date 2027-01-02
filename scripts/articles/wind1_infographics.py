@@ -16,14 +16,14 @@ import json
 import sys
 from pathlib import Path
 
-from wind1_bottom_up_figures import DATA, NREL_GROSS_CF, NREL_GROUPS, NREL_NET_CF, esc, fmt
+from wind1_bottom_up_figures import DATA, NREL_GROSS_CF, NREL_NET_CF, esc, fmt
+from wind1_costs import CPI, FIXED, FULL, GROUPS, ITEMS, share
 
 ASSETS = DATA.parent / "infographics"
 W = 480
 
-# Reference [1], NREL Cost of Wind Energy Review: 2024 Edition, slide 37 (2023 USD)
-NREL_TOTAL, NREL_OPEX, NREL_FCR, NREL_LCOE, NREL_WIND = 5411, 135, 0.0676, 117, 9.05
-NREL_ARRAY, NREL_EXPORT, NREL_SUBSTATION = 251, 227, 243
+# Reference [1], NREL Cost of Wind Energy Review: 2024 Edition, slides 7, 36, 37, 41 and 42 (2023 USD)
+NREL_OPEX, NREL_FCR, NREL_LCOE, NREL_WIND = 135, 0.0676, 117, 9.05
 # Reference [3], IRENA, 2024 USD per kW
 IRENA_2010, IRENA_2024 = 5518, 2852
 # References [9], [10], GBP per MWh in 2012 prices
@@ -70,48 +70,52 @@ class Canvas:
 
 
 def part_1a() -> Canvas:
-    rows = [("Turbine", NREL_GROUPS["turbine"]), ("Installation", NREL_GROUPS["installation"]),
-            ("Foundation", NREL_GROUPS["foundation"]), ("Cables, substation", NREL_GROUPS["electrical"]),
-            ("Development, lease", NREL_GROUPS["development"]), ("Risk and finance", NREL_GROUPS["soft"])]
+    rows = [("Turbine", GROUPS["turbine"]), ("Installation", GROUPS["installation"]),
+            ("Foundation", GROUPS["foundation"]), ("Cables, substation", GROUPS["electrical"]),
+            ("Development", GROUPS["development"]), ("Other costs", GROUPS["soft"])]
     mwh = 8.76 * NREL_NET_CF / 100
-    charge = NREL_FCR * NREL_TOTAL
+    charge = NREL_FCR * FULL
     lcoe = (charge + NREL_OPEX) / mwh
     assert round(lcoe) == NREL_LCOE
-    desc = ("A US reference farm costs USD 5,411 per kW to build: "
-            + "; ".join(f"{n} {fmt(v)}" for n, v in rows)
-            + f". Paying that back at 6.76% a year is USD {charge:.0f} per kW a year. Add USD {NREL_OPEX} a year to run it. "
-            f"Divide by {mwh:.2f} MWh a year from each kW, a net capacity factor of {NREL_NET_CF:.0f}%. The result is USD {lcoe:.0f} per MWh. "
-            "Five things decide if it gets built: a lease, a buyer, a subsidy, a wire and politics that hold still.")
-    c = Canvas("i1a", 686, "What an offshore wind farm costs", desc)
-    c.head("What an offshore wind farm costs", "US reference farm, fixed foundations, 600 MW, 2023 USD")
-    c.text(16, 94, "To build: USD 5,411 per kW", 21, bold=True)
+    desc = (f"Fixed-bottom construction costs {FIXED:,.1f} in 2024 USD per kW. "
+            + ", ".join(f"{n} {v * CPI:,.1f} ({share(v):.0f}%)" for n, v in rows)
+            + f". Excludes lease, construction financing and decommissioning. "
+            f"NREL uses its full 2023 cost of USD {FULL:,} per kW for power. At 6.76%, annual recovery "
+            f"is USD {charge:.0f} per kW. Add USD {NREL_OPEX} to run it and divide by {mwh:.2f} MWh "
+            f"for USD {lcoe:.0f} per MWh. A lease, buyer, subsidy, grid access and policy affect the decision.")
+    c = Canvas("i1a", 726, "What an offshore wind farm costs", desc)
+    c.head("What an offshore wind farm costs", "US fixed-bottom reference farm · 600 MW")
+    c.text(16, 91, f"Construction · {FIXED:,.1f} in 2024 USD/kW", 20, bold=True)
     for i, (n, v) in enumerate(rows):
-        y = 106 + i * 30
+        y = 102 + i * 29
         c.text(16, y + 20, n)
-        c.rect(178, y + 5, v / 1770 * 180, 20, "b-navy", 2)
-        c.text(186 + v / 1770 * 180, y + 20, f"{fmt(v)}  ({100 * v / NREL_TOTAL:.0f}%)")
-    c.down(80, 292, 320)
-    for i, (a, b, d) in enumerate([("Pay it back", f"USD {charge:.0f}", "a year per kW"),
+        width = v / GROUPS["turbine"] * 158
+        c.rect(172, y + 5, width, 20, "b-navy", 2)
+        c.text(180 + width, y + 20, f"{v * CPI:,.1f}  ({share(v):.0f}%)", 16)
+    c.text(16, 296, "Excludes lease, financing and decommissioning", 15, "c-mut")
+    c.rect(0, 311, 480, 2, "b-track", 0)
+    c.text(16, 343, f"Power · full cost of {FULL:,} in 2023 USD/kW", 19, bold=True)
+    for i, (a, b, d) in enumerate([("Recover 6.76%", f"USD {charge:.0f}", "a year per kW"),
                                    ("+ run it", f"USD {NREL_OPEX}", "a year per kW"),
                                    ("÷ power made", f"{mwh:.2f} MWh", "a year per kW")]):
         x = 16 + i * 152
-        c.rect(x, 324, 144, 82)
-        c.text(x + 10, 346, a, 16)
-        c.text(x + 10, 372, b, 20, bold=True)
-        c.text(x + 10, 395, d, 15, "c-mut")
-    c.down(240, 410, 436)
-    c.rect(16, 440, 448, 50, "b-navy")
-    c.text(240, 473, f"Power costs USD {lcoe:.0f} per MWh", 23, "c-inv", True, "middle")
-    c.text(16, 524, "Five things decide if it gets built", 18, bold=True)
-    for i, (a, b) in enumerate([("A lease", "a place to stand"), ("A buyer", "at a fair price"),
+        c.rect(x, 364, 144, 82)
+        c.text(x + 10, 386, a, 16)
+        c.text(x + 10, 412, b, 20, bold=True)
+        c.text(x + 10, 435, d, 15, "c-mut")
+    c.down(240, 450, 476)
+    c.rect(16, 480, 448, 50, "b-navy")
+    c.text(240, 513, f"Power costs USD {lcoe:.0f} per MWh", 23, "c-inv", True, "middle")
+    c.text(16, 564, "Five things decide if it gets built", 18, bold=True)
+    for i, (a, b) in enumerate([("A lease", "a place to stand"), ("A buyer", "for the power"),
                                 ("A subsidy", "or tax credit"), ("A wire", "to the grid")]):
-        x, y = 16 + (i % 2) * 228, 536 + (i // 2) * 46
+        x, y = 16 + (i % 2) * 228, 576 + (i // 2) * 46
         c.rect(x, y, 220, 38)
         c.text(x + 10, y + 25, a, 17, bold=True)
         c.text(x + 102, y + 25, b, 15, "c-mut")
-    c.rect(16, 628, 448, 38)
-    c.text(26, 653, "Politics that hold still", 17, bold=True)
-    c.text(226, 653, "a change can undo the rest", 15, "c-mut")
+    c.rect(16, 668, 448, 38)
+    c.text(26, 693, "Politics that hold still", 17, bold=True)
+    c.text(226, 693, "a change can undo the rest", 15, "c-mut")
     return c
 
 
@@ -148,27 +152,28 @@ def part_1b() -> Canvas:
 
 
 def part_1c() -> Canvas:
-    chain = [("Turbine", "turns wind into power", NREL_GROUPS["turbine"]),
-             ("Foundation", "holds the turbine up", NREL_GROUPS["foundation"]),
-             ("Array cables", "link turbines at 66 kV", NREL_ARRAY),
-             ("Offshore substation", "raises the voltage", NREL_SUBSTATION),
-             ("Export cable", "brings power ashore", NREL_EXPORT)]
-    rest = [("Installation", "putting it in place", NREL_GROUPS["installation"]),
-            ("Development, lease", "permits and the site", NREL_GROUPS["development"]),
-            ("Risk and finance", "contingency, interest", NREL_GROUPS["soft"])]
+    chain = [("Turbine", "turns wind into power", GROUPS["turbine"]),
+             ("Foundation", "holds the turbine up", GROUPS["foundation"]),
+             ("Array cables", "link turbines at 66 kV", ITEMS["Array cable"]),
+             ("Offshore substation", "raises the voltage", ITEMS["Offshore substation"]),
+             ("Export cable", "brings power ashore", ITEMS["Export cable"])]
+    rest = [("Installation", "putting it in place", GROUPS["installation"]),
+            ("Development", "planning and permits", GROUPS["development"]),
+            ("Other costs", "risk cover and start-up", GROUPS["soft"])]
     hw = sum(v for *_, v in chain)
-    desc = ("What each piece of a 600 MW fixed-bottom farm costs, in 2023 USD per kW. Hardware, in the order the power flows: "
-            + "; ".join(f"{n} {fmt(v)}" for n, _, v in chain) + ". Everything else: " + "; ".join(f"{n} {fmt(v)}" for n, _, v in rest)
-            + f". Hardware is {100 * hw / NREL_TOTAL:.0f}% of the total of USD 5,411 per kW.")
-    c = Canvas("i1c", 640, "Follow the power ashore", desc)
-    c.head("Follow the power ashore", "What each piece costs, USD per kW (US reference farm)")
-
+    desc = ("Construction in 2024 USD per kW for a 600 MW fixed-bottom farm, excluding lease, "
+            "financing and decommissioning. Hardware in order of power flow, "
+            + ", ".join(f"{n} {v * CPI:,.1f}" for n, _, v in chain) + ". Other work, "
+            + ", ".join(f"{n} {v * CPI:,.1f}" for n, _, v in rest)
+            + f". Hardware accounts for {share(hw):.0f}% of {FIXED:,.1f} in 2024 USD per kW.")
+    c = Canvas("i1c", 664, "Follow the power ashore", desc)
+    c.head("Follow the power ashore", "US fixed-bottom construction · 2024 USD per kW")
     def row(y: float, n: str, d: str, v: float, cls: str) -> None:
         c.text(50, y + 18, n, 17, bold=True)
         c.text(50, y + 38, d, 15, "c-mut")
-        w = v / 1770 * 170
+        w = v / GROUPS["turbine"] * 147
         c.rect(228, y + 8, w, 24, cls, 2)
-        c.text(236 + w, y + 26, fmt(v), 18, bold=True)
+        c.text(236 + w, y + 26, fmt(v * CPI, 1), 18, bold=True)
 
     for i, (n, d, v) in enumerate(chain):
         y = 74 + i * 56
@@ -181,8 +186,9 @@ def part_1c() -> Canvas:
     for i, (n, d, v) in enumerate(rest):
         row(390 + i * 54, n, d, v, "b-hatch")
     c.rect(16, 562, 448, 62, "b-navy")
-    c.text(240, 588, "Total: USD 5,411 per kW", 20, "c-inv", True, "middle")
-    c.text(240, 612, f"Hardware is {100 * hw / NREL_TOTAL:.0f}% of it. The turbine is 33%.", 17, "c-inv", False, "middle")
+    c.text(240, 588, f"Construction totals USD {FIXED:,.1f} per kW", 20, "c-inv", True, "middle")
+    c.text(240, 612, f"Hardware accounts for {share(hw):.0f}%, including {share(GROUPS['turbine']):.0f}% for turbines", 16, "c-inv", False, "middle")
+    c.text(16, 648, "Excludes lease, financing and decommissioning", 15, "c-mut")
     return c
 
 
@@ -239,14 +245,14 @@ def part_1e() -> Canvas:
             ("Net capacity factor", f"{100 * e['net_cf']:.1f}%", f"{NREL_NET_CF:.1f}%"),
             ("Steel in one monopile", f"{fmt(f['mass_t'])} t", "–"),
             ("Vessel days to install", fmt(days), "–"),
-            ("Cost to build, per kW", f"USD {fmt(r['cost']['total_usd_per_kw'])}", f"USD {fmt(NREL_TOTAL)}")]
+            ("Full capital cost per kW", f"USD {fmt(r['cost']['total_usd_per_kw'])}", f"USD {fmt(FULL)}")]
     lcoe = r["lcoe"]["fcr_usd_per_mwh"]
     share = 100 * r["cost"]["bottom_up_share"]
-    desc = ("One hourly buoy record and one turbine table go in. Model result, then the NREL reference where one is published: "
+    desc = ("Costs in 2023 USD include lease, financing and decommissioning. Model result, then the NREL reference where one is published: "
             + "; ".join(f"{a} {b}" + (f" against {d}" if d != "–" else "") for a, b, d in rows)
             + f". Cost of power: USD {lcoe:.0f} per MWh against {NREL_LCOE}. So far {share:.0f}% of the cost is built from quantities.")
     c = Canvas("i1e", 640, "A wind farm from the bottom up", desc)
-    c.head("A wind farm from the bottom up", "600 MW, 40 turbines of 15 MW, open-source model")
+    c.head("A wind farm from the bottom up", "600 MW · 40 turbines of 15 MW · full costs in 2023 USD")
     for x, w, a, b in [(16, 220, "In: one buoy", "hourly, all of 2023"), (244, 220, "In: one turbine", "IEA 15 MW power table")]:
         c.rect(x, 72, w, 58)
         c.text(x + 12, 96, a, 18, bold=True)

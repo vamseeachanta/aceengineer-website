@@ -17,13 +17,13 @@ import json
 import sys
 from pathlib import Path
 
+from wind1_costs import FULL, FULL_GROUPS as NREL_GROUPS
+
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "assets/articles/offshore-wind-farms-what-goes-in-cost-and-limits/data"
 FONT = 'font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13"'
 
-# NREL Cost of Wind Energy Review: 2024 Edition, fixed-bottom reference, slide 37 (2023 USD/kW)
-NREL_GROUPS = {"turbine": 1770, "foundation": 764 + 25, "electrical": 251 + 227 + 243,
-               "installation": 830, "development": 123 + 167, "soft": 1012}
+# NREL Cost of Wind Energy Review: 2024 Edition, fixed-bottom capacity factors, slide 36
 NREL_GROSS_CF, NREL_NET_CF = 58.0, 49.0
 
 
@@ -235,10 +235,10 @@ def fig_capex(r: dict) -> str:
     tot = r["cost"]["total_usd_per_kw"]
     desc = ("Paired horizontal bars in 2023 USD per kW, workflow then NREL reference: "
             + "; ".join(f"{label} {fmt(g[k])} and {fmt(NREL_GROUPS[k])}" for k, label in names)
-            + f". Totals {fmt(tot)} and 5,411.")
+            + f". Totals {fmt(tot)} and {fmt(FULL)}.")
     out = svg_open("f11", 600, "Figure 3. Capital cost by group: bottom-up workflow against the NREL reference, 2023 USD per kW", desc)
     out += ['<rect class="g-tur" x="20" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="38" y="25">Workflow, total ' + fmt(tot) + ' USD/kW</text>',
-            '<rect class="g-bos" x="360" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="378" y="25">NREL reference, total 5,411 USD/kW</text>']
+            f'<rect class="g-bos" x="360" y="14" width="12" height="12" rx="2"/><text class="c-ink" x="378" y="25">NREL reference, total {fmt(FULL)} USD/kW</text>']
     out += hbar_rows(rows, 280, 660, 2000, 48, 40, [0, 500, 1000, 1500, 2000], lambda t: fmt(t))
     out += ['<text class="c-ink" x="470" y="584" text-anchor="middle">USD per kW of installed capacity (2023 money)</text>', "</svg></div>"]
     return "\n".join(out)

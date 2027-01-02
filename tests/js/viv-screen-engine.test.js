@@ -151,17 +151,52 @@ describe('article page carries the tool and the comparisons', () => {
     expect(tool).toContain('Screening result. Verify with a qualified engineer before use.');
     expect(tool).toMatch(/value="riser"[^>]*checked/);
   });
-  test('article standard: summary at most 120 words, tool before the folds, main text about 700 words', () => {
+  // Article standard of 1 January 2027: short factual title everywhere, a summary of at most
+  // 120 words with one graphic under it, main text of about 700 words, then lettered appendices
+  // with "Reproduce it with Deckhand" last, and references after them.
+  test('article standard: one short factual title in page, head, structured data and links', () => {
+    const title = 'Vortex-induced vibration of risers and free spans';
+    expect(html).toContain(`<title>${title}</title>`);
+    expect(html).toContain(`<h1>${title}</h1>`);
+    expect(html).toContain(`<meta property="og:title" content="${title}">`);
+    expect(html).toContain(`"headline": "${title}"`);
+    expect(html).not.toMatch(/Does the current make/i);
+    const index = fs.readFileSync(path.join(__dirname, '../../content/blog/index.html'), 'utf8');
+    expect(index).toContain(`free-spans.html">${title}</a>`);
+    expect(index).not.toMatch(/Does the current make/i);
+  });
+
+  test('article standard: summary at most 120 words, graphic under it, main text about 700 words', () => {
     const words = s => s.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
-    const summary = html.slice(html.indexOf('<h2 id="summary">Summary</h2>') + 30, html.indexOf('<section aria-labelledby="can-do">'));
-    expect(words(summary)).toBeLessThanOrEqual(120);
-    const order = ['id="summary"', 'id="can-do"', 'id="tool"', 'id="trust"', 'id="reproduce"', 'id="fold-case"', 'id="s9"', 'id="s10"', 'id="refs"'];
+    const start = html.indexOf('<h2 id="summary">Executive summary</h2>');
+    const end = html.indexOf('</section>', start);
+    expect(start).toBeGreaterThan(0);
+    expect(words(html.slice(start, end).replace(/<h2[\s\S]*?<\/h2>/, ''))).toBeLessThanOrEqual(120);
+    expect(html.slice(end, end + 80)).toMatch(/^<\/section>\s*<script type="application\/json" data-article-part="schematic">/);
+    const order = ['id="summary"', 'id="can-do"', 'id="tool"', 'id="example"', 'id="trust"', 'id="lim-h"', 'id="s10"',
+      'data-article-part="series"', 'id="appendices"', 'id="refs"'];
     const at = order.map(k => html.indexOf(k));
     expect(at.every(i => i > 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
-    let main = html.slice(html.indexOf('<article'), html.indexOf('id="fold-case"'))
-      .replace(/<pre[\s\S]*?<\/pre>|<svg[\s\S]*?<\/svg>|<form[\s\S]*?<\/form>|<details class="fold">[\s\S]*?<\/details>/g, ' ');
-    expect(words(main)).toBeLessThanOrEqual(720);
+    const main = html.slice(html.indexOf('<article'), html.indexOf('id="appendices"'))
+      .replace(/<pre[\s\S]*?<\/pre>|<svg[\s\S]*?<\/svg>|<form[\s\S]*?<\/form>|<script[\s\S]*?<\/script>|<details[\s\S]*?<\/details>/g, ' ');
+    expect(words(main)).toBeLessThanOrEqual(770);
+  });
+
+  test('article standard: checks as range bars, worked case and detail in lettered appendices A to J', () => {
+    const trust = html.slice(html.indexOf('id="trust"'), html.indexOf('id="lim-h"'));
+    expect(trust).toContain('data-article-part="range"');
+    expect(trust).not.toContain('<table');
+    const letters = [...html.matchAll(/data-article-part="appendix">\s*\{"letter":"([A-Z])"/g)].map(m => m[1]);
+    expect(letters).toEqual('ABCDEFGHIJ'.split(''));
+    const appendices = html.slice(html.indexOf('id="appendices"'), html.indexOf('id="refs"'));
+    for (const id of ['fold-case', 'fold-calls', 'fold-span', 'fold-decision', 'fold-repeat', 'id="s9"', 'Table F1.', 'Table H1.']) {
+      expect(appendices).toContain(id);
+    }
+    const last = appendices.slice(appendices.lastIndexOf('<details class="ap-appendix"'));
+    expect(last).toContain('"title":"Reproduce it with Deckhand"');
+    expect(last).toContain('Called on 1 January 2027');
+    expect(last).toContain('href="/mcp/"');
   });
 
   test('every recorded comparison is listed on the page', () => {

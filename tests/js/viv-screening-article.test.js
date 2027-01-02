@@ -160,7 +160,7 @@ describe('VIV screening article, worked case through the tools', () => {
     }
     expect(html).toContain('<caption>Table 5. Deckhand calls for the riser, in order</caption>');
     expect(html).toContain('<caption>Table 8. Known limits of the tools used</caption>');
-    expect(html).toMatch(/<h2 id="s10">10\. Continual improvement<\/h2>/);
+    expect(html).toMatch(/<h2 id="s10">Continual improvement<\/h2>/);
     expect(text).not.toMatch(/0\.55180/);
   });
 });

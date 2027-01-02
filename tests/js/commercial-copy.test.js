@@ -126,12 +126,27 @@ function findings(text, page) {
   return hits;
 }
 
+// The response times the owner set for Deckhand members (#578). Only these exact sentences are
+// allowed, and only on the membership page; tests/js/mcp-membership.test.js requires them there.
+const MEMBERSHIP_PAGE = 'mcp/membership/index.html';
+const MEMBERSHIP_PROMISES = [
+  'Questions about setup, inputs, units and error messages are answered within 1 business day.',
+  'A bug in Deckhand that is ours is fixed within 5 business days.',
+  'Every idea a member sends gets a reply within 24 hours.',
+  'An accepted idea is shipped within 7 days.',
+];
+
+function withoutMembershipPromises(text, page) {
+  if (page !== MEMBERSHIP_PAGE) return text;
+  return MEMBERSHIP_PROMISES.reduce((rest, promise) => rest.split(promise).join(' '), text);
+}
+
 // Every built page, including those left out of the sitemap (404, redirect stubs): leaving a
 // page out of the sitemap does not keep it off the site.
 function scan(dir, pages = builtPages(dir)) {
   const failures = [];
   for (const page of pages) {
-    for (const hit of findings(renderedCopy(fs.readFileSync(path.join(dir, page), 'utf8')), page)) {
+    for (const hit of findings(withoutMembershipPromises(renderedCopy(fs.readFileSync(path.join(dir, page), 'utf8')), page), page)) {
       failures.push(`${page} — ${hit}`);
     }
   }
@@ -334,4 +349,13 @@ test('code samples are not read as copy', () => {
   const html = '<html><head><title>t</title></head><body><p>Sample data:</p>'
     + "<pre><code>'deadline': 'Within 7 days'</code></pre></body></html>";
   expect(findings(renderedCopy(html))).toEqual([]);
+});
+
+test('the membership response times are allowed on the membership page only, and in that wording only', () => {
+  for (const promise of MEMBERSHIP_PROMISES) {
+    expect(findings(withoutMembershipPromises(promise, MEMBERSHIP_PAGE), MEMBERSHIP_PAGE)).toEqual([]);
+    expect(findings(withoutMembershipPromises(promise, 'contact.html'), 'contact.html')).not.toEqual([]);
+  }
+  const other = 'You get results within 24 hours.';
+  expect(findings(withoutMembershipPromises(other, MEMBERSHIP_PAGE), MEMBERSHIP_PAGE)).not.toEqual([]);
 });

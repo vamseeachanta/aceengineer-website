@@ -7289,7 +7289,7 @@
         "Dry static column with linear temperature: liquid, condensate drop-out and flow are not covered; C7+ is refused.",
         "The range 1.2 <= Tpr <= 3, Ppr <= 30 is an assumed screening limit, not established as the Hall-Yarborough fit range; outside it a warning is given.",
         "The coefficient 0.01875 is the method coefficient, as in SoCalGas Gas Standard 224.070, section 4.3.1; 28.96 / (10.732 x 144) = 0.0187394 is 0.057 % lower and gives 1.06 psi (1.3e-4) more at the wellhead in the example.",
-        "Average-temperature, average-Z steps, second order: a requested step is halved until a half-step column agrees within 5e-7, so the wellhead pressure was within 5.1e-7 of an RK4 integration at 10 to 5000 ft steps on six columns; a column that never agrees is refused."
+        "Average-temperature, average-Z steps, second order: a requested step is halved until a half-step column agrees within 5e-7; a column that never agrees is refused. This is a check, not a bound. Against an RK4 integration at 10 to 5000 ft steps, 135 random columns inside the screening limits with temperature gradients up to 0.05 degF/ft were within 7e-7 (largest 6.7e-7); a steep 0.36 degF/ft column of 623 ft was 2.6e-6 high at 250 ft steps, where 2 and 4 steps agree by chance."
       ]
     },
     {

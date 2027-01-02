@@ -13,7 +13,8 @@ const AIR_MW = 28.96;
 const STEP_REL_TOL = 1e-12;
 const STEP_MAX_ITER = 100;
 // Column refinement: the wellhead pressure of n steps must agree with that of 2n steps to this fraction. The step is
-// second order, so the error of n steps is about 4/3 of that difference: under 7e-7 of the converged column.
+// second order, so once n is in the asymptotic range the error of n steps is about 4/3 of that difference (6.7e-7).
+// This is a check, not a bound: a coarse column can agree by chance (see known_limits).
 const COLUMN_REL_TOL = 5e-7;
 const COLUMN_MAX_STEPS = 65536;
 
@@ -283,8 +284,10 @@ module.exports = {
       'The coefficient 0.01875 is the method coefficient, as in SoCalGas Gas Standard 224.070, section 4.3.1; '
         + '28.96 / (10.732 x 144) = 0.0187394 is 0.057 % lower and gives 1.06 psi (1.3e-4) more at the wellhead in the example.',
       'Average-temperature, average-Z steps, second order: a requested step is halved until a half-step column agrees '
-        + 'within 5e-7, so the wellhead pressure was within 5.1e-7 of an RK4 integration at 10 to 5000 ft steps on six columns; '
-        + 'a column that never agrees is refused.',
+        + 'within 5e-7; a column that never agrees is refused. This is a check, not a bound. Against an RK4 integration '
+        + 'at 10 to 5000 ft steps, 135 random columns inside the screening limits with temperature gradients up to '
+        + '0.05 degF/ft were within 7e-7 (largest 6.7e-7); a steep 0.36 degF/ft column of 623 ft was 2.6e-6 high at '
+        + '250 ft steps, where 2 and 4 steps agree by chance.',
     ],
   },
   catalog: {

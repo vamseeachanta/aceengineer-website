@@ -13,8 +13,8 @@
  * integration itself is checked against `rk4`: an independent fourth-order Runge-Kutta integration of the same ODE,
  * dp/dz = -0.01875 gamma_g p / (Z T_R) with Z from bisection on the Hall-Yarborough function, at 2,000 and 4,000
  * steps (the two agree to 1e-12). Written in Python for review round 2, not derived from this tool.
- * A requested step is refined until a half-step column agrees within 5e-7 (review round 3), so the pressure stays
- * within 7e-7 of `rk4` at every step.
+ * A requested step is refined until a half-step column agrees within 5e-7 (review round 3). On these golden columns
+ * the pressure stays within 7e-7 of `rk4` at every step; the check is not a bound (review round 4, below).
  */
 const { server, TOOLS } = require('./mcp-tools/_helpers');
 
@@ -88,6 +88,26 @@ describe('shut_in_wellhead_pressure', () => {
     expect(coarse.warnings.join(' ')).toMatch(/requested step of 5000 ft did not converge; the column was refined to \d+ steps/);
     // The default 100 ft step gave 1797.540250 (4.8e-6 high) before the refinement.
     rel(ok(args).result.wellhead_pressure_psia, RK4, 7e-7);
+  });
+
+  // Review round 4, point 1: the 5e-7 half-step check is not a bound. rk4 values at 400/800 and 1,000/2,000 steps
+  // (agree within 1e-14): methane 1869.400768 psia (the second reader found 5.39e-7 at a 1000 ft step), steep column
+  // 2420.202984 psia, where 2 and 4 steps agree within 3.9e-7 but 2 steps are 2.58e-6 high.
+  test('the refinement check is not a bound: stated accuracy matches a natural and a steep column (review round 4, point 1)', () => {
+    const methane = { composition: { C1: 1 }, p_bh_psia: 2000, t_bh_f: 120, t_s_f: 70, tvd_ft: 3000 };
+    for (const step of [10, 100, 250, 1000, 5000]) rel(ok({ ...methane, step_ft: step }).result.wellhead_pressure_psia, 1869.400768, 7e-7);
+    const steep = { composition: { CO2: 7.383, C6: 4.195, iC5: 9.28, C1: 59.587386 }, p_bh_psia: 2470.3, t_bh_f: 360, t_s_f: 135.7, tvd_ft: 623 };
+    const r = ok({ ...steep, step_ft: 250 });
+    expect(r.result.column_steps).toBe(2);
+    expect(r.warnings).toEqual([]);
+    const gap = (r.result.wellhead_pressure_psia - 2420.202984) / 2420.202984;
+    expect(gap).toBeGreaterThan(2.5e-6);
+    expect(gap).toBeLessThan(2.7e-6);
+    const limit = tool.evidence.known_limits.join(' ');
+    expect(limit).toMatch(/This is a check, not a bound/);
+    expect(limit).toMatch(/0\.05 degF\/ft were within 7e-7 \(largest 6\.7e-7\)/);
+    expect(limit).toMatch(/0\.36 degF\/ft column of 623 ft was 2\.6e-6 high/);
+    expect(limit).not.toMatch(/5\.1e-7|six columns/);
   });
 
   test.each([10, 50, 100, 250, 5000])('pure CO2 below its critical temperature is refused at a %i ft step', step => {

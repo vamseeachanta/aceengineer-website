@@ -62,7 +62,7 @@ PAGES = {
     "D": ("lng-series-appendix-d-method-limits-and-sources", "Appendix D"),
 }
 PARTS = (
-    ("1", "One LNG export terminal in one picture: what it costs, what it earns and when it pays back"),
+    ("1", "LNG export terminal: cost, income and payback"),
     ("2", "What an LNG export terminal costs per tonne of capacity"),
     ("3", "What gets an LNG terminal built: buyers, permits, lenders and builders"),
     ("4", "Where US LNG goes and what one cargo is worth"),
@@ -1397,10 +1397,14 @@ def info_blocks(model: dict, econ: dict, trade: dict, ranges: tuple) -> dict[str
             f"Typical 10 mtpa plant at USD {num(model['typical']['total_usd_bn'])} billion, with 90% of output under contract and operations and maintenance at USD 0.81 per MMBtu {R(128)}. Fees: the lowest and highest at Sabine Pass {R(129)} and the IGU assumption {R(121)}. "
             f"The calculation assumes full recovery of gas and fuel costs and an 8% discount rate. No tax, interest or time to build. Calculation: {R(101)}; workings in {link('C', 'Table C2', '#table-c2')}."),
     }
-    return {
-        f"fig-info-{n}": figure("1", svg, title, caption).replace('<figure id="figure-1">', '<figure id="figure-1" class="info-fig">')
-        for n, ((title, svg), caption) in captions.items()
-    }
+    # Part 1 carries its infographic in an appendix after three main-text figures (article standard).
+    number = {1: "4"}
+    out = {}
+    for n, ((title, svg), caption) in captions.items():
+        k = number.get(n, "1")
+        svg = svg.replace(">Figure 1. ", f">Figure {k}. ", 1)
+        out[f"fig-info-{n}"] = figure(k, svg, title, caption).replace(f'<figure id="figure-{k}">', f'<figure id="figure-{k}" class="info-fig">')
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -1449,25 +1453,20 @@ def relabel(html: str, page: str) -> str:
     return "".join(out)
 
 
-ICON = '<svg class="ic" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="ic-ring" cx="22" cy="22" r="19.5"/><g class="ic-g">{}</g></svg>'
-DOT, ARROW = '<circle class="ic-fill" cx="22" cy="22" r="9"/>', '<path d="M14 22h15M24 17l5 5-5 5"/>'
-
-
 def road_map(page: str) -> str:
-    """The series road map at the foot of each part."""
-    def cell(cls, icon, head, items):
-        return (f'<li class="rm-c {cls}"><div class="rm-h">{ICON.format(icon)}<p class="rm-k"><strong>{head}</strong></p></div>\n<ul>'
-                + "\n".join(items) + "</ul></li>")
-    now = [f'<li aria-current="page">Part {n}: {title}{"" if title.endswith("?") else "."}</li>' for n, title in PARTS if n == page]
-    others = [f'<li><a href="{PAGES[n][0]}.html">Part {n}: {title}</a></li>' for n, title in PARTS if n != page]
-    later = [f"<li>Part {n}: {title}; {state}.</li>" for n, title, state in LATER]
+    """The series road map at the foot of each part: the shared series map (docs/article-parts.md),
+    then the parts still to come and the appendix pages."""
+    rows = [{"label": title, **({"current": True} if n == page else {"href": f"/blog/{PAGES[n][0]}.html"})}
+            for n, title in PARTS]
+    head = "Next in this series" if page == "1" else "LNG export terminals: the series"
+    data = json.dumps({"title": head, "rows": rows}, ensure_ascii=False)
+    later = "\n".join(f"<li>Part {n}: {title}; {state}.</li>" for n, title, state in LATER)
     apps = " · ".join(f'<a href="{PAGES[k][0]}.html">Appendix {k}: {title}</a>' for k, title in APPENDICES)
-    head = "Next in this series" if page == "1" else "The other parts"
     return (
-        '<section class="rm smap" id="road" aria-labelledby="road-h">\n'
-        f'<h2 id="road-h">{"Next in this series" if page == "1" else "LNG export terminals: the series"}</h2>\n<ol class="rm-row">\n'
-        + "\n".join((cell("rm-now", DOT, "This part", now), cell("rm-next", ARROW, head, others), cell("rm-next", ARROW, "Later", later)))
-        + f'\n</ol>\n<p class="rm-cat"><strong>The details.</strong> {apps}</p>\n</section>'
+        '<section class="rm smap" id="road">\n'
+        f'<script type="application/json" data-article-part="series">\n{data}\n</script>\n'
+        f'<p class="rm-cat"><strong>Later.</strong></p>\n<ul class="rm-later">\n{later}\n</ul>\n'
+        f'<p class="rm-cat"><strong>The details.</strong> {apps}</p>\n</section>'
     )
 
 

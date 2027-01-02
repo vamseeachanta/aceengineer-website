@@ -44,7 +44,7 @@ const titles = (key, fig) => Array.from(articles[key].querySelectorAll(`#${fig} 
 // Text a reader reads in a part: no figures, tables, road map, sources or fixed lines.
 const bodyWords = article => {
   const copy = article.cloneNode(true);
-  copy.querySelectorAll('figure, .tbl-scroll, .smap, h1, .label, .small, .series-line, .signoff, .follow, [aria-labelledby="references"], a[href^="#ref-"]')
+  copy.querySelectorAll('figure, .part-fig, details.ap-appendix, #appendices, .tbl-scroll, .smap, h1, .label, .small, .series-line, .signoff, .follow, [aria-labelledby="references"], a[href^="#ref-"]')
     .forEach(node => node.remove());
   return copy.textContent.trim().split(/\s+/).filter(word => /\w/.test(word)).length;
 };
@@ -55,11 +55,13 @@ test('each part keeps the agreed size: words, figures, one infographic first', (
     const words = bodyWords(article);
     const [lo, hi] = key === '1' ? [400, 700] : [500, 900];
     expect({ key, ok: words >= lo && words <= hi, words }).toEqual({ key, ok: true, words });
-    const figures = article.querySelectorAll('figure');
+    // Main text only: appendix folds hold the detail (article standard of 1 Jan 2027).
+    const figures = [...article.querySelectorAll('figure:not(.ap), .part-fig')].filter(f => !f.closest('details'));
     expect(figures.length).toBeGreaterThanOrEqual(1);
     expect(figures.length).toBeLessThanOrEqual(3);
     expect(article.querySelectorAll('table').length).toBeLessThanOrEqual(1);
-    expect(article.querySelector('.answer + figure svg.info')).toBe(figures[0].querySelector('svg'));
+    if (key === '1') expect(article.querySelector('.answer + #figure-1 .ap-range')).not.toBeNull();
+    else expect(article.querySelector('.answer + figure svg.info')).toBe(figures[0].querySelector('svg'));
   }
 });
 
@@ -244,10 +246,12 @@ test('the maps, Table B1 and Table B2 agree with the exported map layers', () =>
 test('each part lists the series, marks itself and links the other parts and every appendix', () => {
   for (const key of PARTS) {
     const map = articles[key].querySelector('#road');
-    expect(map.querySelector('.rm-now [aria-current="page"]').textContent).toMatch(new RegExp(`^Part ${key}: `));
-    const parts = Array.from(map.querySelectorAll('.rm-c li'), li => Number(li.textContent.match(/^Part (\d):/)[1]));
-    expect(parts.sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    const links = Array.from(map.querySelectorAll('a'), a => a.getAttribute('href'));
+    // The shared series map (docs/article-parts.md) numbers the published parts; later parts follow as text.
+    expect(map.querySelector('.ap-series [aria-current="page"]').textContent).toMatch(new RegExp(`^${key} `));
+    const shown = Array.from(map.querySelectorAll('.ap-series li'), li => Number(li.textContent.match(/^(\d) /)[1]));
+    const later = Array.from(map.querySelectorAll('.rm-later li'), li => Number(li.textContent.match(/^Part (\d):/)[1]));
+    expect([...shown, ...later]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    const links = Array.from(map.querySelectorAll('a'), a => a.getAttribute('href').replace(/^\/blog\//, ''));
     expect(links.sort()).toEqual(Object.entries(PAGES).filter(([k]) => k !== key).map(([, slug]) => `${slug}.html`).sort());
   }
   expect(articles['1'].querySelector('#road h2').textContent).toBe('Next in this series');
@@ -257,10 +261,11 @@ test('house format: masthead line, tagline, one-line answer and sign-off', () =>
   for (const article of Object.values(articles)) {
     expect(article.querySelector('h1 + .masthead-line').textContent).toMatch(/^The Deckhand Chronicles is the AceEngineer newsletter/);
     expect(article.querySelector('.tagline').textContent).toBe('Make engineering enjoyable again');
-    expect(article.querySelector('#road + .signoff').textContent).toBe('Revised 30 Dec 2026');
+    expect(article.querySelector('#road + .signoff').textContent).toBe(article === articles['1'] ? 'Revised 1 Jan 2027' : 'Revised 30 Dec 2026');
     expect(article.querySelector('#improve').textContent).toBe('Continual improvement');
   }
-  for (const key of PARTS) expect(articles[key].querySelector('.tagline + .answer + .info-fig + .series-line')).not.toBeNull();
+  for (const key of PARTS.filter(k => k !== '1')) expect(articles[key].querySelector('.tagline + .answer + .info-fig + .series-line')).not.toBeNull();
+  expect(articles['1'].querySelector('.tagline + .answer + #figure-1 + .series-line')).not.toBeNull();
 });
 
 test('figures and tables are numbered in page order and every link inside the series resolves', () => {
@@ -268,12 +273,14 @@ test('figures and tables are numbered in page order and every link inside the se
   for (const [key, article] of Object.entries(articles)) {
     const prefix = PARTS.includes(key) ? '' : key;
     for (const [tag, kind] of [['figure', 'Figure'], ['table', 'Table']]) {
-      const ids = Array.from(article.querySelectorAll(tag), el => el.id);
+      // Shared article parts sit in a wrapper that carries the number; the part's own <figure> has none.
+      const ids = Array.from(article.querySelectorAll(tag === 'figure' ? 'figure:not(.ap), .part-fig' : tag), el => el.id);
       expect(ids).toEqual(ids.map((_, i) => `${tag}-${prefix.toLowerCase()}${i + 1}`));
       ids.forEach((id, i) => {
         const label = new RegExp(`^${kind} ${prefix}${i + 1}\\. `);
         const el = article.querySelector(`#${id}`);
-        const heads = tag === 'figure' ? [el.querySelector('.fig-title'), el.querySelector('svg title')] : [el.querySelector('caption')];
+        const heads = el.classList.contains('part-fig') ? [el.querySelector('figcaption')]
+          : tag === 'figure' ? [el.querySelector('.fig-title'), el.querySelector('svg title')] : [el.querySelector('caption')];
         for (const head of heads) expect(head.textContent).toMatch(label);
       });
     }
@@ -307,7 +314,12 @@ test('every source cited is listed, every listed source is cited, and Appendix D
 });
 
 test('the series has no en or em dashes', () => {
-  for (const article of Object.values(articles)) expect(article.textContent).not.toMatch(/[\u2013\u2014]/);
+  // The shared range part writes its own low–high en dash; the article copy has none.
+  for (const article of Object.values(articles)) {
+    const copy = article.cloneNode(true);
+    copy.querySelectorAll('.ap').forEach(node => node.remove());
+    expect(copy.textContent).not.toMatch(/[\u2013\u2014]/);
+  }
 });
 
 test('Figure A1 is labelled as construction (capital) cost and points to the operating cost section', () => {
@@ -567,4 +579,19 @@ test('Figure A2 labels every completed project even when growth values coincide'
   const plot = articles.A.querySelector('#figure-a2');
   const labels = [...plot.querySelectorAll('text.c-halo')].map(label => label.textContent);
   expect(labels.sort()).toEqual(titles('A', 'figure-a2').map(title => title.split(':')[0]).sort());
+});
+
+test('Part 1 range bars carry the payback and cost-growth results as run', () => {
+  const bars = id => Array.from(articles['1'].querySelectorAll(`#${id} .ap-range li > span:first-child`), li => li.textContent);
+  const years = econ.payback.map(p => p.simple_years);
+  const cash = econ.payback.find(p => p.fee_usd_per_mmbtu === 2.75).annual_cash_usd / 1e9;
+  const { typical, overrun } = model;
+  const r = v => Math.round(v);
+  expect(bars('figure-1')).toEqual([
+    expect.stringContaining(`${r(Math.min(...years))}–${r(Math.max(...years))} years · Median ${r(years[1])} years`),
+    expect.stringContaining(`${r(typical.low_usd_bn / cash)}–${r(typical.high_usd_bn / cash)} years · Median ${r(typical.total_usd_bn / cash)} years`),
+  ]);
+  const growth = set => { const v = Object.values(overrun[set].growth_pct); return `${Math.min(...v)}–${Math.max(...v)} % · Median ${overrun[set].quantiles.P50} %`; };
+  expect(bars('figure-3')).toEqual([expect.stringContaining(growth('north_america')), expect.stringContaining(growth('outside_north_america'))]);
+  expect(articles['1'].querySelector('#appendix-g').parentElement.textContent).toContain('Screening result. Verify with a qualified engineer before use.');
 });

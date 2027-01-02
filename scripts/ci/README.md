@@ -19,9 +19,24 @@ Run `npm run build` and `npm run test:visual -- --list --reporter=list` for the 
 
 ## Caches
 
-Main saves the official Playwright image with its browsers and fonts. Runners pull the image on a cache miss. The offline site cache uses the runner platform, Node version, UTC day and last commit affecting build inputs. The date covers capability timestamps and the revision covers sitemap history. The JavaScript, Python and visual jobs share one build artifact. MCP parity runs independently.
+Main saves the official Playwright image with its browsers and fonts. Runners pull the image on a cache miss. The offline site cache uses the runner platform, Node version, UTC day and last commit affecting build inputs. The date covers capability timestamps and the revision covers sitemap history. Python and visual jobs share the build job's artifact. Each JavaScript shard starts with the build job, restores the same cache key and builds on a miss. Only the build job saves the cache. MCP parity runs independently.
 
 Across three local trials, the median offline build took 3.07 seconds. Restoring the same files from a local Zstandard tar archive took 0.06 seconds. Directory comparisons matched in every trial. These times exclude dependency setup and network transfer. Hosted cache savings are not established.
+
+## JavaScript alongside the build, 25 December 2026
+
+Starting both Jest shards with the build job gives an estimated PR median of **149 s**, against **170 s** measured. The hosted median after this change is not established.
+
+The sample is all 23 completed PR runs of `ci.yml` with the cache, selected visual checks and two Jest shards, from [run 50959990355](https://github.com/vamseeachanta/aceengineer-website/actions/runs/50959990355) on 22 December through [run 51729693316](https://github.com/vamseeachanta/aceengineer-website/actions/runs/51729693316) on 25 December. Each run had a distinct head and one attempt. Every run missed the site cache. A JavaScript shard finished last in 19 runs and Playwright in 4. The first shard waited a median of 44 s to start. The build step took 4–6 s.
+
+| PR runs | Median (s) | Range (s) |
+|---|---:|---:|
+| Measured, creation to completion | 170 | 130–284 |
+| Estimate with JavaScript starting immediately | 149 | 112–254 |
+
+For each shard, take the end of the build job's cache step after workflow creation. Add the shard's own `npm ci` time, the build step time on a miss, and the time from the end of the shard's artifact download to its completion. Take the latest finish among this and the unchanged jobs, then add the run's original 0–1 s closing delay. The median per-run saving is 21 s. Playwright then sets the end of most runs. The estimate assumes the shard runner starts as soon as the build runner. Each shard now spends one full-history checkout and one build step more, and no artifact download.
+
+Before #504 and #506, with a single Jest job and the full Playwright suite on every PR, 30 runs from [run 50663399094](https://github.com/vamseeachanta/aceengineer-website/actions/runs/50663399094) through [run 50732232295](https://github.com/vamseeachanta/aceengineer-website/actions/runs/50732232295) had a measured median of 187.5 s. The same method estimated 152.5 s for starting JavaScript immediately. That schedule no longer exists.
 
 ## Main health
 
@@ -47,8 +62,8 @@ For pull requests alone, `ci.yml` finished 22 runs with a median of 149 seconds 
 ## Jest duration balancing
 
 CI uses two duration-balanced shards and the full discovery from package.json.
-The CI configuration removes only the local build prerequisite, since CI shares
-one offline build. Registry, claims and SEO gates run once on the first shard.
+The CI configuration removes only the local build prerequisite, since each CI
+shard builds or restores the offline site first. Registry, claims and SEO gates run once on the first shard.
 The coverage guard compares normal Jest discovery with both shard listings and
 fails for missing, extra or duplicate files. Python and docs selection is unchanged.
 

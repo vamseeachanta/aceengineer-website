@@ -10,7 +10,7 @@ def test_jest_workflow_runs_full_partition():
     jobs = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text(encoding='utf-8'))['jobs']
     js = jobs['javascript']
     assert js['strategy'] == {'fail-fast': False, 'matrix': {'shard': [1, 2]}}
-    assert js['needs'] == 'build'
+    assert 'needs' not in js  # shards build alongside the build job (#500)
     steps = {step['name']: step for step in js['steps']}
     guard = steps['Check Jest shard coverage']
     assert guard['if'] == 'matrix.shard == 1'

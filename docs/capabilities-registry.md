@@ -75,14 +75,17 @@ is enforced in CI by [C7](https://github.com/vamseeachanta/aceengineer-website/i
 ### Figures must come from the registry
 
 `npm run check:provenance` (`scripts/check-capability-provenance.js`) reads the built pages
-under `dist/capabilities/`. CI runs it through the `capability-provenance` Jest project. It
-works offline from the committed snapshots. A page fails when:
+under `dist/capabilities/`. CI runs it offline against committed snapshots through the
+`capability-provenance` Jest project.
 
-- a table, SVG chart or inline script holds 10 or more figures that differ from what the
-  registered snapshot renders to. One changed cell is enough to fail a registered table;
-- a Dataset `distribution.contentUrl` is not a registered dataset, is not that page's
-  dataset, or has no snapshot under `data/hf-cache/`;
-- a live, dataset-backed capability has no page, or its page has no `contentUrl`.
+- Tables, SVG charts and inline data blocks with 10 or more figures must match their
+  source. Measurements count with or without a space before the unit. A table must
+  preserve cell text, `colspan` and `rowspan` so values stay under the right headings.
+  Registered charts must preserve the rendered SVG elements, attributes and labels.
+- Each Dataset `distribution.contentUrl` must identify a registered dataset with a
+  snapshot under `data/hf-cache/`. On a detail page it must belong to that capability.
+  The check includes nested Datasets and values in arrays and JSON-LD `@set` objects.
+- Every live, dataset-backed capability needs a page with a `contentUrl`.
 
 To fix a failure, publish the data to Hugging Face and register it. Do not paste it into the
 page. Two pages are built outside the registry tables, and each is compared with its own
@@ -90,9 +93,9 @@ snapshot: `dc-drilldown.html` (`dc_bores`) and the chart on `dc-qaqc-hub.html`
 (`dc_development_summary`). After a refresh changes `delta_days`, update that chart in
 `scripts/templates/dc-qaqc-hub.html`.
 
-The check does not cover figures in sentences and tiles, blocks of fewer than 10 figures,
-figures in a separate `.js` file, or pages outside `/capabilities/`. Run it on a default
-build: with `HF_FETCH=1` the pages can be newer than the snapshots.
+The hub delta chart is required and checked at any figure count. The check skips figures
+in sentences, tiles and separate `.js` files, and pages outside `/capabilities/`. Run it
+on a default build. With `HF_FETCH=1` the pages can be newer than the snapshots.
 
 ## Data refresh (C2)
 

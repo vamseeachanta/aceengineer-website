@@ -69,6 +69,14 @@ test('the source list keeps all 119 references', () => {
   expect(docs.get(APPENDICES[0]).querySelectorAll('#references li[id^="ref-"]')).toHaveLength(119);
 });
 
+test('the December revision identifies the announced capacities and the scope of the Kenya figure', () => {
+  const notes = docs.get(APPENDICES[0]).getElementById('revisions');
+  expect(notes.textContent).not.toContain('no source that could be opened gives them');
+  expect(notes.querySelector('a[href*="w.media/indias-hyperscale-ambitions"]').textContent).toMatch(/1,000 MW.*Jamnagar/);
+  expect(notes.querySelector('a[href*="tomshardware.com/tech-industry/microsofts-1-billion-kenya"]').textContent)
+    .toMatch(/100 MW.*first phase.*Kenya/);
+});
+
 test('inline infographics match the generated files', () => {
   PARTS.forEach((file, i) => {
     const inline = source(file).match(/<!-- infographic:start -->\n([\s\S]*?)<!-- infographic:end -->/);

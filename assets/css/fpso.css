@@ -1,0 +1,106 @@
+.field-guide {
+  width: min(1120px, 94%);
+  margin: 32px auto 52px;
+  font: 17px/1.5 var(--font-body);
+}
+.field-guide a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.field-guide a:hover { color: var(--teal-ink); }
+.field-guide h1 { font: bold clamp(32px, 4vw, 46px)/1.1 var(--font-ui); margin: 12px 0; }
+.field-guide header p { font-size: 19px; margin-bottom: 24px; }
+.field-guide .field-links { margin: 0; font: 600 14px/1.5 var(--font-ui); color: var(--muted); }
+.field-links a { margin-right: 6px; }
+.field-links a + a { margin-left: 6px; }
+.field-guide figure { margin: 0; scroll-margin-top: 12px; }
+.field-guide figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--navy-deep);
+  color: white;
+  font: 600 16px/1.4 var(--font-ui);
+}
+.field-guide figcaption span { font-weight: 400; color: #b9e7ec; font-size: 14px; }
+.field-map { width: 100%; position: relative; aspect-ratio: 1120/480; min-height: 310px; }
+.field-map svg { position: absolute; width: 100%; height: 100%; border-radius: 0 0 var(--radius) var(--radius); }
+.field-map svg a:hover { filter: brightness(1.25); }
+.field-map .pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  padding: 5px 12px 5px 5px;
+  border-radius: 24px;
+  border: 1px solid var(--navy);
+  background: white;
+  font: bold clamp(13px, 1.4vw, 16px)/1.1 var(--font-ui);
+  box-shadow: 0 2px 4px #08233840;
+  text-decoration: none;
+  text-align: center;
+  white-space: nowrap;
+}
+.field-map .pin:is(:focus, :hover) { color: var(--navy-deep); outline: 3px solid #ffa129; background: #fff7dd; }
+.pin span, .field-part h2 span {
+  flex: none;
+  margin-right: 7px;
+  text-align: center;
+  font: bold 14px/24px var(--font-ui);
+  width: 24px;
+  border-radius: 50%;
+  color: white;
+  background: var(--teal-ink);
+}
+.pin-well { left: 84.6%; top: 64%; }
+.pin-flowline { left: 70%; top: 75%; }
+.pin-manifold { left: 54.6%; top: 68%; }
+.pin-riser { left: 34%; top: 69%; }
+.pin-mooring { left: 12.5%; top: 56.7%; }
+.pin-deck { left: 32.6%; top: 9%; }
+.pin-hull { left: 41.25%; top: 54%; }
+.pin-offloading { left: 63%; top: 9%; }
+.pin-tanker { left: 84%; top: 9%; }
+.field-note { margin: 14px 0 23px; color: var(--muted); font: 15px/1.5 var(--font-ui); }
+.field-part {
+  border-top: 1px solid var(--hairline);
+  display: grid;
+  grid-template-columns: 28% 1fr auto;
+  gap: 4%;
+  padding: 24px 12px;
+  scroll-margin-top: 16px;
+}
+.field-part:target { background: var(--tint); box-shadow: inset 4px 0 var(--teal-deep); }
+.field-guide h2 { display: flex; align-items: center; margin: 0 0 10px; font: 700 23px/1.25 var(--font-ui); }
+.field-part h2 span { width: 28px; line-height: 28px; margin-right: 10px; }
+.field-part ul { list-style: none; padding: 0; margin: 0; min-width: 0; }
+.field-part li + li { margin-top: 16px; }
+.field-answer { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 18px; }
+.field-answer a { font: 600 15px/1.6 var(--font-mono); overflow-wrap: anywhere; }
+.field-answer strong { font: 700 16px/1.5 var(--font-ui); color: var(--teal-ink); }
+.field-back { font: 14px/2 var(--font-ui); align-self: start; }
+.field-end { padding: 22px 12px; border-top: 1px solid var(--hairline); }
+@media (max-width: 800px) {
+  .field-guide { margin-top: 18px; }
+  .field-map .pin { white-space: normal; padding: 5px 8px; min-height: 32px; justify-content: center; }
+  .pin span { display: none; }
+  .pin-riser { left: 31%; top: 72%; }
+  .field-part { display: block; padding: 18px 12px; }
+  .field-back { display: inline-block; margin-top: 12px; }
+  .field-guide header p:not(.field-links) { font-size: 17px; margin-bottom: 18px; }
+}
+@media (max-width: 600px) {
+  .field-guide figcaption { display: block; padding: 9px 12px; font-size: 14px; }
+  .field-guide figcaption span { display: block; font-size: 12px; }
+  .field-map .pin { width: 22%; font-size: clamp(12px, 3vw, 13px); padding: 4px 2px; overflow-wrap: normal; }
+  .field-map .pin-mooring { width: 26%; left: 14%; }
+  .field-map .pin-deck { width: 26%; left: 32%; }
+  .field-map .pin-offloading { width: 24%; left: 60%; }
+  .field-map .pin-well, .field-map .pin-riser { width: 15%; }
+  .pin-hull { left: 41%; }
+  .pin-riser { left: 29%; }
+  .field-map .pin-tanker { width: 24%; left: 86%; }
+  .pin-manifold { left: 50%; }
+  .pin-flowline { top: 76%; left: 73%; }
+  .pin-well { left: 86%; }
+  .field-guide .field-links { font-size: 13px; }
+}

@@ -295,6 +295,10 @@ async function processFile(filePath) {
   if (locals.mcp === undefined) {
     locals.mcp = mcpPageLocals();
   }
+  if (relativePath === path.join('mcp', 'fpso.html')) {
+    const { loadTools } = require('./mcp-server/catalog');
+    locals.fpso = require('./scripts/mcp/fpso').renderField(loadTools());
+  }
   if (locals.sloshingAssetPath === undefined && _sloshingRelease) {
     locals.sloshingAssetPath = _sloshingRelease.assetPath;
   }

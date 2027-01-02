@@ -273,6 +273,14 @@ describe('cooling loop checks', () => {
     expect(main.querySelector('.summary').textContent).toContain('there is no margin');
   });
 
+  test('a junction at its limit in floating point (28 + 0.07 x 1,100 = 105 °C) prints within limit', () => {
+    const main = report(name, { branches, supply_temp_c: 23, target_dt_c: 5,
+      coldplate_thermal_resistance_c_per_w: 0.07, chip_power_w: 1100, junction_limit_c: 105 });
+    expect(main.querySelector('.verdict').textContent).toBe('Within limit');
+    expect(main.querySelector('figure').textContent).toMatch(/105 °C against junction limit 105 °C.*within limit/s);
+    expect(main.querySelector('.summary').textContent).toContain('there is no margin');
+  });
+
   test('a hot junction cannot be hidden by a pump that meets demand', () => {
     const main = report(name, { branches, ...thermal, pump_curve: [[0, 300], [300, 0]] });
     expect(main.querySelector('.verdict').textContent).toBe('Limit exceeded');

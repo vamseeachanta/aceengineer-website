@@ -321,6 +321,8 @@ function compute(a) {
   } else if (rCp !== undefined && a.chip_power_w !== undefined) {
     tj = tRet + rCp * a.chip_power_w;
     if (a.junction_limit_c !== undefined) {
+      // A junction within rounding of its limit (28 + 0.07 x 1,100 = 105.00000000000001) sits on it: zero headroom passes.
+      if (isClose(tj, a.junction_limit_c)) tj = a.junction_limit_c;
       headroom = a.junction_limit_c - tj;
       if (headroom < 0) flags.push(`junction ${tj.toFixed(1)} degC exceeds the ${a.junction_limit_c.toFixed(1)} degC limit`);
     } else {
@@ -431,7 +433,7 @@ module.exports = {
         + 'm = 100000 / (4179.26 x 10) = 2.39277 kg/s, Q = 2.39277 / 994.033 = 2.40713e-3 m3/s (144.43 L/min); '
         + 'per branch V = 1.20357e-3 / 4.90874e-4 = 2.45188 m/s, Re = 994.033 x 2.45188 x 0.025 / 0.000719126 = 84,730; '
         + 'Colebrook-White f = 0.0189176; rho V^2/2 = 2,987.93 Pa; friction 0.0189176 x 400 x 2,987.93 = 22.610 kPa, '
-        + 'K 5 x 2,987.93 = 14.940 kPa, loop drop 37.549 kPa; class W32 for 30 degC. The tool values. '
+        + 'K 5 x 2,987.93 = 14.940 kPa, loop drop 37.549 kPa; class W32 for 30 degC. The tool agrees. '
         + 'Every other output equals digitalmodel thermal.liquid_cooling_loop.liquid_cooling_loop_screen on main (parity). '
         + 'No published worked example is pinned.',
     },

@@ -102,6 +102,26 @@ describe('liquid_cooling_loop_screen', () => {
     expect(entry.known_limits).toContainEqual(expect.stringMatching(/Re 2300.*can prevent.*residual exceeds.*tolerance/i));
   });
 
+  test.each([
+    // 23 + 5 = 28 degC return; 28 + 0.07 x 1,100 = 28 + 77 = 105 degC, which is 105.00000000000001 in floating point.
+    [23, 0.07, 1100, 105],
+    // 20 + 5 = 25 degC return; 25 + 0.14 x 700 = 25 + 98 = 123 degC.
+    [20, 0.14, 700, 123],
+  ])('a junction exactly at its limit (supply %i degC, R %d, P %i W) has zero headroom and passes', (supply, rCp, power, limit) => {
+    const loop = ok({ ...tool.example, branches: tool.example.branches.slice(0, 1), supply_temp_c: supply, target_dt_c: 5,
+      coldplate_thermal_resistance_c_per_w: rCp, chip_power_w: power, junction_limit_c: limit });
+    expect(loop.result.junction_temp_c).toBe(limit);
+    expect(loop.result.junction_headroom_k).toBe(0);
+    expect(loop.warnings.join(' ')).not.toMatch(/exceeds/);
+    const report = call('write_report', { results: [loop] }).structuredContent.result;
+    for (const text of [report.markdown, report.html]) expect(text).not.toContain('at least one check failed');
+    // A real excess of 1e-4 K is still flagged.
+    const hot = ok({ ...tool.example, branches: tool.example.branches.slice(0, 1), supply_temp_c: supply, target_dt_c: 5,
+      coldplate_thermal_resistance_c_per_w: rCp, chip_power_w: power, junction_limit_c: limit - 0.0001 });
+    expect(hot.result.junction_headroom_k).toBeLessThan(0);
+    expect(hot.warnings.join(' ')).toMatch(/exceeds/);
+  });
+
   test('reports flag an unresolved equal-drop split at the Re 2300 jump', () => {
     const loop = ok({ ...tool.example, it_load_kw: 2.11,
       branches: [10, 20].map(length => ({ segments: [seg(length, 0.025)], k_factor: 0 })),

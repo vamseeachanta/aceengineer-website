@@ -125,7 +125,7 @@ Hand check of this example: m = 100000 / (4179.26 x 10) = 2.39277 kg/s and Q = 2
 An equal pressure drop across the branches establishes the flow split. The pump and junction checks depend on separate inputs.
 
 - With a pump curve, `write_report` shows whether the pump meets the required flow. A missing operating point leaves that check unresolved.
-- With a junction limit, `write_report` flags negative or unknown headroom. Zero headroom means the temperature equals the limit.
+- With a junction limit, `write_report` flags negative or unknown headroom. Zero headroom means the temperature equals the limit. A junction within a relative 1e-9 of the limit counts as on it, so 28 + 0.07 × 1,100 = 105 °C against a 105 °C limit gives zero headroom and passes.
 - The printable report compares pump flow with the required minimum and junction temperature with the supplied maximum. It plots only comparisons with both values available. The summary names each failed or unresolved check.
 
 The printable report shows temperature readings in °C and headroom in K. It uses [absolute temperatures in kelvin](https://www.nist.gov/pml/owm/si-units-temperature) for the junction ratio and percentage. For example, a 60 °C junction against an 85 °C limit has 25 K of headroom. The ratio is 333.15 / 358.15 = 0.9302 and the headroom is 100 × 25 / 358.15 = 6.98%.

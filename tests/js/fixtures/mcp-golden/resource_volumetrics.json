@@ -1,0 +1,245 @@
+{
+ "tool": "resource_volumetrics",
+ "review_basis": "Generated 2026-12-29 from worldenergydata at 942a0d741ad85c8913fe3f39bdba62bcd98c003a: reservoir.resource_estimation.run_resource_estimation and summarize_resources. Every compared number of the two result cases equals the Python engine within the tolerances of scripts/mcp-parity/cases-worldenergydata.json. Hand check of the second case: OOIP = 7758 x 1000 x 50 x 0.2 x (1 - 0.3) / 1.2 = 45,255,000 STB and recoverable oil 0.3 x OOIP = 13,576,500 STB at every percentile. Inputs are invented. The two refusals are a schema check and the range-order check.",
+ "cases": [
+  {
+   "label": "tool example: triangular area, pay and porosity, uniform recovery",
+   "arguments": {
+    "area_acres": [
+     800,
+     1000,
+     1500
+    ],
+    "net_pay_ft": [
+     30,
+     50,
+     70
+    ],
+    "porosity": [
+     0.15,
+     0.2,
+     0.25
+    ],
+    "water_saturation": [
+     0.3
+    ],
+    "oil_fvf_rb_per_stb": [
+     1.2
+    ],
+    "recovery_factor": [
+     0.2,
+     0.4
+    ]
+   },
+   "outcome": {
+    "result": {
+     "oil_in_place_stb": {
+      "p90_stb": 35294348.40220405,
+      "p50_stb": 48729073.08109073,
+      "p10_stb": 65722979.159152925,
+      "mean_stb": 49805211.66429734
+     },
+     "recoverable_stb": {
+      "p90_stb": 9497728.342367869,
+      "p50_stb": 14376298.251544494,
+      "p10_stb": 21278921.360220514,
+      "mean_stb": 14970810.884206159
+     },
+     "input_distributions": {
+      "area_acres": {
+       "distribution_form": "triangular",
+       "given_values": [
+        800,
+        1000,
+        1500
+       ]
+      },
+      "net_pay_ft": {
+       "distribution_form": "triangular",
+       "given_values": [
+        30,
+        50,
+        70
+       ]
+      },
+      "porosity": {
+       "distribution_form": "triangular",
+       "given_values": [
+        0.15,
+        0.2,
+        0.25
+       ]
+      },
+      "water_saturation": {
+       "distribution_form": "constant",
+       "given_values": [
+        0.3
+       ]
+      },
+      "oil_fvf_rb_per_stb": {
+       "distribution_form": "constant",
+       "given_values": [
+        1.2
+       ]
+      },
+      "recovery_factor": {
+       "distribution_form": "uniform",
+       "given_values": [
+        0.2,
+        0.4
+       ]
+      }
+     },
+     "draws": 10000,
+     "seed": 42,
+     "percentile_convention": "equalled or exceeded: P90 <= P50 <= P10",
+     "reserves_classification": "NOT_EVALUATED"
+    },
+    "warnings": [],
+    "references": [
+     "AAPG Wiki, Reserves estimation, Volumetric estimation: 7758 bbl per acre-ft",
+     "SPE PRMS (2018) probabilistic ranges as documented in worldenergydata docs/reference/petroleum-domain/reserves-classification.md"
+    ]
+   }
+  },
+  {
+   "label": "single values, closed form",
+   "arguments": {
+    "area_acres": [
+     1000
+    ],
+    "net_pay_ft": [
+     50
+    ],
+    "porosity": [
+     0.2
+    ],
+    "water_saturation": [
+     0.3
+    ],
+    "oil_fvf_rb_per_stb": [
+     1.2
+    ],
+    "recovery_factor": [
+     0.3
+    ]
+   },
+   "outcome": {
+    "result": {
+     "oil_in_place_stb": {
+      "p90_stb": 45255000,
+      "p50_stb": 45255000,
+      "p10_stb": 45255000,
+      "mean_stb": 45255000
+     },
+     "recoverable_stb": {
+      "p90_stb": 13576500,
+      "p50_stb": 13576500,
+      "p10_stb": 13576500,
+      "mean_stb": 13576500
+     },
+     "input_distributions": {
+      "area_acres": {
+       "distribution_form": "constant",
+       "given_values": [
+        1000
+       ]
+      },
+      "net_pay_ft": {
+       "distribution_form": "constant",
+       "given_values": [
+        50
+       ]
+      },
+      "porosity": {
+       "distribution_form": "constant",
+       "given_values": [
+        0.2
+       ]
+      },
+      "water_saturation": {
+       "distribution_form": "constant",
+       "given_values": [
+        0.3
+       ]
+      },
+      "oil_fvf_rb_per_stb": {
+       "distribution_form": "constant",
+       "given_values": [
+        1.2
+       ]
+      },
+      "recovery_factor": {
+       "distribution_form": "constant",
+       "given_values": [
+        0.3
+       ]
+      }
+     },
+     "draws": 10000,
+     "seed": 42,
+     "percentile_convention": "equalled or exceeded: P90 <= P50 <= P10",
+     "reserves_classification": "NOT_EVALUATED"
+    },
+    "warnings": [
+     "Oil in place is 45255000 STB in every draw, so the volume is deterministic: P90, P50 and P10 are the same value, equalled with probability 1 and exceeded with probability 0, not the 90, 50 and 10 % of their labels.",
+     "Recoverable oil is 13576500 STB in every draw, so the volume is deterministic: P90, P50 and P10 are the same value, equalled with probability 1 and exceeded with probability 0, not the 90, 50 and 10 % of their labels."
+    ],
+    "references": [
+     "AAPG Wiki, Reserves estimation, Volumetric estimation: 7758 bbl per acre-ft",
+     "SPE PRMS (2018) probabilistic ranges as documented in worldenergydata docs/reference/petroleum-domain/reserves-classification.md"
+    ]
+   }
+  },
+  {
+   "label": "refused: porosity in percent",
+   "arguments": {
+    "area_acres": [
+     1000
+    ],
+    "net_pay_ft": [
+     50
+    ],
+    "porosity": [
+     20
+    ],
+    "water_saturation": [
+     0.3
+    ],
+    "oil_fvf_rb_per_stb": [
+     1.2
+    ],
+    "recovery_factor": [
+     0.3
+    ]
+   },
+   "refused": "Input refused. porosity.0: must be at most 1, received 20. Enter a value from 0 to 1."
+  },
+  {
+   "label": "refused: most likely area above the high",
+   "arguments": {
+    "area_acres": [
+     800,
+     2000,
+     1500
+    ],
+    "net_pay_ft": [
+     50
+    ],
+    "porosity": [
+     0.2
+    ],
+    "water_saturation": [
+     0.3
+    ],
+    "oil_fvf_rb_per_stb": [
+     1.2
+    ],
+    "recovery_factor": [
+     0.3
+    ]
+   },
+   "refused": "Input refused. area_acres: low, most likely and high must be in order. Correct the inputs named above and call again."
+  }
+ ]
+}

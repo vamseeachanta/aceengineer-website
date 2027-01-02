@@ -1,0 +1,49 @@
+[
+  {
+    "id": "resource_volumetrics-1",
+    "question": "An oil reservoir covers 1,000 acres with 50 ft of net pay, porosity 0.20, water saturation 0.30 and a formation volume factor of 1.2 rb/STB. With a recovery factor of 0.30, what are the oil in place and the recoverable oil in stock-tank barrels?",
+    "tools": [
+      "resource_volumetrics"
+    ],
+    "recorded": [
+      {
+        "name": "resource_volumetrics",
+        "arguments": {
+          "area_acres": [
+            1000
+          ],
+          "net_pay_ft": [
+            50
+          ],
+          "porosity": [
+            0.2
+          ],
+          "water_saturation": [
+            0.3
+          ],
+          "oil_fvf_rb_per_stb": [
+            1.2
+          ],
+          "recovery_factor": [
+            0.3
+          ]
+        }
+      }
+    ],
+    "numbers": [
+      {
+        "source": "resource_volumetrics.result.oil_in_place_stb.p50_stb",
+        "value": 45255000,
+        "tolerance": 1
+      },
+      {
+        "source": "resource_volumetrics.result.recoverable_stb.p50_stb",
+        "value": 13576500,
+        "tolerance": 1
+      }
+    ],
+    "warning": [
+      "deterministic"
+    ]
+  }
+]

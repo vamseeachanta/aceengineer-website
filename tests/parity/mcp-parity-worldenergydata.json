@@ -15205,6 +15205,289 @@
     }
    ]
   },
+  "resource_volumetrics": {
+   "ported_from": [
+    "worldenergydata.reservoir.resource_estimation.run_resource_estimation",
+    "worldenergydata.reservoir.resource_estimation.summarize_resources"
+   ],
+   "outputs": {
+    "oil_in_place_stb.p90_stb": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same draws from the same Mersenne Twister stream and the same arithmetic order; the mean is a compensated sum in Node and an exact rational sum in Python"
+    },
+    "oil_in_place_stb.p50_stb": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same draws from the same Mersenne Twister stream and the same arithmetic order; the mean is a compensated sum in Node and an exact rational sum in Python"
+    },
+    "oil_in_place_stb.p10_stb": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same draws from the same Mersenne Twister stream and the same arithmetic order; the mean is a compensated sum in Node and an exact rational sum in Python"
+    },
+    "oil_in_place_stb.mean_stb": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same draws from the same Mersenne Twister stream and the same arithmetic order; the mean is a compensated sum in Node and an exact rational sum in Python"
+    },
+    "recoverable_stb.p90_stb": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same draws from the same Mersenne Twister stream and the same arithmetic order; the mean is a compensated sum in Node and an exact rational sum in Python"
+    },
+    "recoverable_stb.p50_stb": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same draws from the same Mersenne Twister stream and the same arithmetic order; the mean is a compensated sum in Node and an exact rational sum in Python"
+    },
+    "recoverable_stb.p10_stb": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same draws from the same Mersenne Twister stream and the same arithmetic order; the mean is a compensated sum in Node and an exact rational sum in Python"
+    },
+    "recoverable_stb.mean_stb": {
+     "rel": 1e-12,
+     "abs": 1e-06,
+     "basis": "same draws from the same Mersenne Twister stream and the same arithmetic order; the mean is a compensated sum in Node and an exact rational sum in Python"
+    },
+    "draws": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "seed": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    },
+    "reserves_classification": {
+     "rel": 0,
+     "abs": 0,
+     "basis": "exact: integer, string or boolean"
+    }
+   },
+   "cases": [
+    {
+     "label": "single values, closed form",
+     "arguments": {
+      "area_acres": [
+       1000
+      ],
+      "net_pay_ft": [
+       50
+      ],
+      "porosity": [
+       0.2
+      ],
+      "water_saturation": [
+       0.3
+      ],
+      "oil_fvf_rb_per_stb": [
+       1.2
+      ],
+      "recovery_factor": [
+       0.3
+      ]
+     },
+     "expected": {
+      "oil_in_place_stb.p90_stb": 45255000.0,
+      "oil_in_place_stb.p50_stb": 45255000.0,
+      "oil_in_place_stb.p10_stb": 45255000.0,
+      "oil_in_place_stb.mean_stb": 45255000.0,
+      "recoverable_stb.p90_stb": 13576500.0,
+      "recoverable_stb.p50_stb": 13576500.0,
+      "recoverable_stb.p10_stb": 13576500.0,
+      "recoverable_stb.mean_stb": 13576500.0,
+      "draws": 10000,
+      "seed": 42,
+      "reserves_classification": "NOT_EVALUATED"
+     }
+    },
+    {
+     "label": "tool example: triangular area, pay and porosity, uniform recovery",
+     "arguments": {
+      "area_acres": [
+       800,
+       1000,
+       1500
+      ],
+      "net_pay_ft": [
+       30,
+       50,
+       70
+      ],
+      "porosity": [
+       0.15,
+       0.2,
+       0.25
+      ],
+      "water_saturation": [
+       0.3
+      ],
+      "oil_fvf_rb_per_stb": [
+       1.2
+      ],
+      "recovery_factor": [
+       0.2,
+       0.4
+      ]
+     },
+     "expected": {
+      "oil_in_place_stb.p90_stb": 35294348.40220405,
+      "oil_in_place_stb.p50_stb": 48729073.08109073,
+      "oil_in_place_stb.p10_stb": 65722979.159152925,
+      "oil_in_place_stb.mean_stb": 49805211.66429735,
+      "recoverable_stb.p90_stb": 9497728.342367869,
+      "recoverable_stb.p50_stb": 14376298.251544494,
+      "recoverable_stb.p10_stb": 21278921.360220514,
+      "recoverable_stb.mean_stb": 14970810.884206159,
+      "draws": 10000,
+      "seed": 42,
+      "reserves_classification": "NOT_EVALUATED"
+     }
+    },
+    {
+     "label": "every input a range, seed 7, 2000 draws",
+     "arguments": {
+      "area_acres": [
+       200,
+       600
+      ],
+      "net_pay_ft": [
+       10,
+       25,
+       60
+      ],
+      "porosity": [
+       0.1,
+       0.3
+      ],
+      "water_saturation": [
+       0.15,
+       0.25,
+       0.45
+      ],
+      "oil_fvf_rb_per_stb": [
+       1.1,
+       1.3,
+       1.6
+      ],
+      "recovery_factor": [
+       0.1,
+       0.25,
+       0.45
+      ],
+      "seed": 7,
+      "draws": 2000
+     },
+     "expected": {
+      "oil_in_place_stb.p90_stb": 4077665.106907618,
+      "oil_in_place_stb.p50_stb": 9100234.995335445,
+      "oil_in_place_stb.p10_stb": 18377031.62561601,
+      "oil_in_place_stb.mean_stb": 10364063.599938918,
+      "recoverable_stb.p90_stb": 1016082.4851209577,
+      "recoverable_stb.p50_stb": 2293338.258253883,
+      "recoverable_stb.p10_stb": 5000311.983141495,
+      "recoverable_stb.mean_stb": 2753912.7027602787,
+      "draws": 2000,
+      "seed": 7,
+      "reserves_classification": "NOT_EVALUATED"
+     }
+    },
+    {
+     "label": "zero-width triangle and seed 0, 101 draws",
+     "arguments": {
+      "area_acres": [
+       500,
+       500,
+       500
+      ],
+      "net_pay_ft": [
+       40
+      ],
+      "porosity": [
+       0.18,
+       0.22
+      ],
+      "water_saturation": [
+       0.0,
+       0.2,
+       0.2
+      ],
+      "oil_fvf_rb_per_stb": [
+       1.05
+      ],
+      "recovery_factor": [
+       0.35
+      ],
+      "seed": 0,
+      "draws": 101
+     },
+     "expected": {
+      "oil_in_place_stb.p90_stb": 22523360.708327472,
+      "oil_in_place_stb.p50_stb": 25248674.198128615,
+      "oil_in_place_stb.p10_stb": 28168320.654191863,
+      "oil_in_place_stb.mean_stb": 25345251.08849568,
+      "recoverable_stb.p90_stb": 7883176.247914615,
+      "recoverable_stb.p50_stb": 8837035.969345015,
+      "recoverable_stb.p10_stb": 9858912.228967153,
+      "recoverable_stb.mean_stb": 8870837.880973486,
+      "draws": 101,
+      "seed": 0,
+      "reserves_classification": "NOT_EVALUATED"
+     }
+    },
+    {
+     "label": "largest seed, 20000 draws",
+     "arguments": {
+      "area_acres": [
+       5000,
+       8000,
+       12000
+      ],
+      "net_pay_ft": [
+       80,
+       120,
+       200
+      ],
+      "porosity": [
+       0.2,
+       0.25,
+       0.3
+      ],
+      "water_saturation": [
+       0.1,
+       0.2
+      ],
+      "oil_fvf_rb_per_stb": [
+       1.2,
+       1.4
+      ],
+      "recovery_factor": [
+       0.3,
+       0.4,
+       0.6
+      ],
+      "seed": 4294967295,
+      "draws": 20000
+     },
+     "expected": {
+      "oil_in_place_stb.p90_stb": 944224933.4325367,
+      "oil_in_place_stb.p50_stb": 1359444583.9858131,
+      "oil_in_place_stb.p10_stb": 1928730146.4620209,
+      "oil_in_place_stb.mean_stb": 1405321050.5950797,
+      "recoverable_stb.p90_stb": 385130319.1469017,
+      "recoverable_stb.p50_stb": 580527623.5152395,
+      "recoverable_stb.p10_stb": 868283202.9463742,
+      "recoverable_stb.mean_stb": 608459927.5336454,
+      "draws": 20000,
+      "seed": 4294967295,
+      "reserves_classification": "NOT_EVALUATED"
+     }
+    }
+   ]
+  },
   "safety_incidence_rate": {
    "ported_from": [
     "worldenergydata.hse.incidence_rate.incidence_rate",
